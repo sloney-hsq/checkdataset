@@ -107,9 +107,9 @@
     "id": "calendar_02_q14",
     "level": "L3",
     "question_type": "reversal_detection",
-    "question": "In the aggregate view, Vertex appears to be the top-performing cohort. Does this ranking hold when considering only Monday attendance? (A) Yes (B) No (C) Cannot be determined (D) Vertex drops to last place. Answer with the option letter only.",
-    "solution_code": "records = ds['_records']\ny_key = ds['field_mapping']['y_field']\ng_key = str(ds['raw_field_roles'].get('group') or 'cohort')\nmon_rows = [r for r in records if str(r.get('weekday') or '') == 'Monday']\nmeans = {}\nfor r in mon_rows:\n    g = str(r.get(g_key) or '')\n    if not g:\n        continue\n    means.setdefault(g, []).append(float(r.get(y_key) or 0))\nmon_mean = {g: sum(vs) / len(vs) for g, vs in means.items()}\noverall_top = max(ds['group_mean_y'], key=lambda c: ds['group_mean_y'][c])\nmonday_top = max(mon_mean, key=lambda c: mon_mean[c]) if mon_mean else ''\nif not monday_top:\n    answer = 'C'\nelif overall_top != monday_top:\n    answer = 'B'\nelse:\n    answer = 'A'",
-    "solution_note": "Trap: Compare the overall top cohort (max of group_mean_y) with the Monday-only leader; answer A if they match, B if a different cohort leads on Mondays, C if Monday subsample is empty."
+    "question": "In the aggregate view, Vertex appears to be the top-performing cohort. When considering only Monday attendance, is Vertex the unique top cohort? (A) Yes (B) No (C) Cannot be determined (D) Vertex ties for first. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\ny_key = ds['field_mapping']['y_field']\ng_key = str(ds['raw_field_roles'].get('group') or 'cohort')\nmeans = {}\nfor r in records:\n    if str(r.get('weekday') or '') == 'Monday':\n        g = str(r.get(g_key) or '')\n        if g:\n            means.setdefault(g, []).append(float(r.get(y_key) or 0))\nmeans = {g:sum(v)/len(v) for g,v in means.items() if v}\nif not means or 'Vertex' not in means:\n    answer = 'C'\nelse:\n    leaders = {g for g,v in means.items() if v == max(means.values())}\n    answer = 'A' if leaders == {'Vertex'} else ('D' if 'Vertex' in leaders else 'B')",
+    "solution_note": "Define the Monday result as Vertex's unique first place; report a first-place tie separately."
   },
   {
     "id": "calendar_02_q15",

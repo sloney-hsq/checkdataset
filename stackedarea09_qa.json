@@ -91,9 +91,9 @@
     "id": "stacked_area_09_q12",
     "level": "L2",
     "question_type": "cross_entity_comparison",
-    "question": "When comparing water_use_efficiency means, which crop block ranks lowest? (A) fallow_rotation (B) cover_crops (C) reseeded_fields (D) leafy_greens. Answer with the option letter only.",
-    "solution_code": "rank_asc = ds['multi_y_stats']['water_use_efficiency']['group_rank_asc']\nlowest = rank_asc[0]\nif lowest == 'fallow_rotation':\n    answer = 'A'\nelif lowest == 'cover_crops':\n    answer = 'B'\nelif lowest == 'reseeded_fields':\n    answer = 'C'\nelse:\n    answer = 'D'",
-    "solution_note": "The group_rank_asc for water_use_efficiency lists crop blocks from lowest to highest mean efficiency."
+    "question": "Among the listed crop blocks, which has the lowest mean water_use_efficiency? If tied, choose the alphabetically earliest listed crop block. (A) fallow_rotation (B) cover_crops (C) reseeded_fields (D) leafy_greens. Answer with the option letter only.",
+    "solution_code": "means=ds['multi_y_stats']['water_use_efficiency']['group_mean']\nchoices=['fallow_rotation','cover_crops','reseeded_fields','leafy_greens']\navailable=[name for name in choices if name in means]\nleader=min(available,key=lambda name:(float(means[name]),name)) if available else ''\nanswer={'fallow_rotation':'A','cover_crops':'B','reseeded_fields':'C','leafy_greens':'D'}.get(leader,'D')",
+    "solution_note": "The minimum is selected only from the four named crop blocks, with a deterministic tie rule."
   },
   {
     "id": "stacked_area_09_q13",
@@ -124,8 +124,8 @@
     "level": "L3",
     "question_type": "masking_effect_discovery",
     "question": "Do crop blocks differ by more than 0.1 in mean water_use_efficiency change from weeks 1-51 to weeks 90-156? (A) Yes (B) No (C) Cannot be determined (D) Only during recovery phases. Answer with the option letter only.",
-    "solution_code": "rows=ds.get('_records',[]); crops={r.get('crop_block') for r in rows}\ndef avg(c,lo,hi):\n g=[r for r in rows if r.get('crop_block')==c and lo<=int(float(r.get('week_index') or 0))<=hi]; return sum(float(r.get('water_use_efficiency') or 0) for r in g)/len(g) if g else 0\nd=[avg(c,90,156)-avg(c,1,51) for c in crops]\nanswer='B' if d and max(d)-min(d)>.1 else 'A'",
-    "solution_note": "Trap: The aggregate efficiency gain is masked by internal redistribution; only resilient crops improve while reseeded_fields stays weak."
+    "solution_code": "r=ds.get('_records',[]); c={str(v.get('crop_block') or '') for v in r}\ndef avg(k,a,b):\n    z=[float(v.get('water_use_efficiency') or 0) for v in r if str(v.get('crop_block'))==k and a<=int(v.get('week_index') or 0)<=b]\n    return sum(z)/len(z) if z else None\nd=[]\nfor k in c:\n    a,b=avg(k,1,51),avg(k,90,156)\n    if k and a is not None and b is not None: d.append(b-a)\nanswer='C' if len(d)<2 else ('A' if max(d)-min(d)>0.1 else 'B')",
+    "solution_note": "Yes corresponds to a change spread strictly greater than 0.1; missing comparison groups return C."
   },
   {
     "id": "stacked_area_09_q17",

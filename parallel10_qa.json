@@ -155,8 +155,8 @@
     "id": "parallel_10_q20",
     "level": "L3",
     "question_type": "reversal_detection",
-    "question": "The global ranking by on_time_rate places 'throughput_locked' first. Does this ranking hold for spoilage_rate (where lower is better)? (A) Yes (B) No (C) Only for some stages (D) Rankings are identical. Answer with the option letter only.",
-    "solution_code": "on_time_rank = ds['group_rank_by_mean_y_desc'][0]  # throughput_locked\nspoilage_rank_asc = ds['multi_y_stats']['spoilage_rate']['group_rank_asc']\nbest_spoilage = spoilage_rank_asc[0]  # spot_market\nif on_time_rank == best_spoilage:\n    answer = 'A'\nelse:\n    answer = 'B'",
-    "solution_note": "Trap: Throughput_locked ranks first in on_time_rate but last in spoilage_rate (worst), showing a complete reversal in performance ranking."
+    "question": "Do the complete group rankings by mean on_time_rate (highest first) and mean spoilage_rate (lowest first) have the same order? (A) Yes (B) No (C) Cannot be determined (D) A tie prevents a unique ranking. Answer with the option letter only.",
+    "solution_code": "on_time = ds['multi_y_stats']['on_time_rate']['group_mean']\nspoilage = ds['multi_y_stats']['spoilage_rate']['group_mean']\nnames = sorted(set(on_time) & set(spoilage))\nif not names:\n    answer = 'C'\nelif len({float(on_time[n]) for n in names}) != len(names) or len({float(spoilage[n]) for n in names}) != len(names):\n    answer = 'D'\nelse:\n    on_time_rank = sorted(names, key=lambda n: -float(on_time[n]))\n    spoilage_rank = sorted(names, key=lambda n: float(spoilage[n]))\n    answer = 'A' if on_time_rank == spoilage_rank else 'B'",
+    "solution_note": "The comparison now tests the full rankings with mutually exclusive tie and unavailable branches."
   }
 ]

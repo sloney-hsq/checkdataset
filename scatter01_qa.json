@@ -83,25 +83,25 @@
     "id": "scatter_01_q11",
     "level": "L2",
     "question_type": "pattern_synthesis",
-    "question": "After isolating the Summit facility, what is the direction of the relationship between throughput and yield? (A) Strongly positive (B) Weakly positive (C) Negative (D) No clear pattern. Answer with the option letter only.",
-    "solution_code": "r = ds['subgroup_pearson_r']['Summit']\nif r < 0:\n    answer = 'C'\nelif r > 0:\n    if r > 0.5:\n        answer = 'A'\n    else:\n        answer = 'B'\nelse:\n    answer = 'D'",
-    "solution_note": "Summit shows a slightly negative within-facility correlation between throughput and yield (r<0), so the relationship is negative (C), even if coarse slope buckets mark it flat."
+    "question": "After isolating the Summit facility, use Pearson r to classify the throughput-yield relationship: Strongly positive means r > 0.5; weakly positive means 0 < r <= 0.5. (A) Strongly positive (B) Weakly positive (C) Negative (D) No linear relationship. Answer with the option letter only.",
+    "solution_code": "r=float((ds.get('subgroup_pearson_r') or {}).get('Summit',0.0))\nanswer='A' if r>0.5 else ('B' if r>0 else ('C' if r<0 else 'D'))",
+    "solution_note": "Apply the stated Pearson-r thresholds to the Summit series."
   },
   {
     "id": "scatter_01_q12",
     "level": "L2",
     "question_type": "cross_entity_comparison",
-    "question": "Which facility shows the most robust positive relationship between speed and quality? (A) Aurora (B) Meridian (C) Valley (D) Pinecrest. Answer with the option letter only.",
-    "solution_code": "options = ['Aurora', 'Meridian', 'Valley', 'Pinecrest']\ncorrelations = ds.get('subgroup_pearson_r') or {}\npositive = {facility: float(correlations[facility]) for facility in options if facility in correlations and float(correlations[facility]) > 0}\nbest = max(positive, key=positive.get) if positive else ''\nanswer = {'Aurora': 'A', 'Meridian': 'B', 'Valley': 'C', 'Pinecrest': 'D'}.get(best, 'D')",
-    "solution_note": "Valley has the highest positive correlation among the listed options."
+    "question": "Which listed facility has the largest positive Pearson correlation coefficient between speed and quality? Break an exact tie alphabetically. (A) Aurora (B) Meridian (C) Valley (D) Pinecrest. Answer with the option letter only.",
+    "solution_code": "opts=['Aurora','Meridian','Valley','Pinecrest']; corr=ds.get('subgroup_pearson_r') or {}\na={x:float(corr[x]) for x in opts if x in corr and float(corr[x])>0}; best=min(a,key=lambda x:(-a[x],x)) if a else ''\nanswer={'Aurora':'A','Meridian':'B','Valley':'C','Pinecrest':'D'}.get(best,'D')",
+    "solution_note": "Choose the listed positive Pearson-r maximum, using alphabetical tie-break."
   },
   {
     "id": "scatter_01_q13",
     "level": "L3",
     "question_type": "claim_verification",
-    "question": "The aggregate view suggests that higher throughput leads to higher yield. Does this hold true for the Aurora facility? (A) Yes (B) No (C) Only for low throughput (D) Cannot be determined. Answer with the option letter only.",
-    "solution_code": "aurora_r = ds['subgroup_pearson_r']['Aurora']\nif aurora_r < 0:\n    answer = 'B'\nelse:\n    answer = 'A'",
-    "solution_note": "Trap: aggregate correlation is positive, but Aurora's within-facility correlation is negative (-0.4529), so the claim does not hold."
+    "question": "For the Aurora facility, is the throughput-yield association positive, negative, or zero by Pearson r? (A) Positive (B) Negative (C) Zero (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "r=(ds.get('subgroup_pearson_r') or {}).get('Aurora')\nanswer='D' if r is None else ('A' if float(r)>0 else ('B' if float(r)<0 else 'C'))",
+    "solution_note": "This asks about observed association, not a causal effect."
   },
   {
     "id": "scatter_01_q14",
@@ -123,9 +123,9 @@
     "id": "scatter_01_q16",
     "level": "L3",
     "question_type": "structural_trap",
-    "question": "If a manager uses the default view to conclude that pushing speed always improves quality, which facility’s behavior would most strongly contradict that conclusion? (A) Coastal (B) Ridgeline (C) Meridian (D) Harbor. Answer with the option letter only.",
-    "solution_code": "options = ['Coastal', 'Ridgeline', 'Meridian', 'Harbor']\ncorrelations = ds.get('subgroup_pearson_r') or {}\navailable = {facility: float(correlations[facility]) for facility in options if facility in correlations}\nworst = min(available, key=available.get) if available else ''\nanswer = {'Coastal': 'A', 'Ridgeline': 'B', 'Meridian': 'C', 'Harbor': 'D'}.get(worst, 'D')",
-    "solution_note": "Trap: Meridian shows the clearest speed-yield trade-off, directly contradicting the aggregate illusion."
+    "question": "Which listed facility has the smallest Pearson correlation coefficient between speed and quality? Break an exact tie alphabetically. (A) Coastal (B) Ridgeline (C) Meridian (D) Harbor. Answer with the option letter only.",
+    "solution_code": "opts=['Coastal','Ridgeline','Meridian','Harbor']; corr=ds.get('subgroup_pearson_r') or {}\na={x:float(corr[x]) for x in opts if x in corr}; worst=min(a,key=lambda x:(a[x],x)) if a else ''\nanswer={'Coastal':'A','Ridgeline':'B','Meridian':'C','Harbor':'D'}.get(worst,'D')",
+    "solution_note": "Use the smallest listed Pearson r and alphabetical tie-break."
   },
   {
     "id": "scatter_01_q17",

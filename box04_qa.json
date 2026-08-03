@@ -107,9 +107,9 @@
     "id": "box_04_q14",
     "level": "L3",
     "question_type": "reversal_detection",
-    "question": "Is the session with the highest median intraday_price_change also the most distributionally stable? (A) Yes (B) No (C) Stability cannot be measured (D) It depends on the quarter. Answer with the option letter only.",
-    "solution_code": "by_session = {}\nfor r in ds['_records']:\n    by_session.setdefault(str(r.get('session_id') or ''), []).append(float(r.get('intraday_price_change') or 0))\ndef median(v):\n    v = sorted(v); n = len(v); return v[n // 2] if n % 2 else (v[n // 2 - 1] + v[n // 2]) / 2\ndef iqr(v):\n    v = sorted(v); n = len(v); return v[(3 * (n - 1)) // 4] - v[(n - 1) // 4] if n else 0\nhighest = max(by_session, key=lambda k: median(by_session[k])) if by_session else ''\nstable = min(by_session, key=lambda k: iqr(by_session[k])) if by_session else ''\nanswer = 'A' if highest == stable else 'B'",
-    "solution_note": "Compute each visible session's median and IQR, then compare the highest-median session with the narrowest-IQR session."
+    "question": "Is the session with the highest median intraday_price_change also the session with the smallest linearly interpolated IQR of intraday_price_change? (A) Yes (B) No (C) Data unavailable (D) It depends on the quarter. Answer with the option letter only.",
+    "solution_code": "by = {}\nfor r in ds.get('_records',[]):\n    by.setdefault(str(r.get('session_id') or ''),[]).append(float(r.get('intraday_price_change') or 0))\ndef median(v):\n    v=sorted(v); n=len(v); return v[n//2] if n%2 else (v[n//2-1]+v[n//2])/2\ndef pct(values, p):\n    values = sorted(values)\n    if not values:\n        return None\n    k = (len(values)-1)*p\n    lo, hi = int(k), min(int(k)+1, len(values)-1)\n    return values[lo] + (k-lo)*(values[hi]-values[lo])\nmedians={k:median(v) for k,v in by.items() if v}\niqrs={k:pct(v,0.75)-pct(v,0.25) for k,v in by.items() if pct(v,0.25) is not None}\nif not medians or not iqrs:\n    answer='C'\nelse:\n    high=min(k for k,v in medians.items() if v==max(medians.values()))\n    stable=min(k for k,v in iqrs.items() if v==min(iqrs.values()))\n    answer='A' if high==stable else 'B'",
+    "solution_note": "Define distributional stability as the smallest linearly interpolated IQR."
   },
   {
     "id": "box_04_q15",

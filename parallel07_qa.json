@@ -91,9 +91,9 @@
     "id": "parallel_07_q12",
     "level": "L2",
     "question_type": "window_analysis",
-    "question": "After filtering to show only the 'during_incident' stage, which promotion strategy has the highest mean 'complaint_ratio'? (A) email_blast  (B) provocative_thumbnail  (C) influencer_collab  (D) homepage_feature. Answer with the option letter only.",
-    "solution_code": "during_records = [r for r in ds.get('_records', []) if r.get('stage_code') == 'during_incident']\nstrat_means = {}\nfor r in during_records:\n    strat = r['promotion_strategy']\n    if strat not in strat_means:\n        strat_means[strat] = []\n    strat_means[strat].append(r['complaint_ratio'])\n\nstrat_avg = {s: sum(v)/len(v) for s, v in strat_means.items()}\ntop_strat = max(strat_avg, key=strat_avg.get)\n\nif top_strat == 'provocative_thumbnail':\n    answer = 'B'\nelif top_strat == 'email_blast':\n    answer = 'A'\nelif top_strat == 'influencer_collab':\n    answer = 'C'\nelse:\n    answer = 'D'",
-    "solution_note": "During the incident stage, 'provocative_thumbnail' exhibits the highest average complaint_ratio due to the reputational incident effect."
+    "question": "After filtering to during_incident, which listed promotion strategy has the highest mean complaint_ratio? If tied, choose the alphabetically earliest listed strategy. (A) email_blast (B) provocative_thumbnail (C) influencer_collab (D) homepage_feature. Answer with the option letter only.",
+    "solution_code": "choices = ['email_blast', 'provocative_thumbnail', 'influencer_collab', 'homepage_feature']\nvalues = {name: [] for name in choices}\nfor r in ds.get('_records', []):\n    name = str(r.get('promotion_strategy') or '')\n    if name in values and str(r.get('stage_code') or '') == 'during_incident' and r.get('complaint_ratio') is not None:\n        values[name].append(float(r['complaint_ratio']))\nmeans = {name: sum(items) / len(items) for name, items in values.items() if items}\nleader = max(means, key=lambda name: (means[name], tuple(-ord(c) for c in name))) if means else ''\nanswer = {'email_blast':'A','provocative_thumbnail':'B','influencer_collab':'C','homepage_feature':'D'}.get(leader, 'D')",
+    "solution_note": "The argmax is restricted to the four listed strategies, with a stated tie rule."
   },
   {
     "id": "parallel_07_q13",
@@ -107,9 +107,9 @@
     "id": "parallel_07_q14",
     "level": "L3",
     "question_type": "reversal_detection",
-    "question": "Does the strategy with the highest mean 'ad_yield' also have the lowest mean 'complaint_ratio'? (A) Yes  (B) No  (C) They are the same strategy  (D) Data is insufficient. Answer with the option letter only.",
-    "solution_code": "ad_means = ds['multi_y_stats']['ad_yield']['group_mean']\ncomplaint_means = ds['multi_y_stats']['complaint_ratio']['group_mean']\n\nbest_ad = max(ad_means, key=ad_means.get)\nbest_complaint = min(complaint_means, key=complaint_means.get)  # lower is better\n\nif best_ad == best_complaint:\n    answer = 'A'\nelse:\n    answer = 'B'",
-    "solution_note": "Trap: 'provocative_thumbnail' has highest ad_yield but worst (highest) complaint_ratio, while 'organic_push' has lowest complaint_ratio."
+    "question": "Do the strategy sets tied for highest mean ad_yield and lowest mean complaint_ratio have exactly one identical member? (A) Yes (B) No (C) Data are insufficient (D) At least one metric has a tie for first. Answer with the option letter only.",
+    "solution_code": "ad = ds['multi_y_stats']['ad_yield']['group_mean']\ncomplaint = ds['multi_y_stats']['complaint_ratio']['group_mean']\nnames = sorted(set(ad) & set(complaint))\nif not names:\n    answer = 'C'\nelse:\n    best_ad, best_complaint = max(float(ad[n]) for n in names), min(float(complaint[n]) for n in names)\n    ad_leaders = {n for n in names if float(ad[n]) == best_ad}\n    complaint_leaders = {n for n in names if float(complaint[n]) == best_complaint}\n    if len(ad_leaders) != 1 or len(complaint_leaders) != 1:\n        answer = 'D'\n    else:\n        answer = 'A' if ad_leaders == complaint_leaders else 'B'",
+    "solution_note": "The previous duplicate Yes/same-strategy options are replaced by mutually exclusive unique-leader, tie, and unavailable cases."
   },
   {
     "id": "parallel_07_q15",
@@ -139,9 +139,9 @@
     "id": "parallel_07_q18",
     "level": "L3",
     "question_type": "multi_step_derivation",
-    "question": "Among records with 'ad_yield' in the top 10% globally (above 3.3), what fraction have 'complaint_ratio' above 2.5? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-    "solution_code": "high_ad = [r for r in ds.get('_records', []) if float(r.get('ad_yield') or 0) > 3.3]\nanswer = round(sum(1 for r in high_ad if float(r.get('complaint_ratio') or 0) > 2.5) / len(high_ad), 4) if high_ad else 0.0",
-    "solution_note": "Trap: The top ad_yield campaigns include a significant fraction with high complaint_ratio, contradicting the safe appearance in the default view."
+    "question": "Among records with ad_yield above 3.3, what fraction have complaint_ratio above 2.5? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "high_ad = [r for r in ds.get('_records', []) if r.get('ad_yield') is not None and float(r['ad_yield']) > 3.3]\nanswer = round(sum(1 for r in high_ad if r.get('complaint_ratio') is not None and float(r['complaint_ratio']) > 2.5) / len(high_ad), 4) if high_ad else 0.0",
+    "solution_note": "The stated fixed ad_yield threshold, rather than an undefined 'top 10%', defines the numerator and denominator."
   },
   {
     "id": "parallel_07_q19",

@@ -51,9 +51,9 @@
     "id": "donut_02_q07",
     "level": "L2",
     "question_type": "window_analysis",
-    "question": "What is the sum of shipment_volume for the top 3 sub_categories by mean shipment_volume? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-    "solution_code": "means = (ds.get('multi_y_stats') or {}).get('shipment_volume', {}).get('group_mean', {})\nranked = sorted(means, key=lambda category: (-float(means[category]), category))[:3]\nanswer = round(sum(float(r.get('shipment_volume') or 0) for r in ds.get('_records', []) if str(r.get('sub_category')) in ranked), 4)",
-    "solution_note": "Sums the mean shipment_volume of the top 3 sub_categories based on descending rank."
+    "question": "First rank sub_categories by their mean shipment_volume; then sum shipment_volume across all records belonging to the three highest-mean sub_categories. What is that sum? Answer as a decimal rounded to 4 places.",
+    "solution_code": "means=(ds.get('multi_y_stats') or {}).get('shipment_volume',{}).get('group_mean',{})\nranked=sorted(means,key=lambda c:(-float(means[c]),c))[:3]\nanswer=round(sum(float(r.get('shipment_volume') or 0) for r in ds.get('_records',[]) if r.get('sub_category') in ranked),4)",
+    "solution_note": "The ranking statistic and the subsequent record-level sum are explicitly defined."
   },
   {
     "id": "donut_02_q08",
@@ -107,17 +107,17 @@
     "id": "donut_02_q14",
     "level": "L3",
     "question_type": "reversal_detection",
-    "question": "Among cold_chain_required products, does North Belt have the largest total shipment_volume? (A) Yes (B) No (C) No North Belt data (D) No cold-chain data. Answer with the option letter only.",
-    "solution_code": "s={}\nfor x in ds.get('_records',[]):\n if x.get('product_condition')=='cold_chain_required': s[x.get('supplier_region')]=s.get(x.get('supplier_region'),0)+float(x.get('shipment_volume')or 0)\nanswer='D' if not s else ('C' if 'North Belt' not in s else ('A' if s['North Belt']>=max(s.values()) else 'B'))",
-    "solution_note": "Defines dominance as the largest cold-chain shipment total."
+    "question": "Among cold_chain_required products, is North Belt the unique region with the largest total shipment_volume? (A) Yes (B) No (C) No North Belt data (D) No cold-chain data. Answer with the option letter only.",
+    "solution_code": "totals={}\nfor r in ds.get('_records',[]):\n if r.get('product_condition')=='cold_chain_required':\n  region=str(r.get('supplier_region') or ''); totals[region]=totals.get(region,0.0)+float(r.get('shipment_volume') or 0)\nif not totals: answer='D'\nelif 'North Belt' not in totals: answer='C'\nelse:\n leaders={k for k,v in totals.items() if v==max(totals.values())}; answer='A' if leaders=={'North Belt'} else 'B'",
+    "solution_note": "Require North Belt to be the unique largest cold-chain shipment-volume region."
   },
   {
     "id": "donut_02_q15",
     "level": "L3",
     "question_type": "masking_effect_discovery",
-    "question": "The center total in the aggregate view masks a significant drop in cold-chain capacity. What is the approximate percentage drop? (A) 15% (B) 25% (C) 30% (D) 40%. Answer with the option letter only.",
-    "solution_code": "rows = ds.get('_records', [])\nambient = sum(float(r.get('shipment_volume') or 0) for r in rows if str(r.get('product_condition') or '') == 'ambient')\ncold = sum(float(r.get('shipment_volume') or 0) for r in rows if str(r.get('product_condition') or '') == 'cold_chain_required')\ndrop_pct = 100.0 * (ambient - cold) / ambient if ambient else 0.0\noptions = [('A',15.0),('B',25.0),('C',30.0),('D',40.0)]\nanswer = min(options,key=lambda item:abs(drop_pct-item[1]))[0]",
-    "solution_note": "Computes the cold-chain drop from ambient total to cold-chain total using ambient as the baseline."
+    "question": "The center total in the aggregate view masks a cold-chain capacity drop. Using (ambient total shipment_volume minus cold-chain total shipment_volume) divided by ambient total shipment_volume times 100, which listed percentage is closest to the drop? If two options are equally close, choose the smaller percentage. (A) 15% (B) 25% (C) 30% (D) 40%. Answer with the option letter only.",
+    "solution_code": "rows=ds.get('_records',[]); ambient=sum(float(r.get('shipment_volume') or 0) for r in rows if r.get('product_condition')=='ambient'); cold=sum(float(r.get('shipment_volume') or 0) for r in rows if r.get('product_condition')=='cold_chain_required'); drop=100*(ambient-cold)/ambient if ambient else 0.0\nopts=[('A',15.0),('B',25.0),('C',30.0),('D',40.0)]\nanswer=min(opts,key=lambda x:(abs(drop-x[1]),x[1]))[0]",
+    "solution_note": "The drop formula and closest-option tie break are explicit."
   },
   {
     "id": "donut_02_q16",
@@ -155,8 +155,8 @@
     "id": "donut_02_q20",
     "level": "L3",
     "question_type": "reversal_detection",
-    "question": "When comparing shipment_volume shares, does North Belt maintain its lead over Delta Farms in the cold_chain_required subset? (A) Yes (B) No (C) They tie (D) Shares are not comparable. Answer with the option letter only.",
-    "solution_code": "cold_sums = {}\nfor record in ds.get('_records', []):\n    if record.get('product_condition') == 'cold_chain_required':\n        reg = record.get('supplier_region')\n        vol = record.get('shipment_volume', 0.0)\n        cold_sums[reg] = cold_sums.get(reg, 0.0) + vol\nnb_share = cold_sums.get('North Belt', 0.0)\ndf_share = cold_sums.get('Delta Farms', 0.0)\nif nb_share > df_share:\n    answer = 'A'\nelse:\n    answer = 'B'",
-    "solution_note": "The Cold Chain control and North Belt/Delta Farms inner-ring shipment-volume totals are visible; no metadata rank label is used."
+    "question": "Within the cold_chain_required subset, does North Belt have a larger total shipment_volume than Delta Farms? (A) Yes (B) No (C) They tie (D) Data unavailable. Answer with the option letter only.",
+    "solution_code": "totals={}\nfor r in ds.get('_records',[]):\n if r.get('product_condition')=='cold_chain_required':\n  region=str(r.get('supplier_region') or ''); totals[region]=totals.get(region,0.0)+float(r.get('shipment_volume') or 0)\na,b=totals.get('North Belt'),totals.get('Delta Farms')\nanswer='D' if a is None or b is None else ('A' if a>b else ('B' if a<b else 'C'))",
+    "solution_note": "Compare the two named cold-chain totals directly, including a tie and unavailable data."
   }
 ]

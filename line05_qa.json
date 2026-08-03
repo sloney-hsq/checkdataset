@@ -99,9 +99,9 @@
     "id": "line_05_q13",
     "level": "L3",
     "question_type": "claim_verification",
-    "question": "The aggregate chart suggests the policy notice at week 72 reduced volatility across all subplans. Is this true for the high_deductible tier? (A) Yes (B) No (C) Cannot be determined (D) Only for Subplan_HD2. Answer with the option letter only.",
-    "solution_code": "rows = [r for r in ds['_records'] if 'high_deductible' in str(r.get('risk_tier') or r.get('plan_tier') or '').lower()]\npre = [float(r.get('claims_rate') or 0) for r in rows if int(r.get('week') or r.get('week_index') or r.get('day_index') or 0) <= 72]\npost = [float(r.get('claims_rate') or 0) for r in rows if int(r.get('week') or r.get('week_index') or r.get('day_index') or 0) > 72]\ndef spread(v): return max(v) - min(v) if v else 0\nanswer = 'A' if pre and post and spread(post) < spread(pre) else 'B'",
-    "solution_note": "Trap: The aggregate appears calmer, but Subplan_HD1 in the high-deductible tier shows increased oscillation amplitude after week 72."
+    "question": "The aggregate chart suggests the policy notice at week 72 reduced volatility across all subplans. For the high_deductible tier, is the max-minus-min range of claims_rate after week 72 smaller than the range through week 72? (A) Yes (B) No (C) Cannot be determined (D) Only for Subplan_HD2. Answer with the option letter only.",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if 'high_deductible' in str(r.get('risk_tier') or r.get('plan_tier') or '').lower()]\npre = [float(r['claims_rate']) for r in rows if int(r.get('week') or r.get('week_index') or r.get('day_index') or 0) <= 72 and r.get('claims_rate') is not None]\npost = [float(r['claims_rate']) for r in rows if int(r.get('week') or r.get('week_index') or r.get('day_index') or 0) > 72 and r.get('claims_rate') is not None]\nif not pre or not post:\n    answer = 'C'\nelse:\n    answer = 'A' if max(post) - min(post) < max(pre) - min(pre) else 'B'",
+    "solution_note": "Volatility is explicitly the max-minus-min claims_rate range in the two stated time windows."
   },
   {
     "id": "line_05_q14",

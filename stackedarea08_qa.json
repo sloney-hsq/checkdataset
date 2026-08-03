@@ -27,9 +27,9 @@
     "id": "stacked_area_08_q04",
     "level": "L1",
     "question_type": "proportion_calculation",
-    "question": "At time_index 90 in the processed_units view, which production_stream has the highest value? Answer with the exact series name.",
-    "solution_code": "rows = [r for r in ds.get('_records', []) if int(float(r.get('time_index') or 0)) == 90]\nanswer = min((str(r.get('production_stream')) for r in rows if float(r.get('processed_units') or 0) == max(float(x.get('processed_units') or 0) for x in rows)), default='') if rows else ''",
-    "solution_note": "The time_index 90 tooltip displays every production_stream and its processed_units value; ties are resolved lexicographically."
+    "question": "At time_index 90 in the processed_units view, which production_stream has the highest value? If tied, return the alphabetically earliest tied series name.",
+    "solution_code": "rows=[r for r in ds.get('_records',[]) if int(float(r.get('time_index') or 0))==90 and r.get('processed_units') is not None]\nif not rows:\n    answer=''\nelse:\n    top=max(float(r['processed_units']) for r in rows)\n    answer=min(str(r.get('production_stream') or '') for r in rows if float(r['processed_units'])==top)",
+    "solution_note": "The exact-series output has an explicit alphabetical tie rule."
   },
   {
     "id": "stacked_area_08_q05",
@@ -83,9 +83,9 @@
     "id": "stacked_area_08_q11",
     "level": "L2",
     "question_type": "pattern_synthesis",
-    "question": "Which production stream shows the most consistent growth trend in processed_units over time? (A) calibration_batches  (B) quality_hold  (C) maintenance_window  (D) rush_orders. Answer with the option letter only.",
-    "solution_code": "options = ['calibration_batches', 'quality_hold', 'maintenance_window', 'rush_orders']\ncorrelations = ds.get('subgroup_pearson_r') or {}\npositive = {stream: float(correlations[stream]) for stream in options if stream in correlations and float(correlations[stream]) > 0}\nleader = max(positive, key=positive.get) if positive else ''\nanswer = {'calibration_batches': 'A', 'quality_hold': 'B', 'maintenance_window': 'C', 'rush_orders': 'D'}.get(leader, 'D')",
-    "solution_note": "Identify streams with positive slope direction and select the one with the highest Pearson correlation coefficient."
+    "question": "Which listed production stream has the largest Pearson correlation between time_index and processed_units? If tied, choose the alphabetically earliest listed stream. (A) calibration_batches (B) quality_hold (C) maintenance_window (D) rush_orders. Answer with the option letter only.",
+    "solution_code": "options=['calibration_batches','quality_hold','maintenance_window','rush_orders']\ncorrs={}\nfor stream in options:\n    rows=[(float(r.get('time_index') or 0),float(r['processed_units'])) for r in ds.get('_records',[]) if str(r.get('production_stream') or '')==stream and r.get('processed_units') is not None]\n    if len(rows)>=2:\n        xs,ys=[p[0] for p in rows],[p[1] for p in rows]\n        mx,my=sum(xs)/len(xs),sum(ys)/len(ys)\n        den=(sum((x-mx)**2 for x in xs)*sum((y-my)**2 for y in ys))**0.5\n        if den: corrs[stream]=sum((x-mx)*(y-my) for x,y in zip(xs,ys))/den\nleader=max(corrs,key=lambda stream:(corrs[stream],tuple(-ord(c) for c in stream))) if corrs else ''\nanswer={'calibration_batches':'A','quality_hold':'B','maintenance_window':'C','rush_orders':'D'}.get(leader,'D')",
+    "solution_note": "The correlation is recomputed from visible records; no absent subgroup_pearson_r context field is used."
   },
   {
     "id": "stacked_area_08_q12",
@@ -109,23 +109,23 @@
     "question_type": "reversal_detection",
     "question": "In the full time range, does 'rework_loop' ever surpass 'standard_run' in processed_units? (A) Yes  (B) No  (C) Only during day shifts  (D) Only in pre_patch phase. Answer with the option letter only.",
     "solution_code": "surpassed = False\nfor r1 in ds.get('_records', []):\n    if r1.get('production_stream') == 'standard_run':\n        hour = r1.get('time_index')\n        std_val = r1.get('processed_units', 0)\n        for r2 in ds.get('_records', []):\n            if r2.get('production_stream') == 'rework_loop' and r2.get('time_index') == hour:\n                rework_val = r2.get('processed_units', 0)\n                if rework_val > std_val:\n                    surpassed = True\n                    break\n        if surpassed:\n            break\nif surpassed:\n    answer = 'A'\nelse:\n    answer = 'B'",
-    "solution_note": "Trap: The aggregate view suggests standard_run dominance, but in night-shift hours (90-120), rework_loop exceeds it \u2014 a hidden reversal."
+    "solution_note": "Trap: The aggregate view suggests standard_run dominance, but in night-shift hours (90-120), rework_loop exceeds it — a hidden reversal."
   },
   {
     "id": "stacked_area_08_q15",
     "level": "L3",
     "question_type": "masking_effect_discovery",
-    "question": "Switching to yield_adjusted_units, which stream shows the largest drop in mean output compared to processed_units? (A) standard_run  (B) rework_loop  (C) manual_override  (D) calibration_batches. Answer with the option letter only.",
-    "solution_code": "processed = (ds.get('multi_y_stats') or {}).get('processed_units', {}).get('group_mean', {})\nadjusted = (ds.get('multi_y_stats') or {}).get('yield_adjusted_units', {}).get('group_mean', {})\noptions = ['standard_run', 'rework_loop', 'manual_override', 'calibration_batches']\ndrops = {stream: float(processed[stream]) - float(adjusted[stream]) for stream in options if stream in processed and stream in adjusted}\nleader = max(drops, key=drops.get) if drops else ''\nanswer = {'standard_run': 'A', 'rework_loop': 'B', 'manual_override': 'C', 'calibration_batches': 'D'}.get(leader, 'D')",
-    "solution_note": "Trap: While workaround streams have lower absolute yield, standard_run has the largest absolute drop due to its high volume, contradicting the assumption that workarounds are the main source of loss."
+    "question": "Switching to yield_adjusted_units, which listed stream has the largest drop in mean output relative to mean processed_units? If tied, choose the alphabetically earliest listed stream. (A) standard_run (B) rework_loop (C) manual_override (D) calibration_batches. Answer with the option letter only.",
+    "solution_code": "options=['standard_run','rework_loop','manual_override','calibration_batches']\nvalues={stream:{'processed':[],'adjusted':[]} for stream in options}\nfor r in ds.get('_records',[]):\n    stream=str(r.get('production_stream') or '')\n    if stream in values:\n        if r.get('processed_units') is not None: values[stream]['processed'].append(float(r['processed_units']))\n        if r.get('yield_adjusted_units') is not None: values[stream]['adjusted'].append(float(r['yield_adjusted_units']))\ndrops={stream:sum(v['processed'])/len(v['processed'])-sum(v['adjusted'])/len(v['adjusted']) for stream,v in values.items() if v['processed'] and v['adjusted']}\nleader=max(drops,key=lambda stream:(drops[stream],tuple(-ord(c) for c in stream))) if drops else ''\nanswer={'standard_run':'A','rework_loop':'B','manual_override':'C','calibration_batches':'D'}.get(leader,'D')",
+    "solution_note": "Both per-stream means are computed from records, so missing multi_y_stats cannot silently map to a normal option."
   },
   {
     "id": "stacked_area_08_q16",
     "level": "L3",
     "question_type": "structural_trap",
-    "question": "From time_index 51 onward, does standard_run processed_units remain within 10% of its mean while total processed_units at each time_index stays within 10% of its own mean? (A) Yes  (B) No  (C) Partially  (D) Cannot be determined. Answer with the option letter only.",
-    "solution_code": "records = ds.get('_records', [])\npost_times = sorted({int(float(r.get('time_index') or 0)) for r in records if int(float(r.get('time_index') or 0)) >= 51})\nstandard = []\ntotals = []\nfor t in post_times:\n    point_rows = [r for r in records if int(float(r.get('time_index') or 0)) == t]\n    standard_value = next((float(r.get('processed_units') or 0) for r in point_rows if str(r.get('production_stream') or '') == 'standard_run'), None)\n    if standard_value is not None:\n        standard.append(standard_value)\n    totals.append(sum(float(r.get('processed_units') or 0) for r in point_rows))\ndef is_stable(values):\n    mean = sum(values) / len(values) if values else 0.0\n    return bool(values) and all(abs(value - mean) <= 0.10 * max(abs(mean), 1.0) for value in values)\nstandard_stable = is_stable(standard)\ntotal_stable = is_stable(totals)\nanswer = 'A' if standard_stable and total_stable else ('B' if total_stable else ('C' if standard_stable else 'D'))",
-    "solution_note": "Use the stated 10% tolerance to test the visible standard_run series and the visible total at each time_index from 51 onward."
+    "question": "From time_index 51 onward, does standard_run processed_units remain within 10% of its mean while total processed_units at every time_index stays within 10% of its own mean? (A) Yes (B) No (C) Partially, exactly one is within 10% (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "records=[r for r in ds.get('_records',[]) if r.get('processed_units') is not None]\ntimes=sorted({int(float(r.get('time_index') or 0)) for r in records if int(float(r.get('time_index') or 0))>=51})\nstandard=[];totals=[];missing=False\nfor t in times:\n    rows=[r for r in records if int(float(r.get('time_index') or 0))==t]\n    vals=[float(r['processed_units']) for r in rows if str(r.get('production_stream') or '')=='standard_run']\n    if len(vals)!=1: missing=True\n    else: standard.append(vals[0])\n    totals.append(sum(float(r['processed_units']) for r in rows))\ndef stable(vals):\n    if not vals:return None\n    mean=sum(vals)/len(vals)\n    return all(abs(v-mean)<=0.10*max(abs(mean),1.0) for v in vals)\nif missing or not times:\n    answer='D'\nelse:\n    s,t=stable(standard),stable(totals)\n    answer='A' if s and t else ('B' if not s and not t else 'C')",
+    "solution_note": "The four outcomes now map correctly: both stable, neither stable, exactly one stable, or incomplete time points."
   },
   {
     "id": "stacked_area_08_q17",
@@ -141,7 +141,7 @@
     "question_type": "multi_step_derivation",
     "question": "For the standard_run series at time_index 1 through 5, what is the ratio of the mean yield_adjusted_units to the mean processed_units? Use the two metric buttons to read the five values for each metric. Answer rounded to 2 decimal places.",
     "solution_code": "rows = [r for r in ds.get('_records', []) if str(r.get('production_stream')) == 'standard_run' and 1 <= int(r.get('time_index') or 0) <= 5]\npu = [float(r.get('processed_units') or 0) for r in rows]\nyau = [float(r.get('yield_adjusted_units') or 0) for r in rows]\npu_m = sum(pu) / len(pu) if pu else 0.0\nyau_m = sum(yau) / len(yau) if yau else 0.0\nanswer = round(yau_m / pu_m, 2) if pu_m else 0.0\n",
-    "solution_note": "Exactly five processed_units and five yield_adjusted_units tooltip values for standard_run at time indices 1\u20135 (10 values total)."
+    "solution_note": "Exactly five processed_units and five yield_adjusted_units tooltip values for standard_run at time indices 1–5 (10 values total)."
   },
   {
     "id": "stacked_area_08_q19",

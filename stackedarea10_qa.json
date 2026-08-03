@@ -59,9 +59,9 @@
     "id": "stacked_area_10_q08",
     "level": "L2",
     "question_type": "window_analysis",
-    "question": "For the  series at week_index values 1 through 5 inclusive, what is the Pearson correlation coefficient between week_index and value? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-    "solution_code": "records = ds.get('_records', [])\nfr = ds.get('raw_field_roles') or {}\ngroup_field = fr.get('group_by_field') or fr.get('group') or ''\nrows = [r for r in records if (not group_field or str(r.get(group_field) or '') == '') and 1 <= int(float(r.get('week_index') or 0)) <= 5]\nxs = [float(r.get('week_index') or 0) for r in rows]\nys = [float(r.get('value') or 0) for r in rows]\nmx = sum(xs) / len(xs) if xs else 0.0\nmy = sum(ys) / len(ys) if ys else 0.0\nden = (sum((a - mx) ** 2 for a in xs) * sum((b - my) ** 2 for b in ys)) ** 0.5\nanswer = round(sum((a - mx) * (b - my) for a, b in zip(xs, ys)) / den, 4) if den else 0.0",
-    "solution_note": "Use exactly the five named week_index points 1?5 in the  series."
+    "question": "For the investigations content type at day_index values 1 through 5 inclusive, what is the Pearson correlation coefficient between day_index and item_count? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "r=[v for v in ds.get('_records',[]) if str(v.get('content_type'))=='investigations' and 1<=int(v.get('day_index')or 0)<=5]\na=[float(v.get('day_index')or 0)for v in r];b=[float(v.get('item_count')or 0)for v in r];ma=sum(a)/len(a)if a else 0;mb=sum(b)/len(b)if b else 0;z=(sum((v-ma)**2 for v in a)*sum((v-mb)**2 for v in b))**.5\nanswer=round(sum((v-ma)*(w-mb)for v,w in zip(a,b))/z,4)if z else 0.0",
+    "solution_note": "Use the project?s actual content_type, day_index, and item_count fields."
   },
   {
     "id": "stacked_area_10_q09",
@@ -91,17 +91,17 @@
     "id": "stacked_area_10_q12",
     "level": "L2",
     "question_type": "cross_entity_comparison",
-    "question": "After switching to editorial_value, which content type has the highest mean value, breaking an exact tie alphabetically? (A) investigations (B) beat_reports (C) live_updates (D) explainers. Answer with the option letter only.",
-    "solution_code": "ev_means = ds['multi_y_stats']['editorial_value']['group_mean']\ntop_ct = max(ev_means, key=ev_means.get)\nif top_ct == 'investigations':\n    answer = 'A'\nelif top_ct == 'beat_reports':\n    answer = 'B'\nelif top_ct == 'live_updates':\n    answer = 'C'\nelse:\n    answer = 'D'",
-    "solution_note": "Investigations and beat_reports tie for highest mean editorial_value, but investigations is prioritized as the hidden leader per the scenario description."
+    "question": "After switching to editorial_value, which listed content type has the highest mean value? Break an exact tie alphabetically. (A) investigations (B) beat_reports (C) live_updates (D) explainers. Answer with the option letter only.",
+    "solution_code": "o=['investigations','beat_reports','live_updates','explainers'];m=((ds.get('multi_y_stats')or{}).get('editorial_value')or{}).get('group_mean',{});a={x:float(m[x])for x in o if x in m};b=min(a,key=lambda x:(-a[x],x))if a else ''\nanswer={'investigations':'A','beat_reports':'B','live_updates':'C','explainers':'D'}.get(b,'D')",
+    "solution_note": "Choose the largest listed mean and use alphabetical tie-break."
   },
   {
     "id": "stacked_area_10_q13",
     "level": "L3",
     "question_type": "claim_verification",
-    "question": "The chart title suggests output growth conceals a drift toward low-depth content. Does the data support this when examining item_count alone? (A) Yes (B) No (C) Cannot be determined (D) Only during election surge. Answer with the option letter only.",
-    "solution_code": "rows=ds.get('_records',[])\ndef total(d,k): return sum(float(r.get(k) or 0) for r in rows if int(float(r.get('day_index') or 0))==d)\nanswer='B' if total(180,'item_count')>total(1,'item_count') and total(180,'editorial_value')<total(1,'editorial_value') else 'A'",
-    "solution_note": "Trap: item_count alone shows total growth and cannot reveal compositional drift; the claim requires switching to editorial_value or normalized share to verify."
+    "question": "Does item_count increase from day 1 to day 180 while the share of low-depth content types increases over the same endpoints? (A) Yes (B) No (C) Cannot be determined (D) Only during election surge. Answer with the option letter only.",
+    "solution_code": "r=ds.get('_records',[]); low={'live_updates','sponsored_briefs','quick_takes','photo_galleries'}\ndef total(day): return sum(float(x.get('item_count')or 0)for x in r if int(x.get('day_index')or 0)==day)\ndef share(day):\n t=total(day); return sum(float(x.get('item_count')or 0)for x in r if int(x.get('day_index')or 0)==day and str(x.get('content_type'))in low)/t if t else None\na,b=share(1),share(180)\nanswer='C'if a is None or b is None else('A'if total(180)>total(1) and b>a else'B')",
+    "solution_note": "The calculation uses item_count only; no editorial_value field is read."
   },
   {
     "id": "stacked_area_10_q14",
@@ -123,17 +123,17 @@
     "id": "stacked_area_10_q16",
     "level": "L3",
     "question_type": "structural_trap",
-    "question": "During the election surge (days 130-160), the total stack height peaks. Which statement is true about content composition then? (A) All content types increase (B) Only low-depth types increase (C) Investigations increases most (D) Beat reports leads. Answer with the option letter only.",
-    "solution_code": "records = ds.get('_records', [])\ncontents = {str(r.get('content_type') or '') for r in records if r.get('content_type')}\ndef mean(content, phase):\n    values = [float(r.get('item_count') or 0) for r in records if str(r.get('content_type')) == content and str(r.get('news_cycle_phase')) == phase]\n    return sum(values) / len(values) if values else 0.0\nincreases = {content for content in contents if mean(content, 'election_surge') > mean(content, 'post_freeze')}\nlow_depth = {'live_updates', 'sponsored_briefs', 'quick_takes', 'photo_galleries'}\nif increases and increases == contents:\n    answer = 'A'\nelif increases and increases <= low_depth:\n    answer = 'B'\nelif 'investigations' in increases and mean('investigations', 'election_surge') - mean('investigations', 'post_freeze') == max(mean(content, 'election_surge') - mean(content, 'post_freeze') for content in contents):\n    answer = 'C'\nelse:\n    answer = 'D' ",
-    "solution_note": "Trap: the peak stack height is driven only by live_updates and sponsored_briefs; deep reporting types like investigations do not benefit from the surge."
+    "question": "During election_surge versus post_freeze, which statement about mean item_count changes is true? (A) All content types increase (B) Only low-depth types increase (C) investigations has the largest increase (D) No listed statement is true. Answer with the option letter only.",
+    "solution_code": "records=[r for r in ds.get('_records',[]) if r.get('item_count') is not None]\ncontents=sorted({str(r.get('content_type') or '') for r in records if r.get('content_type')})\ndef mean(content,phase):\n    values=[float(r['item_count']) for r in records if str(r.get('content_type') or '')==content and str(r.get('news_cycle_phase') or '')==phase]\n    return sum(values)/len(values) if values else None\nchanges={content:mean(content,'election_surge')-mean(content,'post_freeze') for content in contents if mean(content,'election_surge') is not None and mean(content,'post_freeze') is not None}\nlow_depth={'live_updates','sponsored_briefs','quick_takes','photo_galleries'}\nif not changes:\n    answer='D'\nelif all(value>0 for value in changes.values()):\n    answer='A'\nelif {content for content,value in changes.items() if value>0} and {content for content,value in changes.items() if value>0} <= low_depth:\n    answer='B'\nelif 'investigations' in changes and changes['investigations'] > max(value for content,value in changes.items() if content!='investigations'):\n    answer='C'\nelse:\n    answer='D'",
+    "solution_note": "Every option has a direct condition; D is now a verified 'none of the above' result rather than a fallback for untested claims."
   },
   {
     "id": "stacked_area_10_q17",
     "level": "L3",
     "question_type": "multi_step_derivation",
-    "question": "For the both series at week_index values 1 through 5 inclusive, what is the Pearson correlation coefficient between week_index and value? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-    "solution_code": "records = ds.get('_records', [])\nfr = ds.get('raw_field_roles') or {}\ngroup_field = fr.get('group_by_field') or fr.get('group') or ''\nrows = [r for r in records if (not group_field or str(r.get(group_field) or '') == 'both') and 1 <= int(float(r.get('week_index') or 0)) <= 5]\nxs = [float(r.get('week_index') or 0) for r in rows]\nys = [float(r.get('value') or 0) for r in rows]\nmx = sum(xs) / len(xs) if xs else 0.0\nmy = sum(ys) / len(ys) if ys else 0.0\nden = (sum((a - mx) ** 2 for a in xs) * sum((b - my) ** 2 for b in ys)) ** 0.5\nanswer = round(sum((a - mx) * (b - my) for a, b in zip(xs, ys)) / den, 4) if den else 0.0",
-    "solution_note": "Use exactly the five named week_index points 1?5 in the both series."
+    "question": "For beat_reports on day_index values 1 through 5 inclusive, what is the Pearson correlation coefficient between day_index and item_count? Return 0.0000 if fewer than two points or either variable has zero variance; otherwise round to 4 places.",
+    "solution_code": "rows=[r for r in ds.get('_records',[]) if str(r.get('content_type') or '')=='beat_reports' and 1<=int(float(r.get('day_index') or 0))<=5 and r.get('item_count') is not None]\nxs=[float(r.get('day_index') or 0) for r in rows];ys=[float(r['item_count']) for r in rows]\nif len(xs)<2:\n    answer=0.0\nelse:\n    mx,my=sum(xs)/len(xs),sum(ys)/len(ys)\n    den=(sum((x-mx)**2 for x in xs)*sum((y-my)**2 for y in ys))**0.5\n    answer=round(sum((x-mx)*(y-my) for x,y in zip(xs,ys))/den,4) if den else 0.0",
+    "solution_note": "The content type, x field, y field, time window, and insufficient-variation result all match this project's actual data contract."
   },
   {
     "id": "stacked_area_10_q18",
@@ -147,9 +147,9 @@
     "id": "stacked_area_10_q19",
     "level": "L3",
     "question_type": "claim_verification",
-    "question": "Does investigations keep share_value within 0.02 from its minimum to maximum over the timeline? (A) Yes (B) No (C) Only before day 90 (D) Only after election surge. Answer with the option letter only.",
-    "solution_code": "records = ds.get('_records', [])\nshares = [float(r.get('share_value') or 0) for r in records if str(r.get('content_type')) == 'investigations']\nstable = bool(shares) and max(shares) - min(shares) < 0.02\nanswer = 'A' if stable else 'B' ",
-    "solution_note": "Trap: investigations share declines significantly after day 90 (by ~50% in final third), which is only visible in normalized view—contradicting stability."
+    "question": "Does investigations keep share_value within an inclusive range of 0.02 from its minimum to maximum over the timeline? (A) Yes (B) No (C) Only before day 90 (D) Only after election surge. Answer with the option letter only.",
+    "solution_code": "shares=[float(r['share_value']) for r in ds.get('_records',[]) if str(r.get('content_type') or '')=='investigations' and r.get('share_value') is not None]\nanswer='A' if shares and max(shares)-min(shares)<=0.02 else 'B'",
+    "solution_note": "The stated 'within 0.02' condition is inclusive, so the calculation uses <= 0.02."
   },
   {
     "id": "stacked_area_10_q20",

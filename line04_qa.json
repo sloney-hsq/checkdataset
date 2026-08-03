@@ -115,9 +115,9 @@
     "id": "line_04_q15",
     "level": "L3",
     "question_type": "structural_trap",
-    "question": "Which track demonstrates the strongest evidence of post-camp burnout as described in the scenario? (A) gamma_track (B) delta_track (C) alpha_track (D) eta_track. Answer with the option letter only.",
-    "solution_code": "rows = ds.get('_records', [])\ntracks = ['gamma_track', 'delta_track', 'alpha_track', 'eta_track']\ndrops = {}\nfor track in tracks:\n    early = [float(r.get('attendance_rate') or 0) for r in rows if str(r.get('entry_track')) == track and 1 <= int(r.get('month_index') or 0) <= 12]\n    late = [float(r.get('attendance_rate') or 0) for r in rows if str(r.get('entry_track')) == track and 13 <= int(r.get('month_index') or 0) <= 24]\n    if early and late:\n        drops[track] = sum(early) / len(early) - sum(late) / len(late)\nleader = sorted(drops, key=lambda k: (-drops[k], k))[0] if drops else ''\nanswer = {'gamma_track': 'A', 'delta_track': 'B', 'alpha_track': 'C', 'eta_track': 'D'}.get(leader, 'D')",
-    "solution_note": "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping stated in the formal question."
+    "question": "Which track has the largest decrease in mean attendance_rate from months 1-12 to months 13-24? If tied, choose the alphabetically earliest track. (A) gamma_track (B) delta_track (C) alpha_track (D) eta_track. Answer with the option letter only.",
+    "solution_code": "rows = ds.get('_records', [])\ntracks = ['gamma_track', 'delta_track', 'alpha_track', 'eta_track']\ndrops = {}\nfor track in tracks:\n    early = [float(r['attendance_rate']) for r in rows if str(r.get('entry_track') or '') == track and 1 <= int(r.get('month_index') or 0) <= 12 and r.get('attendance_rate') is not None]\n    late = [float(r['attendance_rate']) for r in rows if str(r.get('entry_track') or '') == track and 13 <= int(r.get('month_index') or 0) <= 24 and r.get('attendance_rate') is not None]\n    if early and late:\n        drops[track] = sum(early) / len(early) - sum(late) / len(late)\nleader = max(drops, key=lambda name: (drops[name], tuple(-ord(c) for c in name))) if drops else ''\nanswer = {'gamma_track': 'A', 'delta_track': 'B', 'alpha_track': 'C', 'eta_track': 'D'}.get(leader, 'D')",
+    "solution_note": "Burnout is operationally defined as the stated early-to-late mean attendance decrease; the option mapping is explicit."
   },
   {
     "id": "line_04_q16",

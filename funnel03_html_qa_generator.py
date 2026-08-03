@@ -186,25 +186,24 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'funnel_03_q01',
  {'id': 'funnel_03_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
-  'question': "Does the cohort ranking by conversion_count reverse between stage 9 ('subscription_started') and stage "
-              "17 ('active_use_week_12') for 'fast_converters' versus 'activation_focused'? (A) Yes  (B) No  (C) "
-              'Cannot be determined  (D) Only partially. Answer with the option letter only.',
-  'solution_code': "stage9 = 'subscription_started'\n"
-                   "stage17 = 'active_use_week_12'\n"
-                   "gsa = ds['chart_specific']['group_stage_aggregates']\n"
-                   "fc9 = gsa['fast_converters'][stage9]\n"
-                   "af9 = gsa['activation_focused'][stage9]\n"
-                   "fc17 = gsa['fast_converters'][stage17]\n"
-                   "af17 = gsa['activation_focused'][stage17]\n"
-                   '\n'
-                   '# At stage9, fast_converters > activation_focused\n'
-                   '# At stage17, activation_focused > fast_converters?\n'
-                   'if fc9 > af9 and af17 > fc17:\n'
-                   "    answer = 'A'\n"
+  'question': 'Does the ordering by conversion_count between fast_converters and activation_focused reverse from '
+              'subscription_started to active_use_week_12? (A) Yes (B) No (C) They are tied at one or both stages (D) '
+              'Data unavailable. Answer with the option letter only.',
+  'solution_code': "data = ds.get('chart_specific', {}).get('group_stage_aggregates', {})\n"
+                   "fast = data.get('fast_converters', {})\n"
+                   "activation = data.get('activation_focused', {})\n"
+                   "a1 = fast.get('subscription_started')\n"
+                   "b1 = activation.get('subscription_started')\n"
+                   "a2 = fast.get('active_use_week_12')\n"
+                   "b2 = activation.get('active_use_week_12')\n"
+                   'if None in (a1, b1, a2, b2):\n'
+                   "    answer = 'D'\n"
+                   'elif a1 == b1 or a2 == b2:\n'
+                   "    answer = 'C'\n"
                    'else:\n'
-                   "    answer = 'B'",
-  'solution_note': "Trap: the rank order reverses due to higher late-stage churn in 'fast_converters', a classic "
-                   "Simpson's paradox scenario."},
+                   "    answer = 'A' if (a1 - b1) * (a2 - b2) < 0 else 'B'",
+  'solution_note': 'Checks both possible directions of a strict two-cohort ordering reversal and separately handles '
+                   'ties and missing stages.'},
  {'id': 'funnel_03_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',

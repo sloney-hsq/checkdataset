@@ -123,9 +123,9 @@
     "id": "scatter_09_q16",
     "level": "L3",
     "question_type": "structural_trap",
-    "question": "When considering month_to_month_yield_variation, does spodumene_concentrate rank in the most stable third of suppliers? (A) Yes (B) No (C) It becomes the single most stable supplier (D) Stability cannot be assessed. Answer with the option letter only.",
-    "solution_code": "medians = {}\nfor r in ds.get('_records', []):\n    source = str(r.get('mineral_source_type') or '')\n    if source:\n        medians.setdefault(source, []).append(float(r.get('month_to_month_yield_variation') or 0))\nfor source, values in list(medians.items()):\n    values.sort()\n    n = len(values)\n    medians[source] = values[n // 2] if n % 2 else (values[n // 2 - 1] + values[n // 2]) / 2\nranked = sorted(medians, key=lambda source: (medians[source], source))\nrank = ranked.index('spodumene_concentrate') + 1 if 'spodumene_concentrate' in ranked else 0\nanswer = 'C' if rank == 1 else ('A' if rank and rank <= max(1, len(ranked) // 3) else ('B' if rank else 'D'))",
-    "solution_note": "Trap: spodumene_concentrate appears mid-tier on efficiency but is not among the most stable (recycled/brine have lower variation)."
+    "question": "When ranking suppliers by ascending median month_to_month_yield_variation, does spodumene_concentrate fall in the lowest ceil(n/3) ranks? (A) Yes (B) No (C) It is the unique lowest-median supplier (D) Stability cannot be assessed. Answer with the option letter only.",
+    "solution_code": "g={}\nfor r in ds.get('_records',[]):g.setdefault(str(r.get('mineral_source_type')or''),[]).append(float(r.get('month_to_month_yield_variation')or 0))\nm={k:sorted(v)[len(v)//2] if len(v)%2 else (sorted(v)[len(v)//2-1]+sorted(v)[len(v)//2])/2 for k,v in g.items()if k and v};rank=sorted(m,key=lambda x:(m[x],x));i=rank.index('spodumene_concentrate')+1 if 'spodumene_concentrate'in rank else 0\nanswer='D'if not i else('C'if i==1 and (len(rank)==1 or m[rank[1]]>m[rank[0]])else('A'if i<=(len(rank)+2)//3 else'B'))",
+    "solution_note": "The stable third is explicitly the lowest ceil(n/3) median ranks."
   },
   {
     "id": "scatter_09_q17",
@@ -147,16 +147,16 @@
     "id": "scatter_09_q19",
     "level": "L3",
     "question_type": "claim_verification",
-    "question": "The narrative states that 'brine_salar' forms a tight low-variation cluster. Is the standard deviation of its accepted_cells_per_ton less than that of 'pegmatite_hardrock'? (A) Yes (B) No (C) They are equal (D) Cannot be determined. Answer with the option letter only.",
-    "solution_code": "std_brine = ds['group_std_y']['brine_salar']\nstd_peg = ds['group_std_y']['pegmatite_hardrock']\nif std_brine < std_peg:\n    answer = 'A'\nelse:\n    answer = 'B'",
-    "solution_note": "Trap: although brine has lower variation (reliability metric), its efficiency (accepted_cells_per_ton) has higher standard deviation than pegmatite, but the claim is about variation cluster tightness, which is confirmed by lower variation std (not efficiency std). However, the question asks about accepted_cells_per_ton std, and brine's is higher, so the answer is B, revealing a nuance in the trap."
+    "question": "Is the standard deviation of accepted_cells_per_ton for brine_salar less than that for pegmatite_hardrock? (A) Yes (B) No (C) They are equal (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "s=ds.get('group_std_y')or{};a=s.get('brine_salar');b=s.get('pegmatite_hardrock')\nanswer='D'if a is None or b is None else('A'if a<b else('B'if a>b else'C'))",
+    "solution_note": "Use all three comparison branches and a missing-data branch."
   },
   {
     "id": "scatter_09_q20",
     "level": "L3",
     "question_type": "reversal_detection",
-    "question": "Does the 'recycled_cathode' group have a higher mean accepted_cells_per_ton than the 'deep_sea_nodule' group? (A) Yes (B) No (C) They are equal (D) Cannot be determined. Answer with the option letter only.",
-    "solution_code": "mean_recy = ds['group_mean_y']['recycled_cathode']\nmean_deep = ds['group_mean_y']['deep_sea_nodule']\nif mean_recy > mean_deep:\n    answer = 'A'\nelse:\n    answer = 'B'",
-    "solution_note": "Trap: recycled_cathode has slightly higher mean efficiency than deep_sea_nodule, but both are low; the reversal is that recycled is more stable, making it preferable despite similar efficiency."
+    "question": "Does recycled_cathode have a higher mean accepted_cells_per_ton than deep_sea_nodule? (A) Yes (B) No (C) They are equal (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "m=ds.get('group_mean_y')or{};a=m.get('recycled_cathode');b=m.get('deep_sea_nodule')\nanswer='D'if a is None or b is None else('A'if a>b else('B'if a<b else'C'))",
+    "solution_note": "Use all three comparison branches and a missing-data branch."
   }
 ]

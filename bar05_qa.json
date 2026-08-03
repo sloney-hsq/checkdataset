@@ -99,25 +99,25 @@
     "id": "bar_05_q13",
     "level": "L3",
     "question_type": "claim_verification",
-    "question": "The chart title suggests that Central_Quay appears safe until normalized. Is Central_Quay the neighborhood with the highest complaint_count? (A) Yes (B) No (C) Cannot be determined (D) Only after normalization. Answer with the option letter only.",
+    "question": "Is Central_Quay the neighborhood with the highest total complaint_count across all property types? (A) Yes (B) No (C) Cannot be determined (D) Only after normalization. Answer with the option letter only.",
     "solution_code": "totals = {}\nfor r in ds.get('_records', []):\n    n = str(r.get('neighborhood_id') or '')\n    totals[n] = totals.get(n, 0.0) + float(r.get('complaint_count') or 0)\nif not totals or 'Central_Quay' not in totals:\n    answer = 'C'\nelse:\n    top = max(totals.values())\n    answer = 'A' if abs(totals['Central_Quay'] - top) < 1e-12 else 'B'",
-    "solution_note": "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping stated in the formal question."
+    "solution_note": "Sum complaint_count across property types before determining the neighborhood leader."
   },
   {
     "id": "bar_05_q14",
     "level": "L3",
     "question_type": "reversal_detection",
-    "question": "After switching to complaints_per_100_units, does Harbor_Edge become the worst performer? (A) Yes (B) No (C) Cannot be determined (D) Only in certain phases. Answer with the option letter only.",
-    "solution_code": "totals = {}\nfor r in ds.get('_records', []):\n    n = str(r.get('neighborhood_id') or '')\n    totals[n] = totals.get(n, 0.0) + float(r.get('complaints_per_100_units') or 0)\nif not totals or 'Harbor_Edge' not in totals:\n    answer = 'C'\nelse:\n    worst = max(totals.values())\n    answer = 'A' if abs(totals['Harbor_Edge'] - worst) < 1e-12 else 'B'",
-    "solution_note": "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping stated in the formal question."
+    "question": "After switching to the overall complaint rate, calculated as total complaint_count divided by total housing_units times 100 for each neighborhood, does Harbor_Edge have the highest rate? (A) Yes (B) No (C) Cannot be determined (D) Only in certain phases. Answer with the option letter only.",
+    "solution_code": "counts, units = {}, {}\nfor r in ds.get('_records', []):\n    n = str(r.get('neighborhood_id') or '')\n    counts[n] = counts.get(n, 0.0) + float(r.get('complaint_count') or 0)\n    units[n] = units.get(n, 0.0) + float(r.get('housing_units') or 0)\nrates = {n: counts[n] / units[n] * 100 for n in counts if units.get(n, 0) > 0}\nif 'Harbor_Edge' not in rates:\n    answer = 'C'\nelse:\n    answer = 'A' if rates['Harbor_Edge'] == max(rates.values()) else 'B'",
+    "solution_note": "Compute each neighborhood's overall rate from summed complaint_count and housing_units; do not add per-property rates."
   },
   {
     "id": "bar_05_q15",
     "level": "L3",
     "question_type": "masking_effect_discovery",
-    "question": "Among Central_Quay, Harbor_Edge, Northgate_District, and Westend_Plaza, which improves by the largest number of rank positions when neighborhoods are ranked from highest to lowest first by total complaint_count and then by total complaints_per_100_units? If tied, choose the alphabetically earliest neighborhood name. (A) Central_Quay (B) Harbor_Edge (C) Northgate_District (D) Westend_Plaza. Answer with the option letter only.",
-    "solution_code": "rows=ds.get('_records',[])\nchoices={'Central_Quay':'A','Harbor_Edge':'B','Northgate_District':'C','Westend_Plaza':'D'}\nraw={}; normalized={}\nfor r in rows:\n    neighborhood=str(r.get('neighborhood_id') or '')\n    raw[neighborhood]=raw.get(neighborhood,0.0)+float(r.get('complaint_count') or 0)\n    normalized[neighborhood]=normalized.get(neighborhood,0.0)+float(r.get('complaints_per_100_units') or 0)\nraw_rank={name:index for index,name in enumerate(sorted(raw,key=lambda name:(-raw[name],name)),1)}\nnorm_rank={name:index for index,name in enumerate(sorted(normalized,key=lambda name:(-normalized[name],name)),1)}\nleader=min(choices,key=lambda name:(norm_rank[name]-raw_rank[name],name))\nanswer=choices[leader]",
-    "solution_note": "Defines the masking effect as the largest upward rank movement under the stated normalized metric, with an explicit alphabetical tie break."
+    "question": "Among Central_Quay, Harbor_Edge, Northgate_District, and Westend_Plaza, which improves by the largest number of rank positions when neighborhoods are ranked from highest to lowest first by total complaint_count and then by overall complaint rate, calculated as total complaint_count divided by total housing_units times 100? If tied, choose the alphabetically earliest neighborhood name. (A) Central_Quay (B) Harbor_Edge (C) Northgate_District (D) Westend_Plaza. Answer with the option letter only.",
+    "solution_code": "rows = ds.get('_records', [])\nchoices = {'Central_Quay':'A','Harbor_Edge':'B','Northgate_District':'C','Westend_Plaza':'D'}\ncounts, units = {}, {}\nfor r in rows:\n    n = str(r.get('neighborhood_id') or '')\n    counts[n] = counts.get(n, 0.0) + float(r.get('complaint_count') or 0)\n    units[n] = units.get(n, 0.0) + float(r.get('housing_units') or 0)\nrates = {n: counts[n] / units[n] * 100 for n in counts if units.get(n, 0) > 0}\nif any(n not in counts or n not in rates for n in choices):\n    answer = 'A'\nelse:\n    raw_rank = {n:i for i,n in enumerate(sorted(counts, key=lambda n:(-counts[n],n)),1)}\n    rate_rank = {n:i for i,n in enumerate(sorted(rates, key=lambda n:(-rates[n],n)),1)}\n    leader = min(choices, key=lambda n:(rate_rank[n] - raw_rank[n], n))\n    answer = choices[leader]",
+    "solution_note": "Rank by total complaint_count and by the explicitly defined overall rate; select the largest upward movement with an alphabetical tie break."
   },
   {
     "id": "bar_05_q16",

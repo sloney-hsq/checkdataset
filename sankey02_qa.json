@@ -91,9 +91,9 @@
     "id": "sankey_02_q12",
     "level": "L2",
     "question_type": "cross_entity_comparison",
-    "question": "Which node has the highest total outflow volume? (A) farm_13  (B) crossdock_central  (C) hub_north  (D) tran_12. Answer with the option letter only.",
-    "solution_code": "outflows = ds['chart_specific']['node_outflow']\nmax_node = max(outflows, key=outflows.get)\nif max_node == 'farm_13':\n    answer = 'A'\nelif max_node == 'crossdock_central':\n    answer = 'B'\nelif max_node == 'hub_north':\n    answer = 'C'\nelif max_node == 'tran_12':\n    answer = 'D'\nelse:\n    answer = 'B'",
-    "solution_note": "The node_outflow dictionary shows crossdock_central has the highest outflow."
+    "question": "Among farm_13, crossdock_central, hub_north, and tran_12, which node has the highest total outflow volume? If tied, choose alphabetically first. (A) farm_13 (B) crossdock_central (C) hub_north (D) tran_12. Answer with the option letter only.",
+    "solution_code": "choices = {'farm_13': 'A', 'crossdock_central': 'B', 'hub_north': 'C', 'tran_12': 'D'}\noutflows = ds.get('chart_specific', {}).get('node_outflow', {})\nvalues = {name: float(outflows.get(name) or 0) for name in choices}\nleader = min((name for name, value in values.items() if value == max(values.values())), key=str) if values else ''\nanswer = choices.get(leader, 'D')",
+    "solution_note": "Restricts the outflow comparison to the four listed nodes and gives a deterministic tie rule."
   },
   {
     "id": "sankey_02_q13",

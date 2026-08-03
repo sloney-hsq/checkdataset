@@ -85,11 +85,11 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'sankey_01_q01',
   'solution_code': "max_val = ds['y_global']['max']\nanswer = round(max_val, 4)",
   'solution_note': 'The global maximum flow_volume is precomputed in derived stats.'},
  {'id': 'sankey_01_q05',
- 'level': 'L1',
- 'question_type': 'proportion_calculation',
- 'question': 'Are any links labeled hospital_referral? (A) Yes (B) No. Answer with the option letter only.',
- 'solution_code': "answer = 'A' if int(ds.get('stage_counts', {}).get('hospital_referral', 0)) > 0 else 'B'",
- 'solution_note': 'Check whether the named referral-channel label occurs.'},
+  'level': 'L1',
+  'question_type': 'proportion_calculation',
+  'question': 'Are any links labeled hospital_referral? (A) Yes (B) No. Answer with the option letter only.',
+  'solution_code': "answer = 'A' if int(ds.get('stage_counts', {}).get('hospital_referral', 0)) > 0 else 'B'",
+  'solution_note': 'Check whether the named referral-channel label occurs.'},
  {'id': 'sankey_01_q06',
   'level': 'L1',
   'question_type': 'rank_query',
@@ -103,22 +103,23 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'sankey_01_q01',
  {'id': 'sankey_01_q07',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
-  'question': 'What is total outflow of H-REF-01 minus total outflow of CS-REF-02? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
+  'question': 'What is total outflow of H-REF-01 minus total outflow of CS-REF-02? Answer as a decimal rounded to 4 '
+              'places (e.g. 0.1234).',
   'solution_code': "h_out = ds['chart_specific']['node_outflow'].get('H-REF-01', 0)\n"
                    "cs_out = ds['chart_specific']['node_outflow'].get('CS-REF-02', 0)\n"
                    'diff = h_out - cs_out\n'
                    'answer = round(diff, 4)',
   'solution_note': 'Compare precomputed outflows of two primary referral nodes.'},
  {'id': 'sankey_01_q08',
- 'level': 'L2',
- 'question_type': 'window_analysis',
- 'question': 'What is the maximum visible flow_volume on a link in stage_id 2? Answer as a decimal rounded to 4 places '
-             '(e.g. 0.1234).',
- 'solution_code': "records = ds.get('_records', [])\n"
-                  "values = [float(r.get('flow_volume') or 0) for r in records if str(r.get('stage_id') or '') == "
-                  "'2']\n"
-                  'answer = round(max(values), 4) if values else 0.0',
- 'solution_note': 'Use the visible extreme among links in the named stage.'},
+  'level': 'L2',
+  'question_type': 'window_analysis',
+  'question': 'What is the maximum visible flow_volume on a link in stage_id 2? Answer as a decimal rounded to 4 '
+              'places (e.g. 0.1234).',
+  'solution_code': "records = ds.get('_records', [])\n"
+                   "values = [float(r.get('flow_volume') or 0) for r in records if str(r.get('stage_id') or '') == "
+                   "'2']\n"
+                   'answer = round(max(values), 4) if values else 0.0',
+  'solution_note': 'Use the visible extreme among links in the named stage.'},
  {'id': 'sankey_01_q09',
   'level': 'L2',
   'question_type': 'outlier_identification',
@@ -129,12 +130,12 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'sankey_01_q01',
   'solution_note': 'Count records exceeding 50000 in flow_volume; interaction cost is low since only extreme values '
                    'are few.'},
  {'id': 'sankey_01_q10',
- 'level': 'L2',
- 'question_type': 'pattern_synthesis',
- 'question': 'What is the maximum visible flow_volume for the moderate_risk severity cohort? Answer as a decimal '
-             'rounded to 4 places (e.g. 0.1234).',
- 'solution_code': "answer = round(float(ds.get('group_max_y', {}).get('moderate_risk', 0.0)), 4)",
- 'solution_note': "Use the named cohort's visible extreme."},
+  'level': 'L2',
+  'question_type': 'pattern_synthesis',
+  'question': 'What is the maximum visible flow_volume for the moderate_risk severity cohort? Answer as a decimal '
+              'rounded to 4 places (e.g. 0.1234).',
+  'solution_code': "answer = round(float(ds.get('group_max_y', {}).get('moderate_risk', 0.0)), 4)",
+  'solution_note': "Use the named cohort's visible extreme."},
  {'id': 'sankey_01_q11',
   'level': 'L2',
   'question_type': 'trend_direction',
@@ -189,22 +190,22 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'sankey_01_q01',
  {'id': 'sankey_01_q15',
   'level': 'L3',
   'question_type': 'structural_trap',
-  'question': 'Based on the default view (stages 1-3), which referral channel appears most effective? (A) '
-              'hospital_referral (B) community_screening (C) self_referral (D) emergency_intake. Answer with the '
-              'option letter only.',
-  'solution_code': "channels = ['hospital_referral', 'community_screening', 'self_referral', 'emergency_intake']\n"
-                   'totals = {channel: 0.0 for channel in channels}\n'
+  'question': 'Across links in stages 1 through 3, which listed referral channel has the largest total flow_volume? If '
+              'tied, choose alphabetically first. (A) hospital_referral (B) community_screening (C) self_referral (D) '
+              'emergency_intake. Answer with the option letter only.',
+  'solution_code': "choices = {'hospital_referral': 'A', 'community_screening': 'B', 'self_referral': 'C', "
+                   "'emergency_intake': 'D'}\n"
+                   'totals = {name: 0.0 for name in choices}\n'
                    "for r in ds.get('_records', []):\n"
-                   "    if str(r.get('stage_id')) not in {'1', '2', '3'}:\n"
-                   '        continue\n'
-                   "    channel = str(r.get('referral_channel') or '')\n"
-                   '    if channel in totals:\n'
-                   "        totals[channel] += float(r.get('flow_volume') or 0)\n"
-                   'leader = max(totals, key=totals.get)\n'
-                   "answer = {'hospital_referral': 'A', 'community_screening': 'B', 'self_referral': 'C', "
-                   "'emergency_intake': 'D'}[leader]",
-  'solution_note': 'Trap: the default view hides stages 4-6 where outcomes diverge; hospital_referral appears best '
-                   'initially but is worst in completion.'},
+                   "    if str(r.get('stage_id') or '') in {'1', '2', '3'}:\n"
+                   "        name = str(r.get('referral_channel') or '')\n"
+                   '        if name in totals:\n'
+                   "            totals[name] += float(r.get('flow_volume') or 0)\n"
+                   'leader = min((name for name, value in totals.items() if value == max(totals.values())), key=str) '
+                   "if totals else ''\n"
+                   "answer = choices.get(leader, 'D')",
+  'solution_note': 'Defines effectiveness as the stated total flow_volume over stages 1-3 and restricts the comparison '
+                   'to listed channels.'},
  {'id': 'sankey_01_q16',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
@@ -232,44 +233,37 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'sankey_01_q01',
  {'id': 'sankey_01_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
-  'question': "What is the path_efficiency value for links originating from 'H-REF-01'? Answer as a decimal rounded to "
-              '4 places (e.g. 0.1234).',
-  'solution_code': "records = ds.get('_records', [])\n"
-                   "eff_vals = [float(r.get('path_efficiency', 0)) for r in records if r.get('source_node') == "
-                   "'H-REF-01']\n"
-                   '# All such links have same efficiency per generator logic\n'
-                   'if eff_vals:\n'
-                   '    answer = round(eff_vals[0], 4)\n'
-                   'else:\n'
-                   '    answer = 0.0',
-  'solution_note': 'All H-REF-01 links share path_efficiency=0.32 as per generator code; trap is that this low '
-                   'efficiency contradicts its visual dominance.'},
+  'question': 'What is the mean path_efficiency across all links originating from H-REF-01? Answer as a decimal '
+              'rounded to 4 places.',
+  'solution_code': "values = [float(r.get('path_efficiency') or 0) for r in ds.get('_records', []) if "
+                   "r.get('source_node') == 'H-REF-01']\n"
+                   'answer = round(sum(values) / len(values), 4) if values else 0.0',
+  'solution_note': "Averages every matching source link instead of relying on the first record's value."},
  {'id': 'sankey_01_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
-  'question': "What is the path_efficiency value for links originating from 'CS-REF-02'? Answer as a decimal rounded "
-              'to 4 places (e.g. 0.1234).',
-  'solution_code': "records = ds.get('_records', [])\n"
-                   "eff_vals = [float(r.get('path_efficiency', 0)) for r in records if r.get('source_node') == "
-                   "'CS-REF-02']\n"
-                   'if eff_vals:\n'
-                   '    answer = round(eff_vals[0], 4)\n'
-                   'else:\n'
-                   '    answer = 0.0',
-  'solution_note': 'All CS-REF-02 links share path_efficiency=0.74; this high efficiency makes it the hidden winner '
-                   'despite smaller volume.'},
+  'question': 'What is the mean path_efficiency across all links originating from CS-REF-02? Answer as a decimal '
+              'rounded to 4 places.',
+  'solution_code': "values = [float(r.get('path_efficiency') or 0) for r in ds.get('_records', []) if "
+                   "r.get('source_node') == 'CS-REF-02']\n"
+                   'answer = round(sum(values) / len(values), 4) if values else 0.0',
+  'solution_note': "Averages every matching source link instead of relying on the first record's value."},
  {'id': 'sankey_01_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
-  'question': 'Does FT-TREAT-03 receive more than half of the hospital-referral outflow from H-REF-01? (A) Yes (B) No (C) It receives more than half of community flow (D) The hospital-referral outflow is evenly split. Answer with the option letter only.',
-  'solution_code': "rows = [r for r in ds.get('_records', []) if str(r.get('source_node')) == 'H-REF-01']\n"
+  'question': 'Does FT-TREAT-03 receive more than half, less than half, or exactly half of the hospital-referral '
+              'outflow from H-REF-01? (A) More than half (B) Less than half (C) More than half of community flow (D) '
+              'Exactly half. Answer with the option letter only.',
+  'solution_code': "rows = [r for r in ds.get('_records', []) if str(r.get('source_node') or '') == 'H-REF-01']\n"
                    "total = sum(float(r.get('flow_volume') or 0) for r in rows)\n"
-                   "to_bottleneck = sum(float(r.get('flow_volume') or 0) for r in rows if str(r.get('target_node')) == "
+                   "target = sum(float(r.get('flow_volume') or 0) for r in rows if str(r.get('target_node') or '') == "
                    "'FT-TREAT-03')\n"
-                   'share = to_bottleneck / total if total else 0.0\n'
-                   "answer = 'A' if share > 0.5 else ('D' if total else 'B')",
-  'solution_note': "Trap: FT-TREAT-03 appears as a major treatment node, but it's actually a failure point causing "
-                   'high relapse for the dominant route.'},
+                   'if not total:\n'
+                   "    answer = 'B'\n"
+                   'else:\n'
+                   '    share = target / total\n'
+                   "    answer = 'A' if share > 0.5 else ('B' if share < 0.5 else 'D')",
+  'solution_note': 'Separately maps more than half, less than half, and exactly half of the named source outflow.'},
  {'id': 'sankey_01_q20',
   'level': 'L3',
   'question_type': 'structural_trap',

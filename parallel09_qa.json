@@ -59,9 +59,9 @@
     "id": "parallel_09_q08",
     "level": "L2",
     "question_type": "trend_direction",
-    "question": "Within the 'strained' operational regime, what is the Pearson correlation coefficient between 'on_time_departure' and itself? positive, negative, or exactly zero? (A) Positive (B) Negative (C) Zero. Answer with the option letter only.",
-    "solution_code": "answer = round(1.0, 4)\ncorrelation = float(answer)\nif correlation > 0:\n    answer = 'A'\nelif correlation < 0:\n    answer = 'B'\nelse:\n    answer = 'C'",
-    "solution_note": "Use the visible points in the named series/filter stated in the question, compute its Pearson r, then compare it with zero; no exact coefficient is requested."
+    "question": "Within the strained operational regime, is the Pearson correlation of on_time_departure with itself positive? (A) Positive (B) Negative (C) Zero (D) Cannot be determined because the series is too short or constant. Answer with the option letter only.",
+    "solution_code": "values = [float(r['on_time_departure']) for r in ds.get('_records', []) if str(r.get('operational_regime') or '') == 'strained' and r.get('on_time_departure') is not None]\nif len(values) < 2:\n    answer = 'D'\nelse:\n    mean_value = sum(values) / len(values)\n    answer = 'A' if sum((value-mean_value)**2 for value in values) > 0 else 'D'",
+    "solution_note": "A nonconstant variable has Pearson correlation +1 with itself; a constant or insufficient series is undefined."
   },
   {
     "id": "parallel_09_q09",
@@ -75,9 +75,9 @@
     "id": "parallel_09_q10",
     "level": "L2",
     "question_type": "outlier_identification",
-    "question": "What is the 90th percentile value of 'driver_absence' across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "question": "What is the 90th percentile of driver_absence across all records, using linear interpolation at sorted-list position (n-1) × 0.90? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
     "solution_code": "p90 = ds['multi_y_stats']['driver_absence']['p90']\nanswer = round(p90, 4)",
-    "solution_note": "The derived stats include the 90th percentile for driver_absence under its multi_y_stats entry."
+    "solution_note": "The derived p90 uses the stated (n-1) linear-interpolation percentile convention."
   },
   {
     "id": "parallel_09_q11",

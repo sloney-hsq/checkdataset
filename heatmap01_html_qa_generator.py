@@ -206,9 +206,9 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'heatmap_01_q01',
  {'id': 'heatmap_01_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
-  'question': 'The chart title suggests Team Juniper is hiding a failure pocket. Does Team Juniper have the lowest '
-              'global average wait time? (A) Yes  (B) No  (C) Cannot be determined  (D) Depends on metric. Answer with '
-              'the option letter only.',
+  'question': 'Does Team Juniper have the lowest global volume-weighted average_wait_minutes, using session_volume as '
+              'the weight? (A) Yes (B) No (C) Cannot be determined (D) Depends on metric. Answer with the option '
+              'letter only.',
   'solution_code': 'weighted = {}\n'
                    "for r in ds.get('_records', []):\n"
                    "    team = str(r.get('tutor_team') or '')\n"
@@ -216,73 +216,67 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'heatmap_01_q01',
                    '    total, weight = weighted.get(team, (0.0, 0.0))\n'
                    "    weighted[team] = (total + float(r.get('average_wait_minutes') or 0) * volume, weight + "
                    'volume)\n'
-                   'means = {t: total / weight for t, (total, weight) in weighted.items() if weight > 0}\n'
-                   "answer = 'A' if 'juniper' in means and abs(means['juniper'] - min(means.values())) < 1e-12 else "
-                   "('B' if means else 'C')",
-  'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
-                   'stated in the formal question.'},
+                   'means = {team: total / weight for team, (total, weight) in weighted.items() if weight > 0}\n'
+                   "answer = 'A' if 'juniper' in means and means['juniper'] == min(means.values()) else ('B' if means "
+                   "else 'C')",
+  'solution_note': 'States the volume-weighted aggregation used by the calculation.'},
  {'id': 'heatmap_01_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
-  'question': 'Team Juniper ranks first globally by average wait time. Does it also rank first in the weekend evening '
-              'submatrix (slots 1-12)? (A) Yes  (B) No  (C) Cannot be determined  (D) Only in exam_peak. Answer with '
-              'the option letter only.',
-  'solution_code': "records = ds.get('_records', [])\n"
-                   'weekend_means = {}\n'
-                   "for team in ds['group_counts'].keys():\n"
-                   "    vals = [float(r.get('average_wait_minutes', 0)) for r in records if r.get('tutor_team') == "
-                   "team and 1 <= int(r.get('slot_index', 0)) <= 12]\n"
-                   '    weekend_means[team] = sum(vals) / len(vals) if vals else 0\n'
-                   'best_weekend = min(weekend_means, key=weekend_means.get)\n'
-                   "if best_weekend == 'juniper':\n"
-                   "    answer = 'A'\n"
-                   'else:\n'
-                   "    answer = 'B'",
-  'solution_note': 'Trap: Juniper ranks first globally but last (or near last) in the weekend submatrix due to high '
-                   'wait times — a classic local-global reversal.'},
+  'question': 'Does Team Juniper have the lowest volume-weighted average_wait_minutes across weekend slots 1 through '
+              '12? (A) Yes (B) No (C) Cannot be determined (D) Only in exam_peak. Answer with the option letter only.',
+  'solution_code': 'weighted = {}\n'
+                   "for r in ds.get('_records', []):\n"
+                   "    if not 1 <= int(r.get('slot_index') or 0) <= 12:\n"
+                   '        continue\n'
+                   "    team = str(r.get('tutor_team') or '')\n"
+                   "    volume = float(r.get('session_volume') or 0)\n"
+                   '    total, weight = weighted.get(team, (0.0, 0.0))\n'
+                   "    weighted[team] = (total + float(r.get('average_wait_minutes') or 0) * volume, weight + "
+                   'volume)\n'
+                   'means = {team: total / weight for team, (total, weight) in weighted.items() if weight > 0}\n'
+                   "answer = 'C' if 'juniper' not in means or not means else ('A' if means['juniper'] == "
+                   "min(means.values()) else 'B')",
+  'solution_note': 'Defines first as the lowest volume-weighted wait time and restricts the calculation to the stated '
+                   'weekend slots.'},
  {'id': 'heatmap_01_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
-  'question': 'Switching to the long_wait_share metric would most likely reveal which team as having the highest risk '
-              'in weekend slots? (A) oak  (B) pine  (C) juniper  (D) cedar. Answer with the option letter only.',
-  'solution_code': "records = ds.get('_records', [])\n"
-                   'weekend_lws = {}\n'
-                   "for team in ds['group_counts'].keys():\n"
-                   "    vals = [float(r.get('long_wait_share', 0)) for r in records if r.get('tutor_team') == team and "
-                   "1 <= int(r.get('slot_index', 0)) <= 12]\n"
-                   '    weekend_lws[team] = sum(vals) / len(vals) if vals else 0\n'
-                   'worst = max(weekend_lws, key=weekend_lws.get)\n'
-                   "if worst == 'juniper':\n"
-                   "    answer = 'C'\n"
-                   "elif worst == 'oak':\n"
-                   "    answer = 'A'\n"
-                   "elif worst == 'pine':\n"
-                   "    answer = 'B'\n"
-                   'else:\n'
-                   "    answer = 'D'",
-  'solution_note': "Trap: The average_wait_minutes metric masks juniper's risk; switching to long_wait_share exposes "
-                   'juniper as the highest-risk team in weekends.'},
+  'question': 'Across weekend slots 1 through 12, which listed team has the highest mean long_wait_share? If tied, '
+              'choose alphabetically first. (A) oak (B) pine (C) juniper (D) cedar. Answer with the option letter '
+              'only.',
+  'solution_code': "choices = {'oak': 'A', 'pine': 'B', 'juniper': 'C', 'cedar': 'D'}\n"
+                   'values = {team: [] for team in choices}\n'
+                   "for r in ds.get('_records', []):\n"
+                   "    team = str(r.get('tutor_team') or '')\n"
+                   "    if team in values and 1 <= int(r.get('slot_index') or 0) <= 12:\n"
+                   "        values[team].append(float(r.get('long_wait_share') or 0))\n"
+                   'means = {team: sum(items) / len(items) for team, items in values.items() if items}\n'
+                   "leader = min((team for team, value in means.items() if value == max(means.values())), default='', "
+                   "key=str) if means else ''\n"
+                   "answer = choices.get(leader, 'D')",
+  'solution_note': 'Replaces a predictive claim with the explicit weekend mean long_wait_share comparison.'},
  {'id': 'heatmap_01_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
-  'question': "The staffing_policy 'senior_weekday_priority' is applied to which team in weekend slots with high wait "
-              'times? (A) oak  (B) pine  (C) juniper  (D) all teams. Answer with the option letter only.',
-  'solution_code': "records = ds.get('_records', [])\n"
-                   'teams_with_policy = set()\n'
-                   'for r in records:\n'
-                   "    if r.get('staffing_policy') == 'senior_weekday_priority' and 1 <= int(r.get('slot_index', 0)) "
-                   '<= 12:\n'
-                   "        teams_with_policy.add(r.get('tutor_team'))\n"
-                   "if 'juniper' in teams_with_policy and len(teams_with_policy) == 1:\n"
+  'question': 'Which team has senior_weekday_priority in weekend slots 1 through 12 where average_wait_minutes is '
+              'greater than 26? (A) oak (B) pine (C) juniper (D) all teams. Answer with the option letter only.',
+  'solution_code': 'teams = set()\n'
+                   "for r in ds.get('_records', []):\n"
+                   "    if r.get('staffing_policy') == 'senior_weekday_priority' and 1 <= int(r.get('slot_index') or "
+                   "0) <= 12 and float(r.get('average_wait_minutes') or 0) > 26:\n"
+                   "        teams.add(str(r.get('tutor_team') or ''))\n"
+                   "if teams == {'juniper'}:\n"
                    "    answer = 'C'\n"
-                   "elif 'oak' in teams_with_policy:\n"
+                   "elif teams == {'oak'}:\n"
                    "    answer = 'A'\n"
-                   "elif 'pine' in teams_with_policy:\n"
+                   "elif teams == {'pine'}:\n"
                    "    answer = 'B'\n"
+                   'elif len(teams) > 1:\n'
+                   "    answer = 'D'\n"
                    'else:\n'
                    "    answer = 'D'",
-  'solution_note': 'Trap: The policy is selectively applied only to juniper in high-wait weekend slots, causing the '
-                   "failure pocket — other teams use 'standard'."},
+  'solution_note': 'Adds the explicit high-wait threshold to both the question and filtering logic.'},
  {'id': 'heatmap_01_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',

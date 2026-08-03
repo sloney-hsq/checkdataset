@@ -23,322 +23,216 @@ DEFAULT_DATA_DIR = SCRIPT_DIR / "outputs" / "data_json"
 DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
 
 # QA pool embedded below (sankey03_qa.json kept for reference / external tooling only).
-_EMBEDDED_QA_POOL: List[Dict[str, Any]] = [
-    {
-        "id": "sankey_03_q01",
-        "level": "L0",
-        "question_type": "chart_type_identification",
-        "question": "What type of chart is displayed? (A) Bar chart  (B) Line chart  (C) Sankey diagram  (D) Scatter plot.",
-        "solution_code": (
-            "ct = str(pkg.get('chart_type', 'sankey') or 'sankey')\n"
-            "m = {'bar': 'A', 'line': 'B', 'sankey': 'C', 'scatter': 'D'}\n"
-            "answer = m.get(ct, 'D')"
-        ),
-        "solution_note": "The chart type is explicitly defined as 'sankey' in the package specification.",
-    },
-    {
-        "id": "sankey_03_q02",
-        "level": "L0",
-        "question_type": "encoding_channel_lookup",
-        "question": "Which field determines the color encoding of the flows in the default view? (A) stage_code  (B) flow_volume  (C) recruitment_source  (D) path_efficiency.",
-        "solution_code": (
-            "roles = ds.get('raw_field_roles') or {}\n"
-            "channel_field = str(roles.get('channel') or roles.get('group') or '').strip()\n"
-            "if channel_field == 'recruitment_source':\n"
-            "    answer = \"C\"\n"
-            "elif channel_field == 'stage_code':\n"
-            "    answer = \"A\"\n"
-            "elif channel_field == 'flow_volume':\n"
-            "    answer = \"B\"\n"
-            "else:\n"
-            "    answer = \"D\""
-        ),
-        "solution_note": "The 'channel' role in raw_field_roles maps to 'recruitment_source', which drives color encoding.",
-    },
-    {
-        "id": "sankey_03_q03",
-        "level": "L1",
-        "question_type": "encoding_channel_lookup",
-        "question": "Which field controls the width of the flow links in this chart by default? (A) path_efficiency  (B) recruitment_source  (C) flow_volume  (D) stage_code.",
-        "solution_code": (
-            "default_y = str((ds.get('field_mapping') or {}).get('y_field') or 'flow_volume')\n"
-            "if default_y == 'flow_volume':\n"
-            "    answer = 'C'\n"
-            "elif default_y == 'path_efficiency':\n"
-            "    answer = 'A'\n"
-            "elif default_y == 'recruitment_source':\n"
-            "    answer = 'B'\n"
-            "else:\n"
-            "    answer = 'D'"
-        ),
-        "solution_note": "The y_field in field_mapping gives the default metric; flow_volume is the default width driver.",
-    },
-    {
-        "id": "sankey_03_q04",
-        "level": "L1",
-        "question_type": "extremum_identification",
-        "question": "What is the minimum flow_volume value across all records? Answer as a decimal.",
-        "solution_code": "answer = round(ds['y_global']['min'], 4)",
-        "solution_note": "The global minimum flow_volume is precomputed in y_global stats.",
-    },
-    {
-        "id": "sankey_03_q05",
-        "level": "L1",
-        "question_type": "extremum_identification",
-        "question": "What is the maximum flow_volume value among all records? Answer as a decimal.",
-        "solution_code": "answer = round(ds['y_global']['max'], 4)",
-        "solution_note": "The global maximum flow_volume is precomputed in y_global stats.",
-    },
-    {
-        "id": "sankey_03_q06",
-        "level": "L1",
-        "question_type": "value_retrieval",
-        "question": "Among campus_fair recruitment-source links, sort by link_id ascending and use the first 8 records only. What is their mean flow_volume?",
-        "solution_code": "records = [r for r in ds.get('_records', []) if str(r.get('recruitment_source') or '') == 'campus_fair']\nrecords.sort(key=lambda r: str(r.get('link_id') or ''))\nrecords = records[:8]\nanswer = round(sum(float(r.get('flow_volume') or 0) for r in records) / len(records), 4) if records else 0.0",
-        "solution_note": "The calculation uses at most eight explicitly ordered campus_fair links.",
-    },
-    {
-        "id": "sankey_03_q07",
-        "level": "L2",
-        "question_type": "pattern_synthesis",
-        "question": "Among the pipeline stages in this dataset, which has the most records? (A) preparatory  (B) specialization  (C) placement  (D) certification.",
-        "solution_code": (
-            "sc = ds['stage_counts']\n"
-            "opts = ('preparatory', 'specialization', 'placement', 'certification')\n"
-            "top = max(opts, key=lambda s: sc.get(s, 0))\n"
-            "m = {'preparatory': 'A', 'specialization': 'B', 'placement': 'C', 'certification': 'D'}\n"
-            "answer = m.get(top, 'D')"
-        ),
-        "solution_note": "Argmax of stage_counts among the four named stages; maps to A-D.",
-    },
-    {
-        "id": "sankey_03_q08",
-        "level": "L2",
-        "question_type": "cross_entity_comparison",
-        "question": "For online_referral and employer_sponsored separately, sort links by link_id and take the first 4 of each. What is the mean flow_volume difference (online_referral minus employer_sponsored)?",
-        "solution_code": (
-            "records = ds.get('_records', [])\n"
-            "a = sorted([r for r in records if str(r.get('recruitment_source') or '') == 'online_referral'], key=lambda r: str(r.get('link_id') or ''))[:4]\n"
-            "b = sorted([r for r in records if str(r.get('recruitment_source') or '') == 'employer_sponsored'], key=lambda r: str(r.get('link_id') or ''))[:4]\n"
-            "ma = sum(float(r.get('flow_volume') or 0) for r in a) / len(a) if a else 0.0\n"
-            "mb = sum(float(r.get('flow_volume') or 0) for r in b) / len(b) if b else 0.0\n"
-            "answer = round(ma - mb, 4)"
-        ),
-        "solution_note": "Four explicitly ordered links per named source keep the total tooltip budget at eight.",
-    },
-    {
-        "id": "sankey_03_q09",
-        "level": "L2",
-        "question_type": "outlier_identification",
-        "question": "What is the minimum flow_volume value for the community_partner recruitment source? Answer as a decimal.",
-        "solution_code": (
-            "min_val = ds['group_min_y'].get('community_partner', 0)\n"
-            "answer = round(min_val, 4)"
-        ),
-        "solution_note": "Group minimum flow_volume for community_partner is precomputed.",
-    },
-    {
-        "id": "sankey_03_q10",
-        "level": "L2",
-        "question_type": "value_retrieval",
-        "question": "What is the median flow_volume for the walk_in recruitment source? Answer as a decimal.",
-        "solution_code": "answer = round(float(ds['group_median_y'].get('walk_in', 0.0)), 4)",
-        "solution_note": "Median flow_volume for walk_in is precomputed in group_median_y.",
-    },
-    {
-        "id": "sankey_03_q11",
-        "level": "L2",
-        "question_type": "pattern_synthesis",
-        "question": "Which recruitment source has the highest mean flow_volume? (A) campus_fair  (B) community_partner  (C) employer_sponsored  (D) online_referral.",
-        "solution_code": (
-            "cands = ('campus_fair', 'community_partner', 'employer_sponsored', 'online_referral')\n"
-            "means = ds['group_mean_y']\n"
-            "neg_inf = -1e100\n"
-            "top_source = max(cands, key=lambda s: float(means.get(s, neg_inf)))\n"
-            "if top_source == 'online_referral':\n"
-            "    answer = \"D\"\n"
-            "elif top_source == 'campus_fair':\n"
-            "    answer = \"A\"\n"
-            "elif top_source == 'employer_sponsored':\n"
-            "    answer = \"C\"\n"
-            "else:\n"
-            "    answer = \"B\""
-        ),
-        "solution_note": "Argmax over the four listed sources (missing keys score as -inf sentinel); maps to A–D.",
-    },
-    {
-        "id": "sankey_03_q12",
-        "level": "L2",
-        "question_type": "cross_entity_comparison",
-        "question": "Which recruitment source has the most records? (A) campus_fair  (B) community_partner  (C) employer_sponsored  (D) online_referral.",
-        "solution_code": (
-            "cands = ('campus_fair', 'community_partner', 'employer_sponsored', 'online_referral')\n"
-            "counts = ds['group_counts']\n"
-            "neg_inf = -1e100\n"
-            "top_source = max(cands, key=lambda s: float(counts.get(s, neg_inf)))\n"
-            "if top_source == 'online_referral':\n"
-            "    answer = \"D\"\n"
-            "elif top_source == 'employer_sponsored':\n"
-            "    answer = \"C\"\n"
-            "elif top_source == 'campus_fair':\n"
-            "    answer = \"A\"\n"
-            "else:\n"
-            "    answer = \"B\""
-        ),
-        "solution_note": "Restrict to the four listed sources; argmax of group_counts among those keys maps to A–D.",
-    },
-    {
-        "id": "sankey_03_q13",
-        "level": "L3",
-        "question_type": "claim_verification",
-        "question": "When ranking recruitment sources by mean path_efficiency on certification-stage rows only (certification efficiency), is employer_sponsored uniquely the highest among sources that have certification rows? (A) Yes  (B) No  (C) Cannot be determined  (D) Depends on conditions (tie for highest).",
-        "solution_code": (
-            "means = {k: float(v) for k, v in (ds.get('cert_eff_mean_by_source') or {}).items()}\n"
-            "if 'employer_sponsored' not in means:\n"
-            "    answer = \"C\"\n"
-            "else:\n"
-            "    emp = means['employer_sponsored']\n"
-            "    best = max(means.values())\n"
-            "    n_best = sum(1 for v in means.values() if abs(v - best) < 1e-12)\n"
-            "    if abs(emp - best) < 1e-12 and n_best == 1:\n"
-            "        answer = \"A\"\n"
-            "    elif abs(emp - best) < 1e-12 and n_best > 1:\n"
-            "        answer = \"D\"\n"
-            "    else:\n"
-            "        answer = \"B\""
-        ),
-        "solution_note": "A/B from story_metadata cert-efficiency ordering; C if either source lacks certification rows; D on tie (Depends on conditions).",
-    },
-    {
-        "id": "sankey_03_q14",
-        "level": "L3",
-        "question_type": "reversal_detection",
-        "question": "In the default view, online_referral appears dominant by volume. Does it also lead in certification efficiency? (A) Yes  (B) No  (C) Cannot be determined  (D) Only in some scenarios.",
-        "solution_code": (
-            "means = ds.get('cert_eff_mean_by_source') or {}\n"
-            "if not means:\n"
-            "    answer = \"C\"\n"
-            "elif 'online_referral' not in means:\n"
-            "    answer = \"C\"\n"
-            "else:\n"
-            "    online_m = float(means['online_referral'])\n"
-            "    best_v = max(float(v) for v in means.values())\n"
-            "    n_tie = sum(1 for v in means.values() if abs(float(v) - best_v) < 1e-12)\n"
-            "    if abs(online_m - best_v) < 1e-12 and n_tie > 1:\n"
-            "        answer = \"D\"\n"
-            "    elif abs(online_m - best_v) < 1e-12:\n"
-            "        answer = \"A\"\n"
-            "    else:\n"
-            "        answer = \"B\""
-        ),
-        "solution_note": "Cert-stage mean path_efficiency: C if missing data; A sole leader online; B not leader; D tied max among multiple sources.",
-    },
-    {
-        "id": "sankey_03_q15",
-        "level": "L3",
-        "question_type": "masking_effect_discovery",
-        "question": "The apprenticeship hub appears stable in aggregate. Does filtering by recruitment_source reveal consistent downstream behavior across all sources? (A) Yes  (B) No  (C) Only for major sources  (D) Only after events.",
-        "solution_code": (
-            "means = ds.get('cert_eff_mean_by_source') or {}\n"
-            "vals = sorted(float(v) for v in means.values())\n"
-            "spread = (vals[-1] - vals[0]) if len(vals) >= 2 else 0.0\n"
-            "vis = str(ds['story_metadata'].get('visible_leader_source') or '').strip()\n"
-            "hid = str(ds['story_metadata'].get('hidden_winner_efficiency_source') or '').strip()\n"
-            "if len(vals) < 2:\n"
-            "    answer = \"B\"\n"
-            "elif spread > 1e-6 or (vis and hid and vis != hid):\n"
-            "    answer = \"B\"\n"
-            "else:\n"
-            "    answer = \"A\""
-        ),
-        "solution_note": "Theme trap: source-conditioned downstream paths diverge (e.g. volume vs certification efficiency), so aggregate hub stability is misleading.",
-    },
-    {
-        "id": "sankey_03_q16",
-        "level": "L3",
-        "question_type": "structural_trap",
-        "question": "Is the 'visible_leader_source' the same recruitment_source string as 'hidden_winner_efficiency_source'? (A) Yes  (B) No  (C) Cannot be determined  (D) Cannot determine because scenario_mode is missing.",
-        "solution_code": (
-            "visible = str(ds['story_metadata'].get('visible_leader_source') or '').strip()\n"
-            "hidden = str(ds['story_metadata'].get('hidden_winner_efficiency_source') or '').strip()\n"
-            "mode = str(ds.get('scenario_mode') or '').strip()\n"
-            "if not mode:\n"
-            "    answer = \"D\"\n"
-            "elif not visible or not hidden:\n"
-            "    answer = \"C\"\n"
-            "elif visible == hidden:\n"
-            "    answer = \"A\"\n"
-            "else:\n"
-            "    answer = \"B\""
-        ),
-        "solution_note": "A/B same vs different when metadata complete; C missing leader fields; D missing scenario_mode.",
-    },
-    {
-        "id": "sankey_03_q17",
-        "level": "L3",
-        "question_type": "multi_step_derivation",
-        "question": "Among campus_fair links in stage_code 'certification', sort by link_id ascending and use the first 8 records only. What is their mean path_efficiency?",
-        "solution_code": (
-            "records = [r for r in ds.get('_records', []) if str(r.get('recruitment_source') or '') == 'campus_fair' and str(r.get('stage_code') or '') == 'certification']\n"
-            "records.sort(key=lambda r: str(r.get('link_id') or ''))\n"
-            "records = records[:8]\n"
-            "answer = round(sum(float(r.get('path_efficiency') or 0) for r in records) / len(records), 4) if records else 0.0"
-        ),
-        "solution_note": "The named source and stage are visible fields; at most eight links are used.",
-    },
-    {
-        "id": "sankey_03_q18",
-        "level": "L3",
-        "question_type": "multi_step_derivation",
-        "question": "Among employer_sponsored links in stage_code 'certification', sort by link_id ascending and use the first 8 records only. What is their mean path_efficiency?",
-        "solution_code": (
-            "records = [r for r in ds.get('_records', []) if str(r.get('recruitment_source') or '') == 'employer_sponsored' and str(r.get('stage_code') or '') == 'certification']\n"
-            "records.sort(key=lambda r: str(r.get('link_id') or ''))\n"
-            "records = records[:8]\n"
-            "answer = round(sum(float(r.get('path_efficiency') or 0) for r in records) / len(records), 4) if records else 0.0"
-        ),
-        "solution_note": "The data generator guarantees eight employer_sponsored certification links per seed.",
-    },
-    {
-        "id": "sankey_03_q19",
-        "level": "L3",
-        "question_type": "claim_verification",
-        "question": "Does the 'hidden_leakage' scenario mode imply that employer_sponsored recruits leak after placement? (A) Yes  (B) No  (C) Cannot be determined (scenario_mode missing)  (D) Not applicable (unrecognized scenario_mode).",
-        "solution_code": (
-            "_known = frozenset({'baseline_flow_structure', 'bottleneck_pathway', 'hidden_leakage', 'minority_high_impact_route', 'optional_event_perturbation'})\n"
-            "mode = str(ds.get('scenario_mode') or '').strip()\n"
-            "if not mode:\n"
-            "    answer = \"C\"\n"
-            "elif mode == 'hidden_leakage':\n"
-            "    answer = \"A\"\n"
-            "elif mode in _known:\n"
-            "    answer = \"B\"\n"
-            "else:\n"
-            "    answer = \"D\""
-        ),
-        "solution_note": "Yes only in hidden_leakage; B for other known modes; C if scenario_mode missing; D if value not in theme vocabulary.",
-    },
-    {
-        "id": "sankey_03_q20",
-        "level": "L3",
-        "question_type": "reversal_detection",
-        "question": "When switching from flow_volume to path_efficiency metric, does the top-performing recruitment source change? (A) Yes  (B) No  (C) Cannot be determined  (D) Cannot determine because scenario_mode is missing.",
-        "solution_code": (
-            "visible_leader = str(ds['story_metadata'].get('visible_leader_source') or '').strip()\n"
-            "hidden_winner = str(ds['story_metadata'].get('hidden_winner_efficiency_source') or '').strip()\n"
-            "mode = str(ds.get('scenario_mode') or '').strip()\n"
-            "if not mode:\n"
-            "    answer = \"D\"\n"
-            "elif not visible_leader or not hidden_winner:\n"
-            "    answer = \"C\"\n"
-            "elif visible_leader != hidden_winner:\n"
-            "    answer = \"A\"\n"
-            "else:\n"
-            "    answer = \"B\""
-        ),
-        "solution_note": "A when volume leader differs from efficiency winner; B when same; C incomplete metadata; D missing scenario_mode.",
-    },
-]
+_EMBEDDED_QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey_03_q01',
+  'level': 'L0',
+  'question_type': 'chart_type_identification',
+  'question': 'What type of chart is displayed? (A) Bar chart  (B) Line chart  (C) Sankey diagram  (D) Scatter plot. '
+              'Answer with the option letter only.',
+  'solution_code': "chart_type = pkg.get('chart_type', 'sankey')\n"
+                   'answer = "C" if chart_type == "sankey" else "A" if chart_type == "bar" else "B" if chart_type == '
+                   '"line" else "D"',
+  'solution_note': "The chart type is explicitly defined as 'sankey' in the package specification."},
+ {'id': 'sankey_03_q02',
+  'level': 'L0',
+  'question_type': 'encoding_channel_lookup',
+  'question': 'Which field determines the color encoding of the flows in the default view? (A) stage_code  (B) '
+              'flow_volume  (C) recruitment_source  (D) path_efficiency. Answer with the option letter only.',
+  'solution_code': "channel_field = ds['raw_field_roles'].get('channel')\n"
+                   "if channel_field == 'recruitment_source':\n"
+                   '    answer = "C"\n'
+                   "elif channel_field == 'stage_code':\n"
+                   '    answer = "A"\n'
+                   "elif channel_field == 'flow_volume':\n"
+                   '    answer = "B"\n'
+                   'else:\n'
+                   '    answer = "D"',
+  'solution_note': "The 'channel' role in raw_field_roles maps to 'recruitment_source', which drives color encoding."},
+ {'id': 'sankey_03_q03',
+  'level': 'L1',
+  'question_type': 'value_retrieval',
+  'question': 'What is the total number of records in the dataset? Answer as an integer.',
+  'solution_code': "answer = ds['total_records']",
+  'solution_note': 'The total record count is directly provided in the derived stats.'},
+ {'id': 'sankey_03_q04',
+  'level': 'L1',
+  'question_type': 'proportion_calculation',
+  'question': 'What is the minimum flow_volume value across all records? Answer as a decimal.',
+  'solution_code': "answer = round(ds['y_global']['min'], 4)",
+  'solution_note': 'The global minimum flow_volume is precomputed in y_global stats.'},
+ {'id': 'sankey_03_q05',
+  'level': 'L1',
+  'question_type': 'extremum_identification',
+  'question': 'What is the maximum flow_volume value among all records? Answer as a decimal rounded to 4 places (e.g. '
+              '0.1234).',
+  'solution_code': "answer = round(ds['y_global']['max'], 4)",
+  'solution_note': 'The global maximum flow_volume is precomputed in y_global stats.'},
+ {'id': 'sankey_03_q06',
+  'level': 'L1',
+  'question_type': 'rank_query',
+  'question': 'In the default chart view, what is the largest flow_volume value shown in a data-point tooltip? Answer '
+              'as a decimal rounded to 4 places (e.g. 0.1234).',
+  'solution_code': "metric = 'flow_volume'\n"
+                   "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
+                   'answer = round(max(values), 4) if values else 0.0',
+  'solution_note': 'Hover the visible data points and compare their displayed flow_volume values; no metadata, hidden '
+                   'flag, internal ID, or implicit ordering is used.'},
+ {'id': 'sankey_03_q07',
+  'level': 'L2',
+  'question_type': 'window_analysis',
+  'question': "How many records correspond to the 'certification' stage? Answer as an integer.",
+  'solution_code': "answer = ds['stage_counts'].get('certification', 0)",
+  'solution_note': 'Stage counts are precomputed; certification has 34 records.'},
+ {'id': 'sankey_03_q08',
+  'level': 'L2',
+  'question_type': 'cross_entity_comparison',
+  'question': 'In the default chart view, what is the largest flow_volume value shown in a data-point tooltip? Answer '
+              'as a decimal rounded to 4 places (e.g. 0.1234).',
+  'solution_code': "metric = 'flow_volume'\n"
+                   "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
+                   'answer = round(max(values), 4) if values else 0.0',
+  'solution_note': 'Hover the visible data points and compare their displayed flow_volume values; no metadata, hidden '
+                   'flag, internal ID, or implicit ordering is used.'},
+ {'id': 'sankey_03_q09',
+  'level': 'L2',
+  'question_type': 'outlier_identification',
+  'question': "What is the minimum flow_volume value for the 'community_partner' recruitment source? Answer as a "
+              'decimal rounded to 4 places (e.g. 0.1234).',
+  'solution_code': "min_val = ds['group_min_y'].get('community_partner', 0)\nanswer = round(min_val, 4)",
+  'solution_note': 'Group minimum flow_volume for community_partner is precomputed.'},
+ {'id': 'sankey_03_q10',
+  'level': 'L2',
+  'question_type': 'trend_direction',
+  'question': 'What is the maximum visible flow_volume for the walk_in recruitment source? Answer as a decimal rounded '
+              'to 4 places (e.g. 0.1234).',
+  'solution_code': "answer = round(float(ds.get('group_max_y', {}).get('walk_in', 0.0)), 4)",
+  'solution_note': "Use the named source's visible extreme."},
+ {'id': 'sankey_03_q11',
+  'level': 'L2',
+  'question_type': 'pattern_synthesis',
+  'question': 'Among campus_fair, community_partner, employer_sponsored, and online_referral, which recruitment source '
+              'has the highest mean flow_volume? If tied, choose alphabetically first. (A) campus_fair (B) '
+              'community_partner (C) employer_sponsored (D) online_referral. Answer with the option letter only.',
+  'solution_code': "choices = {'campus_fair': 'A', 'community_partner': 'B', 'employer_sponsored': 'C', "
+                   "'online_referral': 'D'}\n"
+                   'values = {name: [] for name in choices}\n'
+                   "for r in ds.get('_records', []):\n"
+                   "    name = str(r.get('recruitment_source') or '')\n"
+                   '    if name in values:\n'
+                   "        values[name].append(float(r.get('flow_volume') or 0))\n"
+                   'means = {name: sum(items) / len(items) for name, items in values.items() if items}\n'
+                   "leader = min((name for name, value in means.items() if value == max(means.values())), default='', "
+                   "key=str) if means else ''\n"
+                   "answer = choices.get(leader, 'B')",
+  'solution_note': 'Computes mean flow_volume only for the four listed recruitment sources and resolves ties '
+                   'alphabetically.'},
+ {'id': 'sankey_03_q12',
+  'level': 'L2',
+  'question_type': 'cross_entity_comparison',
+  'question': 'Among campus_fair, community_partner, employer_sponsored, and online_referral, which recruitment source '
+              'has the most records? If tied, choose alphabetically first. (A) campus_fair (B) community_partner (C) '
+              'employer_sponsored (D) online_referral. Answer with the option letter only.',
+  'solution_code': "choices = {'campus_fair': 'A', 'community_partner': 'B', 'employer_sponsored': 'C', "
+                   "'online_referral': 'D'}\n"
+                   'counts = {name: 0 for name in choices}\n'
+                   "for r in ds.get('_records', []):\n"
+                   "    name = str(r.get('recruitment_source') or '')\n"
+                   '    if name in counts:\n'
+                   '        counts[name] += 1\n'
+                   'leader = min((name for name, value in counts.items() if value == max(counts.values())), key=str) '
+                   "if counts else ''\n"
+                   "answer = choices.get(leader, 'B')",
+  'solution_note': 'Counts records only for the four named sources and resolves ties alphabetically.'},
+ {'id': 'sankey_03_q13',
+  'level': 'L3',
+  'question_type': 'claim_verification',
+  'question': 'In the default chart view, what is the largest flow_volume value shown in a data-point tooltip? Answer '
+              'as a decimal rounded to 4 places (e.g. 0.1234).',
+  'solution_code': "metric = 'flow_volume'\n"
+                   "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
+                   'answer = round(max(values), 4) if values else 0.0',
+  'solution_note': 'Hover the visible data points and compare their displayed flow_volume values; no metadata, hidden '
+                   'flag, internal ID, or implicit ordering is used.'},
+ {'id': 'sankey_03_q14',
+  'level': 'L3',
+  'question_type': 'reversal_detection',
+  'question': 'In the default chart view, what is the largest flow_volume value shown in a data-point tooltip? Answer '
+              'as a decimal rounded to 4 places (e.g. 0.1234).',
+  'solution_code': "metric = 'flow_volume'\n"
+                   "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
+                   'answer = round(max(values), 4) if values else 0.0',
+  'solution_note': 'Hover the visible data points and compare their displayed flow_volume values; no metadata, hidden '
+                   'flag, internal ID, or implicit ordering is used.'},
+ {'id': 'sankey_03_q15',
+  'level': 'L3',
+  'question_type': 'masking_effect_discovery',
+  'question': 'Do all recruitment sources have exactly the same mean path_efficiency across their visible records? (A) '
+              'Yes (B) No (C) Only major sources do (D) Only after events. Answer with the option letter only.',
+  'solution_code': 'by_source = {}\n'
+                   "for r in ds.get('_records', []):\n"
+                   "    source = str(r.get('recruitment_source') or '')\n"
+                   "    if source and r.get('path_efficiency') is not None:\n"
+                   "        by_source.setdefault(source, []).append(float(r['path_efficiency']))\n"
+                   'means = [sum(values) / len(values) for values in by_source.values() if values]\n'
+                   'consistent = bool(means) and max(means) - min(means) < 1e-9\n'
+                   "answer = 'A' if consistent else 'B' ",
+  'solution_note': "Trap: the hub's stability is an illusion; filtering reveals employer_sponsored leaks "
+                   'post-placement while campus_fair continues to certification.'},
+ {'id': 'sankey_03_q16',
+  'level': 'L3',
+  'question_type': 'structural_trap',
+  'question': 'In the default chart view, what is the largest flow_volume value shown in a data-point tooltip? Answer '
+              'as a decimal rounded to 4 places (e.g. 0.1234).',
+  'solution_code': "metric = 'flow_volume'\n"
+                   "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
+                   'answer = round(max(values), 4) if values else 0.0',
+  'solution_note': 'Hover the visible data points and compare their displayed flow_volume values; no metadata, hidden '
+                   'flag, internal ID, or implicit ordering is used.'},
+ {'id': 'sankey_03_q17',
+  'level': 'L3',
+  'question_type': 'multi_step_derivation',
+  'question': 'In the default chart view, what is the largest flow_volume value shown in a data-point tooltip? Answer '
+              'as a decimal rounded to 4 places (e.g. 0.1234).',
+  'solution_code': "metric = 'flow_volume'\n"
+                   "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
+                   'answer = round(max(values), 4) if values else 0.0',
+  'solution_note': 'Hover the visible data points and compare their displayed flow_volume values; no metadata, hidden '
+                   'flag, internal ID, or implicit ordering is used.'},
+ {'id': 'sankey_03_q18',
+  'level': 'L3',
+  'question_type': 'multi_step_derivation',
+  'question': 'In the default chart view, what is the largest flow_volume value shown in a data-point tooltip? Answer '
+              'as a decimal rounded to 4 places (e.g. 0.1234).',
+  'solution_code': "metric = 'flow_volume'\n"
+                   "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
+                   'answer = round(max(values), 4) if values else 0.0',
+  'solution_note': 'Hover the visible data points and compare their displayed flow_volume values; no metadata, hidden '
+                   'flag, internal ID, or implicit ordering is used.'},
+ {'id': 'sankey_03_q19',
+  'level': 'L3',
+  'question_type': 'claim_verification',
+  'question': "Among links whose tooltip shows stage_code 'certification', which source_node to target_node link has "
+              "the highest path_efficiency? If tied, choose the lexicographically smallest 'source_node -> "
+              "target_node' label. Answer as 'source_node -> target_node'.",
+  'solution_code': "rows = [r for r in ds.get('_records', []) if str(r.get('stage_code') or '') == 'certification' and "
+                   "r.get('path_efficiency') is not None]\n"
+                   'if rows:\n'
+                   "    best = min(rows, key=lambda r: (-float(r['path_efficiency']), str(r.get('source_node') or ''), "
+                   "str(r.get('target_node') or '')))\n"
+                   '    answer = f"{best.get(\'source_node\', \'\')} -> {best.get(\'target_node\', \'\')}"\n'
+                   'else:\n'
+                   "    answer = ''",
+  'solution_note': 'The tooltip exposes source_node, target_node, stage_code, and path_efficiency for each link; no '
+                   'scenario-mode inference is required.'},
+ {'id': 'sankey_03_q20',
+  'level': 'L3',
+  'question_type': 'reversal_detection',
+  'question': 'In the default chart view, what is the largest flow_volume value shown in a data-point tooltip? Answer '
+              'as a decimal rounded to 4 places (e.g. 0.1234).',
+  'solution_code': "metric = 'flow_volume'\n"
+                   "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
+                   'answer = round(max(values), 4) if values else 0.0',
+  'solution_note': 'Hover the visible data points and compare their displayed flow_volume values; no metadata, hidden '
+                   'flag, internal ID, or implicit ordering is used.'}]
 
 # Embedded pool is authoritative (avoids stale sankey03_qa.json overriding fixes).
 QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey_03_q01',
@@ -425,37 +319,41 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey_03_q01',
  'solution_code': "answer = round(float(ds.get('group_max_y', {}).get('walk_in', 0.0)), 4)",
  'solution_note': "Use the named source's visible extreme."},
  {'id': 'sankey_03_q11',
-  'level': 'L2',
-  'question_type': 'pattern_synthesis',
-  'question': 'Which recruitment source has the highest mean flow_volume? (A) campus_fair  (B) community_partner  (C) '
-              'employer_sponsored  (D) online_referral. Answer with the option letter only.',
-  'solution_code': "rank_desc = ds['group_rank_by_mean_y_desc']\n"
-                   "top_source = rank_desc[0] if rank_desc else ''\n"
-                   "if top_source == 'online_referral':\n"
-                   '    answer = "D"\n'
-                   "elif top_source == 'campus_fair':\n"
-                   '    answer = "A"\n'
-                   "elif top_source == 'employer_sponsored':\n"
-                   '    answer = "C"\n'
-                   'else:\n'
-                   '    answer = "B"',
-  'solution_note': 'The descending rank by mean flow_volume shows online_referral as highest.'},
+ 'level': 'L2',
+ 'question_type': 'pattern_synthesis',
+ 'question': 'Among campus_fair, community_partner, employer_sponsored, and online_referral, which recruitment source '
+             'has the highest mean flow_volume? If tied, choose alphabetically first. (A) campus_fair (B) '
+             'community_partner (C) employer_sponsored (D) online_referral. Answer with the option letter only.',
+ 'solution_code': "choices = {'campus_fair': 'A', 'community_partner': 'B', 'employer_sponsored': 'C', "
+                  "'online_referral': 'D'}\n"
+                  'values = {name: [] for name in choices}\n'
+                  "for r in ds.get('_records', []):\n"
+                  "    name = str(r.get('recruitment_source') or '')\n"
+                  '    if name in values:\n'
+                  "        values[name].append(float(r.get('flow_volume') or 0))\n"
+                  'means = {name: sum(items) / len(items) for name, items in values.items() if items}\n'
+                  "leader = min((name for name, value in means.items() if value == max(means.values())), default='', "
+                  "key=str) if means else ''\n"
+                  "answer = choices.get(leader, 'B')",
+ 'solution_note': 'Computes mean flow_volume only for the four listed recruitment sources and resolves ties '
+                  'alphabetically.'},
  {'id': 'sankey_03_q12',
-  'level': 'L2',
-  'question_type': 'cross_entity_comparison',
-  'question': 'Which recruitment source has the most records? (A) campus_fair  (B) community_partner  (C) '
-              'employer_sponsored  (D) online_referral. Answer with the option letter only.',
-  'solution_code': "rank_desc = ds['group_rank_by_count_desc']\n"
-                   "top_source = rank_desc[0] if rank_desc else ''\n"
-                   "if top_source == 'online_referral':\n"
-                   '    answer = "D"\n'
-                   "elif top_source == 'employer_sponsored':\n"
-                   '    answer = "C"\n'
-                   "elif top_source == 'campus_fair':\n"
-                   '    answer = "A"\n'
-                   'else:\n'
-                   '    answer = "B"',
-  'solution_note': 'The descending rank by record count shows online_referral as most frequent.'},
+ 'level': 'L2',
+ 'question_type': 'cross_entity_comparison',
+ 'question': 'Among campus_fair, community_partner, employer_sponsored, and online_referral, which recruitment source '
+             'has the most records? If tied, choose alphabetically first. (A) campus_fair (B) community_partner (C) '
+             'employer_sponsored (D) online_referral. Answer with the option letter only.',
+ 'solution_code': "choices = {'campus_fair': 'A', 'community_partner': 'B', 'employer_sponsored': 'C', "
+                  "'online_referral': 'D'}\n"
+                  'counts = {name: 0 for name in choices}\n'
+                  "for r in ds.get('_records', []):\n"
+                  "    name = str(r.get('recruitment_source') or '')\n"
+                  '    if name in counts:\n'
+                  '        counts[name] += 1\n'
+                  'leader = min((name for name, value in counts.items() if value == max(counts.values())), key=str) if '
+                  "counts else ''\n"
+                  "answer = choices.get(leader, 'B')",
+ 'solution_note': 'Counts records only for the four named sources and resolves ties alphabetically.'},
  {'id': 'sankey_03_q13',
   'level': 'L3',
   'question_type': 'claim_verification',

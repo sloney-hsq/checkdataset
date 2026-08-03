@@ -49,8 +49,8 @@ except ImportError:
 QA_POOL: List[Dict[str, str]] = [{'id': 'scatter_09_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
-  'question': 'What type of chart is displayed? (A) Bar chart (B) Line chart (C) Scatter plot (D) Histogram. Answer '
-              'with the option letter only.',
+  'question': 'What type of chart is displayed? (A) Bar chart (B) Line chart (C) Scatter plot (D) Histogram. Answer with the option letter '
+              'only.',
   'solution_code': "chart_type = pkg['chart_type']\n"
                    "if chart_type == 'scatter':\n"
                    "    answer = 'C'\n"
@@ -64,8 +64,8 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter_09_q01',
  {'id': 'scatter_09_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
-  'question': 'Which field is encoded by the size of the points? (A) delivered_tonnage (B) accepted_cells_per_ton (C) '
-              'contract_share (D) month_to_month_yield_variation. Answer with the option letter only.',
+  'question': 'Which field is encoded by the size of the points? (A) delivered_tonnage (B) accepted_cells_per_ton (C) contract_share (D) '
+              'month_to_month_yield_variation. Answer with the option letter only.',
   'solution_code': "size_field = ds['raw_field_roles']['size_field']\n"
                    "if size_field == 'contract_share':\n"
                    "    answer = 'C'\n"
@@ -79,8 +79,8 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter_09_q01',
  {'id': 'scatter_09_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
-  'question': 'Take the up to 8 records with the smallest x-axis values (use all records if there are fewer than 8). '
-              'What is the median of the y-axis metric over those records?',
+  'question': 'Take the up to 8 records with the smallest x-axis values (use all records if there are fewer than 8). What is the median of '
+              'the y-axis metric over those records?',
   'solution_code': "xf = ds['field_mapping']['x_field']\n"
                    "yf = ds['field_mapping']['y_field']\n"
                    "recs = sorted(ds.get('_records', []), key=lambda r: float(r.get(xf) or 0))[:8]\n"
@@ -90,82 +90,75 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter_09_q01',
  {'id': 'scatter_09_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
-  'question': 'What is the maximum value of delivered_tonnage observed in the dataset? Answer as a decimal rounded to '
-              '4 places (e.g. 0.1234).',
+  'question': 'What is the maximum value of delivered_tonnage observed in the dataset? Answer as a decimal rounded to 4 places (e.g. '
+              '0.1234).',
   'solution_code': "max_x = ds['x_global']['max']\nanswer = round(max_x, 4)",
   'solution_note': 'The global maximum of the x-field (delivered_tonnage) is provided in derived stats.'},
  {'id': 'scatter_09_q05',
- 'level': 'L1',
- 'question_type': 'proportion_calculation',
- 'question': 'Are any visible records in the pegmatite_hardrock subgroup? (A) Yes (B) No. Answer with the option '
-             'letter only.',
- 'solution_code': "answer = 'A' if int(ds.get('group_counts', {}).get('pegmatite_hardrock', 0)) > 0 else 'B'",
- 'solution_note': 'Check whether the named pegmatite_hardrock subgroup is present.'},
+  'level': 'L1',
+  'question_type': 'proportion_calculation',
+  'question': 'Are any visible records in the pegmatite_hardrock subgroup? (A) Yes (B) No. Answer with the option letter only.',
+  'solution_code': "answer = 'A' if int(ds.get('group_counts', {}).get('pegmatite_hardrock', 0)) > 0 else 'B'",
+  'solution_note': 'Check whether the named pegmatite_hardrock subgroup is present.'},
  {'id': 'scatter_09_q06',
   'level': 'L1',
   'question_type': 'rank_query',
-  'question': "What is the rank of 'recycled_cathode' when mineral source types are ordered by mean "
-              'accepted_cells_per_ton from highest to lowest? (Rank 1 is highest.) Answer as an integer.',
-  'solution_code': "rank_list = ds['group_rank_by_mean_y_desc']\n"
-                   "rank = rank_list.index('recycled_cathode') + 1\n"
-                   'answer = round(rank, 4)',
+  'question': "What is the rank of 'recycled_cathode' when mineral source types are ordered by mean accepted_cells_per_ton from highest to "
+              'lowest? (Rank 1 is highest.) Answer as an integer.',
+  'solution_code': "rank_list = ds['group_rank_by_mean_y_desc']\nrank = rank_list.index('recycled_cathode') + 1\nanswer = round(rank, 4)",
   'solution_note': 'The rank is derived from the precomputed descending rank list of group means for y-field.'},
  {'id': 'scatter_09_q07',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
-  'question': 'Take the first four pegmatite_hardrock and first four brine_salar records ordered by record_id. What is '
-              'the mean accepted_cells_per_ton for pegmatite_hardrock minus the mean for brine_salar?',
+  'question': 'Take the first four pegmatite_hardrock and first four brine_salar records ordered by record_id. What is the mean '
+              'accepted_cells_per_ton for pegmatite_hardrock minus the mean for brine_salar?',
   'solution_code': "records = ds.get('_records', [])\n"
-                   "pegmatite = sorted([r for r in records if r.get('mineral_source_type') == 'pegmatite_hardrock'], "
-                   "key=lambda r: str(r.get('record_id') or ''))[:4]\n"
-                   "brine = sorted([r for r in records if r.get('mineral_source_type') == 'brine_salar'], key=lambda "
-                   "r: str(r.get('record_id') or ''))[:4]\n"
-                   "pegmatite_mean = sum(float(r.get('accepted_cells_per_ton') or 0) for r in pegmatite) / "
-                   'len(pegmatite) if pegmatite else 0.0\n'
-                   "brine_mean = sum(float(r.get('accepted_cells_per_ton') or 0) for r in brine) / len(brine) if brine "
+                   "pegmatite = sorted([r for r in records if r.get('mineral_source_type') == 'pegmatite_hardrock'], key=lambda r: "
+                   "str(r.get('record_id') or ''))[:4]\n"
+                   "brine = sorted([r for r in records if r.get('mineral_source_type') == 'brine_salar'], key=lambda r: "
+                   "str(r.get('record_id') or ''))[:4]\n"
+                   "pegmatite_mean = sum(float(r.get('accepted_cells_per_ton') or 0) for r in pegmatite) / len(pegmatite) if pegmatite "
                    'else 0.0\n'
+                   "brine_mean = sum(float(r.get('accepted_cells_per_ton') or 0) for r in brine) / len(brine) if brine else 0.0\n"
                    'answer = round(pegmatite_mean - brine_mean, 4)',
-  'solution_note': 'Uses at most eight raw tooltip values: the first four pegmatite_hardrock and first four '
-                   'brine_salar accepted_cells_per_ton records by record_id.'},
+  'solution_note': 'Uses at most eight raw tooltip values: the first four pegmatite_hardrock and first four brine_salar '
+                   'accepted_cells_per_ton records by record_id.'},
  {'id': 'scatter_09_q08',
   'level': 'L2',
   'question_type': 'window_analysis',
-  'question': 'How many records have delivered_tonnage greater than 5711.5 (the high band cutoff)? Answer as an '
-              'integer.',
+  'question': 'How many records have delivered_tonnage greater than 5711.5 (the high band cutoff)? Answer as an integer.',
   'solution_code': "answer = int(ds.get('x_band_high_count') or 0)",
   'solution_note': 'The count of records above the high band cutoff is precomputed in derived stats.'},
  {'id': 'scatter_09_q09',
   'level': 'L2',
   'question_type': 'outlier_identification',
-  'question': "What is the minimum value of month_to_month_yield_variation for the 'recycled_cathode' group? Answer as "
-              'a decimal rounded to 4 places (e.g. 0.1234).',
-  'solution_code': "min_var = min(float(r['month_to_month_yield_variation']) for r in ds.get('_records', []) if "
-                   "r['mineral_source_type'] == 'recycled_cathode')\n"
+  'question': "What is the minimum value of month_to_month_yield_variation for the 'recycled_cathode' group? Answer as a decimal rounded "
+              'to 4 places (e.g. 0.1234).',
+  'solution_code': "min_var = min(float(r['month_to_month_yield_variation']) for r in ds.get('_records', []) if r['mineral_source_type'] "
+                   "== 'recycled_cathode')\n"
                    'answer = round(min_var, 4)',
   'solution_note': 'Scan records to find the minimum variation value within the recycled_cathode subgroup.'},
  {'id': 'scatter_09_q10',
- 'level': 'L2',
- 'question_type': 'trend_direction',
- 'question': 'Is the Pearson correlation coefficient between delivered_tonnage and accepted_cells_per_ton for the '
-             'entire dataset? positive, negative, or exactly zero? (A) Positive (B) Negative (C) Zero. Answer with the '
-             'option letter only.',
- 'solution_code': "r_global = ds['aggregate_xy_r']\n"
-                  'answer = round(r_global, 4)\n'
-                  'correlation = float(answer)\n'
-                  'if correlation > 0:\n'
-                  "    answer = 'A'\n"
-                  'elif correlation < 0:\n'
-                  "    answer = 'B'\n"
-                  'else:\n'
-                  "    answer = 'C'",
- 'solution_note': 'Use the visible points in the named series/filter stated in the question, compute its Pearson r, '
-                  'then compare it with zero; no exact coefficient is requested.'},
+  'level': 'L2',
+  'question_type': 'trend_direction',
+  'question': 'Is the Pearson correlation coefficient between delivered_tonnage and accepted_cells_per_ton for the entire dataset? '
+              'positive, negative, or exactly zero? (A) Positive (B) Negative (C) Zero. Answer with the option letter only.',
+  'solution_code': "r_global = ds['aggregate_xy_r']\n"
+                   'answer = round(r_global, 4)\n'
+                   'correlation = float(answer)\n'
+                   'if correlation > 0:\n'
+                   "    answer = 'A'\n"
+                   'elif correlation < 0:\n'
+                   "    answer = 'B'\n"
+                   'else:\n'
+                   "    answer = 'C'",
+  'solution_note': 'Use the visible points in the named series/filter stated in the question, compute its Pearson r, then compare it with '
+                   'zero; no exact coefficient is requested.'},
  {'id': 'scatter_09_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
-  'question': 'Which mineral source type shows a negative relationship between delivered_tonnage and '
-              'month_to_month_yield_variation? (A) spodumene_concentrate (B) clay_ion_exchange (C) both A and B (D) '
-              'neither A nor B. Answer with the option letter only.',
+  'question': 'Which mineral source type shows a negative relationship between delivered_tonnage and month_to_month_yield_variation? (A) '
+              'spodumene_concentrate (B) clay_ion_exchange (C) both A and B (D) neither A nor B. Answer with the option letter only.',
   'solution_code': "slope_spod = ds['subgroup_slope_direction_x_vs_variation']['spodumene_concentrate']\n"
                    "slope_clay = ds['subgroup_slope_direction_x_vs_variation']['clay_ion_exchange']\n"
                    "if slope_spod == 'negative' and slope_clay == 'negative':\n"
@@ -180,20 +173,19 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter_09_q01',
  {'id': 'scatter_09_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
-  'question': 'In the default chart view, what is the largest month_to_month_yield_variation value shown in a '
-              'data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
+  'question': 'In the default chart view, what is the largest month_to_month_yield_variation value shown in a data-point tooltip? Answer '
+              'as a decimal rounded to 4 places (e.g. 0.1234).',
   'solution_code': "metric = 'month_to_month_yield_variation'\n"
                    "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
                    'answer = round(max(values), 4) if values else 0.0',
-  'solution_note': 'Hover the visible data points and compare their displayed month_to_month_yield_variation values; '
-                   'no metadata, hidden flag, internal ID, or implicit ordering is used.'},
+  'solution_note': 'Hover the visible data points and compare their displayed month_to_month_yield_variation values; no metadata, hidden '
+                   'flag, internal ID, or implicit ordering is used.'},
  {'id': 'scatter_09_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
-  'question': 'The title states that the supplier frontier collapses when reliability replaces volume. Does switching '
-              "the y-axis to month_to_month_yield_variation cause 'pegmatite_hardrock' to lose its position as the "
-              'top-performing group? (A) Yes (B) No (C) Cannot be determined (D) Only for some suppliers. Answer with '
-              'the option letter only.',
+  'question': 'The title states that the supplier frontier collapses when reliability replaces volume. Does switching the y-axis to '
+              "month_to_month_yield_variation cause 'pegmatite_hardrock' to lose its position as the top-performing group? (A) Yes (B) No "
+              '(C) Cannot be determined (D) Only for some suppliers. Answer with the option letter only.',
   'solution_code': "eff_rank = ds['group_rank_by_mean_y_desc'][0]  # top on efficiency\n"
                    '# On reliability (lower variation is better), check if pegmatite is NOT among the best\n'
                    'var_medians = {}\n'
@@ -211,14 +203,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter_09_q01',
                    "    answer = 'A'\n"
                    'else:\n'
                    "    answer = 'B'",
-  'solution_note': 'Trap: pegmatite_hardrock leads on efficiency but has high variation, so it loses top status when '
-                   'y-axis switches to reliability (lower variation is better).'},
+  'solution_note': 'Trap: pegmatite_hardrock leads on efficiency but has high variation, so it loses top status when y-axis switches to '
+                   'reliability (lower variation is better).'},
  {'id': 'scatter_09_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
-  'question': 'The aggregate view suggests higher delivered_tonnage correlates with higher accepted_cells_per_ton. '
-              "Does this positive trend hold for the 'clay_ion_exchange' subgroup? (A) Yes (B) No (C) Cannot be "
-              'determined (D) Only at low tonnage. Answer with the option letter only.',
+  'question': 'The aggregate view suggests higher delivered_tonnage correlates with higher accepted_cells_per_ton. Does this positive '
+              "trend hold for the 'clay_ion_exchange' subgroup? (A) Yes (B) No (C) Cannot be determined (D) Only at low tonnage. Answer "
+              'with the option letter only.',
   'solution_code': "direction = ds['subgroup_slope_direction']['clay_ion_exchange']\n"
                    "if direction == 'negative':\n"
                    "    answer = 'B'\n"
@@ -226,82 +218,62 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter_09_q01',
                    "    answer = 'A'\n"
                    'else:\n'
                    "    answer = 'C'",
-  'solution_note': 'Trap: the global correlation is positive, but the clay_ion_exchange subgroup has a negative slope '
-                   'direction, reversing the trend.'},
+  'solution_note': 'Trap: the global correlation is positive, but the clay_ion_exchange subgroup has a negative slope direction, reversing '
+                   'the trend.'},
  {'id': 'scatter_09_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
-  'question': 'In the default chart view, what is the largest month_to_month_yield_variation value shown in a '
-              'data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
+  'question': 'In the default chart view, what is the largest month_to_month_yield_variation value shown in a data-point tooltip? Answer '
+              'as a decimal rounded to 4 places (e.g. 0.1234).',
   'solution_code': "metric = 'month_to_month_yield_variation'\n"
                    "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
                    'answer = round(max(values), 4) if values else 0.0',
-  'solution_note': 'Hover the visible data points and compare their displayed month_to_month_yield_variation values; '
-                   'no metadata, hidden flag, internal ID, or implicit ordering is used.'},
+  'solution_note': 'Hover the visible data points and compare their displayed month_to_month_yield_variation values; no metadata, hidden '
+                   'flag, internal ID, or implicit ordering is used.'},
  {'id': 'scatter_09_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
-  'question': 'When considering month_to_month_yield_variation, does spodumene_concentrate rank in the most stable third of suppliers? (A) Yes (B) No (C) It becomes the single most stable supplier (D) Stability cannot be assessed. Answer with the option letter only.',
-  'solution_code': 'medians = {}\n'
-                   "for r in ds.get('_records', []):\n"
-                   "    source = str(r.get('mineral_source_type') or '')\n"
-                   '    if source:\n'
-                   "        medians.setdefault(source, []).append(float(r.get('month_to_month_yield_variation') or "
+  'question': 'When ranking suppliers by ascending median month_to_month_yield_variation, does spodumene_concentrate fall in the lowest '
+              'ceil(n/3) ranks? (A) Yes (B) No (C) It is the unique lowest-median supplier (D) Stability cannot be assessed. Answer with '
+              'the option letter only.',
+  'solution_code': 'g={}\n'
+                   'for r in '
+                   "ds.get('_records',[]):g.setdefault(str(r.get('mineral_source_type')or''),[]).append(float(r.get('month_to_month_yield_variation')or "
                    '0))\n'
-                   'for source, values in list(medians.items()):\n'
-                   '    values.sort()\n'
-                   '    n = len(values)\n'
-                   '    medians[source] = values[n // 2] if n % 2 else (values[n // 2 - 1] + values[n // 2]) / 2\n'
-                   'ranked = sorted(medians, key=lambda source: (medians[source], source))\n'
-                   "rank = ranked.index('spodumene_concentrate') + 1 if 'spodumene_concentrate' in ranked else 0\n"
-                   "answer = 'C' if rank == 1 else ('A' if rank and rank <= max(1, len(ranked) // 3) else ('B' if rank "
-                   "else 'D'))",
-  'solution_note': 'Trap: spodumene_concentrate appears mid-tier on efficiency but is not among the most stable '
-                   '(recycled/brine have lower variation).'},
+                   'm={k:sorted(v)[len(v)//2] if len(v)%2 else (sorted(v)[len(v)//2-1]+sorted(v)[len(v)//2])/2 for k,v in g.items()if k '
+                   "and v};rank=sorted(m,key=lambda x:(m[x],x));i=rank.index('spodumene_concentrate')+1 if 'spodumene_concentrate'in rank "
+                   'else 0\n'
+                   "answer='D'if not i else('C'if i==1 and (len(rank)==1 or m[rank[1]]>m[rank[0]])else('A'if i<=(len(rank)+2)//3 else'B'))",
+  'solution_note': 'The stable third is explicitly the lowest ceil(n/3) median ranks.'},
  {'id': 'scatter_09_q17',
- 'level': 'L3',
- 'question_type': 'multi_step_derivation',
- 'question': 'What is the maximum visible plotted y-value for the pegmatite_hardrock subgroup? Answer as a decimal '
-             'rounded to 4 places (e.g. 0.1234).',
- 'solution_code': "answer = round(float(ds.get('group_max_y', {}).get('pegmatite_hardrock', 0.0)), 4)",
- 'solution_note': "Use the named pegmatite_hardrock subgroup's visible extreme."},
+  'level': 'L3',
+  'question_type': 'multi_step_derivation',
+  'question': 'What is the maximum visible plotted y-value for the pegmatite_hardrock subgroup? Answer as a decimal rounded to 4 places '
+              '(e.g. 0.1234).',
+  'solution_code': "answer = round(float(ds.get('group_max_y', {}).get('pegmatite_hardrock', 0.0)), 4)",
+  'solution_note': "Use the named pegmatite_hardrock subgroup's visible extreme."},
  {'id': 'scatter_09_q18',
- 'level': 'L3',
- 'question_type': 'multi_step_derivation',
- 'question': 'Are any visible records in the pegmatite_hardrock subgroup? (A) Yes (B) No. Answer with the option '
-             'letter only.',
- 'solution_code': "answer = 'A' if int(ds.get('group_counts', {}).get('pegmatite_hardrock', 0)) > 0 else 'B'",
- 'solution_note': 'Check whether the named pegmatite_hardrock subgroup is present.'},
+  'level': 'L3',
+  'question_type': 'multi_step_derivation',
+  'question': 'Are any visible records in the pegmatite_hardrock subgroup? (A) Yes (B) No. Answer with the option letter only.',
+  'solution_code': "answer = 'A' if int(ds.get('group_counts', {}).get('pegmatite_hardrock', 0)) > 0 else 'B'",
+  'solution_note': 'Check whether the named pegmatite_hardrock subgroup is present.'},
  {'id': 'scatter_09_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
-  'question': "The narrative states that 'brine_salar' forms a tight low-variation cluster. Is the standard deviation "
-              "of its accepted_cells_per_ton less than that of 'pegmatite_hardrock'? (A) Yes (B) No (C) They are equal "
-              '(D) Cannot be determined. Answer with the option letter only.',
-  'solution_code': "std_brine = ds['group_std_y']['brine_salar']\n"
-                   "std_peg = ds['group_std_y']['pegmatite_hardrock']\n"
-                   'if std_brine < std_peg:\n'
-                   "    answer = 'A'\n"
-                   'else:\n'
-                   "    answer = 'B'",
-  'solution_note': 'Trap: although brine has lower variation (reliability metric), its efficiency '
-                   '(accepted_cells_per_ton) has higher standard deviation than pegmatite, but the claim is about '
-                   'variation cluster tightness, which is confirmed by lower variation std (not efficiency std). '
-                   "However, the question asks about accepted_cells_per_ton std, and brine's is higher, so the answer "
-                   'is B, revealing a nuance in the trap.'},
+  'question': 'Is the standard deviation of accepted_cells_per_ton for brine_salar less than that for pegmatite_hardrock? (A) Yes (B) No '
+              '(C) They are equal (D) Cannot be determined. Answer with the option letter only.',
+  'solution_code': "s=ds.get('group_std_y')or{};a=s.get('brine_salar');b=s.get('pegmatite_hardrock')\n"
+                   "answer='D'if a is None or b is None else('A'if a<b else('B'if a>b else'C'))",
+  'solution_note': 'Use all three comparison branches and a missing-data branch.'},
  {'id': 'scatter_09_q20',
   'level': 'L3',
   'question_type': 'reversal_detection',
-  'question': "Does the 'recycled_cathode' group have a higher mean accepted_cells_per_ton than the 'deep_sea_nodule' "
-              'group? (A) Yes (B) No (C) They are equal (D) Cannot be determined. Answer with the option letter only.',
-  'solution_code': "mean_recy = ds['group_mean_y']['recycled_cathode']\n"
-                   "mean_deep = ds['group_mean_y']['deep_sea_nodule']\n"
-                   'if mean_recy > mean_deep:\n'
-                   "    answer = 'A'\n"
-                   'else:\n'
-                   "    answer = 'B'",
-  'solution_note': 'Trap: recycled_cathode has slightly higher mean efficiency than deep_sea_nodule, but both are low; '
-                   'the reversal is that recycled is more stable, making it preferable despite similar efficiency.'}]
+  'question': 'Does recycled_cathode have a higher mean accepted_cells_per_ton than deep_sea_nodule? (A) Yes (B) No (C) They are equal (D) '
+              'Cannot be determined. Answer with the option letter only.',
+  'solution_code': "m=ds.get('group_mean_y')or{};a=m.get('recycled_cathode');b=m.get('deep_sea_nodule')\n"
+                   "answer='D'if a is None or b is None else('A'if a>b else('B'if a<b else'C'))",
+  'solution_note': 'Use all three comparison branches and a missing-data branch.'}]
 
 
 def load_json(path: Path) -> Dict[str, Any]:

@@ -111,12 +111,11 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'heatmap_03_q01',
  {'id': 'heatmap_03_q05',
   'level': 'L1',
   'question_type': 'count_or_existence',
-  'question': 'How many route segments are there in total? Answer as an integer.',
-  'solution_code': "total_records = ds['total_records']\n"
-                   "depot_count = len(ds['group_counts'])\n"
-                   'segments_per_depot = total_records // depot_count\n'
-                   'answer = segments_per_depot',
-  'solution_note': 'With 896 total records and 28 depots, each depot has 32 route segments (896/28=32).'},
+  'question': 'How many distinct route_segment values are present in the records? Answer as an integer.',
+  'solution_code': "answer = len({str(r.get('route_segment') or '') for r in ds.get('_records', []) if "
+                   "str(r.get('route_segment') or '')})",
+  'solution_note': 'Counts distinct route_segment values directly instead of assuming a complete rectangular record '
+                   'structure.'},
  {'id': 'heatmap_03_q06',
   'level': 'L1',
   'question_type': 'proportion_calculation',
@@ -220,41 +219,26 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'heatmap_03_q01',
  {'id': 'heatmap_03_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
-  'question': 'Globally, depot_halcyon ranks first (lowest complaint rate). In the night_service x waterfront '
-              'submatrix, does it still rank among the top 5 depots? (A) Yes (B) No (C) Only if using normalized '
-              'metric (D) Ranks first in both. Answer with the option letter only.',
+  'question': "In the night_service ? waterfront submatrix, what is depot_halcyon's rank by mean complaint_rate, where "
+              'rank 1 is the lowest mean? (A) Rank 1 (B) Ranks 2-5 (C) Rank 6 or lower (D) Data unavailable. Answer '
+              'with the option letter only.',
   'solution_code': 'from collections import defaultdict\n'
-                   'sub_sums, sub_counts = defaultdict(float), defaultdict(int)\n'
-                   'global_sums, global_counts = defaultdict(float), defaultdict(int)\n'
+                   'sums, counts = defaultdict(float), defaultdict(int)\n'
                    "for r in ds.get('_records', []):\n"
-                   "    depot = str(r.get('depot') or '')\n"
-                   '    if not depot:\n'
-                   '        continue\n'
-                   "    value = float(r.get('complaint_rate') or 0)\n"
-                   '    global_sums[depot] += value\n'
-                   '    global_counts[depot] += 1\n'
                    "    if str(r.get('service_period') or '') == 'night_service' and 'waterfront' in "
                    "str(r.get('route_segment') or '').lower():\n"
-                   '        sub_sums[depot] += value\n'
-                   '        sub_counts[depot] += 1\n'
-                   'sub_means = {depot: sub_sums[depot] / sub_counts[depot] for depot in sub_sums if '
-                   'sub_counts[depot]}\n'
-                   'global_means = {depot: global_sums[depot] / global_counts[depot] for depot in global_sums if '
-                   'global_counts[depot]}\n'
-                   "if 'depot_halcyon' not in sub_means or 'depot_halcyon' not in global_means:\n"
-                   "    answer = 'B'\n"
+                   "        depot = str(r.get('depot') or '')\n"
+                   '        if depot:\n'
+                   "            sums[depot] += float(r.get('complaint_rate') or 0)\n"
+                   '            counts[depot] += 1\n'
+                   'means = {depot: sums[depot] / counts[depot] for depot in sums if counts[depot]}\n'
+                   "if 'depot_halcyon' not in means:\n"
+                   "    answer = 'D'\n"
                    'else:\n'
-                   '    sub_order = sorted(sub_means, key=lambda depot: (sub_means[depot], depot))\n'
-                   '    global_order = sorted(global_means, key=lambda depot: (global_means[depot], depot))\n'
-                   "    sub_rank = sub_order.index('depot_halcyon') + 1\n"
-                   "    global_rank = global_order.index('depot_halcyon') + 1\n"
-                   '    if sub_rank == 1 and global_rank == 1:\n'
-                   "        answer = 'D'\n"
-                   '    elif sub_rank <= min(5, len(sub_order)):\n'
-                   "        answer = 'A'\n"
-                   '    else:\n'
-                   "        answer = 'B'",
-  'solution_note': 'Trap: Global leader becomes bottom-tier in the critical submatrix — a local-global reversal.'},
+                   '    order = sorted(means, key=lambda depot: (means[depot], depot))\n'
+                   "    rank = order.index('depot_halcyon') + 1\n"
+                   "    answer = 'A' if rank == 1 else ('B' if rank <= 5 else 'C')",
+  'solution_note': 'Uses mutually exclusive rank ranges and makes the lower-complaint rank direction explicit.'},
  {'id': 'heatmap_03_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
@@ -285,13 +269,15 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'heatmap_03_q01',
  {'id': 'heatmap_03_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
-  'question': 'Which sequence isolates depot_halcyon night_service waterfront cells? (A) Switch metric then hover (B) '
-              'Brush downtown then filter (C) Filter night_service then brush waterfront (D) Reorder then zoom. Answer '
-              'with the option letter only.',
-  'solution_code': "a=[x for x in ds.get('_records',[]) if x.get('depot')=='depot_halcyon' and "
-                   "x.get('service_period')=='night_service' and 'waterfront' in str(x.get('route_segment')or'')]; "
-                   "answer='C' if a else 'D'",
-  'solution_note': 'Defines the target as the night-service and waterfront intersection.'},
+  'question': 'Which coordinate condition identifies depot_halcyon cells for night_service whose route_segment name '
+              'contains waterfront? (A) downtown during day_service (B) downtown during night_service (C) waterfront '
+              'during night_service (D) waterfront during day_service. Answer with the option letter only.',
+  'solution_code': "matches = [r for r in ds.get('_records', []) if r.get('depot') == 'depot_halcyon' and "
+                   "r.get('service_period') == 'night_service' and 'waterfront' in str(r.get('route_segment') or "
+                   "'').lower()]\n"
+                   "answer = 'C' if matches else 'D'",
+  'solution_note': 'Replaces an unverified interaction-sequence claim with the explicit coordinate condition used to '
+                   'locate the target cells.'},
  {'id': 'heatmap_03_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',

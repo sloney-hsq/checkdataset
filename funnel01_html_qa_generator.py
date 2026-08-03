@@ -32,8 +32,8 @@ QA_SAMPLE_SIZE = 4
 QA_POOL: List[Dict[str, str]] = [{'id': 'funnel_01_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
-  'question': 'What type of chart is displayed? (A) Bar chart (B) Line chart (C) Funnel chart (D) Scatter plot. '
-              'Answer with the option letter only.',
+  'question': 'What type of chart is displayed? (A) Bar chart (B) Line chart (C) Funnel chart (D) Scatter plot. Answer '
+              'with the option letter only.',
   'solution_code': "chart_type = pkg.get('chart_type', 'funnel')\n"
                    "if chart_type == 'funnel':\n"
                    "    answer = 'C'\n"
@@ -64,15 +64,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'funnel_01_q01',
   'question_type': 'value_retrieval',
   'question': 'What is the conversion_count for express_checkout at the shipment_confirmed stage? Answer as a number '
               'rounded to 2 decimal places (e.g., 12345.67).',
-  'solution_code': 'value = '
-                   "ds['chart_specific']['group_stage_aggregates']['express_checkout']['shipment_confirmed']\n"
+  'solution_code': "value = ds['chart_specific']['group_stage_aggregates']['express_checkout']['shipment_confirmed']\n"
                    'answer = round(value, 2)',
   'solution_note': 'Direct lookup of conversion_count for express_checkout at the final stage.'},
  {'id': 'funnel_01_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
-  'question': 'What is the maximum conversion_count value across all records? Answer as a number rounded to 2 '
-              'decimal places.',
+  'question': 'What is the maximum conversion_count value across all records? Answer as a number rounded to 2 decimal '
+              'places.',
   'solution_code': "max_val = ds['y_global']['max']\nanswer = round(max_val, 2)",
   'solution_note': 'The global maximum conversion_count is precomputed in y_global statistics.'},
  {'id': 'funnel_01_q05',
@@ -93,16 +92,15 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'funnel_01_q01',
                    "rows = sorted(rows, key=lambda r: int(r.get('stage_order') or 0))\n"
                    "vals = [float(r.get('conversion_count') or 0) for r in rows]\n"
                    'answer = round(sum(vals) / len(vals), 4) if len(vals) == 8 else 0.0',
-  'solution_note': 'One named cohort and its eight explicitly numbered funnel stages; exactly eight tooltip values '
-                   'are averaged.'},
+  'solution_note': 'One named cohort and its eight explicitly numbered funnel stages; exactly eight tooltip values are '
+                   'averaged.'},
  {'id': 'funnel_01_q07',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'What is the difference in conversion_count between wallet_payment and express_checkout at the '
               'product_view stage? Answer as a positive number rounded to 2 decimal places.',
   'solution_code': "wallet_val = ds['chart_specific']['group_stage_aggregates']['wallet_payment']['product_view']\n"
-                   'express_val = '
-                   "ds['chart_specific']['group_stage_aggregates']['express_checkout']['product_view']\n"
+                   "express_val = ds['chart_specific']['group_stage_aggregates']['express_checkout']['product_view']\n"
                    'diff = abs(wallet_val - express_val)\n'
                    'answer = round(diff, 2)',
   'solution_note': 'Compare conversion counts of two cohorts at the first stage using group_stage_aggregates.'},
@@ -161,8 +159,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'funnel_01_q01',
                    'leader=min(choices,key=lambda '
                    "cohort:(float(data.get(cohort,{}).get('shipment_confirmed',float('inf'))),cohort))\n"
                    'answer=choices[leader]',
-  'solution_note': 'Ranks only the four named payment methods, so no unlisted method is silently mapped to an '
-                   'option.'},
+  'solution_note': 'Ranks only the four named payment methods, so no unlisted method is silently mapped to an option.'},
  {'id': 'funnel_01_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
@@ -179,10 +176,10 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'funnel_01_q01',
  {'id': 'funnel_01_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
-  'question': 'Using all payment methods, compare the conversion_count ranking at stage_order 12 with the '
-              'return_rate ranking at stage_order 18 (lower return_rate ranks higher). Ties are broken '
-              'alphabetically. (A) Same complete order (B) Complete reverse order (C) Partially different (D) Cannot '
-              'compare. Answer with the option letter only.',
+  'question': 'Using all payment methods, compare the conversion_count ranking at stage_order 12 with the return_rate '
+              'ranking at stage_order 18 (lower return_rate ranks higher). Ties are broken alphabetically. (A) Same '
+              'complete order (B) Complete reverse order (C) Partially different (D) Cannot compare. Answer with the '
+              'option letter only.',
   'solution_code': "rows=ds.get('_records',[])\n"
                    'by={}\n'
                    'for r in rows:\n'
@@ -198,13 +195,12 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'funnel_01_q01',
                    '    rate_rank=sorted(by,key=lambda group:(by[group][18],group))\n'
                    "    answer='A' if count_rank==rate_rank else ('B' if count_rank==list(reversed(rate_rank)) else "
                    "'C')",
-  'solution_note': 'Uses the two requested stage windows and compares the complete rankings, not only their '
-                   'leaders.'},
+  'solution_note': 'Uses the two requested stage windows and compares the complete rankings, not only their leaders.'},
  {'id': 'funnel_01_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
-  'question': 'Among express_checkout, standard_checkout, installment_plan, and pay_on_delivery, which has the '
-              'largest conversion_count drop from order_processing to payment_verification? (A) express_checkout (B) '
+  'question': 'Among express_checkout, standard_checkout, installment_plan, and pay_on_delivery, which has the largest '
+              'conversion_count drop from order_processing to payment_verification? (A) express_checkout (B) '
               'standard_checkout (C) installment_plan (D) pay_on_delivery. Answer with the option letter only.',
   'solution_code': "rows=ds.get('_records',[])\n"
                    "choices={'express_checkout':'A','standard_checkout':'B','installment_plan':'C','pay_on_delivery':'D'}\n"
@@ -214,8 +210,8 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'funnel_01_q01',
                    "    stage=str(r.get('pipeline_stage') or '')\n"
                    "    if group in values and stage in {'order_processing','payment_verification'}:\n"
                    "        values[group][stage]=float(r.get('conversion_count') or 0)\n"
-                   "drops={group:values[group]['order_processing']-values[group]['payment_verification'] for group "
-                   "in choices if {'order_processing','payment_verification'} <= values[group].keys()}\n"
+                   "drops={group:values[group]['order_processing']-values[group]['payment_verification'] for group in "
+                   "choices if {'order_processing','payment_verification'} <= values[group].keys()}\n"
                    'leader=max(drops,key=lambda group:(drops[group],group)) if drops else None\n'
                    "answer=choices.get(leader,'D')",
   'solution_note': 'Uses the two real adjacent stages around payment_verification and a directly defined '
@@ -223,9 +219,9 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'funnel_01_q01',
  {'id': 'funnel_01_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
-  'question': 'At the shipment_confirmed stage after selecting return_rate, which listed payment method has the '
-              'lowest return_rate? If tied, choose the earliest listed method. (A) express_checkout (B) '
-              'standard_checkout (C) wallet_payment (D) loyalty_points. Answer with the option letter only.',
+  'question': 'At the shipment_confirmed stage after selecting return_rate, which listed payment method has the lowest '
+              'return_rate? If tied, choose the earliest listed method. (A) express_checkout (B) standard_checkout (C) '
+              'wallet_payment (D) loyalty_points. Answer with the option letter only.',
   'solution_code': "methods = ['express_checkout', 'standard_checkout', 'wallet_payment', 'loyalty_points']\n"
                    'rates = {}\n'
                    "for r in ds.get('_records', []):\n"
@@ -261,58 +257,53 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'funnel_01_q01',
   'question_type': 'multi_step_derivation',
   'question': 'What is the conversion_count for standard_checkout at the payment_completed stage? Answer as a number '
               'rounded to 2 decimal places.',
-  'solution_code': 'value = '
-                   "ds['chart_specific']['group_stage_aggregates']['standard_checkout']['payment_completed']\n"
+  'solution_code': "value = ds['chart_specific']['group_stage_aggregates']['standard_checkout']['payment_completed']\n"
                    'answer = round(value, 2)',
-  'solution_note': 'Trap: Although standard_checkout has lower conversion counts than express_checkout at this '
-                   'stage, it leads in quality-adjusted performance.'},
+  'solution_note': 'Trap: Although standard_checkout has lower conversion counts than express_checkout at this stage, '
+                   'it leads in quality-adjusted performance.'},
  {'id': 'funnel_01_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
-  'question': 'Is it true that express_checkout has a higher return_rate than standard_checkout at the '
-              'shipment_confirmed stage? (A) Yes (B) No (C) They are equal (D) Data unavailable. Answer with the '
-              'option letter only.',
+  'question': "Is express_checkout's return_rate at shipment_confirmed higher, lower, or equal to standard_checkout's? "
+              '(A) Higher (B) Lower (C) Equal (D) Data unavailable. Answer with the option letter only.',
   'solution_code': 'express_rr = None\n'
                    'standard_rr = None\n'
-                   "records = ds.get('_records', [])\n"
-                   'for r in records:\n'
-                   "    if r.get('pipeline_stage') == 'shipment_confirmed':\n"
-                   "        if r.get('payment_method') == 'express_checkout':\n"
-                   "            express_rr = float(r.get('return_rate', 0))\n"
-                   "        elif r.get('payment_method') == 'standard_checkout':\n"
-                   "            standard_rr = float(r.get('return_rate', 0))\n"
-                   'if express_rr is not None and standard_rr is not None:\n'
-                   "    answer = 'A' if express_rr > standard_rr else 'B'\n"
+                   "for r in ds.get('_records', []):\n"
+                   "    if r.get('pipeline_stage') != 'shipment_confirmed':\n"
+                   '        continue\n'
+                   "    if r.get('payment_method') == 'express_checkout':\n"
+                   "        express_rr = float(r.get('return_rate') or 0)\n"
+                   "    elif r.get('payment_method') == 'standard_checkout':\n"
+                   "        standard_rr = float(r.get('return_rate') or 0)\n"
+                   'if express_rr is None or standard_rr is None:\n'
+                   "    answer = 'D'\n"
+                   'elif express_rr > standard_rr:\n'
+                   "    answer = 'A'\n"
+                   'elif express_rr < standard_rr:\n'
+                   "    answer = 'B'\n"
                    'else:\n'
-                   "    answer = 'D'",
-  'solution_note': 'Trap: The aggregate view suggests express_checkout is superior, but its return rate is actually '
-                   "higher (worse) than standard_checkout's."},
+                   "    answer = 'C'",
+  'solution_note': 'Compares the two named shipment_confirmed return rates and explicitly handles higher, lower, '
+                   'equal, and unavailable data.'},
  {'id': 'funnel_01_q20',
   'level': 'L3',
   'question_type': 'reversal_detection',
-  'question': 'After switching the metric to return_rate, which payment method becomes the worst performer at '
-              'shipment_confirmed? (A) express_checkout (B) crypto_payment (C) loyalty_points (D) installment_plan. '
-              'Answer with the option letter only.',
-  'solution_code': "stage = 'shipment_confirmed'\n"
-                   'max_rate = -1\n'
-                   'worst_cohort = None\n'
-                   "records = ds.get('_records', [])\n"
-                   'for r in records:\n'
-                   "    if r.get('pipeline_stage') == stage:\n"
-                   "        rr = float(r.get('return_rate', 0))\n"
-                   '        if rr > max_rate:\n'
-                   '            max_rate = rr\n'
-                   "            worst_cohort = r.get('payment_method')\n"
-                   "if worst_cohort == 'express_checkout':\n"
-                   "    answer = 'A'\n"
-                   "elif worst_cohort == 'crypto_payment':\n"
-                   "    answer = 'B'\n"
-                   "elif worst_cohort == 'loyalty_points':\n"
-                   "    answer = 'C'\n"
-                   'else:\n'
-                   "    answer = 'D'",
-  'solution_note': 'Trap: Express_checkout, the volume leader, becomes the worst performer on return rate, revealing '
-                   'the core masking effect.'}]
+  'question': 'After switching to return_rate at shipment_confirmed, which of these four payment methods has the '
+              'highest return_rate? If tied, choose the alphabetically first method. (A) express_checkout (B) '
+              'crypto_payment (C) loyalty_points (D) installment_plan. Answer with the option letter only.',
+  'solution_code': "choices = {'express_checkout': 'A', 'crypto_payment': 'B', 'loyalty_points': 'C', "
+                   "'installment_plan': 'D'}\n"
+                   'rates = {name: [] for name in choices}\n'
+                   "for r in ds.get('_records', []):\n"
+                   "    name = str(r.get('payment_method') or '')\n"
+                   "    if r.get('pipeline_stage') == 'shipment_confirmed' and name in rates:\n"
+                   "        rates[name].append(float(r.get('return_rate') or 0))\n"
+                   'means = {name: sum(values) / len(values) for name, values in rates.items() if values}\n'
+                   "leader = min((name for name, value in means.items() if value == max(means.values())), default='', "
+                   "key=str) if means else ''\n"
+                   "answer = choices.get(leader, 'D')",
+  'solution_note': 'Restricts the comparison to the four listed methods and uses their shipment_confirmed return '
+                   'rates; alphabetical order resolves a tie.'}]
 
 
 sys.path.insert(0, str(REPO_ROOT))

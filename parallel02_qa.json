@@ -59,9 +59,9 @@
     "id": "parallel_02_q08",
     "level": "L2",
     "question_type": "trend_direction",
-    "question": "Is the Pearson correlation coefficient between stability_score and itself for the 'base_load_gas' group? positive, negative, or exactly zero? (A) Positive (B) Negative (C) Zero. Answer with the option letter only.",
-    "solution_code": "answer = round(ds['subgroup_pearson_r']['base_load_gas'], 4)\ncorrelation = float(answer)\nif correlation > 0:\n    answer = 'A'\nelif correlation < 0:\n    answer = 'B'\nelse:\n    answer = 'C'",
-    "solution_note": "Use the visible points in the named series/filter stated in the question, compute its Pearson r, then compare it with zero; no exact coefficient is requested."
+    "question": "For base_load_gas, is the Pearson correlation of stability_score with itself positive? (A) Positive (B) Negative (C) Zero (D) Cannot be determined because the series is too short or constant. Answer with the option letter only.",
+    "solution_code": "values = [float(r['stability_score']) for r in ds.get('_records', []) if str(r.get('portfolio_model') or r.get('series_id') or '') == 'base_load_gas' and r.get('stability_score') is not None]\nif len(values) < 2:\n    answer = 'D'\nelse:\n    mean_value = sum(values) / len(values)\n    answer = 'A' if sum((value - mean_value) ** 2 for value in values) > 0 else 'D'",
+    "solution_note": "A nonconstant variable has Pearson correlation +1 with itself; a constant or insufficient series has no defined Pearson correlation."
   },
   {
     "id": "parallel_02_q09",
@@ -115,9 +115,9 @@
     "id": "parallel_02_q15",
     "level": "L3",
     "question_type": "structural_trap",
-    "question": "Based on the default axis order, which portfolio appears most efficient (high renewable, low cost)? (A) base_load_gas (B) renewable_hybrid (C) storage_first (D) demand_response. Answer with the option letter only.",
-    "solution_code": "models = ['base_load_gas', 'renewable_hybrid', 'storage_first', 'demand_response']\nrenewable = (ds.get('multi_y_stats') or {}).get('renewable_share', {}).get('group_mean', {})\ncost = (ds.get('multi_y_stats') or {}).get('marginal_cost_mwh', {}).get('group_mean', {})\ndef scale(values, model, higher=True):\n    available = [float(values[item]) for item in models if item in values]\n    if not available or max(available) == min(available):\n        return 0.0\n    value = (float(values[model]) - min(available)) / (max(available) - min(available))\n    return value if higher else 1.0 - value\nscores = {model: scale(renewable, model) + scale(cost, model, False) for model in models if model in renewable and model in cost}\nleader = max(scores, key=scores.get) if scores else ''\nanswer = {'base_load_gas': 'A', 'renewable_hybrid': 'B', 'storage_first': 'C', 'demand_response': 'D'}.get(leader, 'D')",
-    "solution_note": "Trap: renewable_hybrid has high renewable but also high cost; demand_response has low cost but moderate renewable, possibly appearing efficient in default view."
+    "question": "Among the four listed portfolios, which has the highest equal-weight efficiency score: 0.5 times min-max-normalized mean renewable_share plus 0.5 times min-max-normalized inverse mean marginal_cost_mwh? Normalize each metric using only these four portfolios; if tied, choose the alphabetically earliest portfolio. (A) base_load_gas (B) renewable_hybrid (C) storage_first (D) demand_response. Answer with the option letter only.",
+    "solution_code": "models = ['base_load_gas', 'renewable_hybrid', 'storage_first', 'demand_response']\nrenewable = ds['multi_y_stats']['renewable_share']['group_mean']\ncost = ds['multi_y_stats']['marginal_cost_mwh']['group_mean']\navailable = [model for model in models if model in renewable and model in cost]\nif not available:\n    answer = 'D'\nelse:\n    r_values, c_values = [float(renewable[m]) for m in available], [float(cost[m]) for m in available]\n    r_lo, r_hi, c_lo, c_hi = min(r_values), max(r_values), min(c_values), max(c_values)\n    def score(model):\n        r_score = (float(renewable[model]) - r_lo) / (r_hi - r_lo) if r_hi > r_lo else 0.0\n        c_score = (c_hi - float(cost[model])) / (c_hi - c_lo) if c_hi > c_lo else 0.0\n        return 0.5 * r_score + 0.5 * c_score\n    leader = max(available, key=lambda model: (score(model), tuple(-ord(c) for c in model)))\n    answer = {'base_load_gas':'A','renewable_hybrid':'B','storage_first':'C','demand_response':'D'}[leader]",
+    "solution_note": "The normalization set, inverse-cost transformation, and equal weighting are all now part of the question."
   },
   {
     "id": "parallel_02_q16",

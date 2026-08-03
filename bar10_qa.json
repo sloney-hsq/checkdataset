@@ -139,9 +139,9 @@
     "id": "bar_10_q18",
     "level": "L3",
     "question_type": "multi_step_derivation",
-    "question": "What is the difference in ninety_day_retention_rate between Channel_B and Channel_A in the conv_ux pathway? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-    "solution_code": "records_a = [r for r in ds.get('_records', []) if r.get('student_pathway') == 'conv_ux' and r.get('placement_channel') == 'Channel_A']\nrecords_b = [r for r in ds.get('_records', []) if r.get('student_pathway') == 'conv_ux' and r.get('placement_channel') == 'Channel_B']\nrate_a = records_a[0]['ninety_day_retention_rate'] if records_a else 0\nrate_b = records_b[0]['ninety_day_retention_rate'] if records_b else 0\ndiff = rate_b - rate_a\nanswer = round(diff, 4)",
-    "solution_note": "Trap: The aggregate view hides that Channel_B outperforms Channel_A in retention for conv_ux, requiring subgroup inspection."
+    "question": "What is Channel_B minus Channel_A in ninety_day_retention_rate for the conv_ux pathway? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\na = [float(r.get('ninety_day_retention_rate') or 0) for r in records if r.get('student_pathway') == 'conv_ux' and r.get('placement_channel') == 'Channel_A']\nb = [float(r.get('ninety_day_retention_rate') or 0) for r in records if r.get('student_pathway') == 'conv_ux' and r.get('placement_channel') == 'Channel_B']\nanswer = round((sum(b)/len(b)) - (sum(a)/len(a)), 4) if a and b else 0.0",
+    "solution_note": "Subtract Channel_A's mean retention rate from Channel_B's mean retention rate within conv_ux."
   },
   {
     "id": "bar_10_q19",

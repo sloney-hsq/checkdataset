@@ -99,13 +99,12 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'funnel_04_q01',
  {'id': 'funnel_04_q07',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
-  'question': "What is the difference in patient_count between 'transfer' and 'emergency' channels at the 'intake' "
-              'stage? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
+  'question': "What is transfer's patient_count minus emergency's patient_count at intake? Answer as a decimal rounded "
+              'to 4 places.',
   'solution_code': "transfer_intake = ds['chart_specific']['group_stage_aggregates']['transfer']['intake']\n"
                    "emergency_intake = ds['chart_specific']['group_stage_aggregates']['emergency']['intake']\n"
-                   'diff = transfer_intake - emergency_intake\n'
-                   'answer = round(diff, 4)',
-  'solution_note': 'Compute difference between two specific channel-stage values from precomputed aggregates.'},
+                   'answer = round(transfer_intake - emergency_intake, 4)',
+  'solution_note': 'Uses the explicitly stated transfer-minus-emergency direction.'},
  {'id': 'funnel_04_q08',
   'level': 'L2',
   'question_type': 'window_analysis',
@@ -120,10 +119,19 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'funnel_04_q01',
  {'id': 'funnel_04_q09',
   'level': 'L2',
   'question_type': 'trend_direction',
-  'question': "What is the conversion rate from 'intake' to 'triage' stage (as a decimal)? Answer as a decimal rounded "
-              'to 4 places (e.g. 0.1234).',
-  'solution_code': "conversion = ds['chart_specific']['conversion_rates']['triage']\nanswer = round(conversion, 4)",
-  'solution_note': 'Retrieve precomputed conversion rate for triage stage relative to intake.'},
+  'question': 'What is the aggregate intake-to-triage conversion rate across all channels, calculated as total triage '
+              'patient_count divided by total intake patient_count? Answer as a decimal rounded to 4 places.',
+  'solution_code': 'intake = 0.0\n'
+                   'triage = 0.0\n'
+                   "for r in ds.get('_records', []):\n"
+                   "    stage = str(r.get('pipeline_stage') or '')\n"
+                   "    if stage == 'intake':\n"
+                   "        intake += float(r.get('patient_count') or 0)\n"
+                   "    elif stage == 'triage':\n"
+                   "        triage += float(r.get('patient_count') or 0)\n"
+                   'answer = round(triage / intake, 4) if intake else 0.0',
+  'solution_note': 'Computes the stated aggregate ratio from patient_count records rather than relying on an '
+                   'unspecified precomputed scope.'},
  {'id': 'funnel_04_q10',
   'level': 'L2',
   'question_type': 'outlier_identification',
@@ -208,19 +216,27 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'funnel_04_q01',
  {'id': 'funnel_04_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
-  'question': 'Is the mean survival_rate at screening higher than the mean survival_rate across all downstream stages? '
-              '(A) Yes (B) No (C) They are equal (D) Cannot be determined. Answer with the option letter only.',
-  'solution_code': "rows=ds.get('_records',[])\n"
-                   "screen=[float(r.get('survival_rate') or 0) for r in rows if str(r.get('pipeline_stage') or '') == "
-                   "'screening']\n"
-                   "downstream=[float(r.get('survival_rate') or 0) for r in rows if str(r.get('pipeline_stage') or '') "
-                   "!= 'screening']\n"
-                   'if not screen or not downstream:\n'
-                   "    answer='D'\n"
+  'question': 'Is the mean survival_rate at screening higher than the mean survival_rate over all stages after '
+              'screening? (A) Yes (B) No (C) They are equal (D) Cannot be determined. Answer with the option letter '
+              'only.',
+  'solution_code': "rows = ds.get('_records', [])\n"
+                   "screening_orders = [int(r.get('stage_order') or 0) for r in rows if str(r.get('pipeline_stage') or "
+                   "'') == 'screening']\n"
+                   'if not screening_orders:\n'
+                   "    answer = 'D'\n"
                    'else:\n'
-                   '    a,b=sum(screen)/len(screen),sum(downstream)/len(downstream)\n'
-                   "    answer='A' if a>b else ('B' if a<b else 'C')",
-  'solution_note': 'Replaces an unmodeled counterfactual with the explicit observed mean comparison.'},
+                   '    screening_order = screening_orders[0]\n'
+                   "    screening = [float(r.get('survival_rate') or 0) for r in rows if int(r.get('stage_order') or "
+                   '0) == screening_order]\n'
+                   "    downstream = [float(r.get('survival_rate') or 0) for r in rows if int(r.get('stage_order') or "
+                   '0) > screening_order]\n'
+                   '    if not screening or not downstream:\n'
+                   "        answer = 'D'\n"
+                   '    else:\n'
+                   '        a = sum(screening) / len(screening)\n'
+                   '        b = sum(downstream) / len(downstream)\n'
+                   "        answer = 'A' if a > b else ('B' if a < b else 'C')",
+  'solution_note': 'Uses stage_order to restrict the comparison to stages after screening, excluding upstream stages.'},
  {'id': 'funnel_04_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',

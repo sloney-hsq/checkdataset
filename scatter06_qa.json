@@ -115,17 +115,17 @@
     "id": "scatter_06_q15",
     "level": "L3",
     "question_type": "masking_effect_discovery",
-    "question": "In the default view, points from which biomarker panel are visually masked within the central response cloud but carry disproportionately high neutropenia_risk? (A) MP1 (B) MP2 (C) MP4 (D) MP5. Answer with the option letter only.",
-    "solution_code": "rows=ds.get('_records',[]); opts={'A':'MP1','B':'MP2','C':'MP4','D':'MP5'}\ndef risk(p):\n g=[r for r in rows if r.get('biomarker_panel')==p and 20<=float(r.get('tumor_response_change') or 0)<=55]; return sum(float(r.get('neutropenia_risk') or 0) for r in g)/len(g) if g else float('-inf')\nanswer=max(opts,key=lambda x:risk(opts[x]))",
-    "solution_note": "Trap: MP4 is hidden in the central cloud but has elevated risk; the default view masks this minority toxicity pocket."
+    "question": "Within tumor_response_change from 20 to 55 inclusive, which listed biomarker panel has the highest mean neutropenia_risk? (A) MP1 (B) MP2 (C) MP4 (D) MP5. Answer with the option letter only.",
+    "solution_code": "rows=ds.get('_records',[]);choices={'A':'MP1','B':'MP2','C':'MP4','D':'MP5'};means={}\nfor letter,panel in choices.items():\n v=[float(r.get('neutropenia_risk') or 0) for r in rows if r.get('biomarker_panel')==panel and 20<=float(r.get('tumor_response_change') or 0)<=55]\n if v:means[letter]=sum(v)/len(v)\nanswer=min((letter for letter,v in means.items() if v==max(means.values())),default='D')",
+    "solution_note": "Compare mean neutropenia_risk in the stated response window."
   },
   {
     "id": "scatter_06_q16",
     "level": "L3",
     "question_type": "structural_trap",
-    "question": "Which dose_intensity range appears optimal for efficacy in the default view but contains a concentrated toxicity pocket for a specific subgroup? (A) 15-20 (B) 22-31 (C) 32-35 (D) 8-14. Answer with the option letter only.",
-    "solution_code": "rows=ds.get('_records',[]); opts={'A':(15,20),'B':(22,31),'C':(32,35),'D':(8,14)}\ndef score(bounds):\n g=[r for r in rows if bounds[0]<=float(r.get('dose_intensity') or 0)<=bounds[1]]\n efficacy=sum(float(r.get('tumor_response_change') or 0) for r in g)/len(g) if g else float('-inf')\n toxic=sum(1 for r in g if float(r.get('neutropenia_risk') or 0)>=.45)\n return (toxic>0,efficacy,toxic)\nanswer=max(opts,key=lambda letter:score(opts[letter]))",
-    "solution_note": "Trap: 22-31 looks like a high-efficacy zone but hides MP4's toxicity pocket — safe for majority, risky for minority."
+    "question": "Which dose_intensity range contains the largest count of records with neutropenia_risk at least 0.45? (A) 15-20 (B) 22-31 (C) 32-35 (D) 8-14. Answer with the option letter only.",
+    "solution_code": "rows=ds.get('_records',[]); opts={'A':(15,20),'B':(22,31),'C':(32,35),'D':(8,14)}\ncounts={letter:sum(1 for r in rows if lo<=float(r.get('dose_intensity') or 0)<=hi and float(r.get('neutropenia_risk') or 0)>=.45) for letter,(lo,hi) in opts.items()}\nanswer=min(letter for letter,v in counts.items() if v==max(counts.values()))",
+    "solution_note": "Count the explicitly thresholded high-risk records in each stated dose range."
   },
   {
     "id": "scatter_06_q17",
@@ -155,8 +155,8 @@
     "id": "scatter_06_q20",
     "level": "L3",
     "question_type": "structural_trap",
-    "question": "Which mechanism describes a high-risk MP4 subgroup that overlaps other panels in the central tumor-response cloud? (A) Heteroskedastic variance (B) Masking effect (C) Threshold effect (D) Sparse high-risk minority. Answer with the option letter only.",
-    "solution_code": "rows=ds.get('_records',[]); a=[r for r in rows if r.get('biomarker_panel')=='MP4' and 20<=float(r.get('tumor_response_change') or 0)<=55]; b=[r for r in rows if r.get('biomarker_panel')!='MP4' and 20<=float(r.get('tumor_response_change') or 0)<=55]\ndef avg(g): return sum(float(r.get('neutropenia_risk') or 0) for r in g)/len(g) if g else 0\nanswer='B' if a and b and avg(a)>avg(b) else 'D'",
-    "solution_note": "Trap: the masking effect causes MP4's high risk to be hidden by visual overlap in tumor_response_change space."
+    "question": "Within tumor_response_change from 20 to 55 inclusive, is the mean neutropenia_risk for MP4 higher than the mean for all other panels combined? (A) Yes (B) No (C) They are equal (D) Data unavailable. Answer with the option letter only.",
+    "solution_code": "rows=[r for r in ds.get('_records',[]) if 20<=float(r.get('tumor_response_change') or 0)<=55]\na=[float(r.get('neutropenia_risk') or 0) for r in rows if r.get('biomarker_panel')=='MP4'];b=[float(r.get('neutropenia_risk') or 0) for r in rows if r.get('biomarker_panel')!='MP4']\nanswer='D' if not a or not b else ('A' if sum(a)/len(a)>sum(b)/len(b) else ('B' if sum(a)/len(a)<sum(b)/len(b) else 'C'))",
+    "solution_note": "Compare the explicitly defined MP4 and non-MP4 mean risks in the stated response window."
   }
 ]

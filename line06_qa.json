@@ -83,9 +83,9 @@
     "id": "line_06_q11",
     "level": "L2",
     "question_type": "pattern_synthesis",
-    "question": "Which regime shows the most volatile kg_per_kwh trajectory around weeks 62-70? (A) geothermal_stable (B) hybrid_ventilated (C) insulated_poly (D) standard_tunnel. Answer with the option letter only.",
-    "solution_code": "import math\nrecords = ds.get('_records', [])\noptions = ['geothermal_stable', 'hybrid_ventilated', 'insulated_poly', 'standard_tunnel']\nscores = {}\nfor name in options:\n    vals = [float(r.get('kg_per_kwh') or 0) for r in records if str(r.get('series_id') or '') == name and 62 <= int(float(r.get('week_index') or 0)) <= 70]\n    if len(vals) >= 2:\n        mean_val = sum(vals) / len(vals)\n        scores[name] = sum((v - mean_val) ** 2 for v in vals) / len(vals)\nbest = max(scores, key=scores.get) if scores else ''\nanswer = {'geothermal_stable': 'A', 'hybrid_ventilated': 'B', 'insulated_poly': 'C', 'standard_tunnel': 'D'}.get(best, 'D')",
-    "solution_note": "The generator code explicitly applies a volatility cluster to geothermal_stable around weeks 62-70."
+    "question": "Which regime has the largest population standard deviation of kg_per_kwh over weeks 62-70? (A) geothermal_stable (B) hybrid_ventilated (C) insulated_poly (D) standard_tunnel. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\noptions = ['geothermal_stable', 'hybrid_ventilated', 'insulated_poly', 'standard_tunnel']\nscores = {}\nfor name in options:\n    vals = [float(r['kg_per_kwh']) for r in records if str(r.get('series_id') or '') == name and 62 <= int(float(r.get('week_index') or 0)) <= 70 and r.get('kg_per_kwh') is not None]\n    if len(vals) >= 2:\n        mean_value = sum(vals) / len(vals)\n        scores[name] = (sum((value - mean_value) ** 2 for value in vals) / len(vals)) ** 0.5\nbest = max(scores, key=lambda name: (scores[name], tuple(-ord(c) for c in name))) if scores else ''\nanswer = {'geothermal_stable': 'A', 'hybrid_ventilated': 'B', 'insulated_poly': 'C', 'standard_tunnel': 'D'}.get(best, 'D')",
+    "solution_note": "Volatility is defined as the population standard deviation over the explicitly stated nine-week window."
   },
   {
     "id": "line_06_q12",

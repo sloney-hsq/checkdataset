@@ -167,24 +167,23 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'heatmap_04_q01',
  {'id': 'heatmap_04_q12',
   'level': 'L2',
   'question_type': 'window_analysis',
-  'question': 'When viewing after_bundle, which topic has the largest individual-cell escalation_count? (A) '
+  'question': 'Among youth_gaming, wellness_misinfo, finance_scams, and political_content, which topic has the largest '
+              'individual-cell escalation_count when viewing after_bundle? If tied, choose alphabetically first. (A) '
               'youth_gaming (B) wellness_misinfo (C) finance_scams (D) political_content. Answer with the option '
               'letter only.',
-  'solution_code': "records = [r for r in ds.get('_records', []) if r.get('stage_code') == 'after_bundle']\n"
-                   'if not records:\n'
-                   "    answer = 'A'  # fallback\n"
-                   'else:\n'
-                   "    max_record = max(records, key=lambda x: int(x.get('escalation_count') or 0))\n"
-                   "    topic = max_record.get('content_topic')\n"
-                   "    if topic == 'youth_gaming':\n"
-                   "        answer = 'A'\n"
-                   "    elif topic == 'wellness_misinfo':\n"
-                   "        answer = 'B'\n"
-                   "    elif topic == 'finance_scams':\n"
-                   "        answer = 'C'\n"
-                   '    else:\n'
-                   "        answer = 'D'",
-  'solution_note': 'Defines the aggregation as an individual-cell maximum.'},
+  'solution_code': "choices = {'youth_gaming': 'A', 'wellness_misinfo': 'B', 'finance_scams': 'C', "
+                   "'political_content': 'D'}\n"
+                   'values = {topic: [] for topic in choices}\n'
+                   "for r in ds.get('_records', []):\n"
+                   "    topic = str(r.get('content_topic') or '')\n"
+                   "    if r.get('stage_code') == 'after_bundle' and topic in values:\n"
+                   "        values[topic].append(float(r.get('escalation_count') or 0))\n"
+                   'maxima = {topic: max(items) for topic, items in values.items() if items}\n'
+                   'leader = min((topic for topic, value in maxima.items() if value == max(maxima.values())), '
+                   "default='', key=str) if maxima else ''\n"
+                   "answer = choices.get(leader, 'D')",
+  'solution_note': 'Restricts the individual-cell maximum comparison to the listed topics and resolves ties '
+                   'alphabetically.'},
  {'id': 'heatmap_04_q13',
   'level': 'L3',
   'question_type': 'claim_verification',

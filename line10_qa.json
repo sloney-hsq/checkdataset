@@ -91,17 +91,17 @@
     "id": "line_10_q12",
     "level": "L2",
     "question_type": "cross_entity_comparison",
-    "question": "Which series has the highest mean substitution rate? (A) series_1_general_fiction (B) series_4_romance (C) series_7_premium_curated (D) series_3_mystery_thriller. Answer with the option letter only.",
-    "solution_code": "sub_means = ds['multi_y_stats']['substitution_rate']['group_mean']\nbest = max(sub_means, key=sub_means.get)\nif best == 'series_7_premium_curated':\n    answer = 'C'\nelif best == 'series_1_general_fiction':\n    answer = 'A'\nelif best == 'series_4_romance':\n    answer = 'B'\nelse:\n    answer = 'D'",
-    "solution_note": "The substitution rate group means show series_7 has the highest value (0.1673)."
+    "question": "Which listed series has the highest mean substitution_rate? If tied, choose the alphabetically earliest listed series. (A) series_1_general_fiction (B) series_4_romance (C) series_7_premium_curated (D) series_3_mystery_thriller. Answer with the option letter only.",
+    "solution_code": "means = ds['multi_y_stats']['substitution_rate']['group_mean']\nchoices = ['series_1_general_fiction', 'series_4_romance', 'series_7_premium_curated', 'series_3_mystery_thriller']\navailable = [name for name in choices if name in means]\nleader = max(available, key=lambda name: (float(means[name]), tuple(-ord(c) for c in name))) if available else ''\nanswer = {'series_1_general_fiction': 'A', 'series_4_romance': 'B', 'series_7_premium_curated': 'C', 'series_3_mystery_thriller': 'D'}.get(leader, 'D')",
+    "solution_note": "The option set is the complete comparison set, with an explicit deterministic tie rule."
   },
   {
     "id": "line_10_q13",
     "level": "L3",
     "question_type": "claim_verification",
-    "question": "The aggregate view suggests all segments maintain fulfillment accuracy above 92%. Is this true for series_7_premium_curated in week 23? (A) Yes (B) No (C) Cannot be determined (D) Only during promotions. Answer with the option letter only.",
-    "solution_code": "records = ds.get('_records', [])\ns7_w23 = None\nfor r in records:\n    if r['week_index'] == 23 and r['series_id'] == 'series_7_premium_curated':\n        s7_w23 = r['fulfillment_accuracy']\n        break\nif s7_w23 is not None and s7_w23 > 0.92:\n    answer = 'A'\nelse:\n    answer = 'B'",
-    "solution_note": "Trap: The aggregate view hides that series_7 drops below 92% (to ~0.81) in week 23."
+    "question": "Is fulfillment_accuracy for series_7_premium_curated at week 23 above 92%? (A) Yes (B) No (C) Cannot be determined (D) Only during promotions. Answer with the option letter only.",
+    "solution_code": "values = [float(r['fulfillment_accuracy']) for r in ds.get('_records', []) if int(r.get('week_index') or 0) == 23 and str(r.get('series_id') or '') == 'series_7_premium_curated' and r.get('fulfillment_accuracy') is not None]\nif not values:\n    answer = 'C'\nelse:\n    answer = 'A' if sum(values) / len(values) > 0.92 else 'B'",
+    "solution_note": "Missing target records map to Cannot be determined; otherwise the named week-23 value is compared with 92%."
   },
   {
     "id": "line_10_q14",
@@ -123,9 +123,9 @@
     "id": "line_10_q16",
     "level": "L3",
     "question_type": "structural_trap",
-    "question": "When do fulfillment accuracy drops occur for series_7_premium_curated relative to promotion pulses? (A) During the promotion pulse weeks. (B) 1-2 weeks after the promotion ends. (C) 2-3 weeks after promotion onset. (D) Before promotions start. Answer with the option letter only.",
-    "solution_code": "records = ds.get('_records', [])\ns7 = [r for r in records if str(r.get('series_id') or '') == 'series_7_premium_curated']\npromo_weeks = {int(float(r.get('week_index') or 0)) for r in s7 if bool(r.get('promotion_pulse'))}\nstarts = {week for week in promo_weeks if week - 1 not in promo_weeks}\ndrops = [int(float(r.get('week_index') or 0)) for r in s7 if bool(r.get('promotion_pulse')) and float(r.get('fulfillment_accuracy') or 0) <= 0.82]\noffsets = [week - max((start for start in starts if start <= week), default=-999) for week in drops]\nif drops and all(offset in (2, 3) for offset in offsets):\n    answer = 'C'\nelif drops and all(offset >= 0 for offset in offsets):\n    answer = 'A'\nelse:\n    answer = 'D'",
-    "solution_note": "Trap: The failure is lagged—drops happen in weeks 23-24 after the pulse starts in week 21, not during the pulse itself."
+    "question": "Using a fulfillment_accuracy drop defined as a value at or below 0.82, when do all such drops for series_7_premium_curated occur relative to promotion pulses? (A) During promotion-pulse weeks (B) 1-2 weeks after a promotion pulse ends (C) 2-3 weeks after a promotion pulse starts (D) No single listed timing applies or data are unavailable. Answer with the option letter only.",
+    "solution_code": "records = [r for r in ds.get('_records', []) if str(r.get('series_id') or '') == 'series_7_premium_curated']\nby_week = {int(float(r.get('week_index') or 0)): r for r in records}\npromo_weeks = {week for week, row in by_week.items() if bool(row.get('promotion_pulse'))}\nstarts = {week for week in promo_weeks if week - 1 not in promo_weeks}\nends = {week for week in promo_weeks if week + 1 not in promo_weeks}\ndrops = [week for week, row in by_week.items() if row.get('fulfillment_accuracy') is not None and float(row['fulfillment_accuracy']) <= 0.82]\nif not drops:\n    answer = 'D'\nelif all(week in promo_weeks for week in drops):\n    answer = 'A'\nelse:\n    after_end = [week - max((end for end in ends if end < week), default=-999) for week in drops]\n    after_start = [week - max((start for start in starts if start <= week), default=-999) for week in drops]\n    if all(offset in (1, 2) for offset in after_end):\n        answer = 'B'\n    elif all(offset in (2, 3) for offset in after_start):\n        answer = 'C'\n    else:\n        answer = 'D'",
+    "solution_note": "The drop threshold and pulse-end/pulse-start timing rules are stated directly and computed from contiguous promotion-pulse weeks."
   },
   {
     "id": "line_10_q17",

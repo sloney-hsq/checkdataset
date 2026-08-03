@@ -75,9 +75,9 @@
     "id": "box_03_q10",
     "level": "L2",
     "question_type": "trend_direction",
-    "question": "What is the interquartile range (IQR) of daily_rate for route R03? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-    "solution_code": "records = ds.get('_records', [])\nr03_vals = [r['daily_rate'] for r in records if r['route_id'] == 'R03']\nif not r03_vals:\n    answer = 0.0\nelse:\n    sorted_vals = sorted(r03_vals)\n    n = len(sorted_vals)\n    q1_idx = int(0.25 * (n - 1))\n    q3_idx = int(0.75 * (n - 1))\n    q1 = sorted_vals[q1_idx]\n    q3 = sorted_vals[q3_idx]\n    iqr_val = q3 - q1\n    answer = round(iqr_val, 4)",
-    "solution_note": "Compute IQR manually from R03 records; feasible within interaction budget due to single route focus."
+    "question": "What is the IQR of daily_rate for route R03, using linearly interpolated 25th and 75th percentiles? Answer as a decimal rounded to 4 places.",
+    "solution_code": "values = [float(r.get('daily_rate') or 0) for r in ds.get('_records', []) if r.get('route_id') == 'R03']\ndef pct(values, p):\n    values = sorted(values)\n    if not values:\n        return None\n    k = (len(values)-1)*p\n    lo, hi = int(k), min(int(k)+1, len(values)-1)\n    return values[lo] + (k-lo)*(values[hi]-values[lo])\nq1, q3 = pct(values,0.25), pct(values,0.75)\nanswer = round(q3-q1,4) if q1 is not None and q3 is not None else 0.0",
+    "solution_note": "Use the same linearly interpolated quartiles as the boxplot."
   },
   {
     "id": "box_03_q11",
@@ -147,9 +147,9 @@
     "id": "box_03_q19",
     "level": "L3",
     "question_type": "claim_verification",
-    "question": "Is the route with the highest median daily_rate also the most volatile? (A) Yes (B) No (C) Volatility cannot be measured (D) Only if measured by range. Answer with the option letter only.",
-    "solution_code": "records = ds.get('_records', [])\n# Find route with highest median\nroute_medians = {}\nfor rid in [f'R{i:02d}' for i in range(1, 29)]:\n    vals = [r['daily_rate'] for r in records if r['route_id'] == rid]\n    if vals:\n        route_medians[rid] = sorted(vals)[len(vals)//2]\n\nmax_median_route = max(route_medians, key=route_medians.get)\n\n# Compute IQR for that route and compare to others\nmax_iqr = 0\nmost_volatile = ''\nfor rid in [f'R{i:02d}' for i in range(1, 29)]:\n    vals = [r['daily_rate'] for r in records if r['route_id'] == rid]\n    if not vals:\n        continue\n    s = sorted(vals)\n    n = len(s)\n    q1 = s[int(0.25 * (n - 1))]\n    q3 = s[int(0.75 * (n - 1))]\n    iqr_val = q3 - q1\n    if iqr_val > max_iqr:\n        max_iqr = iqr_val\n        most_volatile = rid\n\nif max_median_route == most_volatile:\n    answer = 'A'\nelse:\n    answer = 'B'",
-    "solution_note": "Trap: R05 has the highest median but is not the most volatile; R19 or R14 have higher spread."
+    "question": "Is the route with the highest median daily_rate also the route with the largest linearly interpolated IQR of daily_rate? (A) Yes (B) No (C) Data unavailable (D) Only if measured by range. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nby = {}\nfor r in records:\n    by.setdefault(str(r.get('route_id') or ''), []).append(float(r.get('daily_rate') or 0))\ndef median(v):\n    v=sorted(v); n=len(v); return v[n//2] if n%2 else (v[n//2-1]+v[n//2])/2\ndef pct(values, p):\n    values = sorted(values)\n    if not values:\n        return None\n    k = (len(values)-1)*p\n    lo, hi = int(k), min(int(k)+1, len(values)-1)\n    return values[lo] + (k-lo)*(values[hi]-values[lo])\nmedians = {k:median(v) for k,v in by.items() if v}\niqrs = {k:pct(v,0.75)-pct(v,0.25) for k,v in by.items() if pct(v,0.25) is not None}\nif not medians or not iqrs:\n    answer='C'\nelse:\n    top=min(k for k,v in medians.items() if v==max(medians.values()))\n    volatile=min(k for k,v in iqrs.items() if v==max(iqrs.values()))\n    answer='A' if top==volatile else 'B'",
+    "solution_note": "Define volatility as the largest linearly interpolated IQR and compare it with the highest-median route."
   },
   {
     "id": "box_03_q20",

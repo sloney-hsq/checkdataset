@@ -99,9 +99,9 @@
     "id": "stacked_area_01_q13",
     "level": "L3",
     "question_type": "claim_verification",
-    "question": "The title states 'Stable Grid Load Concealing a Risky Fuel Mix Flip'. Does the absolute megawatt_hours view alone confirm this risky flip? (A) Yes (B) No (C) Cannot be determined (D) Only partially. Answer with the option letter only.",
-    "solution_code": "rows=ds.get('_records',[])\ndef total(d): return sum(float(r.get('megawatt_hours') or 0) for r in rows if int(float(r.get('day_index') or 0))==d)\ndef share(d):\n t=total(d); h=sum(float(r.get('megawatt_hours') or 0) for r in rows if int(float(r.get('day_index') or 0))==d and r.get('generation_source')=='hydro_reserve'); return h/t if t else 0\nanswer='B' if abs(total(300)-total(420))/max(total(300),1)<.2 and share(420)<share(300) else 'A'",
-    "solution_note": "Trap: the absolute view shows stability, masking the underlying risky composition shift that requires normalized view to reveal."
+    "question": "Is total megawatt_hours change below 20% while hydro_reserve's share decreases from day 300 to day 420? (A) Yes (B) No (C) Cannot be determined (D) Only partially. Answer with the option letter only.",
+    "solution_code": "rows = ds.get('_records', [])\ndef total(day):\n    return sum(float(r['megawatt_hours']) for r in rows if int(float(r.get('day_index') or 0)) == day and r.get('megawatt_hours') is not None)\ndef hydro_share(day):\n    amount = total(day)\n    hydro = sum(float(r['megawatt_hours']) for r in rows if int(float(r.get('day_index') or 0)) == day and str(r.get('generation_source') or '') == 'hydro_reserve' and r.get('megawatt_hours') is not None)\n    return hydro / amount if amount else None\nt300, t420 = total(300), total(420)\ns300, s420 = hydro_share(300), hydro_share(420)\nif not t300 or not t420 or s300 is None or s420 is None:\n    answer = 'C'\nelse:\n    answer = 'A' if abs(t420 - t300) / t300 < 0.20 and s420 < s300 else 'B'",
+    "solution_note": "The claim is reduced to two explicit, visible calculations: total-load change and hydro_reserve share change."
   },
   {
     "id": "stacked_area_01_q14",
@@ -123,9 +123,9 @@
     "id": "stacked_area_01_q16",
     "level": "L3",
     "question_type": "structural_trap",
-    "question": "Which mechanism explains why the grid appears stable despite hydro_reserve's decline? (A) Solar spikes compensate fully (B) Coal increases output (C) Gas and imported power compensate (D) Battery storage scales up. Answer with the option letter only.",
-    "solution_code": "records = ds.get('_records', [])\ndef mean(source, lo, hi):\n    values = [float(r.get('megawatt_hours') or 0) for r in records if str(r.get('generation_source')) == source and lo <= int(r.get('day_index') or 0) <= hi]\n    return sum(values) / len(values) if values else 0.0\nsources = ['solar', 'coal_baseload', 'gas_peaker', 'imported_power', 'battery_storage']\nchanges = {source: mean(source, 300, 420) - mean(source, 180, 299) for source in sources}\ngas_import = changes['gas_peaker'] + changes['imported_power']\nanswer = 'C' if gas_import > max(changes['solar'], changes['coal_baseload'], changes['battery_storage']) else ('A' if changes['solar'] == max(changes.values()) else ('B' if changes['coal_baseload'] == max(changes.values()) else 'D'))",
-    "solution_note": "Trap: the stability is due to emergency sources (gas and imported power) compensating, not renewable or storage scaling, which creates fragility."
+    "question": "From days 180-299 to days 300-420, which listed source set has the largest increase in total megawatt_hours? If tied, choose the earliest option letter. (A) solar (B) coal_baseload (C) gas_peaker plus imported_power (D) battery_storage. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\ndef total(sources, lo, hi):\n    return sum(float(r['megawatt_hours']) for r in records if str(r.get('generation_source') or '') in sources and lo <= int(r.get('day_index') or 0) <= hi and r.get('megawatt_hours') is not None)\nsets = {'A': {'solar'}, 'B': {'coal_baseload'}, 'C': {'gas_peaker', 'imported_power'}, 'D': {'battery_storage'}}\nchanges = {letter: total(sources, 300, 420) - total(sources, 180, 299) for letter, sources in sets.items()}\nanswer = min(letter for letter, value in changes.items() if value == max(changes.values()))",
+    "solution_note": "Each option is compared using the same two windows and a total increase over the source set named by that option."
   },
   {
     "id": "stacked_area_01_q17",
@@ -147,9 +147,9 @@
     "id": "stacked_area_01_q19",
     "level": "L3",
     "question_type": "claim_verification",
-    "question": "The default viewport (days 1-360) includes part of the drought window (300-360). Does this partial inclusion make the composition shift obvious? (A) Yes (B) No (C) Only if zoomed (D) Depends on normalization. Answer with the option letter only.",
-    "solution_code": "rows=ds.get('_records',[])\ndef total(d): return sum(float(r.get('megawatt_hours') or 0) for r in rows if int(float(r.get('day_index') or 0))==d)\ndef share(d):\n t=total(d); h=sum(float(r.get('megawatt_hours') or 0) for r in rows if int(float(r.get('day_index') or 0))==d and r.get('generation_source')=='hydro_reserve'); return h/t if t else 0\nanswer='B' if abs(total(300)-total(360))/max(total(300),1)<.2 and share(360)<share(300) else 'C'",
-    "solution_note": "Trap: even with partial drought inclusion, the absolute view's stability and incomplete window conceal the full severity of the composition shift."
+    "question": "Between days 300 and 360, does total megawatt_hours change by less than 20% while hydro_reserve's share decreases? (A) Yes (B) No (C) Cannot be determined (D) Only if zoomed. Answer with the option letter only.",
+    "solution_code": "rows = ds.get('_records', [])\ndef total(day):\n    return sum(float(r['megawatt_hours']) for r in rows if int(float(r.get('day_index') or 0)) == day and r.get('megawatt_hours') is not None)\ndef hydro_share(day):\n    amount = total(day)\n    hydro = sum(float(r['megawatt_hours']) for r in rows if int(float(r.get('day_index') or 0)) == day and str(r.get('generation_source') or '') == 'hydro_reserve' and r.get('megawatt_hours') is not None)\n    return hydro / amount if amount else None\nt300, t360 = total(300), total(360)\ns300, s360 = hydro_share(300), hydro_share(360)\nif not t300 or not t360 or s300 is None or s360 is None:\n    answer = 'C'\nelse:\n    answer = 'A' if abs(t360 - t300) / t300 < 0.20 and s360 < s300 else 'B'",
+    "solution_note": "The partial-window question now has an explicit total-load tolerance, two endpoints, and a share comparison."
   },
   {
     "id": "stacked_area_01_q20",

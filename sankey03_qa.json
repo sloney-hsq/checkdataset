@@ -83,17 +83,17 @@
     "id": "sankey_03_q11",
     "level": "L2",
     "question_type": "pattern_synthesis",
-    "question": "Which recruitment source has the highest mean flow_volume? (A) campus_fair  (B) community_partner  (C) employer_sponsored  (D) online_referral. Answer with the option letter only.",
-    "solution_code": "rank_desc = ds['group_rank_by_mean_y_desc']\ntop_source = rank_desc[0] if rank_desc else ''\nif top_source == 'online_referral':\n    answer = \"D\"\nelif top_source == 'campus_fair':\n    answer = \"A\"\nelif top_source == 'employer_sponsored':\n    answer = \"C\"\nelse:\n    answer = \"B\"",
-    "solution_note": "The descending rank by mean flow_volume shows online_referral as highest."
+    "question": "Among campus_fair, community_partner, employer_sponsored, and online_referral, which recruitment source has the highest mean flow_volume? If tied, choose alphabetically first. (A) campus_fair (B) community_partner (C) employer_sponsored (D) online_referral. Answer with the option letter only.",
+    "solution_code": "choices = {'campus_fair': 'A', 'community_partner': 'B', 'employer_sponsored': 'C', 'online_referral': 'D'}\nvalues = {name: [] for name in choices}\nfor r in ds.get('_records', []):\n    name = str(r.get('recruitment_source') or '')\n    if name in values:\n        values[name].append(float(r.get('flow_volume') or 0))\nmeans = {name: sum(items) / len(items) for name, items in values.items() if items}\nleader = min((name for name, value in means.items() if value == max(means.values())), default='', key=str) if means else ''\nanswer = choices.get(leader, 'B')",
+    "solution_note": "Computes mean flow_volume only for the four listed recruitment sources and resolves ties alphabetically."
   },
   {
     "id": "sankey_03_q12",
     "level": "L2",
     "question_type": "cross_entity_comparison",
-    "question": "Which recruitment source has the most records? (A) campus_fair  (B) community_partner  (C) employer_sponsored  (D) online_referral. Answer with the option letter only.",
-    "solution_code": "rank_desc = ds['group_rank_by_count_desc']\ntop_source = rank_desc[0] if rank_desc else ''\nif top_source == 'online_referral':\n    answer = \"D\"\nelif top_source == 'employer_sponsored':\n    answer = \"C\"\nelif top_source == 'campus_fair':\n    answer = \"A\"\nelse:\n    answer = \"B\"",
-    "solution_note": "The descending rank by record count shows online_referral as most frequent."
+    "question": "Among campus_fair, community_partner, employer_sponsored, and online_referral, which recruitment source has the most records? If tied, choose alphabetically first. (A) campus_fair (B) community_partner (C) employer_sponsored (D) online_referral. Answer with the option letter only.",
+    "solution_code": "choices = {'campus_fair': 'A', 'community_partner': 'B', 'employer_sponsored': 'C', 'online_referral': 'D'}\ncounts = {name: 0 for name in choices}\nfor r in ds.get('_records', []):\n    name = str(r.get('recruitment_source') or '')\n    if name in counts:\n        counts[name] += 1\nleader = min((name for name, value in counts.items() if value == max(counts.values())), key=str) if counts else ''\nanswer = choices.get(leader, 'B')",
+    "solution_note": "Counts records only for the four named sources and resolves ties alphabetically."
   },
   {
     "id": "sankey_03_q13",

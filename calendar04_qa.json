@@ -27,9 +27,9 @@
     "id": "calendar_04_q04",
     "level": "L1",
     "question_type": "proportion_calculation",
-    "question": "In the default chart view, what is the largest backlog_age_hours value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-    "solution_code": "metric = 'backlog_age_hours'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
-    "solution_note": "Hover the visible data points and compare their displayed backlog_age_hours values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+    "question": "In the default Aggregate view, what is the largest date-level mean backlog_age_hours displayed in a tooltip? Answer as a decimal rounded to 2 places.",
+    "solution_code": "records = ds.get('_records', [])\nby_date = {}\nfor r in records:\n    date = str(r.get('date') or '')\n    if date:\n        by_date.setdefault(date, []).append(float(r.get('backlog_age_hours') or 0))\nmeans = [sum(values)/len(values) for values in by_date.values() if values]\nanswer = round(max(means), 2) if means else 0.0",
+    "solution_note": "The Aggregate calendar tooltip displays the date-level mean rounded to two decimal places, not an individual record maximum."
   },
   {
     "id": "calendar_04_q05",
@@ -51,9 +51,9 @@
     "id": "calendar_04_q07",
     "level": "L2",
     "question_type": "window_analysis",
-    "question": "In the default chart view, what is the largest backlog_age_hours value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-    "solution_code": "metric = 'backlog_age_hours'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
-    "solution_note": "Hover the visible data points and compare their displayed backlog_age_hours values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+    "question": "In the default Aggregate view, what is the largest date-level mean backlog_age_hours displayed in a tooltip? Answer as a decimal rounded to 2 places.",
+    "solution_code": "records = ds.get('_records', [])\nby_date = {}\nfor r in records:\n    date = str(r.get('date') or '')\n    if date:\n        by_date.setdefault(date, []).append(float(r.get('backlog_age_hours') or 0))\nmeans = [sum(values)/len(values) for values in by_date.values() if values]\nanswer = round(max(means), 2) if means else 0.0",
+    "solution_note": "The Aggregate calendar tooltip displays the date-level mean rounded to two decimal places, not an individual record maximum."
   },
   {
     "id": "calendar_04_q08",
@@ -67,33 +67,33 @@
     "id": "calendar_04_q09",
     "level": "L2",
     "question_type": "cross_entity_comparison",
-    "question": "In the default chart view, what is the largest backlog_age_hours value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-    "solution_code": "metric = 'backlog_age_hours'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
-    "solution_note": "Hover the visible data points and compare their displayed backlog_age_hours values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+    "question": "In the default Aggregate view, what is the largest date-level mean backlog_age_hours displayed in a tooltip? Answer as a decimal rounded to 2 places.",
+    "solution_code": "records = ds.get('_records', [])\nby_date = {}\nfor r in records:\n    date = str(r.get('date') or '')\n    if date:\n        by_date.setdefault(date, []).append(float(r.get('backlog_age_hours') or 0))\nmeans = [sum(values)/len(values) for values in by_date.values() if values]\nanswer = round(max(means), 2) if means else 0.0",
+    "solution_note": "The Aggregate calendar tooltip displays the date-level mean rounded to two decimal places, not an individual record maximum."
   },
   {
     "id": "calendar_04_q10",
     "level": "L2",
     "question_type": "trend_direction",
-    "question": "In the default chart view, what is the largest backlog_age_hours value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-    "solution_code": "metric = 'backlog_age_hours'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
-    "solution_note": "Hover the visible data points and compare their displayed backlog_age_hours values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+    "question": "In the default Aggregate view, what is the largest date-level mean backlog_age_hours displayed in a tooltip? Answer as a decimal rounded to 2 places.",
+    "solution_code": "records = ds.get('_records', [])\nby_date = {}\nfor r in records:\n    date = str(r.get('date') or '')\n    if date:\n        by_date.setdefault(date, []).append(float(r.get('backlog_age_hours') or 0))\nmeans = [sum(values)/len(values) for values in by_date.values() if values]\nanswer = round(max(means), 2) if means else 0.0",
+    "solution_note": "The Aggregate calendar tooltip displays the date-level mean rounded to two decimal places, not an individual record maximum."
   },
   {
     "id": "calendar_04_q11",
     "level": "L2",
     "question_type": "pattern_synthesis",
-    "question": "In the default chart view, what is the largest backlog_age_hours value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-    "solution_code": "metric = 'backlog_age_hours'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
-    "solution_note": "Hover the visible data points and compare their displayed backlog_age_hours values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+    "question": "In the default Aggregate view, what is the largest date-level mean backlog_age_hours displayed in a tooltip? Answer as a decimal rounded to 2 places.",
+    "solution_code": "records = ds.get('_records', [])\nby_date = {}\nfor r in records:\n    date = str(r.get('date') or '')\n    if date:\n        by_date.setdefault(date, []).append(float(r.get('backlog_age_hours') or 0))\nmeans = [sum(values)/len(values) for values in by_date.values() if values]\nanswer = round(max(means), 2) if means else 0.0",
+    "solution_note": "The Aggregate calendar tooltip displays the date-level mean rounded to two decimal places, not an individual record maximum."
   },
   {
     "id": "calendar_04_q12",
     "level": "L2",
     "question_type": "outlier_identification",
-    "question": "In the default chart view, what is the largest backlog_age_hours value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-    "solution_code": "metric = 'backlog_age_hours'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
-    "solution_note": "Hover the visible data points and compare their displayed backlog_age_hours values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+    "question": "In the default Aggregate view, what is the largest date-level mean backlog_age_hours displayed in a tooltip? Answer as a decimal rounded to 2 places.",
+    "solution_code": "records = ds.get('_records', [])\nby_date = {}\nfor r in records:\n    date = str(r.get('date') or '')\n    if date:\n        by_date.setdefault(date, []).append(float(r.get('backlog_age_hours') or 0))\nmeans = [sum(values)/len(values) for values in by_date.values() if values]\nanswer = round(max(means), 2) if means else 0.0",
+    "solution_note": "The Aggregate calendar tooltip displays the date-level mean rounded to two decimal places, not an individual record maximum."
   },
   {
     "id": "calendar_04_q13",
@@ -107,17 +107,17 @@
     "id": "calendar_04_q14",
     "level": "L3",
     "question_type": "reversal_detection",
-    "question": "In the default chart view, what is the largest backlog_age_hours value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-    "solution_code": "metric = 'backlog_age_hours'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
-    "solution_note": "Hover the visible data points and compare their displayed backlog_age_hours values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+    "question": "In the default Aggregate view, what is the largest date-level mean backlog_age_hours displayed in a tooltip? Answer as a decimal rounded to 2 places.",
+    "solution_code": "records = ds.get('_records', [])\nby_date = {}\nfor r in records:\n    date = str(r.get('date') or '')\n    if date:\n        by_date.setdefault(date, []).append(float(r.get('backlog_age_hours') or 0))\nmeans = [sum(values)/len(values) for values in by_date.values() if values]\nanswer = round(max(means), 2) if means else 0.0",
+    "solution_note": "The Aggregate calendar tooltip displays the date-level mean rounded to two decimal places, not an individual record maximum."
   },
   {
     "id": "calendar_04_q15",
     "level": "L3",
     "question_type": "masking_effect_discovery",
-    "question": "Why do monthly summaries fail to reveal operational risk? (A) They exclude weekends (B) Monday recovery smooths the average (C) Transaction volume is averaged (D) Automation status is hidden. Answer with the option letter only.",
-    "solution_code": "from datetime import datetime\nweekend = []; monday = []\nfor r in ds['_records']:\n    try: day = datetime.strptime(str(r.get('date') or '')[:10], '%Y-%m-%d').weekday()\n    except ValueError: continue\n    value = float(r.get('backlog_age_hours') or 0)\n    (monday if day == 0 else weekend if day in {5, 6} else []).append(value)\nanswer = 'B' if weekend and monday and sum(monday) / len(monday) < sum(weekend) / len(weekend) else 'A'",
-    "solution_note": "Compare visible Monday and weekend backlog_age_hours means; Monday recovery lowers the monthly aggregate."
+    "question": "Is the mean backlog_age_hours on Mondays lower than the mean backlog_age_hours on weekends? (A) Yes (B) No (C) They are equal (D) Data unavailable. Answer with the option letter only.",
+    "solution_code": "from datetime import datetime\nmonday, weekend = [], []\nfor r in ds.get('_records', []):\n    try:\n        weekday = datetime.strptime(str(r.get('date') or '')[:10], '%Y-%m-%d').weekday()\n    except ValueError:\n        continue\n    value = float(r.get('backlog_age_hours') or 0)\n    if weekday == 0:\n        monday.append(value)\n    elif weekday in {5, 6}:\n        weekend.append(value)\nif not monday or not weekend:\n    answer = 'D'\nelse:\n    a, b = sum(monday)/len(monday), sum(weekend)/len(weekend)\n    answer = 'A' if a < b else ('B' if a > b else 'C')",
+    "solution_note": "This is an observational comparison of explicit Monday and weekend means, not a causal explanation."
   },
   {
     "id": "calendar_04_q16",
@@ -131,32 +131,32 @@
     "id": "calendar_04_q17",
     "level": "L3",
     "question_type": "multi_step_derivation",
-    "question": "In the default chart view, what is the largest backlog_age_hours value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-    "solution_code": "metric = 'backlog_age_hours'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
-    "solution_note": "Hover the visible data points and compare their displayed backlog_age_hours values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+    "question": "In the default Aggregate view, what is the largest date-level mean backlog_age_hours displayed in a tooltip? Answer as a decimal rounded to 2 places.",
+    "solution_code": "records = ds.get('_records', [])\nby_date = {}\nfor r in records:\n    date = str(r.get('date') or '')\n    if date:\n        by_date.setdefault(date, []).append(float(r.get('backlog_age_hours') or 0))\nmeans = [sum(values)/len(values) for values in by_date.values() if values]\nanswer = round(max(means), 2) if means else 0.0",
+    "solution_note": "The Aggregate calendar tooltip displays the date-level mean rounded to two decimal places, not an individual record maximum."
   },
   {
     "id": "calendar_04_q18",
     "level": "L3",
     "question_type": "multi_step_derivation",
-    "question": "In the default chart view, what is the largest backlog_age_hours value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-    "solution_code": "metric = 'backlog_age_hours'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
-    "solution_note": "Hover the visible data points and compare their displayed backlog_age_hours values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+    "question": "In the default Aggregate view, what is the largest date-level mean backlog_age_hours displayed in a tooltip? Answer as a decimal rounded to 2 places.",
+    "solution_code": "records = ds.get('_records', [])\nby_date = {}\nfor r in records:\n    date = str(r.get('date') or '')\n    if date:\n        by_date.setdefault(date, []).append(float(r.get('backlog_age_hours') or 0))\nmeans = [sum(values)/len(values) for values in by_date.values() if values]\nanswer = round(max(means), 2) if means else 0.0",
+    "solution_note": "The Aggregate calendar tooltip displays the date-level mean rounded to two decimal places, not an individual record maximum."
   },
   {
     "id": "calendar_04_q19",
     "level": "L3",
     "question_type": "claim_verification",
-    "question": "In the default chart view, what is the largest backlog_age_hours value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-    "solution_code": "metric = 'backlog_age_hours'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
-    "solution_note": "Hover the visible data points and compare their displayed backlog_age_hours values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+    "question": "In the default Aggregate view, what is the largest date-level mean backlog_age_hours displayed in a tooltip? Answer as a decimal rounded to 2 places.",
+    "solution_code": "records = ds.get('_records', [])\nby_date = {}\nfor r in records:\n    date = str(r.get('date') or '')\n    if date:\n        by_date.setdefault(date, []).append(float(r.get('backlog_age_hours') or 0))\nmeans = [sum(values)/len(values) for values in by_date.values() if values]\nanswer = round(max(means), 2) if means else 0.0",
+    "solution_note": "The Aggregate calendar tooltip displays the date-level mean rounded to two decimal places, not an individual record maximum."
   },
   {
     "id": "calendar_04_q20",
     "level": "L3",
     "question_type": "reversal_detection",
-    "question": "In the default chart view, what is the largest backlog_age_hours value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-    "solution_code": "metric = 'backlog_age_hours'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
-    "solution_note": "Hover the visible data points and compare their displayed backlog_age_hours values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+    "question": "In the default Aggregate view, what is the largest date-level mean backlog_age_hours displayed in a tooltip? Answer as a decimal rounded to 2 places.",
+    "solution_code": "records = ds.get('_records', [])\nby_date = {}\nfor r in records:\n    date = str(r.get('date') or '')\n    if date:\n        by_date.setdefault(date, []).append(float(r.get('backlog_age_hours') or 0))\nmeans = [sum(values)/len(values) for values in by_date.values() if values]\nanswer = round(max(means), 2) if means else 0.0",
+    "solution_note": "The Aggregate calendar tooltip displays the date-level mean rounded to two decimal places, not an individual record maximum."
   }
 ]

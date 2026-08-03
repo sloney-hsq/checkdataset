@@ -43,9 +43,9 @@
     "id": "box_09_q06",
     "level": "L1",
     "question_type": "proportion_calculation",
-    "question": "Which chamber has the smallest IQR (box height)? (A) standard_dry (B) standard_humid (C) humidity_crossover (D) maintenance_mode.",
-    "solution_code": "rows = ds.get('_records', [])\nchoices = ['standard_dry', 'standard_humid', 'humidity_crossover', 'maintenance_mode']\ndef _iqr_for(chamber):\n    vals = [float(r.get('yield_loss_pct') or 0) for r in rows if str(r.get('chamber_condition') or '') == chamber]\ndef _iqr(vals):\n    vals = sorted(vals)\n    if not vals:\n        return None\n    def _pct(p):\n        k = (len(vals) - 1) * p\n        lo, hi = int(k), min(int(k) + 1, len(vals) - 1)\n        return vals[lo] + (k - lo) * (vals[hi] - vals[lo])\n    return _pct(0.75) - _pct(0.25)\niqrs = {chamber: _iqr_for(chamber) for chamber in choices}\nleader = min((chamber for chamber in choices if iqrs[chamber] is not None), key=lambda chamber: (iqrs[chamber], chamber), default=None)\nanswer = {'standard_dry':'A','standard_humid':'B','humidity_crossover':'C','maintenance_mode':'D'}.get(leader,'D')",
-    "solution_note": "Uses the template linear-interpolation quartiles for each chamber box IQR."
+    "question": "Which chamber has the smallest linearly interpolated IQR (box height) of yield_loss_pct? (A) standard_dry (B) standard_humid (C) humidity_crossover (D) maintenance_mode. Answer with the option letter only.",
+    "solution_code": "rows=ds.get('_records',[]); choices={'standard_dry':'A','standard_humid':'B','humidity_crossover':'C','maintenance_mode':'D'}\ndef pct(values, p):\n    values = sorted(values)\n    if not values:\n        return None\n    k = (len(values)-1)*p\n    lo, hi = int(k), min(int(k)+1, len(values)-1)\n    return values[lo] + (k-lo)*(values[hi]-values[lo])\ndef iqr(chamber):\n    v=[float(r.get('yield_loss_pct') or 0) for r in rows if r.get('chamber_condition')==chamber]\n    q1,q3=pct(v,.25),pct(v,.75); return q3-q1 if q1 is not None else None\nvalues={c:iqr(c) for c in choices}; present={c:v for c,v in values.items() if v is not None}\nleader=min(present,key=lambda c:(present[c],c)) if present else ''\nanswer=choices.get(leader,'D')",
+    "solution_note": "Compute and return each chamber's linearly interpolated IQR before selecting the smallest."
   },
   {
     "id": "box_09_q07",

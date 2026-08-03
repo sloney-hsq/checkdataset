@@ -115,17 +115,17 @@
     "id": "scatter_05_q15",
     "level": "L3",
     "question_type": "masking_effect_discovery",
-    "question": "In the default view, the dense cluster of points with transit_minutes under 45 appears uniformly reliable. What interaction is necessary to reveal the hidden risk within this cluster? (A) Toggle legend to hide ambient vehicles (B) Brush the transit_minutes 25-45 range and switch y-axis to temperature_excursion_count (C) Hover over the largest points to inspect shipment_volume (D) Zoom out to see global trends. Answer with the option letter only.",
-    "solution_code": "rows=[r for r in ds.get('_records',[]) if 25<=float(r.get('transit_minutes') or 0)<=45]\nanswer='B' if any(str(r.get('vehicle_class') or '').startswith('refrigerated') and float(r.get('temperature_excursion_count') or 0)>=3 for r in rows) else 'D'",
-    "solution_note": "Trap: The default punctuality view masks the failure pocket; brushing the 25-45 window and switching to excursion count is required to expose the risk, as per the interaction justification."
+    "question": "Within the transit_minutes range 25?45, do any refrigerated-vehicle records have temperature_excursion_count of at least 3? (A) Yes (B) No (C) Data unavailable (D) Only ambient vehicles. Answer with the option letter only.",
+    "solution_code": "rows=[r for r in ds.get('_records',[]) if 25<=float(r.get('transit_minutes') or 0)<=45]\nrefrigerated=[r for r in rows if str(r.get('vehicle_class') or '').startswith('refrigerated')]\nanswer='C' if not refrigerated else ('A' if any(float(r.get('temperature_excursion_count') or 0)>=3 for r in refrigerated) else 'B')",
+    "solution_note": "Use the explicitly specified transit window, vehicle class, and excursion threshold."
   },
   {
     "id": "scatter_05_q16",
     "level": "L3",
     "question_type": "structural_trap",
-    "question": "Which statement correctly describes the relationship between punctuality and cold-chain safety in the short-transit region? (A) Higher punctuality always indicates better cold-chain safety. (B) Cold-chain safety is independent of punctuality in this region. (C) High punctuality can coexist with poor cold-chain safety for refrigerated vehicles. (D) Only ambient vehicles show high punctuality in this region. Answer with the option letter only.",
-    "solution_code": "rows=[r for r in ds.get('_records',[]) if 25<=float(r.get('transit_minutes') or 0)<=45]\nanswer='C' if any(str(r.get('vehicle_class') or '').startswith('refrigerated') and float(r.get('on_time_delivery_rate') or 0)>=82 and float(r.get('temperature_excursion_count') or 0)>=3 for r in rows) else 'A'",
-    "solution_note": "Trap: The failure pocket demonstrates that refrigerated vehicles in 25-45 min transit have high punctuality (82-94%) but high excursions (>=3), showing punctuality does not guarantee safety."
+    "question": "Within the transit_minutes range 25?45, can a refrigerated vehicle have on_time_delivery_rate at least 82 and temperature_excursion_count at least 3? (A) Yes (B) No (C) Data unavailable (D) Only ambient vehicles. Answer with the option letter only.",
+    "solution_code": "rows=[r for r in ds.get('_records',[]) if 25<=float(r.get('transit_minutes') or 0)<=45 and str(r.get('vehicle_class') or '').startswith('refrigerated')]\nanswer='C' if not rows else ('A' if any(float(r.get('on_time_delivery_rate') or 0)>=82 and float(r.get('temperature_excursion_count') or 0)>=3 for r in rows) else 'B')",
+    "solution_note": "Check the two stated thresholds on individual refrigerated-vehicle records."
   },
   {
     "id": "scatter_05_q17",
@@ -155,8 +155,8 @@
     "id": "scatter_05_q20",
     "level": "L3",
     "question_type": "reversal_detection",
-    "question": "The default view suggests refrigerated vehicles dominate the high-punctuality short-transit region. After accounting for temperature excursions, which vehicle class is safest for cold-chain shipments in this region? (A) refrigerated_van (B) refrigerated_truck (C) ambient_van (D) None, all refrigerated vehicles show elevated risk. Answer with the option letter only.",
-    "solution_code": "rows=[r for r in ds.get('_records',[]) if 25<=float(r.get('transit_minutes') or 0)<=45]; risky={r.get('vehicle_class') for r in rows if r.get('vehicle_class') in {'refrigerated_van','refrigerated_truck'} and float(r.get('temperature_excursion_count') or 0)>=3}\nanswer='D' if risky=={'refrigerated_van','refrigerated_truck'} else ('A' if 'refrigerated_van' not in risky else 'B')",
-    "solution_note": "Trap: Although refrigerated vehicles appear dominant and punctual in the short-transit region, they all exhibit elevated temperature excursions there, making none truly safe for cold-chain."
+    "question": "Within the transit_minutes range 25?45, which listed vehicle class has the lowest mean temperature_excursion_count? (A) refrigerated_van (B) refrigerated_truck (C) ambient_van (D) Data unavailable. Answer with the option letter only.",
+    "solution_code": "rows=[r for r in ds.get('_records',[]) if 25<=float(r.get('transit_minutes') or 0)<=45]; choices={'A':'refrigerated_van','B':'refrigerated_truck','C':'ambient_van'}\nmeans={}\nfor letter,name in choices.items():\n v=[float(r.get('temperature_excursion_count') or 0) for r in rows if r.get('vehicle_class')==name]\n if v:means[letter]=sum(v)/len(v)\nanswer=min((letter for letter,v in means.items() if v==min(means.values())),default='D')",
+    "solution_note": "Compare the explicitly defined mean excursion count for the three named vehicle classes."
   }
 ]

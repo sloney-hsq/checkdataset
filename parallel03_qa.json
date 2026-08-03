@@ -83,9 +83,9 @@
     "id": "parallel_03_q11",
     "level": "L2",
     "question_type": "pattern_synthesis",
-    "question": "After brushing the high-throughput range (above 900), which machine family shows the most stable calibration_margin? (A) alpha_actuator (B) beta_actuator (C) gamma_actuator (D) All are equally stable. Answer with the option letter only.",
-    "solution_code": "families = ['alpha_actuator', 'beta_actuator', 'gamma_actuator']\nspreads = {}\nfor family in families:\n    values = [float(r['calibration_margin']) for r in ds.get('_records', []) if str(r.get('machine_family')) == family and float(r.get('throughput') or 0) > 900]\n    if values:\n        mean_value = sum(values) / len(values)\n        spreads[family] = (sum((value - mean_value) ** 2 for value in values) / len(values)) ** 0.5\nif not spreads:\n    answer = 'D'\nelse:\n    minimum = min(spreads.values())\n    leaders = [family for family, value in spreads.items() if abs(value - minimum) < 1e-12]\n    answer = 'D' if len(leaders) != 1 else {'alpha_actuator': 'A', 'beta_actuator': 'B', 'gamma_actuator': 'C'}[leaders[0]]",
-    "solution_note": "Beta_actuator maintains the highest and most stable calibration_margin, especially in high-throughput regimes."
+    "question": "After brushing throughput above 900, which machine family has the smallest population standard deviation of calibration_margin? (A) alpha_actuator (B) beta_actuator (C) gamma_actuator (D) No single family has a uniquely smallest value or data are unavailable. Answer with the option letter only.",
+    "solution_code": "families = ['alpha_actuator', 'beta_actuator', 'gamma_actuator']\nspreads = {}\nfor family in families:\n    values = [float(r['calibration_margin']) for r in ds.get('_records', []) if str(r.get('machine_family') or '') == family and float(r.get('throughput') or 0) > 900 and r.get('calibration_margin') is not None]\n    if len(values) >= 2:\n        mean_value = sum(values) / len(values)\n        spreads[family] = (sum((value - mean_value) ** 2 for value in values) / len(values)) ** 0.5\nif len(spreads) != len(families):\n    answer = 'D'\nelse:\n    minimum = min(spreads.values())\n    leaders = [family for family, value in spreads.items() if value == minimum]\n    answer = 'D' if len(leaders) != 1 else {'alpha_actuator':'A','beta_actuator':'B','gamma_actuator':'C'}[leaders[0]]",
+    "solution_note": "Stability is explicitly the smallest population standard deviation in the stated brushed subset."
   },
   {
     "id": "parallel_03_q12",

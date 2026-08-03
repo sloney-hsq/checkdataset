@@ -83,9 +83,9 @@
     "id": "donut_01_q11",
     "level": "L2",
     "question_type": "pattern_synthesis",
-    "question": "Which statement best describes the relationship between billed and retained revenue across plans? (A) Plans with higher billed revenue always have higher retained revenue. (B) Enterprise has the highest billed but not the highest retained. (C) Retained revenue is proportional to billed revenue for all plans. (D) Student plan has higher retained than billed revenue. Answer with the option letter only.",
-    "solution_code": "billed_order = ds['chart_specific']['category_rank_desc']\nretained_sums = ds['chart_specific']['category_sums']\nretained_order = sorted(retained_sums.keys(), key=lambda k: retained_sums[k]['retained_revenue'], reverse=True)\nif billed_order[0] == 'Enterprise' and retained_order[0] != 'Enterprise':\n    answer = 'B'\nelif all(retained_sums[p]['retained_revenue'] / retained_sums[p]['billed_revenue'] > 0.9 for p in ['Plus', 'Family']):\n    if retained_order[0] in ['Plus', 'Family']:\n        answer = 'B'\n    else:\n        answer = 'A'\nelse:\n    answer = 'B'",
-    "solution_note": "Enterprise leads in billed but not retained revenue, revealing a pattern reversal."
+    "question": "Which listed plan has the highest total retained_revenue? (A) Enterprise (B) Basic (C) Plus (D) Family. Answer with the option letter only.",
+    "solution_code": "totals={}\nfor r in ds.get('_records',[]):\n    plan=str(r.get('subscription_plan') or '')\n    totals[plan]=totals.get(plan,0.0)+float(r.get('retained_revenue') or 0)\nchoices={'Enterprise':'A','Basic':'B','Plus':'C','Family':'D'}\npresent={p:totals[p] for p in choices if p in totals}\nleader=min(p for p,v in present.items() if v==max(present.values())) if present else ''\nanswer=choices.get(leader,'D')",
+    "solution_note": "Compare total retained_revenue only among the four explicitly listed plans; ties use plan-name order."
   },
   {
     "id": "donut_01_q12",
@@ -115,33 +115,33 @@
     "id": "donut_01_q15",
     "level": "L3",
     "question_type": "masking_effect_discovery",
-    "question": "What causes the misleading impression of business health in the initial view? (A) High retention in Basic plan  (B) Enterprise's large billed share masking high credit losses  (C) Low service credit rates in Student plan  (D) Equal distribution across clusters. Answer with the option letter only.",
-    "solution_code": "r=ds.get('_records',[]); plans={x.get('subscription_plan') for x in r}\ndef t(p):\n b=sum(float(x.get('billed_revenue')or 0) for x in r if x.get('subscription_plan')==p); z=sum(float(x.get('retained_revenue')or 0) for x in r if x.get('subscription_plan')==p); return b,b-z\neb,el=t('Enterprise'); ob=sum(t(p)[0] for p in plans if p!='Enterprise'); ol=sum(t(p)[1] for p in plans if p!='Enterprise'); answer='B' if eb==max((t(p)[0] for p in plans),default=0) and eb and el/eb>(ol/ob if ob else 0) else 'A'",
-    "solution_note": "Uses Enterprise?s billed share and revenue-weighted retained-revenue loss rate."
+    "question": "Does Enterprise have the highest total billed_revenue and the highest total revenue loss, where loss is billed_revenue minus retained_revenue? (A) Yes (B) No (C) Data unavailable (D) They tie. Answer with the option letter only.",
+    "solution_code": "rows=ds.get('_records',[]); totals={}\nfor r in rows:\n p=str(r.get('subscription_plan') or ''); totals.setdefault(p,[0.0,0.0]); totals[p][0]+=float(r.get('billed_revenue') or 0); totals[p][1]+=float(r.get('billed_revenue') or 0)-float(r.get('retained_revenue') or 0)\nif 'Enterprise' not in totals or not totals:\n answer='C'\nelse:\n billed={p:v[0] for p,v in totals.items()}; loss={p:v[1] for p,v in totals.items()}\n answer='A' if totals['Enterprise'][0]==max(billed.values()) and totals['Enterprise'][1]==max(loss.values()) else 'B'",
+    "solution_note": "This is an observational comparison of explicitly defined billed totals and revenue loss, not a causal claim."
   },
   {
     "id": "donut_01_q16",
     "level": "L3",
     "question_type": "structural_trap",
-    "question": "Which plan is the true anchor of business health under retained revenue? (A) Enterprise  (B) Basic  (C) Plus  (D) Family. Answer with the option letter only.",
-    "solution_code": "totals = {}\nfor r in ds.get('_records', []):\n    plan = str(r.get('subscription_plan') or '')\n    if plan:\n        totals[plan] = totals.get(plan, 0.0) + float(r.get('retained_revenue') or 0)\nleader = max(totals, key=totals.get) if totals else ''\nanswer = {'Enterprise': 'A', 'Basic': 'B', 'Plus': 'C', 'Family': 'D'}.get(leader, 'D')",
-    "solution_note": "Trap: The initial view highlights Enterprise, but Family (or Plus) is the actual retained revenue leader."
+    "question": "Which listed plan has the highest total retained_revenue? (A) Enterprise (B) Basic (C) Plus (D) Family. Answer with the option letter only.",
+    "solution_code": "totals={}\nfor r in ds.get('_records',[]):\n p=str(r.get('subscription_plan') or ''); totals[p]=totals.get(p,0.0)+float(r.get('retained_revenue') or 0)\nchoices={'Enterprise':'A','Basic':'B','Plus':'C','Family':'D'}\npresent={p:totals[p] for p in choices if p in totals}; leader=min((p for p,v in present.items() if v==max(present.values())),default='')\nanswer=choices.get(leader,'D')",
+    "solution_note": "Define the requested leader as the plan with the highest total retained_revenue among the listed plans."
   },
   {
     "id": "donut_01_q17",
     "level": "L3",
     "question_type": "multi_step_derivation",
-    "question": "What is the service credit rate of the primary risk cluster? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-    "solution_code": "rows = ds.get('_records', [])\nrow = max(rows, key=lambda r: float(r.get('service_credit_rate') or 0), default=None)\nanswer = round(float(row.get('service_credit_rate') or 0), 4) if row else 0.0",
-    "solution_note": "Identify the primary risk cluster from metadata and retrieve its service credit rate."
+    "question": "What is the largest service_credit_rate among all records? Answer as a decimal rounded to 4 places.",
+    "solution_code": "values=[float(r.get('service_credit_rate') or 0) for r in ds.get('_records',[])]\nanswer=round(max(values),4) if values else 0.0",
+    "solution_note": "Define the requested record as the one with the largest visible service_credit_rate."
   },
   {
     "id": "donut_01_q18",
     "level": "L3",
     "question_type": "multi_step_derivation",
-    "question": "How many percentage points lower is Enterprise's retained revenue share compared to its billed revenue share? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-    "solution_code": "rows = ds.get('_records', [])\ntotal_billed = sum(float(r.get('billed_revenue') or 0) for r in rows)\ntotal_retained = sum(float(r.get('retained_revenue') or 0) for r in rows)\nenterprise_billed = sum(float(r.get('billed_revenue') or 0) for r in rows if str(r.get('subscription_plan')) == 'Enterprise')\nenterprise_retained = sum(float(r.get('retained_revenue') or 0) for r in rows if str(r.get('subscription_plan')) == 'Enterprise')\nbilled_share = enterprise_billed / total_billed if total_billed else 0.0\nretained_share = enterprise_retained / total_retained if total_retained else 0.0\nanswer = round(billed_share - retained_share, 4)",
-    "solution_note": "Trap: The large billed share masks a much smaller retained share; compute the exact difference."
+    "question": "How many percentage points lower is Enterprise's retained_revenue share than its billed_revenue share? Answer as a decimal rounded to 4 places.",
+    "solution_code": "rows=ds.get('_records',[])\ntb=sum(float(r.get('billed_revenue') or 0) for r in rows); tr=sum(float(r.get('retained_revenue') or 0) for r in rows)\neb=sum(float(r.get('billed_revenue') or 0) for r in rows if r.get('subscription_plan')=='Enterprise'); er=sum(float(r.get('retained_revenue') or 0) for r in rows if r.get('subscription_plan')=='Enterprise')\nanswer=round(100*(eb/tb-er/tr),4) if tb and tr else 0.0",
+    "solution_note": "Convert the share difference to percentage points by multiplying by 100."
   },
   {
     "id": "donut_01_q19",

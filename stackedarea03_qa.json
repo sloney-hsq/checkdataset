@@ -83,9 +83,9 @@
     "id": "stacked_area_03_q11",
     "level": "L2",
     "question_type": "pattern_synthesis",
-    "question": "Which shipping mode shows the most consistent decline in fulfilled_orders over time based on its subgroup slope direction? (A) store_transfer (B) warehouse_direct (C) partner_fulfillment (D) standard. Answer with the option letter only.",
-    "solution_code": "options = ['store_transfer', 'warehouse_direct', 'partner_fulfillment', 'standard']\ncorrelations = ds.get('subgroup_pearson_r') or {}\navailable = {mode: float(correlations[mode]) for mode in options if mode in correlations}\nworst = min(available, key=available.get) if available else ''\nanswer = {'store_transfer': 'A', 'warehouse_direct': 'B', 'partner_fulfillment': 'C', 'standard': 'D'}.get(worst, 'D')",
-    "solution_note": "Only store_transfer and warehouse_direct have negative slopes; store_transfer is listed first in options."
+    "question": "Which listed shipping mode has the most negative least-squares slope of fulfilled_orders over day_index? If tied, choose the alphabetically earliest listed mode. (A) store_transfer (B) warehouse_direct (C) partner_fulfillment (D) standard. Answer with the option letter only.",
+    "solution_code": "options = ['store_transfer', 'warehouse_direct', 'partner_fulfillment', 'standard']\nslopes = {}\nfor mode in options:\n    points = [(int(float(r.get('day_index') or 0)), float(r['fulfilled_orders'])) for r in ds.get('_records', []) if str(r.get('shipping_mode') or '') == mode and r.get('fulfilled_orders') is not None]\n    if len(points) >= 2:\n        xs, ys = [p[0] for p in points], [p[1] for p in points]\n        mx, my = sum(xs) / len(xs), sum(ys) / len(ys)\n        den = sum((x - mx) ** 2 for x in xs)\n        if den:\n            slopes[mode] = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / den\nleader = min(slopes, key=lambda mode: (slopes[mode], mode)) if slopes else ''\nanswer = {'store_transfer':'A','warehouse_direct':'B','partner_fulfillment':'C','standard':'D'}.get(leader, 'D')",
+    "solution_note": "The requested decline is computed as the actual subgroup least-squares slope, rather than a Pearson-correlation proxy."
   },
   {
     "id": "stacked_area_03_q12",
@@ -107,9 +107,9 @@
     "id": "stacked_area_03_q14",
     "level": "L3",
     "question_type": "reversal_detection",
-    "question": "Does the visually dominant shipping mode in the post-fix period have the highest profitability? (A) Yes (B) No (C) Cannot be determined (D) Profitability is equal across modes. Answer with the option letter only.",
-    "solution_code": "records = ds.get('_records', [])\npost_totals = {}\nfor r in records:\n    phase = str(r.get('recovery_phase') or r.get('phase_label') or '')\n    if phase in {'post_fix', 'post_incident', 'recovery'}:\n        mode = str(r.get('shipping_mode') or '')\n        if mode:\n            post_totals[mode] = post_totals.get(mode, 0.0) + float(r.get('fulfilled_orders') or 0)\nmargin_means = {}\nfor r in records:\n    mode = str(r.get('shipping_mode') or '')\n    if mode:\n        margin_means.setdefault(mode, []).append(float(r.get('margin_impact') or 0))\nmargin_means = {mode: sum(values) / len(values) for mode, values in margin_means.items() if values}\ndominant = max(post_totals, key=post_totals.get) if post_totals else ''\nbest_margin = max(margin_means, key=margin_means.get) if margin_means else ''\nanswer = 'A' if dominant and dominant == best_margin else ('B' if dominant and best_margin else 'C')",
-    "solution_note": "Trap: Expedited is visually dominant but has negative margin_impact, while economy has the highest profitability."
+    "question": "In the post-fix/recovery period, does the shipping mode with the largest total fulfilled_orders also have the highest mean margin_impact? (A) Yes (B) No (C) Cannot be determined (D) Profitability is equal across modes. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nphases = {'post_fix', 'post_incident', 'recovery'}\ntotals, margins = {}, {}\nfor r in records:\n    if str(r.get('recovery_phase') or r.get('phase_label') or '') in phases:\n        mode = str(r.get('shipping_mode') or '')\n        if mode and r.get('fulfilled_orders') is not None:\n            totals[mode] = totals.get(mode, 0.0) + float(r['fulfilled_orders'])\n        if mode and r.get('margin_impact') is not None:\n            margins.setdefault(mode, []).append(float(r['margin_impact']))\nmeans = {mode: sum(values) / len(values) for mode, values in margins.items() if values}\nif not totals or not means:\n    answer = 'C'\nelse:\n    dominant = max(totals, key=lambda mode: (totals[mode], mode))\n    best = max(means, key=lambda mode: (means[mode], mode))\n    answer = 'A' if dominant == best else 'B'",
+    "solution_note": "Both volume dominance and profitability use the same post-fix/recovery time window."
   },
   {
     "id": "stacked_area_03_q15",
@@ -123,9 +123,9 @@
     "id": "stacked_area_03_q16",
     "level": "L3",
     "question_type": "structural_trap",
-    "question": "If you only viewed the default stacked area chart without interactions, which false conclusion might you draw? (A) Economy mode is thriving post-incident (B) Expedited mode is highly profitable (C) Total recovery indicates full operational health (D) Replacement mode declined after the incident. Answer with the option letter only.",
-    "solution_code": "records = ds.get('_records', [])\ndef totals(phases):\n    result = {}\n    for r in records:\n        phase = str(r.get('recovery_phase') or r.get('phase_label') or '')\n        if phase in phases:\n            mode = str(r.get('shipping_mode') or '')\n            if mode:\n                result[mode] = result.get(mode, 0.0) + float(r.get('fulfilled_orders') or 0)\n    return result\npre = totals({'pre_incident'})\npost = totals({'post_fix', 'post_incident', 'recovery'})\npre_leader = max(pre, key=pre.get) if pre else ''\npost_rank = sorted(post, key=lambda mode: (-post[mode], mode)) if post else []\nanswer = {'standard': 'A', 'expedited': 'B', 'economy': 'C', 'replacement': 'D'}.get(pre_leader, 'D') if pre_leader and pre_leader in post_rank[-2:] else 'D' ",
-    "solution_note": "Trap: The default view shows total recovery, hiding the structural imbalance and profitability issues."
+    "question": "Which listed shipping mode has the highest total fulfilled_orders in the post-fix/recovery period? If tied, choose the alphabetically earliest listed mode. (A) standard (B) expedited (C) economy (D) replacement. Answer with the option letter only.",
+    "solution_code": "phases = {'post_fix', 'post_incident', 'recovery'}\nmapping = {'standard':'A','expedited':'B','economy':'C','replacement':'D'}\ntotals = {mode: 0.0 for mode in mapping}\nfor r in ds.get('_records', []):\n    if str(r.get('recovery_phase') or r.get('phase_label') or '') in phases and str(r.get('shipping_mode') or '') in totals and r.get('fulfilled_orders') is not None:\n        totals[str(r['shipping_mode'])] += float(r['fulfilled_orders'])\nleader = max(totals, key=lambda mode: (totals[mode], tuple(-ord(c) for c in mode))) if totals else ''\nanswer = mapping.get(leader, 'D')",
+    "solution_note": "The vague false-conclusion question is replaced with a direct, option-to-series one-to-one post-fix total comparison."
   },
   {
     "id": "stacked_area_03_q17",
@@ -155,8 +155,8 @@
     "id": "stacked_area_03_q20",
     "level": "L3",
     "question_type": "reversal_detection",
-    "question": "Which shipping mode transitions from being the largest pre-incident to one of the smallest post-incident? (A) standard (B) expedited (C) economy (D) replacement. Answer with the option letter only.",
-    "solution_code": "rows=ds.get('_records',[]); opts={'A':'standard','B':'expedited','C':'economy','D':'replacement'}\ndef avg(m,p):\n g=[r for r in rows if r.get('shipping_mode')==m and r.get('recovery_phase')==p]; return sum(float(r.get('fulfilled_orders') or 0) for r in g)/len(g) if g else 0\npre=max(opts.values(),key=lambda m:avg(m,'pre_incident')); post=min(opts.values(),key=lambda m:avg(m,'stabilization'))\nanswer=next(k for k,v in opts.items() if v==pre) if pre==post else 'C'",
-    "solution_note": "Trap: Economy starts as the largest layer (35% share) but becomes small post-incident (14% share), a reversal masked by total recovery."
+    "question": "Which listed shipping mode is uniquely largest by mean fulfilled_orders in pre_incident and uniquely smallest by mean fulfilled_orders in stabilization? (A) standard (B) expedited (C) economy (D) No unique listed mode. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nmapping = {'standard':'A','expedited':'B','economy':'C'}\ndef means(phase):\n    result = {}\n    for mode in mapping:\n        values = [float(r['fulfilled_orders']) for r in records if str(r.get('shipping_mode') or '') == mode and str(r.get('recovery_phase') or '') == phase and r.get('fulfilled_orders') is not None]\n        if values:\n            result[mode] = sum(values) / len(values)\n    return result\npre, post = means('pre_incident'), means('stabilization')\nif len(pre) != len(mapping) or len(post) != len(mapping):\n    answer = 'D'\nelse:\n    pre_max, post_min = max(pre.values()), min(post.values())\n    leaders = {m for m,v in pre.items() if v == pre_max}\n    laggards = {m for m,v in post.items() if v == post_min}\n    match = leaders & laggards\n    answer = mapping[next(iter(match))] if len(leaders) == len(laggards) == len(match) == 1 else 'D'",
+    "solution_note": "The largest and smallest sets are calculated separately; ties, missing modes, and no matching mode have an explicit D branch."
   }
 ]

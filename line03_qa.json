@@ -91,9 +91,9 @@
     "id": "line_03_q12",
     "level": "L2",
     "question_type": "cross_entity_comparison",
-    "question": "When comparing queue_overrun_rate averages, which statement is true? (A) Inland-A has lower average than Coastal-B (B) Coastal-B has the highest average (C) Coastal-B has the lowest average (D) Hybrid-E has higher average than Inland-C. Answer with the option letter only.",
-    "solution_code": "queue_means = ds['multi_y_stats']['queue_overrun_rate']['group_mean']\ncoastal_b_mean = queue_means['Coastal-B']\n# Find the series with minimum queue_overrun_rate\nmin_series = min(queue_means, key=queue_means.get)\nif min_series == 'Coastal-B':\n    answer = 'C'\nelif queue_means['Inland-A'] < coastal_b_mean:\n    answer = 'A'\nelif coastal_b_mean == max(queue_means.values()):\n    answer = 'B'\nelif queue_means['Hybrid-E'] > queue_means['Inland-C']:\n    answer = 'D'\nelse:\n    answer = 'C'",
-    "solution_note": "Coastal-B has the lowest average queue_overrun_rate (0.0759) among all terminal clusters."
+    "question": "Which listed terminal cluster has the lowest mean queue_overrun_rate? If means tie, choose the alphabetically earliest listed cluster. (A) Inland-A (B) Coastal-B (C) Hybrid-E (D) Inland-C. Answer with the option letter only.",
+    "solution_code": "means = ds['multi_y_stats']['queue_overrun_rate']['group_mean']\nchoices = ['Inland-A', 'Coastal-B', 'Hybrid-E', 'Inland-C']\navailable = [name for name in choices if name in means]\nif not available:\n    answer = 'D'\nelse:\n    leader = min(available, key=lambda name: (float(means[name]), name))\n    answer = {'Inland-A': 'A', 'Coastal-B': 'B', 'Hybrid-E': 'C', 'Inland-C': 'D'}[leader]",
+    "solution_note": "A single, mutually exclusive lowest-mean comparison over the four named clusters; alphabetical order resolves an exact tie."
   },
   {
     "id": "line_03_q13",

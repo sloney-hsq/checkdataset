@@ -91,17 +91,17 @@
     "id": "scatter_07_q12",
     "level": "L2",
     "question_type": "window_analysis",
-    "question": "In the transition_zone regime, which resin grade has the highest count of records? (A) polyamide_66 (B) polypropylene_std (C) abs_blend (D) Cannot be determined from provided statistics Answer with the option letter only.",
-    "solution_code": "options = ['polyamide_66', 'polypropylene_std', 'abs_blend']\ncounts = {grade: 0 for grade in options}\nfor r in ds.get('_records', []):\n    if str(r.get('regime_label')) == 'transition_zone':\n        grade = str(r.get('resin_grade') or '')\n        if grade in counts:\n            counts[grade] += 1\nif not any(counts.values()):\n    answer = 'D'\nelse:\n    maximum = max(counts.values())\n    leaders = [grade for grade, count in counts.items() if count == maximum]\n    answer = {'polyamide_66': 'A', 'polypropylene_std': 'B', 'abs_blend': 'C'}[leaders[0]] if len(leaders) == 1 else 'D' ",
-    "solution_note": "The derived stats do not provide per-resin counts within each regime, so this cannot be determined."
+    "question": "In the transition_zone regime, which resin grade has the highest count of records? (A) polyamide_66 (B) polypropylene_std (C) abs_blend (D) Two or more grades tie. Answer with the option letter only.",
+    "solution_code": "o=['polyamide_66','polypropylene_std','abs_blend'];c={x:0 for x in o}\nfor r in ds.get('_records',[]):\n g=str(r.get('resin_grade')or'')\n if str(r.get('regime_label'))=='transition_zone' and g in c:c[g]+=1\nm=max(c.values()) if c else 0;l=[x for x in o if c[x]==m]\nanswer='D' if not m or len(l)>1 else {'polyamide_66':'A','polypropylene_std':'B','abs_blend':'C'}[l[0]]",
+    "solution_note": "The fourth option explicitly represents a tie."
   },
   {
     "id": "scatter_07_q13",
     "level": "L3",
     "question_type": "claim_verification",
-    "question": "The default view suggests that higher pressure always leads to more reliable operation. Is this claim true when considering dimensional deviation rates beyond the pressure threshold? (A) Yes (B) No (C) Cannot be determined (D) Only for some resin grades Answer with the option letter only.",
-    "solution_code": "high = [r for r in ds.get('_records', []) if float(r.get('nozzle_pressure') or 0) > 29]\nlow = [r for r in ds.get('_records', []) if float(r.get('nozzle_pressure') or 0) <= 29]\nhigh_defect = sum(float(r.get('dimensional_deviation_rate') or 0) for r in high) / len(high) if high else 0.0\nlow_defect = sum(float(r.get('dimensional_deviation_rate') or 0) for r in low) / len(low) if low else 0.0\nanswer = 'B' if high and low and high_defect > low_defect else ('A' if high and low else 'C')",
-    "solution_note": "Trap: The aggregate positive trend masks that high pressure causes high defect rates for unstable resins like polyamide_66, making operations unreliable."
+    "question": "Is the mean dimensional_deviation_rate above nozzle pressure 29 higher than at or below 29? (A) Yes (B) No (C) Cannot be determined (D) They are equal. Answer with the option letter only.",
+    "solution_code": "r=ds.get('_records',[]);h=[float(x.get('dimensional_deviation_rate')or 0)for x in r if float(x.get('nozzle_pressure')or 0)>29];l=[float(x.get('dimensional_deviation_rate')or 0)for x in r if float(x.get('nozzle_pressure')or 0)<=29]\na=sum(h)/len(h)if h else None;b=sum(l)/len(l)if l else None\nanswer='C'if a is None or b is None else('A'if a>b else('B'if a<b else'D'))",
+    "solution_note": "Compare the two explicit pressure groups by mean defect rate."
   },
   {
     "id": "scatter_07_q14",
@@ -115,17 +115,17 @@
     "id": "scatter_07_q15",
     "level": "L3",
     "question_type": "masking_effect_discovery",
-    "question": "Why might an operator be misled by the default scatter plot into thinking high-pressure operation is optimal? (A) Because all resin grades show consistent improvement (B) Because the upper-right region contains both best and worst performers, masking instability (C) Because defect rates decrease with pressure (D) Because only stable resins appear at high pressure Answer with the option letter only.",
-    "solution_code": "rows=[r for r in ds.get('_records',[]) if float(r.get('nozzle_pressure') or 0)>=30]; out=[float(r.get('output_kg_per_hour') or 0) for r in rows]; defect=[float(r.get('dimensional_deviation_rate') or 0) for r in rows]\nanswer='B' if out and max(out)>min(out) and max(defect)>min(defect) else 'A'",
-    "solution_note": "Trap: The masking effect occurs because high average output in the upper-right hides extreme variance and high defect rates for unstable resins."
+    "question": "Among records with nozzle_pressure at least 30, do both output_kg_per_hour and dimensional_deviation_rate have nonzero ranges? (A) Yes (B) No (C) Data unavailable (D) Only output varies. Answer with the option letter only.",
+    "solution_code": "rows=[r for r in ds.get('_records',[]) if float(r.get('nozzle_pressure') or 0)>=30]\nout=[float(r.get('output_kg_per_hour') or 0) for r in rows]; defect=[float(r.get('dimensional_deviation_rate') or 0) for r in rows]\nif not out or not defect:\n    answer='C'\nelif max(out)>min(out) and max(defect)>min(defect):\n    answer='A'\nelif max(out)>min(out):\n    answer='D'\nelse:\n    answer='B'",
+    "solution_note": "Within the stated high-pressure subset, test whether each explicitly named metric has a nonzero range."
   },
   {
     "id": "scatter_07_q16",
     "level": "L3",
     "question_type": "structural_trap",
-    "question": "Which resin grade is described as the 'hidden reliable grade' despite not leading in output? (A) polyamide_66 (B) abs_blend (C) polypropylene_std (D) hdpe_recycled Answer with the option letter only.",
-    "solution_code": "options = ['polyamide_66', 'abs_blend', 'polypropylene_std', 'hdpe_recycled']\nmeans = {}\nfor grade in options:\n    values = [float(r.get('dimensional_deviation_rate') or 0) for r in ds.get('_records', []) if str(r.get('resin_grade')) == grade]\n    if values:\n        means[grade] = sum(values) / len(values)\nbest = min(means, key=means.get) if means else ''\nanswer = {'polyamide_66': 'A', 'abs_blend': 'B', 'polypropylene_std': 'C', 'hdpe_recycled': 'D'}.get(best, 'D')",
-    "solution_note": "Trap: The default view highlights polyamide_66 as the leader, but polypropylene_std is the hidden reliable performer with consistent low defects."
+    "question": "Which listed resin grade has the lowest mean dimensional_deviation_rate? Break an exact tie alphabetically. (A) polyamide_66 (B) abs_blend (C) polypropylene_std (D) hdpe_recycled. Answer with the option letter only.",
+    "solution_code": "o=['polyamide_66','abs_blend','polypropylene_std','hdpe_recycled'];r=ds.get('_records',[]);m={x:[float(v.get('dimensional_deviation_rate')or 0)for v in r if str(v.get('resin_grade'))==x]for x in o};a={x:sum(v)/len(v)for x,v in m.items()if v};b=min(a,key=lambda x:(a[x],x))if a else ''\nanswer={'polyamide_66':'A','abs_blend':'B','polypropylene_std':'C','hdpe_recycled':'D'}.get(b,'D')",
+    "solution_note": "Use the lowest listed mean defect rate; no hidden narrative label."
   },
   {
     "id": "scatter_07_q17",

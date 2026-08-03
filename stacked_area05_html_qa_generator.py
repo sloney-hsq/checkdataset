@@ -43,8 +43,8 @@ except ImportError:
 QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area_05_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
-  'question': 'What type of chart is displayed? (A) Line chart (B) Stacked area chart (C) Scatter plot (D) Bar chart. '
-              'Answer with the option letter only.',
+  'question': 'What type of chart is displayed? (A) Line chart (B) Stacked area chart (C) Scatter plot (D) Bar chart. Answer with the '
+              'option letter only.',
   'solution_code': "chart_type = pkg.get('chart_type', 'stacked_area')\n"
                    "if chart_type == 'stacked_area':\n"
                    "    answer = 'B'\n"
@@ -58,8 +58,8 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area_05_q01',
  {'id': 'stacked_area_05_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
-  'question': 'Which field is encoded on the x-axis? (A) activity_type (B) study_hours (C) week_index (D) '
-              'readiness_score. Answer with the option letter only.',
+  'question': 'Which field is encoded on the x-axis? (A) activity_type (B) study_hours (C) week_index (D) readiness_score. Answer with the '
+              'option letter only.',
   'solution_code': "x_field = ds['raw_field_roles']['x_axis_field']\n"
                    "if x_field == 'week_index':\n"
                    "    answer = 'C'\n"
@@ -74,23 +74,22 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area_05_q01',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'For live_class on week_index 1 through 8, what is the mean study_hours?',
-  'solution_code': "values = [float(r.get('study_hours') or 0) for r in ds.get('_records', []) if "
-                   "r.get('activity_type') == 'live_class' and 1 <= int(float(r.get('week_index') or 0)) <= 8]\n"
+  'solution_code': "values = [float(r.get('study_hours') or 0) for r in ds.get('_records', []) if r.get('activity_type') == 'live_class' "
+                   "and 1 <= int(float(r.get('week_index') or 0)) <= 8]\n"
                    'answer = round(sum(values) / len(values) if values else 0.0, 4)',
   'solution_note': 'Mean study_hours from the eight live_class raw tooltip records for week_index 1 through 8.'},
  {'id': 'stacked_area_05_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
-  'question': "What is the maximum study_hours value recorded for the 'peer_group' activity? Answer as a decimal "
-              'rounded to 4 places (e.g. 0.1234).',
+  'question': "What is the maximum study_hours value recorded for the 'peer_group' activity? Answer as a decimal rounded to 4 places (e.g. "
+              '0.1234).',
   'solution_code': "max_peer = ds['group_max_y']['peer_group']\nanswer = round(max_peer, 4)",
-  'solution_note': 'The group_max_y dictionary contains the maximum study_hours for each activity type, including '
-                   'peer_group.'},
+  'solution_note': 'The group_max_y dictionary contains the maximum study_hours for each activity type, including peer_group.'},
  {'id': 'stacked_area_05_q05',
   'level': 'L1',
   'question_type': 'proportion_calculation',
-  'question': 'At week_index 52, which activity has the larger study_hours value: revision_drill or live_class? (A) '
-              'revision_drill (B) live_class (C) Equal (D) Cannot determine. Answer with the option letter only.',
+  'question': 'At week_index 52, which activity has the larger study_hours value: revision_drill or live_class? (A) revision_drill (B) '
+              'live_class (C) Equal (D) Cannot determine. Answer with the option letter only.',
   'solution_code': "rows = [r for r in ds.get('_records', []) if int(float(r.get('week_index') or 0)) == 52 and "
                    "str(r.get('activity_type')) in {'revision_drill', 'live_class'}]\n"
                    "vals = {str(r.get('activity_type')): float(r.get('study_hours') or 0) for r in rows}\n"
@@ -106,74 +105,69 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area_05_q01',
  {'id': 'stacked_area_05_q06',
   'level': 'L1',
   'question_type': 'rank_query',
-  'question': "What is the rank of 'last_minute_cram' by mean study_hours among all activities, where rank 1 is "
-              'highest? Answer as an integer.',
-  'solution_code': "rank_list = ds['group_rank_by_mean_y_desc']\n"
-                   "rank = rank_list.index('last_minute_cram') + 1\n"
-                   'answer = rank',
-  'solution_note': 'The group_rank_by_mean_y_desc list orders activities from highest to lowest mean study_hours, so '
-                   'indexing gives the rank.'},
+  'question': "What is the rank of 'last_minute_cram' by mean study_hours among all activities, where rank 1 is highest? Answer as an "
+              'integer.',
+  'solution_code': "rank_list = ds['group_rank_by_mean_y_desc']\nrank = rank_list.index('last_minute_cram') + 1\nanswer = rank",
+  'solution_note': 'The group_rank_by_mean_y_desc list orders activities from highest to lowest mean study_hours, so indexing gives the '
+                   'rank.'},
  {'id': 'stacked_area_05_q07',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
-  'question': 'For week_index 131 through 134, what is the mean study_hours for live_class minus the mean for '
-              'last_minute_cram?',
+  'question': 'For week_index 131 through 134, what is the mean study_hours for live_class minus the mean for last_minute_cram?',
   'solution_code': "rows = ds.get('_records', [])\n"
-                   "live = [float(r.get('study_hours') or 0) for r in rows if r.get('activity_type') == 'live_class' "
-                   "and 131 <= int(float(r.get('week_index') or 0)) <= 134]\n"
-                   "cram = [float(r.get('study_hours') or 0) for r in rows if r.get('activity_type') == "
-                   "'last_minute_cram' and 131 <= int(float(r.get('week_index') or 0)) <= 134]\n"
+                   "live = [float(r.get('study_hours') or 0) for r in rows if r.get('activity_type') == 'live_class' and 131 <= "
+                   "int(float(r.get('week_index') or 0)) <= 134]\n"
+                   "cram = [float(r.get('study_hours') or 0) for r in rows if r.get('activity_type') == 'last_minute_cram' and 131 <= "
+                   "int(float(r.get('week_index') or 0)) <= 134]\n"
                    'live_mean = sum(live) / len(live) if live else 0.0\n'
                    'cram_mean = sum(cram) / len(cram) if cram else 0.0\n'
                    'answer = round(live_mean - cram_mean, 4)',
-  'solution_note': 'Uses eight raw tooltip values: live_class and last_minute_cram study_hours for week_index 131 '
-                   'through 134.'},
+  'solution_note': 'Uses eight raw tooltip values: live_class and last_minute_cram study_hours for week_index 131 through 134.'},
  {'id': 'stacked_area_05_q08',
   'level': 'L2',
   'question_type': 'window_analysis',
-  'question': 'In the default chart view, what is the largest study_hours value shown in a data-point tooltip? Answer '
-              'as a decimal rounded to 4 places (e.g. 0.1234).',
+  'question': 'In the default chart view, what is the largest study_hours value shown in a data-point tooltip? Answer as a decimal rounded '
+              'to 4 places (e.g. 0.1234).',
   'solution_code': "metric = 'study_hours'\n"
                    "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
                    'answer = round(max(values), 4) if values else 0.0',
-  'solution_note': 'Hover the visible data points and compare their displayed study_hours values; no metadata, hidden '
-                   'flag, internal ID, or implicit ordering is used.'},
+  'solution_note': 'Hover the visible data points and compare their displayed study_hours values; no metadata, hidden flag, internal ID, '
+                   'or implicit ordering is used.'},
  {'id': 'stacked_area_05_q09',
- 'level': 'L2',
- 'question_type': 'trend_direction',
- 'question': 'For the revision_drill series at week_index values 1 through 5 inclusive, what is the Pearson '
-             'correlation coefficient between week_index and study_hours? Answer as a decimal rounded to 4 places '
-             '(e.g. 0.1234).',
- 'solution_code': "records = ds.get('_records', [])\n"
-                  "fr = ds.get('raw_field_roles') or {}\n"
-                  "group_field = fr.get('group_by_field') or fr.get('group') or ''\n"
-                  "rows = [r for r in records if (not group_field or str(r.get(group_field) or '') == "
-                  "'revision_drill') and 1 <= int(float(r.get('week_index') or 0)) <= 5]\n"
-                  "xs = [float(r.get('week_index') or 0) for r in rows]\n"
-                  "ys = [float(r.get('study_hours') or 0) for r in rows]\n"
-                  'mx = sum(xs) / len(xs) if xs else 0.0\n'
-                  'my = sum(ys) / len(ys) if ys else 0.0\n'
-                  'den = (sum((a - mx) ** 2 for a in xs) * sum((b - my) ** 2 for b in ys)) ** 0.5\n'
-                  'answer = round(sum((a - mx) * (b - my) for a, b in zip(xs, ys)) / den, 4) if den else 0.0',
- 'solution_note': 'Use exactly the five named week_index points 1?5 in the revision_drill series.'},
+  'level': 'L2',
+  'question_type': 'trend_direction',
+  'question': 'For the revision_drill series at week_index values 1 through 5 inclusive, what is the Pearson correlation coefficient '
+              'between week_index and study_hours? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
+  'solution_code': "records = ds.get('_records', [])\n"
+                   "fr = ds.get('raw_field_roles') or {}\n"
+                   "group_field = fr.get('group_by_field') or fr.get('group') or ''\n"
+                   "rows = [r for r in records if (not group_field or str(r.get(group_field) or '') == 'revision_drill') and 1 <= "
+                   "int(float(r.get('week_index') or 0)) <= 5]\n"
+                   "xs = [float(r.get('week_index') or 0) for r in rows]\n"
+                   "ys = [float(r.get('study_hours') or 0) for r in rows]\n"
+                   'mx = sum(xs) / len(xs) if xs else 0.0\n'
+                   'my = sum(ys) / len(ys) if ys else 0.0\n'
+                   'den = (sum((a - mx) ** 2 for a in xs) * sum((b - my) ** 2 for b in ys)) ** 0.5\n'
+                   'answer = round(sum((a - mx) * (b - my) for a, b in zip(xs, ys)) / den, 4) if den else 0.0',
+  'solution_note': 'Use exactly the five named week_index points 1?5 in the revision_drill series.'},
  {'id': 'stacked_area_05_q10',
   'level': 'L2',
   'question_type': 'outlier_identification',
-  'question': 'For guided_practice on week_index 1 through 8, what is the population z-score of its maximum '
-              'study_hours relative to the mean of those eight values?',
+  'question': 'For guided_practice on week_index 1 through 8, what is the population z-score of its maximum study_hours relative to the '
+              'mean of those eight values?',
   'solution_code': 'import math\n'
-                   "values = [float(r.get('study_hours') or 0) for r in ds.get('_records', []) if "
-                   "r.get('activity_type') == 'guided_practice' and 1 <= int(float(r.get('week_index') or 0)) <= 8]\n"
+                   "values = [float(r.get('study_hours') or 0) for r in ds.get('_records', []) if r.get('activity_type') == "
+                   "'guided_practice' and 1 <= int(float(r.get('week_index') or 0)) <= 8]\n"
                    'mean = sum(values) / len(values) if values else 0.0\n'
                    'std = math.sqrt(sum((v - mean) ** 2 for v in values) / len(values)) if values else 0.0\n'
                    'answer = round((max(values) - mean) / std if std > 0 else 0.0, 4)',
-  'solution_note': 'Uses exactly the eight guided_practice study_hours values for week_index 1 through 8 and '
-                   'population standard deviation.'},
+  'solution_note': 'Uses exactly the eight guided_practice study_hours values for week_index 1 through 8 and population standard '
+                   'deviation.'},
  {'id': 'stacked_area_05_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
-  'question': 'Which activity shows a positive trend in study_hours over time? (A) live_class (B) guided_practice (C) '
-              'revision_drill (D) peer_group. Answer with the option letter only.',
+  'question': 'Which activity shows a positive trend in study_hours over time? (A) live_class (B) guided_practice (C) revision_drill (D) '
+              'peer_group. Answer with the option letter only.',
   'solution_code': "directions = ds['subgroup_slope_direction']\n"
                    "if directions.get('revision_drill') == 'positive':\n"
                    "    answer = 'C'\n"
@@ -185,124 +179,100 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area_05_q01',
                    "    answer = 'D'\n"
                    'else:\n'
                    "    answer = 'C'",
-  'solution_note': 'The subgroup_slope_direction indicates revision_drill has a positive trend, while others like '
-                   'live_class are negative.'},
+  'solution_note': 'The subgroup_slope_direction indicates revision_drill has a positive trend, while others like live_class are '
+                   'negative.'},
  {'id': 'stacked_area_05_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
-  'question': 'Which activity has the highest readiness_score on average? (A) live_class (B) guided_practice (C) '
-              'revision_drill (D) last_minute_cram. Answer with the option letter only.',
-  'solution_code': "readiness_means = ds['multi_y_stats']['readiness_score']['group_mean']\n"
-                   'best_activity = max(readiness_means, key=readiness_means.get)\n'
-                   "if best_activity == 'live_class':\n"
-                   "    answer = 'A'\n"
-                   "elif best_activity == 'guided_practice':\n"
-                   "    answer = 'B'\n"
-                   "elif best_activity == 'revision_drill':\n"
-                   "    answer = 'C'\n"
-                   'else:\n'
-                   "    answer = 'D'",
-  'solution_note': 'The readiness_score group means show live_class has the highest average readiness.'},
+  'question': 'Among the listed activities, which has the highest mean readiness_score? Break an exact tie alphabetically. (A) live_class '
+              '(B) guided_practice (C) revision_drill (D) last_minute_cram. Answer with the option letter only.',
+  'solution_code': "o=['live_class','guided_practice','revision_drill','last_minute_cram']\n"
+                   "m=((ds.get('multi_y_stats')or{}).get('readiness_score')or{}).get('group_mean',{})\n"
+                   "a={x:float(m[x])for x in o if x in m};b=min(a,key=lambda x:(-a[x],x))if a else ''\n"
+                   "answer={'live_class':'A','guided_practice':'B','revision_drill':'C','last_minute_cram':'D'}.get(b,'D')",
+  'solution_note': 'Compare only the listed activities and use the stated tie-break.'},
  {'id': 'stacked_area_05_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
-  'question': 'In the default chart view, what is the largest study_hours value shown in a data-point tooltip? Answer '
-              'as a decimal rounded to 4 places (e.g. 0.1234).',
+  'question': 'In the default chart view, what is the largest study_hours value shown in a data-point tooltip? Answer as a decimal rounded '
+              'to 4 places (e.g. 0.1234).',
   'solution_code': "metric = 'study_hours'\n"
                    "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
                    'answer = round(max(values), 4) if values else 0.0',
-  'solution_note': 'Hover the visible data points and compare their displayed study_hours values; no metadata, hidden '
-                   'flag, internal ID, or implicit ordering is used.'},
+  'solution_note': 'Hover the visible data points and compare their displayed study_hours values; no metadata, hidden flag, internal ID, '
+                   'or implicit ordering is used.'},
  {'id': 'stacked_area_05_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
-  'question': 'At week_index 156, is live_class the top contributor by study_hours? (A) Yes (B) No (C) It ties for '
-              'first (D) Cannot determine. Answer with the option letter only.',
+  'question': 'At week_index 156, is live_class the top contributor by study_hours? (A) Yes (B) No (C) It ties for first (D) Cannot '
+              'determine. Answer with the option letter only.',
   'solution_code': "rows = [r for r in ds.get('_records', []) if int(float(r.get('week_index') or 0)) == 156]\n"
                    'if not rows:\n'
                    "    answer = 'D'\n"
                    'else:\n'
                    "    best = max(float(r.get('study_hours') or 0) for r in rows)\n"
-                   "    leaders = [str(r.get('activity_type')) for r in rows if float(r.get('study_hours') or 0) == "
-                   'best]\n'
-                   "    answer = 'C' if 'live_class' in leaders and len(leaders) > 1 else ('A' if leaders == "
-                   "['live_class'] else 'B')",
+                   "    leaders = [str(r.get('activity_type')) for r in rows if float(r.get('study_hours') or 0) == best]\n"
+                   "    answer = 'C' if 'live_class' in leaders and len(leaders) > 1 else ('A' if leaders == ['live_class'] else 'B')",
   'solution_note': 'All activity values required for the ranking are shown together in the week_index 156 tooltip.'},
  {'id': 'stacked_area_05_q15',
   'level': 'L3',
   'question_type': 'structural_trap',
-  'question': 'In weeks 130-156, which activity has the largest total study_hours? (A) live_class (B) guided_practice (C) revision_drill (D) last_minute_cram. Answer with the option letter only.',
-  'solution_code': "final_weeks = [r for r in ds.get('_records', []) if r.get('week_index', 0) >= 130]\n"
-                   'if not final_weeks:\n'
-                   "    answer = 'C'  # default\n"
-                   'else:\n'
-                   '    # Find activity with max total study_hours in final weeks\n'
-                   '    totals = {}\n'
-                   '    for r in final_weeks:\n'
-                   "        act = r['activity_type']\n"
-                   "        totals[act] = totals.get(act, 0) + r['study_hours']\n"
-                   "    top_act = max(totals, key=totals.get) if totals else 'last_minute_cram'\n"
-                   "    if top_act == 'live_class':\n"
-                   "        answer = 'A'\n"
-                   "    elif top_act == 'guided_practice':\n"
-                   "        answer = 'B'\n"
-                   "    elif top_act == 'revision_drill':\n"
-                   "        answer = 'C'\n"
-                   '    else:\n'
-                   "        answer = 'D'",
-  'solution_note': 'Trap: The initial view shows last_minute_cram as largest in final weeks by area (study_hours), '
-                   'making it seem most important, but readiness_score tells a different story.'},
+  'question': 'In weeks 130-156 inclusive, which listed activity has the largest total study_hours? Break an exact tie alphabetically. (A) '
+              'live_class (B) guided_practice (C) revision_drill (D) last_minute_cram. Answer with the option letter only.',
+  'solution_code': "o=['live_class','guided_practice','revision_drill','last_minute_cram'];t={x:0.0 for x in o}\n"
+                   "for r in ds.get('_records',[]):\n"
+                   " x=str(r.get('activity_type')or'')\n"
+                   " if x in t and 130<=int(r.get('week_index')or 0)<=156:t[x]+=float(r.get('study_hours')or 0)\n"
+                   "b=min(o,key=lambda x:(-t[x],x))if any(t.values())else''\n"
+                   "answer={'live_class':'A','guided_practice':'B','revision_drill':'C','last_minute_cram':'D'}.get(b,'D')",
+  'solution_note': 'Use the exact stated window, listed activities, and alphabetical tie-break.'},
  {'id': 'stacked_area_05_q16',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
-  'question': 'The stable total study_hours masks a decline in high-quality activities. Which pair of activities loses '
-              'the most combined share after week 52? (A) live_class and guided_practice (B) peer_group and '
-              'independent_study (C) revision_drill and assessment_prep (D) last_minute_cram and peer_group. Answer '
-              'with the option letter only.',
-  'solution_code': "pairs = [('live_class', 'guided_practice'), ('peer_group', 'independent_study'), "
-                   "('revision_drill', 'assessment_prep'), ('last_minute_cram', 'peer_group')]\n"
+  'question': 'The stable total study_hours masks a decline in high-quality activities. Which pair of activities loses the most combined '
+              'share after week 52? (A) live_class and guided_practice (B) peer_group and independent_study (C) revision_drill and '
+              'assessment_prep (D) last_minute_cram and peer_group. Answer with the option letter only.',
+  'solution_code': "pairs = [('live_class', 'guided_practice'), ('peer_group', 'independent_study'), ('revision_drill', "
+                   "'assessment_prep'), ('last_minute_cram', 'peer_group')]\n"
                    "records = ds.get('_records', [])\n"
                    'def combined_share(pair, lo, hi):\n'
                    "    rows = [r for r in records if lo <= int(r.get('week_index') or 0) <= hi]\n"
                    "    total = sum(float(r.get('study_hours') or 0) for r in rows)\n"
-                   "    value = sum(float(r.get('study_hours') or 0) for r in rows if str(r.get('activity_type')) in "
-                   'pair)\n'
+                   "    value = sum(float(r.get('study_hours') or 0) for r in rows if str(r.get('activity_type')) in pair)\n"
                    '    return value / total if total else 0.0\n'
                    'losses = [combined_share(pair, 1, 52) - combined_share(pair, 53, 156) for pair in pairs]\n'
                    "answer = 'ABCD'[max(range(len(losses)), key=lambda index: losses[index])]",
-  'solution_note': 'Compare each listed pair?s combined normalized share before and after week 52 and select the '
-                   'largest loss.'},
+  'solution_note': 'Compare each listed pair?s combined normalized share before and after week 52 and select the largest loss.'},
  {'id': 'stacked_area_05_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
-  'question': 'For week_index 1 through 4, what is the mean readiness_score for live_class minus the mean for '
-              'last_minute_cram?',
+  'question': 'For week_index 1 through 4, what is the mean readiness_score for live_class minus the mean for last_minute_cram?',
   'solution_code': "rows = ds.get('_records', [])\n"
-                   "live = [float(r.get('readiness_score') or 0) for r in rows if r.get('activity_type') == "
-                   "'live_class' and 1 <= int(float(r.get('week_index') or 0)) <= 4]\n"
-                   "cram = [float(r.get('readiness_score') or 0) for r in rows if r.get('activity_type') == "
-                   "'last_minute_cram' and 1 <= int(float(r.get('week_index') or 0)) <= 4]\n"
+                   "live = [float(r.get('readiness_score') or 0) for r in rows if r.get('activity_type') == 'live_class' and 1 <= "
+                   "int(float(r.get('week_index') or 0)) <= 4]\n"
+                   "cram = [float(r.get('readiness_score') or 0) for r in rows if r.get('activity_type') == 'last_minute_cram' and 1 <= "
+                   "int(float(r.get('week_index') or 0)) <= 4]\n"
                    'live_mean = sum(live) / len(live) if live else 0.0\n'
                    'cram_mean = sum(cram) / len(cram) if cram else 0.0\n'
                    'answer = round(live_mean - cram_mean, 4)',
-  'solution_note': 'Uses eight raw tooltip values: live_class and last_minute_cram readiness_score for week_index 1 '
-                   'through 4.'},
+  'solution_note': 'Uses eight raw tooltip values: live_class and last_minute_cram readiness_score for week_index 1 through 4.'},
  {'id': 'stacked_area_05_q18',
   'level': 'L3',
   'question_type': 'claim_verification',
-  'question': 'What is the median study_hours for assessment_prep minus the median study_hours for peer_group? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
+  'question': 'What is the median study_hours for assessment_prep minus the median study_hours for peer_group? Answer as a decimal rounded '
+              'to 4 places (e.g. 0.1234).',
   'solution_code': "median_assess = ds['group_median_y']['assessment_prep']\n"
                    "median_peer = ds['group_median_y']['peer_group']\n"
                    'diff = median_assess - median_peer\n'
                    'answer = round(diff, 4)',
-  'solution_note': 'This numeric comparison shows assessment_prep has higher median hours than peer_group, which might '
-                   'be counterintuitive given their positions in the stack.'},
+  'solution_note': 'This numeric comparison shows assessment_prep has higher median hours than peer_group, which might be counterintuitive '
+                   'given their positions in the stack.'},
  {'id': 'stacked_area_05_q19',
   'level': 'L3',
   'question_type': 'reversal_detection',
-  'question': 'Switching to readiness_score metric would reverse the ranking of which two activities? (A) live_class '
-              'and last_minute_cram (B) guided_practice and revision_drill (C) peer_group and independent_study (D) '
-              'assessment_prep and peer_group. Answer with the option letter only.',
+  'question': 'Switching to readiness_score metric would reverse the ranking of which two activities? (A) live_class and last_minute_cram '
+              '(B) guided_practice and revision_drill (C) peer_group and independent_study (D) assessment_prep and peer_group. Answer with '
+              'the option letter only.',
   'solution_code': "hours_order = ds['group_rank_by_mean_y_desc']\n"
                    "readiness_order = ds['multi_y_stats']['readiness_score']['group_rank_desc']\n"
                    'options = {\n'
@@ -325,28 +295,25 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area_05_q01',
                    '        continue\n'
                    'if answer is None:\n'
                    "    answer = 'A'",
-  'solution_note': 'Compare mean study_hours order vs mean readiness_score order; the pair whose relative order flips '
-                   'is the answer (computed from ds, not hardcoded).'},
+  'solution_note': 'Compare mean study_hours order vs mean readiness_score order; the pair whose relative order flips is the answer '
+                   '(computed from ds, not hardcoded).'},
  {'id': 'stacked_area_05_q20',
   'level': 'L3',
   'question_type': 'structural_trap',
-  'question': 'The initial view suggests consistent effort. After toggling to normalized share, which activity shows '
-              'the steepest decline post-week 52? (A) live_class (B) guided_practice (C) peer_group (D) '
-              'independent_study. Answer with the option letter only.',
+  'question': 'The initial view suggests consistent effort. After toggling to normalized share, which activity shows the steepest decline '
+              'post-week 52? (A) live_class (B) guided_practice (C) peer_group (D) independent_study. Answer with the option letter only.',
   'solution_code': "activities = ['live_class', 'guided_practice', 'peer_group', 'independent_study']\n"
                    "records = ds.get('_records', [])\n"
                    'def share(activity, lo, hi):\n'
                    "    rows = [r for r in records if lo <= int(r.get('week_index') or 0) <= hi]\n"
                    "    total = sum(float(r.get('study_hours') or 0) for r in rows)\n"
-                   "    value = sum(float(r.get('study_hours') or 0) for r in rows if str(r.get('activity_type')) == "
-                   'activity)\n'
+                   "    value = sum(float(r.get('study_hours') or 0) for r in rows if str(r.get('activity_type')) == activity)\n"
                    '    return value / total if total else 0.0\n'
                    'losses = {activity: share(activity, 1, 52) - share(activity, 53, 156) for activity in activities}\n'
                    'worst = max(losses, key=losses.get)\n'
-                   "answer = {'live_class': 'A', 'guided_practice': 'B', 'peer_group': 'C', 'independent_study': "
-                   "'D'}[worst]",
-  'solution_note': 'Trap: The absolute view hides the share decline; normalized view reveals live_class has the '
-                   'steepest drop in share after the midterm benchmark.'}]
+                   "answer = {'live_class': 'A', 'guided_practice': 'B', 'peer_group': 'C', 'independent_study': 'D'}[worst]",
+  'solution_note': 'Trap: The absolute view hides the share decline; normalized view reveals live_class has the steepest drop in share '
+                   'after the midterm benchmark.'}]
 
 
 def load_json(path: Path) -> Dict[str, Any]:

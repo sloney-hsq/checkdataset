@@ -115,9 +115,9 @@
     "id": "scatter_08_q15",
     "level": "L3",
     "question_type": "masking_effect_discovery",
-    "question": "Among post_threshold records with missort_rate above 28, which lane has the most such points? (A) single_lane (B) dual_lane (C) mixed_lane (D) bulk_lane. Answer with the option letter only.",
-    "solution_code": "post_extreme = [r for r in ds.get('_records', []) if r.get('stage_code') == 'post_threshold' and float(r['missort_rate']) > 28.0]\nif not post_extreme:\n    answer = 'D'\nelse:\n    lane_counts = {}\n    for r in post_extreme:\n        lane = r['lane_configuration']\n        lane_counts[lane] = lane_counts.get(lane, 0) + 1\n    top_lane = max(lane_counts, key=lane_counts.get) if lane_counts else 'bulk_lane'\n    if top_lane == 'bulk_lane':\n        answer = 'D'\n    elif top_lane == 'mixed_lane':\n        answer = 'C'\n    elif top_lane == 'single_lane':\n        answer = 'A'\n    else:\n        answer = 'B'",
-    "solution_note": "Trap: both bulk_lane and mixed_lane generate extreme points, but bulk_lane is the primary contributor per rank constraints and story metadata."
+    "question": "Among post_threshold records with missort_rate above 28, which lane has the most such points? Break an exact tie alphabetically. (A) single_lane (B) dual_lane (C) mixed_lane (D) bulk_lane. Answer with the option letter only.",
+    "solution_code": "o=['single_lane','dual_lane','mixed_lane','bulk_lane'];c={x:0 for x in o}\nfor r in ds.get('_records',[]):\n g=str(r.get('lane_configuration')or'')\n if str(r.get('stage_code'))=='post_threshold' and float(r.get('missort_rate')or 0)>28 and g in c:c[g]+=1\nb=min(o,key=lambda x:(-c[x],x)) if any(c.values()) else ''\nanswer={'single_lane':'A','dual_lane':'B','mixed_lane':'C','bulk_lane':'D'}.get(b,'D')",
+    "solution_note": "Count the stated records and apply the alphabetical tie-break."
   },
   {
     "id": "scatter_08_q16",

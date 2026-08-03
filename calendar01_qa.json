@@ -107,9 +107,9 @@
     "id": "calendar_01_q14",
     "level": "L3",
     "question_type": "reversal_detection",
-    "question": "In the default view, promotion days appear as the worst performers. Are post-promotion Fridays actually worse on average than promotion days? (A) Yes  (B) No  (C) They are equal  (D) Depends on the event. Answer with the option letter only.",
-    "solution_code": "records = ds.get('_records', [])\nfr = ds['raw_field_roles']\ngf, vf = fr['group'], fr['value']\npromo_days = [float(r[vf]) for r in records if r.get('promotion_flag')]\npost_fridays = [float(r[vf]) for r in records if r.get(gf) == 'Friday' and r.get('promotion_cycle') == 'post_promotion']\nif promo_days and post_fridays:\n    avg_promo = sum(promo_days) / len(promo_days)\n    avg_post_fri = sum(post_fridays) / len(post_fridays)\n    if avg_post_fri < avg_promo:\n        answer = 'A'\n    else:\n        answer = 'B'\nelse:\n    answer = 'C'",
-    "solution_note": "Trap: Promotion days look bad visually, but post-promotion Fridays have lower average completion rates, revealing a reversal."
+    "question": "Are post-promotion Fridays lower on average than promotion days for the displayed metric? (A) Yes (B) No (C) They are equal (D) Data unavailable. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nfr = ds['raw_field_roles']\ngf, vf = fr['group'], fr['value']\npromo = [float(r.get(vf) or 0) for r in records if r.get('promotion_flag')]\npost_friday = [float(r.get(vf) or 0) for r in records if r.get(gf) == 'Friday' and r.get('promotion_cycle') == 'post_promotion']\nif not promo or not post_friday:\n    answer = 'D'\nelse:\n    a, b = sum(post_friday)/len(post_friday), sum(promo)/len(promo)\n    answer = 'A' if a < b else ('B' if a > b else 'C')",
+    "solution_note": "Compare the two explicitly defined record-level means and keep equal and unavailable outcomes distinct."
   },
   {
     "id": "calendar_01_q15",

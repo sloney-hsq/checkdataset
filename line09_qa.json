@@ -107,17 +107,17 @@
     "id": "line_09_q14",
     "level": "L3",
     "question_type": "reversal_detection",
-    "question": "The overall chart shows declining consumption. Does vintage_1960s continue to decline after month 64? (A) Yes  (B) No  (C) Cannot be determined  (D) Only temporarily. Answer with the option letter only.",
-    "solution_code": "direction = ds['subgroup_slope_direction_post64']['vintage_1960s']\nif direction == 'positive':\n    answer = 'B'\nelse:\n    answer = 'A'",
-    "solution_note": "Trap: The aggregate trend declines, but after month 64 vintage_1960s shows a positive slope in liters_per_unit — consumption rises post-recalibration."
+    "question": "Using the least-squares slope of liters_per_unit after month 64, does vintage_1960s continue to decline? (A) Yes (B) No (C) Cannot be determined (D) Only temporarily. Answer with the option letter only.",
+    "solution_code": "direction = ds['subgroup_slope_direction_post64'].get('vintage_1960s')\nif direction is None:\n    answer = 'C'\nelif direction == 'negative':\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Only a negative post-64 least-squares slope means continued decline; zero, positive, and unavailable values are not mapped to Yes."
   },
   {
     "id": "line_09_q15",
     "level": "L3",
     "question_type": "masking_effect_discovery",
-    "question": "Does the aggregate trend mask deterioration in older cohorts after month 64? (A) Yes  (B) No  (C) Cannot be determined  (D) Only before month 64. Answer with the option letter only.",
-    "solution_code": "records = ds.get('_records', [])\nby_cohort = {}\nfor r in records:\n    month = int(float(r.get('month_index') or 0))\n    if month in (64, 100):\n        by_cohort.setdefault(str(r.get('plumbing_age_band') or ''), {})[month] = float(r.get('liters_per_unit') or 0)\nolder_rises = [points[100] > points[64] for name, points in by_cohort.items() if name in {'vintage_1960s', 'vintage_1970s', 'vintage_1980s'} and 64 in points and 100 in points]\nanswer = 'A' if any(older_rises) else ('B' if older_rises else 'C')",
-    "solution_note": "Trap: The aggregate remains favorable due to newer cohorts, hiding the regime break affecting the oldest cohorts."
+    "question": "After month 64, does the least-squares slope of liters_per_unit across all records decline while at least one older cohort (vintage_1960s, vintage_1970s, or vintage_1980s) increases? (A) Yes (B) No (C) Cannot be determined (D) Not applicable. Answer with the option letter only.",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if int(float(r.get('month_index') or 0)) > 64 and r.get('liters_per_unit') is not None]\ndef slope(points):\n    if len(points) < 2:\n        return None\n    xs, ys = [p[0] for p in points], [p[1] for p in points]\n    mx, my = sum(xs) / len(xs), sum(ys) / len(ys)\n    den = sum((x - mx) ** 2 for x in xs)\n    return sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / den if den else None\naggregate = slope([(int(float(r.get('month_index') or 0)), float(r['liters_per_unit'])) for r in rows])\nolder = {'vintage_1960s', 'vintage_1970s', 'vintage_1980s'}\ncohort_slopes = [slope([(int(float(r.get('month_index') or 0)), float(r['liters_per_unit'])) for r in rows if str(r.get('plumbing_age_band') or '') == cohort]) for cohort in older]\ncohort_slopes = [value for value in cohort_slopes if value is not None]\nif aggregate is None or not cohort_slopes:\n    answer = 'C'\nelse:\n    answer = 'A' if aggregate < 0 and any(value > 0 for value in cohort_slopes) else 'B'",
+    "solution_note": "Both aggregate and older-cohort trends use the same explicitly defined post-64 least-squares slope."
   },
   {
     "id": "line_09_q16",

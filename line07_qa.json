@@ -83,9 +83,9 @@
     "id": "line_07_q11",
     "level": "L2",
     "question_type": "pattern_synthesis",
-    "question": "Which hub shows the most stable quality (lowest mean repeat_complaint_rate) over the entire period? (A) Hub_A (B) Hub_E (C) Hub_B (D) Hub_C. Answer with the option letter only.",
-    "solution_code": "group_means = ds['multi_y_stats']['repeat_complaint_rate']['group_mean']\nbest_hub = min(group_means, key=group_means.get)\nif best_hub == 'Hub_A':\n    answer = 'A'\nelif best_hub == 'Hub_E':\n    answer = 'B'\nelif best_hub == 'Hub_B':\n    answer = 'C'\nelse:\n    answer = 'D'",
-    "solution_note": "Hub_A has the lowest mean repeat_complaint_rate according to multi_y_stats."
+    "question": "Which hub has the lowest mean repeat_complaint_rate over the entire period? (A) Hub_A (B) Hub_E (C) Hub_B (D) Hub_C. Answer with the option letter only.",
+    "solution_code": "means = ds['multi_y_stats']['repeat_complaint_rate']['group_mean']\nchoices = ['Hub_A', 'Hub_E', 'Hub_B', 'Hub_C']\navailable = [name for name in choices if name in means]\nleader = min(available, key=lambda name: (float(means[name]), name)) if available else ''\nanswer = {'Hub_A': 'A', 'Hub_E': 'B', 'Hub_B': 'C', 'Hub_C': 'D'}.get(leader, 'D')",
+    "solution_note": "The question asks for the lowest mean complaint rate, not an undefined stability measure."
   },
   {
     "id": "line_07_q12",
@@ -107,9 +107,9 @@
     "id": "line_07_q14",
     "level": "L3",
     "question_type": "reversal_detection",
-    "question": "The aggregate data suggests faster resolution correlates with better service. Is this correlation reversed for Hub_D and Hub_F when examining quality? (A) Yes (B) No (C) Partially (D) Not applicable. Answer with the option letter only.",
-    "solution_code": "speed_rank = ds['group_rank_by_mean_y_asc']  # Lower resolution = better speed\nquality_rank = ds['multi_y_stats']['repeat_complaint_rate']['group_rank_asc']  # Lower complaint = better quality\n# Check if Hub_D and Hub_F are top in speed but bottom in quality\nfast_hubs = {'Hub_D', 'Hub_F'}\ntop_speed = set(speed_rank[:2])\nbottom_quality = set(quality_rank[-3:])\nif fast_hubs.issubset(top_speed) and fast_hubs.issubset(bottom_quality):\n    answer = 'A'\nelse:\n    answer = 'B'",
-    "solution_note": "Trap: Hub_D and Hub_F are fastest in speed (top 2) but worst in quality (bottom 3), showing a reversal of the aggregate correlation."
+    "question": "For Hub_D and Hub_F, is the ordering by mean resolution_minutes (lower is better) the reverse of the ordering by mean repeat_complaint_rate (lower is better)? (A) Yes (B) No (C) They tie on at least one metric (D) Data unavailable. Answer with the option letter only.",
+    "solution_code": "speed = ds['group_mean_y']\nquality = ds['multi_y_stats']['repeat_complaint_rate']['group_mean']\nif 'Hub_D' not in speed or 'Hub_F' not in speed or 'Hub_D' not in quality or 'Hub_F' not in quality:\n    answer = 'D'\nelse:\n    speed_diff = float(speed['Hub_D']) - float(speed['Hub_F'])\n    quality_diff = float(quality['Hub_D']) - float(quality['Hub_F'])\n    if speed_diff == 0 or quality_diff == 0:\n        answer = 'C'\n    else:\n        answer = 'A' if speed_diff * quality_diff < 0 else 'B'",
+    "solution_note": "Reversal is exactly defined by opposite pairwise orderings; equal means and missing data have explicit branches."
   },
   {
     "id": "line_07_q15",
@@ -123,9 +123,9 @@
     "id": "line_07_q16",
     "level": "L3",
     "question_type": "masking_effect_discovery",
-    "question": "Does the smooth aggregate trend of resolution_minutes mask significant quality issues in specific hubs? (A) Yes (B) No (C) Only slightly (D) Not at all. Answer with the option letter only.",
-    "solution_code": "aggregate_r = ds['aggregate_xy_r']\n# The aggregate shows strong negative correlation, but subgroup shows reversal\n# Based on theme description and data, the answer is yes\nanswer = 'A'",
-    "solution_note": "Trap: The smooth aggregate line hides the complaint surge in Hub_D and Hub_F, creating a false impression of uniform success."
+    "question": "Does the overall mean repeat_complaint_rate hide that either Hub_D or Hub_F has a higher mean repeat_complaint_rate than the overall mean? (A) Yes (B) No (C) Cannot be determined (D) Not applicable. Answer with the option letter only.",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if r.get('repeat_complaint_rate') is not None]\nby_hub = {}\nfor r in rows:\n    hub = str(r.get('hub') or r.get('hub_name') or r.get('series_id') or '')\n    if hub in {'Hub_D', 'Hub_F'}:\n        by_hub.setdefault(hub, []).append(float(r['repeat_complaint_rate']))\nif not rows or not by_hub:\n    answer = 'C'\nelse:\n    overall = sum(float(r['repeat_complaint_rate']) for r in rows) / len(rows)\n    answer = 'A' if max(sum(v) / len(v) for v in by_hub.values() if v) > overall else 'B'",
+    "solution_note": "The masking claim is a direct comparison of the overall visible mean with the two named hub means."
   },
   {
     "id": "line_07_q17",

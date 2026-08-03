@@ -99,9 +99,9 @@
     "id": "line_01_q13",
     "level": "L3",
     "question_type": "claim_verification",
-    "question": "The initial view (days 1-70) suggests F3 is the best performer. Does F3 remain the top performer by pass_yield through day 180? (A) Yes (B) No (C) Cannot be determined (D) Only if rework is ignored. Answer with the option letter only.",
-    "solution_code": "fr = ds['raw_field_roles']\ngf = fr['group_by_field']\nxf = fr['x_axis_field']\nyf = ds['field_mapping']['y_field']\nday180 = {}\nfor r in ds['_records']:\n    if int(float(r[xf])) == 180:\n        day180[str(r[gf])] = float(r[yf])\nlead = max(day180, key=day180.get) if day180 else ''\nanswer = 'A' if lead == 'F3' else 'B'",
-    "solution_note": "Trap: overall mean pass_yield can still favor F3 while day-180 snapshot shows F5 ahead; use the final day leader."
+    "question": "The initial view (days 1-70) suggests F3 is the best performer. At day 180, is F3 the top performer by pass_yield? (A) Yes (B) No (C) Cannot be determined (D) Only if rework is ignored. Answer with the option letter only.",
+    "solution_code": "fr = ds['raw_field_roles']\ngf = fr['group_by_field']\nxf = fr['x_axis_field']\nyf = ds['field_mapping']['y_field']\nday180 = {}\nfor r in ds.get('_records', []):\n    if int(float(r.get(xf) or 0)) == 180 and r.get(yf) is not None:\n        day180[str(r.get(gf) or '')] = float(r[yf])\nif not day180:\n    answer = 'C'\nelse:\n    top = max(day180.values())\n    answer = 'A' if set(name for name, value in day180.items() if value == top) == {'F3'} else 'B'",
+    "solution_note": "Compare the pass_yield values at the explicitly stated endpoint, day 180; no claim about uninterrupted leadership is made."
   },
   {
     "id": "line_01_q14",

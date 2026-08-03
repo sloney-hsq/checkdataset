@@ -52,21 +52,21 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey_04_q01',
  {'id': 'sankey_04_q02',
   'level': 'L0',
   'question_type': 'label_or_legend_lookup',
-  'question': 'Which diagnostic score band is associated with devices scoring just below the premium-repair threshold? '
-              '(A) premium_tier  (B) standard_tier  (C) reject_grade  (D) borderline. Answer with the option letter '
-              'only.',
-  'solution_code': "bands = ds['record_fields']\n"
-                   "# From context, 'borderline' is the band for scores just below threshold\n"
-                   "if 'diagnostic_score_band' in ds['record_fields']:\n"
-                   '    # Confirm via story metadata or derived stats\n'
-                   "    if 'borderline' in ds['group_counts']:\n"
-                   "        answer = 'D'\n"
-                   '    else:\n'
-                   "        answer = 'A'  # fallback\n"
-                   'else:\n'
-                   "    answer = 'A'",
-  'solution_note': "The scenario description identifies 'borderline' as the diagnostic band for devices just below the "
-                   'premium threshold.'},
+  'question': 'Among diagnostic_score_band values on discount_channel links, which band has the greatest total '
+              'flow_value? If tied, choose alphabetically first. (A) premium_tier (B) standard_tier (C) reject_grade '
+              '(D) borderline. Answer with the option letter only.',
+  'solution_code': "choices = {'premium_tier': 'A', 'standard_tier': 'B', 'reject_grade': 'C', 'borderline': 'D'}\n"
+                   'totals = {name: 0.0 for name in choices}\n'
+                   "for r in ds.get('_records', []):\n"
+                   "    if str(r.get('resale_channel') or '') == 'discount_channel':\n"
+                   "        name = str(r.get('diagnostic_score_band') or '')\n"
+                   '        if name in totals:\n'
+                   "            totals[name] += float(r.get('flow_value') or 0)\n"
+                   'leader = min((name for name, value in totals.items() if value == max(totals.values())), key=str) '
+                   "if totals else ''\n"
+                   "answer = choices.get(leader, 'D')",
+  'solution_note': 'Uses visible diagnostic bands and flow values on discount_channel links rather than story metadata '
+                   'or a default answer.'},
  {'id': 'sankey_04_q03',
   'level': 'L1',
   'question_type': 'proportion_calculation',
@@ -79,12 +79,12 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey_04_q01',
                    "answer = m.get(top, 'B')",
   'solution_note': 'Pick the band with highest count from group_counts; maps to A-D.'},
  {'id': 'sankey_04_q04',
- 'level': 'L1',
- 'question_type': 'value_retrieval',
- 'question': 'What is the maximum visible flow_value link in the Sankey diagram? Answer as a decimal rounded to 4 '
-             'places (e.g. 0.1234).',
- 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
- 'solution_note': 'Read the largest visible link value.'},
+  'level': 'L1',
+  'question_type': 'value_retrieval',
+  'question': 'What is the maximum visible flow_value link in the Sankey diagram? Answer as a decimal rounded to 4 '
+              'places (e.g. 0.1234).',
+  'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
+  'solution_note': 'Read the largest visible link value.'},
  {'id': 'sankey_04_q05',
   'level': 'L1',
   'question_type': 'extremum_identification',
@@ -112,12 +112,12 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey_04_q01',
                    'answer = std_count - prem_count',
   'solution_note': "Subtract the count of 'premium_tier' records from 'standard_tier' records."},
  {'id': 'sankey_04_q08',
- 'level': 'L2',
- 'question_type': 'window_analysis',
- 'question': 'What is the maximum visible flow_value for the borderline diagnostic score band? Answer as a decimal '
-             'rounded to 4 places (e.g. 0.1234).',
- 'solution_code': "answer = round(float(ds.get('group_max_y', {}).get('borderline', 0.0)), 4)",
- 'solution_note': "Use the named score band's visible extreme."},
+  'level': 'L2',
+  'question_type': 'window_analysis',
+  'question': 'What is the maximum visible flow_value for the borderline diagnostic score band? Answer as a decimal '
+              'rounded to 4 places (e.g. 0.1234).',
+  'solution_code': "answer = round(float(ds.get('group_max_y', {}).get('borderline', 0.0)), 4)",
+  'solution_note': "Use the named score band's visible extreme."},
  {'id': 'sankey_04_q09',
   'level': 'L2',
   'question_type': 'outlier_identification',
@@ -126,12 +126,12 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey_04_q01',
   'solution_code': "min_reject = ds['group_min_y'].get('reject_grade', 0)\nanswer = round(min_reject, 4)",
   'solution_note': "Retrieve the precomputed minimum flow value for the 'reject_grade' group."},
  {'id': 'sankey_04_q10',
- 'level': 'L2',
- 'question_type': 'trend_direction',
- 'question': 'What is the maximum visible flow_value for the premium_tier diagnostic score band? Answer as a decimal '
-             'rounded to 4 places (e.g. 0.1234).',
- 'solution_code': "answer = round(float(ds.get('group_max_y', {}).get('premium_tier', 0.0)), 4)",
- 'solution_note': "Use the named score band's visible extreme."},
+  'level': 'L2',
+  'question_type': 'trend_direction',
+  'question': 'What is the maximum visible flow_value for the premium_tier diagnostic score band? Answer as a decimal '
+              'rounded to 4 places (e.g. 0.1234).',
+  'solution_code': "answer = round(float(ds.get('group_max_y', {}).get('premium_tier', 0.0)), 4)",
+  'solution_note': "Use the named score band's visible extreme."},
  {'id': 'sankey_04_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
@@ -191,38 +191,39 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey_04_q01',
  {'id': 'sankey_04_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
-  'question': 'Which channel appears dominant in the default flow view but is not the primary source of warranty '
-              'claims? (A) bulk_liquidator  (B) certified_reseller  (C) premium_outlet  (D) export_market. Answer with '
-              'the option letter only.',
-  'solution_code': 'flow = {}\n'
-                   'claims = {}\n'
+  'question': 'Among bulk_liquidator, certified_reseller, premium_outlet, and export_market, which channel has the '
+              'largest total flow_value? If tied, choose alphabetically first. (A) bulk_liquidator (B) '
+              'certified_reseller (C) premium_outlet (D) export_market. Answer with the option letter only.',
+  'solution_code': "choices = {'bulk_liquidator': 'A', 'certified_reseller': 'B', 'premium_outlet': 'C', "
+                   "'export_market': 'D'}\n"
+                   'totals = {name: 0.0 for name in choices}\n'
                    "for r in ds.get('_records', []):\n"
-                   "    channel = str(r.get('resale_channel') or '')\n"
-                   '    if channel:\n'
-                   "        flow[channel] = flow.get(channel, 0.0) + float(r.get('flow_value') or 0)\n"
-                   "        claims[channel] = claims.get(channel, 0.0) + float(r.get('warranty_claims') or 0)\n"
-                   "flow_leader = max(flow, key=flow.get) if flow else ''\n"
-                   "claim_leader = max(claims, key=claims.get) if claims else ''\n"
-                   "answer = {'bulk_liquidator': 'A', 'certified_reseller': 'B', 'premium_outlet': 'C', "
-                   "'export_market': 'D'}.get(flow_leader, 'D') if flow_leader and flow_leader != claim_leader else "
-                   "'D' ",
-  'solution_note': "Trap: 'premium_outlet' looks dominant by flow width but 'discount_channel' causes most losses."},
+                   "    name = str(r.get('resale_channel') or '')\n"
+                   '    if name in totals:\n'
+                   "        totals[name] += float(r.get('flow_value') or 0)\n"
+                   'leader = min((name for name, value in totals.items() if value == max(totals.values())), key=str) '
+                   "if totals else ''\n"
+                   "answer = choices.get(leader, 'D')",
+  'solution_note': 'Restricts the flow comparison to the listed channels instead of treating an unlisted leader as an '
+                   'option.'},
  {'id': 'sankey_04_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
-  'question': 'Which listed stage has the highest visible warranty_claims-to-flow_value rate? (A) Stage 6 warranty node (B) Stage 5 resale distribution (C) Stage 2 diagnostic threshold (D) Stage 1 intake grading. Answer with the option letter only.',
-  'solution_code': 'by_stage = {}\n'
+  'question': 'Among stages 1, 2, 5, and 6, which has the highest total warranty_claims divided by total flow_value? '
+              'If tied, choose the lowest numbered stage. (A) Stage 6 warranty node (B) Stage 5 resale distribution '
+              '(C) Stage 2 diagnostic threshold (D) Stage 1 intake grading. Answer with the option letter only.',
+  'solution_code': "choices = {'6': 'A', '5': 'B', '2': 'C', '1': 'D'}\n"
+                   'by_stage = {stage: [0.0, 0.0] for stage in choices}\n'
                    "for r in ds.get('_records', []):\n"
                    "    stage = str(r.get('stage_id') or '')\n"
-                   '    if stage:\n'
-                   '        entry = by_stage.setdefault(stage, [0.0, 0.0])\n'
-                   "        entry[0] += float(r.get('warranty_claims') or 0)\n"
-                   "        entry[1] += float(r.get('flow_value') or 0)\n"
+                   '    if stage in by_stage:\n'
+                   "        by_stage[stage][0] += float(r.get('warranty_claims') or 0)\n"
+                   "        by_stage[stage][1] += float(r.get('flow_value') or 0)\n"
                    'rates = {stage: claims / flow for stage, (claims, flow) in by_stage.items() if flow}\n'
-                   "worst = max(rates, key=rates.get) if rates else ''\n"
-                   "answer = 'C' if worst in {'2', 'stage_2_diagnostic'} else ('A' if worst in {'6', "
-                   "'stage_6_warranty'} else ('B' if worst in {'5', 'stage_5_resale'} else 'D'))",
-  'solution_note': 'Trap: Stage 6 appears problematic visually, but the root cause is the stage 2 rerouting decision.'},
+                   'leader = min((stage for stage, value in rates.items() if value == max(rates.values())), '
+                   "default='', key=int) if rates else ''\n"
+                   "answer = choices.get(leader, 'D')",
+  'solution_note': "Uses only the four named stages and computes each stage's ratio from total claims and total flow."},
  {'id': 'sankey_04_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',

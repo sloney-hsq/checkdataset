@@ -91,17 +91,17 @@
     "id": "heatmap_02_q12",
     "level": "L2",
     "question_type": "cross_entity_comparison",
-    "question": "Which produce type has the highest individual-cell spoilage_rate in low_vent_mid_humid? (A) leaf_lettuce (B) potato (C) carrot (D) beet. Answer with the option letter only.",
-    "solution_code": "records = ds.get('_records', [])\nmax_spoilage = -1\nbest_produce = None\nfor r in records:\n    if r.get('chamber_profile') == 'low_vent_mid_humid':\n        if r['spoilage_rate'] > max_spoilage:\n            max_spoilage = r['spoilage_rate']\n            best_produce = r['produce_type']\nif best_produce == 'potato':\n    answer = 'B'\nelif best_produce == 'leaf_lettuce':\n    answer = 'A'\nelif best_produce == 'carrot':\n    answer = 'C'\nelif best_produce == 'beet':\n    answer = 'D'\nelse:\n    answer = 'A'",
-    "solution_note": "Defines the aggregation as an individual-cell maximum."
+    "question": "Among leaf_lettuce, potato, carrot, and beet, which produce type has the highest individual-cell spoilage_rate in low_vent_mid_humid? If tied, choose alphabetically first. (A) leaf_lettuce (B) potato (C) carrot (D) beet. Answer with the option letter only.",
+    "solution_code": "choices = {'leaf_lettuce': 'A', 'potato': 'B', 'carrot': 'C', 'beet': 'D'}\nvalues = {name: [] for name in choices}\nfor r in ds.get('_records', []):\n    name = str(r.get('produce_type') or '')\n    if r.get('chamber_profile') == 'low_vent_mid_humid' and name in values:\n        values[name].append(float(r.get('spoilage_rate') or 0))\nmaxima = {name: max(items) for name, items in values.items() if items}\nleader = min((name for name, value in maxima.items() if value == max(maxima.values())), default='', key=str) if maxima else ''\nanswer = choices.get(leader, 'A')",
+    "solution_note": "Limits the individual-cell maximum comparison to the four listed produce types and resolves ties alphabetically."
   },
   {
     "id": "heatmap_02_q13",
     "level": "L3",
     "question_type": "claim_verification",
-    "question": "Based on row averages alone, root vegetables appear more stable than leafy greens. Does this hold true within the 'low_vent_mid_humid' chamber block? (A) Yes (B) No (C) Only for some root vegetables (D) Cannot be determined. Answer with the option letter only.",
-    "solution_code": "records = ds.get('_records', [])\nroot_veggies = {'potato', 'carrot', 'beet', 'turnip'}\nleafy_greens = {'leaf_lettuce', 'romaine', 'spinach', 'kale', 'arugula', 'swiss_chard', 'bok_choy', 'cabbage'}\nblock_root = [r['spoilage_rate'] for r in records if r.get('chamber_profile') == 'low_vent_mid_humid' and r.get('produce_type') in root_veggies]\nblock_leafy = [r['spoilage_rate'] for r in records if r.get('chamber_profile') == 'low_vent_mid_humid' and r.get('produce_type') in leafy_greens]\navg_root = sum(block_root) / len(block_root) if block_root else 0\navg_leafy = sum(block_leafy) / len(block_leafy) if block_leafy else 0\nif avg_root > avg_leafy:\n    answer = 'B'\nelse:\n    answer = 'A'",
-    "solution_note": "Trap: Row averages suggest root veggies are stable, but within the risk block, their spoilage exceeds leafy greens."
+    "question": "Within low_vent_mid_humid, do root vegetables have a lower mean spoilage_rate than leafy greens? (A) Yes (B) No (C) They are equal (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "root = {'potato', 'carrot', 'beet', 'turnip'}\nleafy = {'leaf_lettuce', 'romaine', 'spinach', 'kale', 'arugula', 'swiss_chard', 'bok_choy', 'cabbage'}\nroot_values = [float(r.get('spoilage_rate') or 0) for r in ds.get('_records', []) if r.get('chamber_profile') == 'low_vent_mid_humid' and r.get('produce_type') in root]\nleafy_values = [float(r.get('spoilage_rate') or 0) for r in ds.get('_records', []) if r.get('chamber_profile') == 'low_vent_mid_humid' and r.get('produce_type') in leafy]\nif not root_values or not leafy_values:\n    answer = 'D'\nelse:\n    root_mean = sum(root_values) / len(root_values)\n    leafy_mean = sum(leafy_values) / len(leafy_values)\n    answer = 'A' if root_mean < leafy_mean else ('B' if root_mean > leafy_mean else 'C')",
+    "solution_note": "Defines the comparison as mean spoilage rate rather than using the undefined term stable."
   },
   {
     "id": "heatmap_02_q14",

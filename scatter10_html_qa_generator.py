@@ -214,8 +214,8 @@ _QA_POOL_JSON = r"""
 QA_POOL: List[Dict[str, Any]] = [{'id': 'scatter_10_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
-  'question': 'What type of chart is displayed? (A) Bar chart (B) Line chart (C) Scatter plot (D) Histogram. Answer '
-              'with the option letter only.',
+  'question': 'What type of chart is displayed? (A) Bar chart (B) Line chart (C) Scatter plot (D) Histogram. Answer with the option letter '
+              'only.',
   'solution_code': "chart_type = pkg.get('chart_type', 'scatter')\n"
                    "if chart_type == 'scatter':\n"
                    "    answer = 'C'\n"
@@ -229,8 +229,8 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'scatter_10_q01',
  {'id': 'scatter_10_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
-  'question': 'Which field is encoded by the size of the points? (A) validation_accuracy (B) parameter_count (C) '
-              'gpu_hours (D) calibration_error. Answer with the option letter only.',
+  'question': 'Which field is encoded by the size of the points? (A) validation_accuracy (B) parameter_count (C) gpu_hours (D) '
+              'calibration_error. Answer with the option letter only.',
   'solution_code': "size_field = ds['raw_field_roles']['size_field']\n"
                    "if size_field == 'parameter_count':\n"
                    "    answer = 'B'\n"
@@ -244,31 +244,29 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'scatter_10_q01',
  {'id': 'scatter_10_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
-  'question': 'What is the aggregate Pearson correlation coefficient between gpu_hours and validation_accuracy? Answer '
-              'as a decimal rounded to 4 places (e.g. 0.1234).',
+  'question': 'What is the aggregate Pearson correlation coefficient between gpu_hours and validation_accuracy? Answer as a decimal '
+              'rounded to 4 places (e.g. 0.1234).',
   'solution_code': "r = ds['aggregate_xy_r']\nanswer = round(r, 4)",
   'solution_note': "The aggregate correlation is pre-computed in derived stats as 'aggregate_xy_r'."},
  {'id': 'scatter_10_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
-  'question': 'What is the maximum validation_accuracy observed across all records? Answer as a decimal rounded to 4 '
-              'places (e.g. 0.1234).',
+  'question': 'What is the maximum validation_accuracy observed across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
   'solution_code': "max_acc = ds['y_global']['max']\nanswer = round(max_acc, 4)",
   'solution_note': 'The global maximum of validation_accuracy is provided in y_global stats.'},
  {'id': 'scatter_10_q05',
- 'level': 'L1',
- 'question_type': 'proportion_calculation',
- 'question': 'Are any visible records in the transformer_v2 subgroup? (A) Yes (B) No. Answer with the option letter '
-             'only.',
- 'solution_code': "answer = 'A' if int(ds.get('group_counts', {}).get('transformer_v2', 0)) > 0 else 'B'",
- 'solution_note': 'Check whether the named transformer_v2 subgroup is present.'},
+  'level': 'L1',
+  'question_type': 'proportion_calculation',
+  'question': 'Are any visible records in the transformer_v2 subgroup? (A) Yes (B) No. Answer with the option letter only.',
+  'solution_code': "answer = 'A' if int(ds.get('group_counts', {}).get('transformer_v2', 0)) > 0 else 'B'",
+  'solution_note': 'Check whether the named transformer_v2 subgroup is present.'},
  {'id': 'scatter_10_q06',
- 'level': 'L1',
- 'question_type': 'rank_query',
- 'question': 'What is the maximum visible plotted y-value for the conformer subgroup? Answer as a decimal rounded to 4 '
-             'places (e.g. 0.1234).',
- 'solution_code': "answer = round(float(ds.get('group_max_y', {}).get('conformer', 0.0)), 4)",
- 'solution_note': "Use the named conformer subgroup's visible extreme."},
+  'level': 'L1',
+  'question_type': 'rank_query',
+  'question': 'What is the maximum visible plotted y-value for the conformer subgroup? Answer as a decimal rounded to 4 places (e.g. '
+              '0.1234).',
+  'solution_code': "answer = round(float(ds.get('group_max_y', {}).get('conformer', 0.0)), 4)",
+  'solution_note': "Use the named conformer subgroup's visible extreme."},
  {'id': 'scatter_10_q07',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
@@ -276,8 +274,8 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'scatter_10_q01',
   'solution_code': "tf2_count = ds['group_counts']['transformer_v2']\n"
                    "wv_count = ds['group_counts']['wav2vec_variant']\n"
                    'answer = tf2_count - wv_count',
-  'solution_note': 'Subtract group counts from derived stats; interaction cost is low since counts are visible via '
-                   'legend toggle or pre-computed.'},
+  'solution_note': 'Subtract group counts from derived stats; interaction cost is low since counts are visible via legend toggle or '
+                   'pre-computed.'},
  {'id': 'scatter_10_q08',
   'level': 'L2',
   'question_type': 'window_analysis',
@@ -285,34 +283,33 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'scatter_10_q01',
   'solution_code': "high_count = ds['x_band_high_count']\nanswer = high_count",
   'solution_note': 'The x_band_high_count is pre-computed based on the high cutoff in derived stats.'},
  {'id': 'scatter_10_q09',
- 'level': 'L2',
- 'question_type': 'trend_direction',
- 'question': 'Is the Pearson correlation coefficient for the transformer_v2 subgroup between gpu_hours and '
-             'validation_accuracy? positive, negative, or exactly zero? (A) Positive (B) Negative (C) Zero. Answer '
-             'with the option letter only.',
- 'solution_code': "r_tf2 = ds['subgroup_pearson_r']['transformer_v2']\n"
-                  'answer = round(r_tf2, 4)\n'
-                  'correlation = float(answer)\n'
-                  'if correlation > 0:\n'
-                  "    answer = 'A'\n"
-                  'elif correlation < 0:\n'
-                  "    answer = 'B'\n"
-                  'else:\n'
-                  "    answer = 'C'",
- 'solution_note': 'Use the visible points in the named series/filter stated in the question, compute its Pearson r, '
-                  'then compare it with zero; no exact coefficient is requested.'},
+  'level': 'L2',
+  'question_type': 'trend_direction',
+  'question': 'Is the Pearson correlation coefficient for the transformer_v2 subgroup between gpu_hours and validation_accuracy? positive, '
+              'negative, or exactly zero? (A) Positive (B) Negative (C) Zero. Answer with the option letter only.',
+  'solution_code': "r_tf2 = ds['subgroup_pearson_r']['transformer_v2']\n"
+                   'answer = round(r_tf2, 4)\n'
+                   'correlation = float(answer)\n'
+                   'if correlation > 0:\n'
+                   "    answer = 'A'\n"
+                   'elif correlation < 0:\n'
+                   "    answer = 'B'\n"
+                   'else:\n'
+                   "    answer = 'C'",
+  'solution_note': 'Use the visible points in the named series/filter stated in the question, compute its Pearson r, then compare it with '
+                   'zero; no exact coefficient is requested.'},
  {'id': 'scatter_10_q10',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'How many records belong to the hybrid_rnn architecture family? Answer as an integer.',
   'solution_code': "hr_count = ds['group_counts']['hybrid_rnn']\nanswer = hr_count",
-  'solution_note': 'Group counts are directly available; hybrid_rnn is a small group making visual identification '
-                   'feasible within step budget.'},
+  'solution_note': 'Group counts are directly available; hybrid_rnn is a small group making visual identification feasible within step '
+                   'budget.'},
  {'id': 'scatter_10_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
-  'question': 'Which architecture family shows the lowest median calibration_error? (A) transformer_v2 (B) conformer '
-              '(C) wav2vec_variant (D) hybrid_rnn. Answer with the option letter only.',
+  'question': 'Which architecture family shows the lowest median calibration_error? (A) transformer_v2 (B) conformer (C) wav2vec_variant '
+              '(D) hybrid_rnn. Answer with the option letter only.',
   'solution_code': "options = ['transformer_v2', 'conformer', 'wav2vec_variant', 'hybrid_rnn']\n"
                    'medians = {}\n'
                    'for family in options:\n'
@@ -322,15 +319,13 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'scatter_10_q01',
                    '    if n:\n'
                    '        medians[family] = values[n // 2] if n % 2 else (values[n // 2 - 1] + values[n // 2]) / 2\n'
                    "best = min(medians, key=medians.get) if medians else ''\n"
-                   "answer = {'transformer_v2': 'A', 'conformer': 'B', 'wav2vec_variant': 'C', 'hybrid_rnn': "
-                   "'D'}.get(best, 'D')",
-  'solution_note': 'Compute calibration_error medians from current records for the listed architecture families and '
-                   'select the lowest.'},
+                   "answer = {'transformer_v2': 'A', 'conformer': 'B', 'wav2vec_variant': 'C', 'hybrid_rnn': 'D'}.get(best, 'D')",
+  'solution_note': 'Compute calibration_error medians from current records for the listed architecture families and select the lowest.'},
  {'id': 'scatter_10_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
-  'question': 'When comparing median validation_accuracy, which architecture ranks highest? (A) transformer_v2 (B) '
-              'wav2vec_variant (C) conformer (D) neural_codec. Answer with the option letter only.',
+  'question': 'When comparing median validation_accuracy, which architecture ranks highest? (A) transformer_v2 (B) wav2vec_variant (C) '
+              'conformer (D) neural_codec. Answer with the option letter only.',
   'solution_code': "rank_desc = ds['group_rank_by_median_y_desc']\n"
                    'top = rank_desc[0]\n'
                    "if top == 'transformer_v2':\n"
@@ -341,18 +336,16 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'scatter_10_q01',
                    "    answer = 'C'\n"
                    'else:\n'
                    "    answer = 'D'",
-  'solution_note': 'Median validation_accuracy per architecture_family; group_rank_by_median_y_desc lists highest '
-                   'median first.'},
+  'solution_note': 'Median validation_accuracy per architecture_family; group_rank_by_median_y_desc lists highest median first.'},
  {'id': 'scatter_10_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
-  'question': 'After switching the y metric to latency_adjusted_quality, which family contains the highest visible '
-              'point: transformer_v2 or conformer? (A) transformer_v2 (B) conformer (C) They tie (D) Neither family '
-              'has a visible point. Answer with the option letter only.',
+  'question': 'After switching the y metric to latency_adjusted_quality, which family contains the highest visible point: transformer_v2 '
+              'or conformer? (A) transformer_v2 (B) conformer (C) They tie (D) Neither family has a visible point. Answer with the option '
+              'letter only.',
   'solution_code': "families = ['transformer_v2', 'conformer']\n"
-                   "best = {f: max((float(r.get('latency_adjusted_quality') or float('-inf')) for r in "
-                   "ds.get('_records', []) if str(r.get('architecture_family') or '') == f), default=float('-inf')) "
-                   'for f in families}\n'
+                   "best = {f: max((float(r.get('latency_adjusted_quality') or float('-inf')) for r in ds.get('_records', []) if "
+                   "str(r.get('architecture_family') or '') == f), default=float('-inf')) for f in families}\n"
                    "if best['transformer_v2'] == float('-inf') or best['conformer'] == float('-inf'):\n"
                    "    answer = 'D'\n"
                    "elif best['transformer_v2'] > best['conformer']:\n"
@@ -361,21 +354,19 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'scatter_10_q01',
                    "    answer = 'B'\n"
                    'else:\n'
                    "    answer = 'C'",
-  'solution_note': 'The y-metric control, architecture family, and latency-adjusted-quality values are visible in the '
-                   'chart and tooltip; no metadata is used.'},
+  'solution_note': 'The y-metric control, architecture family, and latency-adjusted-quality values are visible in the chart and tooltip; '
+                   'no metadata is used.'},
  {'id': 'scatter_10_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
-  'question': 'Does switching the y-axis from validation_accuracy to latency_adjusted_quality change which '
-              'architecture family appears dominant? (A) Yes (B) No (C) Only slightly (D) Depends on gpu_hours range. '
-              'Answer with the option letter only.',
-  'solution_code': "families = {str(r.get('architecture_family') or '') for r in ds.get('_records', []) if "
-                   "r.get('architecture_family')}\n"
+  'question': 'Does switching the y-axis from validation_accuracy to latency_adjusted_quality change which architecture family appears '
+              'dominant? (A) Yes (B) No (C) Only slightly (D) Depends on gpu_hours range. Answer with the option letter only.',
+  'solution_code': "families = {str(r.get('architecture_family') or '') for r in ds.get('_records', []) if r.get('architecture_family')}\n"
                    'def means(field):\n'
                    '    result = {}\n'
                    '    for family in families:\n'
-                   "        values = [float(r.get(field) or 0) for r in ds.get('_records', []) if "
-                   "str(r.get('architecture_family')) == family]\n"
+                   "        values = [float(r.get(field) or 0) for r in ds.get('_records', []) if str(r.get('architecture_family')) == "
+                   'family]\n'
                    '        if values:\n'
                    '            result[family] = sum(values) / len(values)\n'
                    '    return result\n'
@@ -384,53 +375,50 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'scatter_10_q01',
                    "default_leader = max(default_means, key=default_means.get) if default_means else ''\n"
                    "latency_leader = max(latency_means, key=latency_means.get) if latency_means else ''\n"
                    "answer = 'A' if default_leader and latency_leader and default_leader != latency_leader else 'B' ",
-  'solution_note': 'When the visible accuracy leader differs from the hidden robust architecture, switching y-metric '
-                   'can reverse the apparent leader.'},
+  'solution_note': 'When the visible accuracy leader differs from the hidden robust architecture, switching y-metric can reverse the '
+                   'apparent leader.'},
  {'id': 'scatter_10_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
-  'question': 'In the default chart view, what is the largest validation_accuracy value shown in a data-point tooltip? '
-              'Answer as a decimal rounded to 4 places (e.g. 0.1234).',
+  'question': 'In the default chart view, what is the largest validation_accuracy value shown in a data-point tooltip? Answer as a decimal '
+              'rounded to 4 places (e.g. 0.1234).',
   'solution_code': "metric = 'validation_accuracy'\n"
                    "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
                    'answer = round(max(values), 4) if values else 0.0',
-  'solution_note': 'Hover the visible data points and compare their displayed validation_accuracy values; no metadata, '
-                   'hidden flag, internal ID, or implicit ordering is used.'},
+  'solution_note': 'Hover the visible data points and compare their displayed validation_accuracy values; no metadata, hidden flag, '
+                   'internal ID, or implicit ordering is used.'},
  {'id': 'scatter_10_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
-  'question': 'What happens to most transformer_v2 points in the upper-right quadrant (gpu_hours > 1500, '
-              'validation_accuracy > 0.92) when filtered by calibration_error < 0.10? (A) They remain on the frontier '
-              '(B) They disappear from the top tier (C) Their accuracy increases (D) They become outliers in latency. '
-              'Answer with the option letter only.',
-  'solution_code': "group_field = str((ds.get('raw_field_roles') or {}).get('group_by_field') or "
-                   "'architecture_family')\n"
+  'question': 'What happens to most transformer_v2 points in the upper-right quadrant (gpu_hours > 1500, validation_accuracy > 0.92) when '
+              'filtered by calibration_error < 0.10? (A) They remain on the frontier (B) They disappear from the top tier (C) Their '
+              'accuracy increases (D) They become outliers in latency. Answer with the option letter only.',
+  'solution_code': "group_field = str((ds.get('raw_field_roles') or {}).get('group_by_field') or 'architecture_family')\n"
                    "x_field = str((ds.get('field_mapping') or {}).get('x_field') or 'gpu_hours')\n"
                    "y_field = str((ds.get('field_mapping') or {}).get('y_field') or 'validation_accuracy')\n"
-                   "quadrant = [r for r in ds.get('_records', []) if str(r.get(group_field)) == 'transformer_v2' and "
-                   'float(r.get(x_field) or 0) > 1500 and float(r.get(y_field) or 0) > 0.92]\n'
+                   "quadrant = [r for r in ds.get('_records', []) if str(r.get(group_field)) == 'transformer_v2' and float(r.get(x_field) "
+                   'or 0) > 1500 and float(r.get(y_field) or 0) > 0.92]\n'
                    "survivors = sum(1 for r in quadrant if float(r.get('calibration_error') or 0) < 0.10)\n"
                    "answer = 'B' if quadrant and survivors < len(quadrant) / 2 else 'A' ",
-  'solution_note': 'Most upper-right transformer_v2 runs fail calibration_error < 0.10, so they drop out under a '
-                   'safety filter.'},
+  'solution_note': 'Most upper-right transformer_v2 runs fail calibration_error < 0.10, so they drop out under a safety filter.'},
  {'id': 'scatter_10_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
-  'question': 'What is the largest calibration_error threshold T such that keeping only records with calibration_error below T excludes every hybrid_rnn record with calibration_error at least 0.20? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
-  'solution_code': 'answer = round(0.20, 4)',
-  'solution_note': 'Minimum strict threshold on calibration_error below which all runs with calibration_error >= 0.20 '
-                   'are excluded is 0.20.'},
+  'question': 'What cutoff excludes every hybrid_rnn record with calibration_error at least 0.20 when retaining only records with '
+              'calibration_error below the cutoff? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
+  'solution_code': 'answer=round(0.20,4)',
+  'solution_note': 'With the strict filter error < cutoff, 0.20 excludes all records at or above 0.20.'},
  {'id': 'scatter_10_q18',
- 'level': 'L3',
- 'question_type': 'multi_step_derivation',
- 'question': 'Are any visible records in the conformer subgroup? (A) Yes (B) No. Answer with the option letter only.',
- 'solution_code': "answer = 'A' if int(ds.get('group_counts', {}).get('conformer', 0)) > 0 else 'B'",
- 'solution_note': 'Check whether the named conformer subgroup is present.'},
+  'level': 'L3',
+  'question_type': 'multi_step_derivation',
+  'question': 'Are any visible records in the conformer subgroup? (A) Yes (B) No. Answer with the option letter only.',
+  'solution_code': "answer = 'A' if int(ds.get('group_counts', {}).get('conformer', 0)) > 0 else 'B'",
+  'solution_note': 'Check whether the named conformer subgroup is present.'},
  {'id': 'scatter_10_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
-  'question': 'Is it true that wav2vec_variant has the lowest drift_sensitivity_score among all architectures? (A) Yes '
-              '(B) No (C) Only in post_budget_review (D) Cannot be verified. Answer with the option letter only.',
+  'question': 'Is it true that wav2vec_variant has the lowest drift_sensitivity_score among all architectures? (A) Yes (B) No (C) Only in '
+              'post_budget_review (D) Cannot be verified. Answer with the option letter only.',
   'solution_code': "means = ds['group_mean_drift_sensitivity']\n"
                    'lowest = min(means, key=lambda k: means[k])\n'
                    "answer = 'A' if lowest == 'wav2vec_variant' else 'B'",
@@ -438,7 +426,8 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'scatter_10_q01',
  {'id': 'scatter_10_q20',
   'level': 'L3',
   'question_type': 'structural_trap',
-  'question': 'Which architecture has the highest proportion of records with calibration_error at least 0.20? (A) transformer_v2 (B) conformer (C) wav2vec_variant (D) hybrid_rnn. Answer with the option letter only.',
+  'question': 'Which architecture has the highest proportion of records with calibration_error at least 0.20? (A) transformer_v2 (B) '
+              'conformer (C) wav2vec_variant (D) hybrid_rnn. Answer with the option letter only.',
   'solution_code': "opts = ['transformer_v2', 'conformer', 'wav2vec_variant', 'hybrid_rnn']\n"
                    "rates = ds['group_cal_ge_020_rate']\n"
                    'worst = max(opts, key=lambda k: rates.get(k, 0.0))\n'

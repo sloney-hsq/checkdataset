@@ -99,17 +99,17 @@
     "id": "parallel_01_q13",
     "level": "L3",
     "question_type": "claim_verification",
-    "question": "The initial view suggests that low unit_cost correlates with overall supplier quality. Is this claim valid when considering cold_chain_integrity? (A) Yes  (B) No  (C) Cannot be determined  (D) Only for some models. Answer with the option letter only.",
-    "solution_code": "rows = [r for r in ds.get('_records', []) if r.get('unit_cost') is not None and r.get('cold_chain_integrity') is not None]\nxs = [float(r['unit_cost']) for r in rows]\nys = [float(r['cold_chain_integrity']) for r in rows]\nn = len(xs)\nmx = sum(xs) / n if n else 0.0\nmy = sum(ys) / n if n else 0.0\nnum = sum((x - mx) * (y - my) for x, y in zip(xs, ys))\nden = (sum((x - mx) ** 2 for x in xs) * sum((y - my) ** 2 for y in ys)) ** 0.5\ncorr = num / den if den else 0.0\nanswer = 'A' if corr < 0 else 'B' ",
-    "solution_note": "Trap: The initial impression is misleading because low-cost suppliers (throughput_locked) have poor cold_chain_integrity, revealing a hidden trade-off."
+    "question": "Is the Pearson correlation between unit_cost and cold_chain_integrity across all visible records negative? (A) Yes (B) No (C) Cannot be determined (D) Only for some models. Answer with the option letter only.",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if r.get('unit_cost') is not None and r.get('cold_chain_integrity') is not None]\nxs = [float(r['unit_cost']) for r in rows]\nys = [float(r['cold_chain_integrity']) for r in rows]\nif len(xs) < 2:\n    answer = 'C'\nelse:\n    mx, my = sum(xs) / len(xs), sum(ys) / len(ys)\n    den = (sum((x - mx) ** 2 for x in xs) * sum((y - my) ** 2 for y in ys)) ** 0.5\n    if not den:\n        answer = 'C'\n    else:\n        corr = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / den\n        answer = 'A' if corr < 0 else 'B'",
+    "solution_note": "Quality is operationalized as the visible cold_chain_integrity field, and Pearson correlation has an explicit insufficient-variance branch."
   },
   {
     "id": "parallel_01_q14",
     "level": "L3",
     "question_type": "reversal_detection",
-    "question": "Sorting suppliers by unit_cost (lowest first) makes throughput_locked appear best. Does sorting by cold_chain_integrity (highest first) preserve this ranking? (A) Yes  (B) No  (C) Partially  (D) Depends on stage. Answer with the option letter only.",
-    "solution_code": "unit_cost_rank = ds['multi_y_stats']['unit_cost']['group_rank_asc'][0]  # throughput_locked\ncold_rank = ds['multi_y_stats']['cold_chain_integrity']['group_rank_asc'][-1]  # resilience_partner is best\nif unit_cost_rank != cold_rank:\n    answer = 'B'\nelse:\n    answer = 'A'",
-    "solution_note": "Trap: Unit cost ranks throughput_locked first, but cold_chain_integrity ranks resilience_partner first — a complete reversal."
+    "question": "Do the complete supplier rankings by mean unit_cost (lowest first) and mean cold_chain_integrity (highest first) have the same order? (A) Yes (B) No (C) Cannot be determined (D) A tie prevents a unique ranking. Answer with the option letter only.",
+    "solution_code": "cost = ds['multi_y_stats']['unit_cost']['group_mean']\nintegrity = ds['multi_y_stats']['cold_chain_integrity']['group_mean']\nnames = sorted(set(cost) & set(integrity))\nif not names:\n    answer = 'C'\nelif len({float(cost[name]) for name in names}) != len(names) or len({float(integrity[name]) for name in names}) != len(names):\n    answer = 'D'\nelse:\n    by_cost = sorted(names, key=lambda name: float(cost[name]))\n    by_integrity = sorted(names, key=lambda name: -float(integrity[name]))\n    answer = 'A' if by_cost == by_integrity else 'B'",
+    "solution_note": "This compares the complete two rankings, rather than only their first-ranked supplier, and makes ties explicit."
   },
   {
     "id": "parallel_01_q15",

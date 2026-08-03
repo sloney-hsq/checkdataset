@@ -91,9 +91,9 @@
     "id": "stacked_area_05_q12",
     "level": "L2",
     "question_type": "cross_entity_comparison",
-    "question": "Which activity has the highest readiness_score on average? (A) live_class (B) guided_practice (C) revision_drill (D) last_minute_cram. Answer with the option letter only.",
-    "solution_code": "readiness_means = ds['multi_y_stats']['readiness_score']['group_mean']\nbest_activity = max(readiness_means, key=readiness_means.get)\nif best_activity == 'live_class':\n    answer = 'A'\nelif best_activity == 'guided_practice':\n    answer = 'B'\nelif best_activity == 'revision_drill':\n    answer = 'C'\nelse:\n    answer = 'D'",
-    "solution_note": "The readiness_score group means show live_class has the highest average readiness."
+    "question": "Among the listed activities, which has the highest mean readiness_score? Break an exact tie alphabetically. (A) live_class (B) guided_practice (C) revision_drill (D) last_minute_cram. Answer with the option letter only.",
+    "solution_code": "o=['live_class','guided_practice','revision_drill','last_minute_cram']\nm=((ds.get('multi_y_stats')or{}).get('readiness_score')or{}).get('group_mean',{})\na={x:float(m[x])for x in o if x in m};b=min(a,key=lambda x:(-a[x],x))if a else ''\nanswer={'live_class':'A','guided_practice':'B','revision_drill':'C','last_minute_cram':'D'}.get(b,'D')",
+    "solution_note": "Compare only the listed activities and use the stated tie-break."
   },
   {
     "id": "stacked_area_05_q13",
@@ -115,9 +115,9 @@
     "id": "stacked_area_05_q15",
     "level": "L3",
     "question_type": "structural_trap",
-    "question": "In weeks 130-156, which activity has the largest total study_hours? (A) live_class (B) guided_practice (C) revision_drill (D) last_minute_cram. Answer with the option letter only.",
-    "solution_code": "final_weeks = [r for r in ds.get('_records', []) if r.get('week_index', 0) >= 130]\nif not final_weeks:\n    answer = 'C'  # default\nelse:\n    # Find activity with max total study_hours in final weeks\n    totals = {}\n    for r in final_weeks:\n        act = r['activity_type']\n        totals[act] = totals.get(act, 0) + r['study_hours']\n    top_act = max(totals, key=totals.get) if totals else 'last_minute_cram'\n    if top_act == 'live_class':\n        answer = 'A'\n    elif top_act == 'guided_practice':\n        answer = 'B'\n    elif top_act == 'revision_drill':\n        answer = 'C'\n    else:\n        answer = 'D'",
-    "solution_note": "Trap: The initial view shows last_minute_cram as largest in final weeks by area (study_hours), making it seem most important, but readiness_score tells a different story."
+    "question": "In weeks 130-156 inclusive, which listed activity has the largest total study_hours? Break an exact tie alphabetically. (A) live_class (B) guided_practice (C) revision_drill (D) last_minute_cram. Answer with the option letter only.",
+    "solution_code": "o=['live_class','guided_practice','revision_drill','last_minute_cram'];t={x:0.0 for x in o}\nfor r in ds.get('_records',[]):\n x=str(r.get('activity_type')or'')\n if x in t and 130<=int(r.get('week_index')or 0)<=156:t[x]+=float(r.get('study_hours')or 0)\nb=min(o,key=lambda x:(-t[x],x))if any(t.values())else''\nanswer={'live_class':'A','guided_practice':'B','revision_drill':'C','last_minute_cram':'D'}.get(b,'D')",
+    "solution_note": "Use the exact stated window, listed activities, and alphabetical tie-break."
   },
   {
     "id": "stacked_area_05_q16",

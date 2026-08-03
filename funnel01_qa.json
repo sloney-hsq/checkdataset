@@ -147,16 +147,16 @@
     "id": "funnel_01_q19",
     "level": "L3",
     "question_type": "claim_verification",
-    "question": "Is it true that express_checkout has a higher return_rate than standard_checkout at the shipment_confirmed stage? (A) Yes (B) No (C) They are equal (D) Data unavailable. Answer with the option letter only.",
-    "solution_code": "express_rr = None\nstandard_rr = None\nrecords = ds.get('_records', [])\nfor r in records:\n    if r.get('pipeline_stage') == 'shipment_confirmed':\n        if r.get('payment_method') == 'express_checkout':\n            express_rr = float(r.get('return_rate', 0))\n        elif r.get('payment_method') == 'standard_checkout':\n            standard_rr = float(r.get('return_rate', 0))\nif express_rr is not None and standard_rr is not None:\n    answer = 'A' if express_rr > standard_rr else 'B'\nelse:\n    answer = 'D'",
-    "solution_note": "Trap: The aggregate view suggests express_checkout is superior, but its return rate is actually higher (worse) than standard_checkout's."
+    "question": "Is express_checkout's return_rate at shipment_confirmed higher, lower, or equal to standard_checkout's? (A) Higher (B) Lower (C) Equal (D) Data unavailable. Answer with the option letter only.",
+    "solution_code": "express_rr = None\nstandard_rr = None\nfor r in ds.get('_records', []):\n    if r.get('pipeline_stage') != 'shipment_confirmed':\n        continue\n    if r.get('payment_method') == 'express_checkout':\n        express_rr = float(r.get('return_rate') or 0)\n    elif r.get('payment_method') == 'standard_checkout':\n        standard_rr = float(r.get('return_rate') or 0)\nif express_rr is None or standard_rr is None:\n    answer = 'D'\nelif express_rr > standard_rr:\n    answer = 'A'\nelif express_rr < standard_rr:\n    answer = 'B'\nelse:\n    answer = 'C'",
+    "solution_note": "Compares the two named shipment_confirmed return rates and explicitly handles higher, lower, equal, and unavailable data."
   },
   {
     "id": "funnel_01_q20",
     "level": "L3",
     "question_type": "reversal_detection",
-    "question": "After switching the metric to return_rate, which payment method becomes the worst performer at shipment_confirmed? (A) express_checkout (B) crypto_payment (C) loyalty_points (D) installment_plan. Answer with the option letter only.",
-    "solution_code": "stage = 'shipment_confirmed'\nmax_rate = -1\nworst_cohort = None\nrecords = ds.get('_records', [])\nfor r in records:\n    if r.get('pipeline_stage') == stage:\n        rr = float(r.get('return_rate', 0))\n        if rr > max_rate:\n            max_rate = rr\n            worst_cohort = r.get('payment_method')\nif worst_cohort == 'express_checkout':\n    answer = 'A'\nelif worst_cohort == 'crypto_payment':\n    answer = 'B'\nelif worst_cohort == 'loyalty_points':\n    answer = 'C'\nelse:\n    answer = 'D'",
-    "solution_note": "Trap: Express_checkout, the volume leader, becomes the worst performer on return rate, revealing the core masking effect."
+    "question": "After switching to return_rate at shipment_confirmed, which of these four payment methods has the highest return_rate? If tied, choose the alphabetically first method. (A) express_checkout (B) crypto_payment (C) loyalty_points (D) installment_plan. Answer with the option letter only.",
+    "solution_code": "choices = {'express_checkout': 'A', 'crypto_payment': 'B', 'loyalty_points': 'C', 'installment_plan': 'D'}\nrates = {name: [] for name in choices}\nfor r in ds.get('_records', []):\n    name = str(r.get('payment_method') or '')\n    if r.get('pipeline_stage') == 'shipment_confirmed' and name in rates:\n        rates[name].append(float(r.get('return_rate') or 0))\nmeans = {name: sum(values) / len(values) for name, values in rates.items() if values}\nleader = min((name for name, value in means.items() if value == max(means.values())), default='', key=str) if means else ''\nanswer = choices.get(leader, 'D')",
+    "solution_note": "Restricts the comparison to the four listed methods and uses their shipment_confirmed return rates; alphabetical order resolves a tie."
   }
 ]

@@ -83,9 +83,9 @@
     "id": "box_01_q11",
     "level": "L2",
     "question_type": "pattern_synthesis",
-    "question": "Based on the distribution patterns, which statement best describes the relationship between volume quintile and daily_return performance? (A) Higher volume quintiles consistently show higher returns (B) Lower volume quintiles outperform during stress (C) Volume quintile has no impact on returns (D) Performance varies randomly across quintiles. Answer with the option letter only.",
-    "solution_code": "mean_q5 = ds['group_mean_y']['Q5']\nmean_q1 = ds['group_mean_y']['Q1']\nif mean_q5 > mean_q1:\n    answer = 'A'\nelse:\n    answer = 'B'",
-    "solution_note": "Higher volume quintiles (Q5) have significantly higher mean returns than lower ones (Q1), showing a consistent pattern."
+    "question": "Is the mean daily_return for volume quintile Q5 higher than the mean for Q1? (A) Yes (B) No (C) They are equal (D) Data unavailable. Answer with the option letter only.",
+    "solution_code": "means = ds.get('group_mean_y', {})\nif 'Q5' not in means or 'Q1' not in means:\n    answer = 'D'\nelif means['Q5'] > means['Q1']:\n    answer = 'A'\nelif means['Q5'] < means['Q1']:\n    answer = 'B'\nelse:\n    answer = 'C'",
+    "solution_note": "This tests the explicitly stated Q5-versus-Q1 mean comparison rather than an undefined notion of consistency."
   },
   {
     "id": "box_01_q12",
@@ -115,9 +115,9 @@
     "id": "box_01_q15",
     "level": "L3",
     "question_type": "masking_effect_discovery",
-    "question": "Does the aggregate view of D15 mask the fact that some stocks had positive returns? (A) Yes (B) No (C) Only negative returns exist (D) All returns are zero. Answer with the option letter only.",
-    "solution_code": "d15_positive = any(r['daily_return'] > 0 for r in ds.get('_records', []) if r.get('trading_day') == 'D15')\nif d15_positive:\n    answer = 'A'\nelse:\n    answer = 'B'",
-    "solution_note": "Trap: The low median suggests universal losses, but D15 actually has positive outliers, masked by the aggregate view."
+    "question": "Does D15 have a negative median daily_return while still containing at least one positive daily_return record? (A) Yes (B) No (C) Only negative returns exist (D) All returns are zero. Answer with the option letter only.",
+    "solution_code": "values = [float(r.get('daily_return') or 0) for r in ds.get('_records', []) if r.get('trading_day') == 'D15']\nif not values:\n    answer = 'B'\nelse:\n    s = sorted(values); n = len(s); med = s[n//2] if n%2 else (s[n//2-1]+s[n//2])/2\n    answer = 'A' if med < 0 and any(v > 0 for v in values) else ('C' if all(v < 0 for v in values) else ('D' if all(v == 0 for v in values) else 'B'))",
+    "solution_note": "Check both the aggregate median and the existence of a positive D15 record."
   },
   {
     "id": "box_01_q16",

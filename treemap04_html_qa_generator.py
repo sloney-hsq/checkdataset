@@ -38,8 +38,8 @@ except ImportError:
 QA_POOL: List[Dict[str, str]] = [{'id': 'treemap_04_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
-  'question': 'What type of chart is displayed? (A) Bar chart (B) Line chart (C) Treemap (D) Scatter plot. Answer '
-              'with the option letter only.',
+  'question': 'What type of chart is displayed? (A) Bar chart (B) Line chart (C) Treemap (D) Scatter plot. Answer with '
+              'the option letter only.',
   'solution_code': "chart_type = pkg.get('chart_type', 'treemap')\n"
                    "if chart_type == 'treemap':\n"
                    "    answer = 'C'\n"
@@ -94,7 +94,8 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'treemap_04_q01',
  {'id': 'treemap_04_q07',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
-  'question': 'What is allocation_2043 for Aurora Transit Grid minus allocation_2043 for Canopy Water Mesh? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
+  'question': 'What is allocation_2043 for Aurora Transit Grid minus allocation_2043 for Canopy Water Mesh? Answer as '
+              'a decimal rounded to 4 places (e.g. 0.1234).',
   'solution_code': 'aurora_alloc = 0\n'
                    'canopy_alloc = 0\n'
                    "for r in ds.get('_records', []):\n"
@@ -183,19 +184,19 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'treemap_04_q01',
  {'id': 'treemap_04_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
-  'question': "Is the root node's growth_pct equal to the average of all division growth_pct values? (A) Yes (B) No "
-              '(C) Only if weights are equal (D) Cannot be computed. Answer with the option letter only.',
+  'question': "Is the root node's growth_pct equal to the simple arithmetic mean of all division growth_pct values? "
+              '(A) Yes (B) No (C) Data unavailable (D) Not applicable. Answer with the option letter only.',
   'solution_code': "root_values = [float(r.get('growth_pct') or 0) for r in ds.get('_records', []) if "
-                   "str(r.get('hierarchy_level')) == 'root']\n"
+                   "str(r.get('hierarchy_level') or '') == 'root']\n"
                    "division_values = [float(r.get('growth_pct') or 0) for r in ds.get('_records', []) if "
-                   "str(r.get('hierarchy_level')) == 'division']\n"
+                   "str(r.get('hierarchy_level') or '') == 'division']\n"
                    'if not root_values or not division_values:\n'
-                   "    answer = 'D'\n"
+                   "    answer = 'C'\n"
                    'else:\n'
                    '    average = sum(division_values) / len(division_values)\n'
-                   "    answer = 'A' if abs(root_values[0] - average) < 1e-9 else 'B' ",
-  'solution_note': 'Trap: Root growth is a weighted average based on allocations, not a simple mean of division '
-                   'growths.'},
+                   "    answer = 'A' if root_values[0] == average else 'B'",
+  'solution_note': 'Compares the root growth directly with the explicitly defined simple division average; the former '
+                   'conditional option is removed.'},
  {'id': 'treemap_04_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
@@ -217,17 +218,16 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'treemap_04_q01',
  {'id': 'treemap_04_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
-  'question': 'All divisions with negative growth_pct are smaller than the median division size in 2043. Is this '
-              'true? (A) Yes (B) No (C) Cannot be determined (D) Only for baseline mode. Answer with the option '
-              'letter only.',
+  'question': 'All divisions with negative growth_pct are smaller than the median division size in 2043. Is this true? '
+              '(A) Yes (B) No (C) Cannot be determined (D) Only for baseline mode. Answer with the option letter only.',
   'solution_code': "div_allocs = sorted(float(r.get('allocation_2043') or 0) for r in ds.get('_records', []) if "
                    "r.get('hierarchy_level') == 'division')\n"
                    'n = len(div_allocs)\n'
                    'if n == 0:\n'
                    "    answer = 'C'\n"
                    'else:\n'
-                   '    median_2043 = div_allocs[n // 2] if n % 2 else (div_allocs[n // 2 - 1] + div_allocs[n // 2]) '
-                   '/ 2.0\n'
+                   '    median_2043 = div_allocs[n // 2] if n % 2 else (div_allocs[n // 2 - 1] + div_allocs[n // 2]) / '
+                   '2.0\n'
                    '    negative_divisions = []\n'
                    "    for r in ds.get('_records', []):\n"
                    "        if r.get('hierarchy_level') == 'division' and float(r.get('growth_pct') or 0) < 0:\n"
@@ -247,8 +247,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'treemap_04_q01',
               'with the option letter only.',
   'solution_code': 'aurora_programs = []\n'
                    "for r in ds.get('_records', []):\n"
-                   "    if r.get('division_name') == 'Aurora Transit Grid' and r.get('hierarchy_level') == "
-                   "'program':\n"
+                   "    if r.get('division_name') == 'Aurora Transit Grid' and r.get('hierarchy_level') == 'program':\n"
                    '        aurora_programs.append(r)\n'
                    'if not aurora_programs:\n'
                    "    answer = 'C'\n"
@@ -256,8 +255,8 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'treemap_04_q01',
                    "    max_alloc_prog = max(aurora_programs, key=lambda x: x['allocation_2043'])\n"
                    "    max_growth_prog = max(aurora_programs, key=lambda x: x['growth_pct'])\n"
                    "    answer = 'A' if max_alloc_prog['node_name'] == max_growth_prog['node_name'] else 'B'",
-  'solution_note': 'Trap: Magrail Flow has highest allocation in Aurora but may not have the highest growth within '
-                   'the division.'}]
+  'solution_note': 'Trap: Magrail Flow has highest allocation in Aurora but may not have the highest growth within the '
+                   'division.'}]
 
 def _deterministic_seed(stem: str) -> int:
     return int(hashlib.md5(stem.encode("utf-8")).hexdigest()[:8], 16)

@@ -147,9 +147,9 @@
     "id": "pie_02_q19",
     "level": "L3",
     "question_type": "claim_verification",
-    "question": "Switching the metric from repair_cost to risk_score would make 'electrical' the dominant family in the midlife band. Is this true? (A) Yes (B) No (C) Cannot be determined (D) Only for some subcategories. Answer with the option letter only.",
-    "solution_code": "rows=[r for r in ds.get('_records',[]) if str(r.get('vehicle_age_band') or '')=='midlife']\nfamily_scores={}\nfor r in rows:\n family=str(r.get('repair_family') or ''); family_scores[family]=family_scores.get(family,0.0)+float(r.get('risk_score') or 0)\nbest=max(family_scores,key=family_scores.get) if family_scores else ''\nanswer='A' if best=='electrical' else ('B' if family_scores else 'C')",
-    "solution_note": "Trap: the narrative suggests risk_score might highlight different concerns, but in midlife, tire subcategories likely still dominate or electrical doesn't become dominant—requires checking actual risk sums per family in midlife."
+    "question": "In the midlife band, does electrical have the highest total risk_score across repair families? (A) Yes (B) No (C) Cannot be determined (D) Only for some subcategories. Answer with the option letter only.",
+    "solution_code": "totals={}\nfor r in ds.get('_records',[]):\n if r.get('vehicle_age_band')=='midlife':\n  family=str(r.get('repair_family') or ''); totals[family]=totals.get(family,0.0)+float(r.get('risk_score') or 0)\nanswer='C' if not totals or 'electrical' not in totals else ('A' if totals['electrical']==max(totals.values()) else 'B')",
+    "solution_note": "Define dominance as highest total risk_score across repair-family records in the midlife band."
   },
   {
     "id": "pie_02_q20",

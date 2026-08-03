@@ -183,21 +183,16 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey_02_q01',
  {'id': 'sankey_02_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
-  'question': 'Which node has the highest total outflow volume? (A) farm_13  (B) crossdock_central  (C) hub_north  (D) '
+  'question': 'Among farm_13, crossdock_central, hub_north, and tran_12, which node has the highest total outflow '
+              'volume? If tied, choose alphabetically first. (A) farm_13 (B) crossdock_central (C) hub_north (D) '
               'tran_12. Answer with the option letter only.',
-  'solution_code': "outflows = ds['chart_specific']['node_outflow']\n"
-                   'max_node = max(outflows, key=outflows.get)\n'
-                   "if max_node == 'farm_13':\n"
-                   "    answer = 'A'\n"
-                   "elif max_node == 'crossdock_central':\n"
-                   "    answer = 'B'\n"
-                   "elif max_node == 'hub_north':\n"
-                   "    answer = 'C'\n"
-                   "elif max_node == 'tran_12':\n"
-                   "    answer = 'D'\n"
-                   'else:\n'
-                   "    answer = 'B'",
-  'solution_note': 'The node_outflow dictionary shows crossdock_central has the highest outflow.'},
+  'solution_code': "choices = {'farm_13': 'A', 'crossdock_central': 'B', 'hub_north': 'C', 'tran_12': 'D'}\n"
+                   "outflows = ds.get('chart_specific', {}).get('node_outflow', {})\n"
+                   'values = {name: float(outflows.get(name) or 0) for name in choices}\n'
+                   'leader = min((name for name, value in values.items() if value == max(values.values())), key=str) '
+                   "if values else ''\n"
+                   "answer = choices.get(leader, 'D')",
+  'solution_note': 'Restricts the outflow comparison to the four listed nodes and gives a deterministic tie rule.'},
  {'id': 'sankey_02_q13',
   'level': 'L3',
   'question_type': 'claim_verification',

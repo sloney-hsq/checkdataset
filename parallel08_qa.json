@@ -19,9 +19,9 @@
     "id": "parallel_08_q03",
     "level": "L1",
     "question_type": "value_retrieval",
-    "question": "What is the mean yield_index over the first six table rows (skip rows where yield_index is missing)?",
-    "solution_code": "ys = []\nfor r in ds.get('_records', [])[:6]:\n    if r.get('yield_index') is None:\n        continue\n    ys.append(float(r['yield_index']))\nanswer = round(sum(ys) / len(ys), 4) if ys else 0.0",
-    "solution_note": "Mean over up to six named row positions (first six rows) fits the 6–8 point rule; uses embedded table order."
+    "question": "What is the mean yield_index over the first six records after sorting all records by plot_treatment_id and then stage_code (skip rows where yield_index is missing)?",
+    "solution_code": "rows = sorted(ds.get('_records', []), key=lambda r: (str(r.get('plot_treatment_id') or ''), str(r.get('stage_code') or '')))[:6]\nvalues = [float(r['yield_index']) for r in rows if r.get('yield_index') is not None]\nanswer = round(sum(values) / len(values), 4) if values else 0.0",
+    "solution_note": "The question and code use the same visible identifier-based ordering, not payload order."
   },
   {
     "id": "parallel_08_q04",
@@ -35,9 +35,9 @@
     "id": "parallel_08_q05",
     "level": "L1",
     "question_type": "proportion_calculation",
-    "question": "Among the first 10 table rows, does the alphabetically smallest group label appear strictly more than half the time? (A) Yes (B) No.",
-    "solution_code": "gf = str((ds.get('raw_field_roles') or {}).get('group_by_field') or 'treatment_protocol')\nlabels = sorted({str(r.get(gf)) for r in ds.get('_records', []) if gf and r.get(gf) is not None and str(r.get(gf)).strip()})\ng0 = labels[0] if labels else ''\nrecs = ds.get('_records', [])[:10]\nif not recs or not g0:\n    answer = 'B'\nelse:\n    hit = sum(1 for r in recs if str(r.get(gf)) == g0)\n    answer = 'A' if hit > len(recs) / 2 else 'B'",
-    "solution_note": "Visual-friendly MCQ: majority check for smallest label in first 10 rows."
+    "question": "Among the first 10 records after sorting by plot_treatment_id and then stage_code, does the alphabetically smallest treatment_protocol label appear strictly more than half the time? (A) Yes (B) No.",
+    "solution_code": "records = sorted(ds.get('_records', []), key=lambda r: (str(r.get('plot_treatment_id') or ''), str(r.get('stage_code') or '')))[:10]\nlabels = sorted({str(r.get('treatment_protocol') or '') for r in ds.get('_records', []) if r.get('treatment_protocol') is not None and str(r.get('treatment_protocol') or '')})\nif not records or not labels:\n    answer = 'B'\nelse:\n    smallest = labels[0]\n    answer = 'A' if sum(1 for r in records if str(r.get('treatment_protocol') or '') == smallest) > len(records) / 2 else 'B'",
+    "solution_note": "The record ordering is declared in the question and reproduced in the calculation."
   },
   {
     "id": "parallel_08_q06",
@@ -155,8 +155,8 @@
     "id": "parallel_08_q20",
     "level": "L3",
     "question_type": "structural_trap",
-    "question": "Which treatment has the highest mean water_use? (A) alpha  (B) beta  (C) delta  (D) epsilon. Answer with the option letter only.",
-    "solution_code": "water_stats = ds['multi_y_stats']['water_use']\ngroup_means = water_stats['group_mean']\ntop_treatment = max(group_means, key=group_means.get)\nif top_treatment == 'delta':\n    answer = 'C'\nelif top_treatment == 'alpha':\n    answer = 'A'\nelif top_treatment == 'beta':\n    answer = 'B'\nelse:\n    answer = 'D'",
-    "solution_note": "Trap: Although alpha appears efficient in some dimensions, delta actually has the highest (worst) water_use, contradicting initial impressions."
+    "question": "Which listed treatment has the highest mean water_use? If tied, choose the alphabetically earliest listed treatment. (A) alpha (B) beta (C) delta (D) epsilon. Answer with the option letter only.",
+    "solution_code": "means = ds['multi_y_stats']['water_use']['group_mean']\nchoices = ['alpha', 'beta', 'delta', 'epsilon']\navailable = [name for name in choices if name in means]\nleader = max(available, key=lambda name: (float(means[name]), tuple(-ord(c) for c in name))) if available else ''\nanswer = {'alpha':'A','beta':'B','delta':'C','epsilon':'D'}.get(leader, 'D')",
+    "solution_note": "The comparison is limited to the listed treatments, and a tie rule is explicit."
   }
 ]

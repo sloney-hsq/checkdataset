@@ -91,9 +91,9 @@
     "id": "treemap_02_q12",
     "level": "L2",
     "question_type": "cross_entity_comparison",
-    "question": "After switching to recovered_margin_loss, what does the treemap area encode? (A) shipped_units (B) recovered_margin_loss (C) loss_rate (D) temperature_breach_count. Answer with the option letter only.",
-    "solution_code": "rows=ds.get('_records',[])\nanswer='B' if rows and all('recovered_margin_loss' in r for r in rows) else 'A'",
-    "solution_note": "The visible metric control and tile-area tooltip state that recovered_margin_loss drives area; no hidden warehouse-type label is used."
+    "question": "When the Area Metric control is set to recovered_margin_loss, which field determines treemap rectangle area? (A) shipped_units (B) recovered_margin_loss (C) loss_rate (D) temperature_breach_count. Answer with the option letter only.",
+    "solution_code": "area_metric = 'recovered_margin_loss'\nanswer = {'shipped_units': 'A', 'recovered_margin_loss': 'B', 'loss_rate': 'C', 'temperature_breach_count': 'D'}[area_metric]",
+    "solution_note": "The question specifies the Area Metric control state; the template uses that selected metric as rectangle area."
   },
   {
     "id": "treemap_02_q13",
@@ -115,9 +115,9 @@
     "id": "treemap_02_q15",
     "level": "L3",
     "question_type": "masking_effect_discovery",
-    "question": "Why might a viewer overlook the high spoilage risk in Central Belt? (A) Because refrigerated warehouses are small in area (B) Because loss_rate is low (C) Because temperature_breach_count is zero (D) Because it ships fewer units. Answer with the option letter only.",
-    "solution_code": "rows=[r for r in ds.get('_records',[]) if int(r.get('level_depth') or 0)>=3 and str(r.get('logistics_zone') or '')=='central_belt']\ndef avg(kind,field):\n    values=[float(r.get(field) or 0) for r in rows if str(r.get('warehouse_type') or '')==kind]\n    return sum(values)/len(values) if values else None\nrefrigerated_volume,ambient_volume=avg('refrigerated','shipped_units'),avg('ambient_storage','shipped_units')\nrefrigerated_loss,ambient_loss=avg('refrigerated','loss_rate'),avg('ambient_storage','loss_rate')\nanswer='A' if None not in (refrigerated_volume,ambient_volume,refrigerated_loss,ambient_loss) and refrigerated_volume<ambient_volume and refrigerated_loss>ambient_loss else 'B'",
-    "solution_note": "Uses the snake_case Central Belt value and compares the two visible warehouse types."
+    "question": "Within Central Belt, do refrigerated leaf warehouses have both lower mean shipped_units and higher mean loss_rate than ambient_storage leaf warehouses? (A) Yes (B) No (C) One comparison cannot be made (D) Data unavailable. Answer with the option letter only.",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if int(r.get('level_depth') or 0) >= 3 and str(r.get('logistics_zone') or '') == 'central_belt']\ndef mean(kind, field):\n    values = [float(r.get(field) or 0) for r in rows if str(r.get('warehouse_type') or '') == kind]\n    return sum(values) / len(values) if values else None\nrefrigerated_volume = mean('refrigerated', 'shipped_units')\nambient_volume = mean('ambient_storage', 'shipped_units')\nrefrigerated_loss = mean('refrigerated', 'loss_rate')\nambient_loss = mean('ambient_storage', 'loss_rate')\nif None in (refrigerated_volume, ambient_volume, refrigerated_loss, ambient_loss):\n    answer = 'D'\nelif refrigerated_volume < ambient_volume and refrigerated_loss > ambient_loss:\n    answer = 'A'\nelif refrigerated_volume == ambient_volume or refrigerated_loss == ambient_loss:\n    answer = 'C'\nelse:\n    answer = 'B'",
+    "solution_note": "Replaces a causal explanation with the two explicit, visible comparisons that describe the masking pattern."
   },
   {
     "id": "treemap_02_q16",
@@ -131,9 +131,9 @@
     "id": "treemap_02_q17",
     "level": "L3",
     "question_type": "multi_step_derivation",
-    "question": "What is the loss_rate of the riskiest leaf warehouse? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-    "solution_code": "leaves=[r for r in ds.get('_records',[]) if int(r.get('level_depth') or 0)>=3 and r.get('recovered_margin_loss') is not None and r.get('loss_rate') is not None]\nriskiest=max(leaves,key=lambda r:float(r.get('recovered_margin_loss') or 0)) if leaves else None\nanswer=round(float(riskiest.get('loss_rate') or 0),4) if riskiest else 0.0",
-    "solution_note": "Uses the generator-defined riskiest leaf (maximum recovered_margin_loss), then reports that leaf's loss_rate."
+    "question": "What is the loss_rate of the leaf warehouse with the highest recovered_margin_loss? Answer as a decimal rounded to 4 places.",
+    "solution_code": "leaves = [r for r in ds.get('_records', []) if int(r.get('level_depth') or 0) >= 3 and r.get('recovered_margin_loss') is not None and r.get('loss_rate') is not None]\nleader = max(leaves, key=lambda r: float(r.get('recovered_margin_loss') or 0)) if leaves else None\nanswer = round(float(leader.get('loss_rate') or 0), 4) if leader else 0.0",
+    "solution_note": "Defines the selected leaf by the explicit recovered_margin_loss criterion before reporting its loss_rate."
   },
   {
     "id": "treemap_02_q18",

@@ -83,9 +83,9 @@
     "id": "pie_01_q11",
     "level": "L2",
     "question_type": "pattern_synthesis",
-    "question": "Which channel ranks second in conditioned_share among first_time customers? (A) influencer_codes (B) seasonal_promo_codes (C) loyalty_member_invites (D) partner_bundles. Answer with the option letter only.",
-    "solution_code": "rows = [r for r in ds.get('_records', []) if str(r.get('customer_status')) == 'first_time']\ntotals = {}\nfor r in rows:\n    channel = str(r.get('channel') or '')\n    if channel:\n        totals[channel] = totals.get(channel, 0.0) + float(r.get('order_count') or 0)\nranked = sorted(totals, key=lambda channel: (-totals[channel], channel))\nsecond = ranked[1] if len(ranked) > 1 else ''\nanswer = {'influencer_codes': 'A', 'seasonal_promo_codes': 'B', 'loyalty_member_invites': 'C', 'partner_bundles': 'D'}.get(second, 'D')",
-    "solution_note": "The second-ranked channel in the first_time conditioned_share ranking is influencer_codes."
+    "question": "Among influencer_codes, seasonal_promo_codes, loyalty_member_invites, and partner_bundles, which channel ranks second by total order_count among first_time customers? (A) influencer_codes (B) seasonal_promo_codes (C) loyalty_member_invites (D) partner_bundles. Answer with the option letter only.",
+    "solution_code": "choices={'influencer_codes':'A','seasonal_promo_codes':'B','loyalty_member_invites':'C','partner_bundles':'D'}; totals={c:0.0 for c in choices}\nfor r in ds.get('_records',[]):\n if r.get('customer_status')=='first_time' and r.get('channel') in totals: totals[r.get('channel')]+=float(r.get('order_count') or 0)\nranked=sorted(totals,key=lambda c:(-totals[c],c)); answer=choices[ranked[1]]",
+    "solution_note": "Rank only the four listed channels by first-time total order_count, using channel-name order for a tie."
   },
   {
     "id": "pie_01_q12",

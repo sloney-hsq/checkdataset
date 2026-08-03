@@ -83,17 +83,17 @@
     "id": "line_08_q11",
     "level": "L2",
     "question_type": "pattern_synthesis",
-    "question": "Which group shows the largest standard deviation in accuracy_rate, indicating highest volatility? (A) Group_Alpha (B) Group_Epsilon (C) Group_Zeta (D) Group_Eta. Answer with the option letter only.",
-    "solution_code": "stds = ds['group_std_y']\nmax_group = max(stds, key=stds.get)\nif max_group == 'Group_Alpha':\n    answer = 'A'\nelif max_group == 'Group_Epsilon':\n    answer = 'B'\nelif max_group == 'Group_Zeta':\n    answer = 'C'\nelif max_group == 'Group_Eta':\n    answer = 'D'\nelse:\n    answer = 'D'",
-    "solution_note": "group_std_y over non-null accuracy_rate points; Group_Epsilon has the highest standard deviation among the four listed groups."
+    "question": "Which listed group has the largest population standard deviation of accuracy_rate? If tied, choose the alphabetically earliest listed group. (A) Group_Alpha (B) Group_Epsilon (C) Group_Zeta (D) Group_Eta. Answer with the option letter only.",
+    "solution_code": "stds = ds['group_std_y']\nchoices = ['Group_Alpha', 'Group_Epsilon', 'Group_Zeta', 'Group_Eta']\navailable = [name for name in choices if name in stds]\nleader = max(available, key=lambda name: (float(stds[name]), tuple(-ord(c) for c in name))) if available else ''\nanswer = {'Group_Alpha': 'A', 'Group_Epsilon': 'B', 'Group_Zeta': 'C', 'Group_Eta': 'D'}.get(leader, 'D')",
+    "solution_note": "The comparison is restricted to the listed groups and defines variability as population standard deviation."
   },
   {
     "id": "line_08_q12",
     "level": "L2",
     "question_type": "cross_entity_comparison",
-    "question": "After session 100, which group achieves the highest accuracy_rate on calibration modules? (A) Group_Alpha (B) Group_Epsilon (C) Group_Zeta (D) Group_Eta. Answer with the option letter only.",
-    "solution_code": "grouped = {}\nfor r in ds.get('_records', []):\n    if int(r.get('session_index') or 0) > 100 and str(r.get('module_family')) == 'calibration':\n        grouped.setdefault(str(r.get('trainee_group') or ''), []).append(float(r.get('accuracy_rate') or 0))\nmeans = {g: sum(v) / len(v) for g, v in grouped.items() if v}\nleader = sorted(means, key=lambda g: (-means[g], g))[0] if means else ''\nanswer = {'Group_Alpha': 'A', 'Group_Epsilon': 'B', 'Group_Zeta': 'C', 'Group_Eta': 'D'}.get(leader, 'D')",
-    "solution_note": "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping stated in the formal question."
+    "question": "After session 100, which listed group has the highest mean accuracy_rate on calibration modules? If tied, choose the alphabetically earliest listed group. (A) Group_Alpha (B) Group_Epsilon (C) Group_Zeta (D) Group_Eta. Answer with the option letter only.",
+    "solution_code": "choices = ['Group_Alpha', 'Group_Epsilon', 'Group_Zeta', 'Group_Eta']\ngrouped = {name: [] for name in choices}\nfor r in ds.get('_records', []):\n    name = str(r.get('trainee_group') or '')\n    if name in grouped and int(r.get('session_index') or 0) > 100 and str(r.get('module_family') or '') == 'calibration' and r.get('accuracy_rate') is not None:\n        grouped[name].append(float(r['accuracy_rate']))\nmeans = {name: sum(values) / len(values) for name, values in grouped.items() if values}\nleader = max(means, key=lambda name: (means[name], tuple(-ord(c) for c in name))) if means else ''\nanswer = {'Group_Alpha': 'A', 'Group_Epsilon': 'B', 'Group_Zeta': 'C', 'Group_Eta': 'D'}.get(leader, 'D')",
+    "solution_note": "The calculation and tie rule apply only to the four groups named in the options."
   },
   {
     "id": "line_08_q13",
@@ -123,9 +123,9 @@
     "id": "line_08_q16",
     "level": "L3",
     "question_type": "masking_effect_discovery",
-    "question": "The interleaving of easy and hard modules creates a masking effect. Which interaction best reveals Group_Epsilon’s true improvement trajectory? (A) Zoom to sessions 1–50 (B) Reorder by module_family (C) Filter to v2 equipment (D) Toggle legend off. Answer with the option letter only.",
-    "solution_code": "records = ds.get('_records', [])\nvals = [(int(float(r.get('session_index') or 0)), float(r.get('accuracy_rate') or 0)) for r in records if str(r.get('trainee_group') or '') == 'Group_Epsilon' and str(r.get('module_family') or '') == 'calibration' and r.get('accuracy_rate') is not None]\nvals.sort()\nif len(vals) < 2:\n    answer = 'D'\nelse:\n    k = min(5, len(vals) // 2)\n    early_mean = sum(v for _, v in vals[:k]) / k\n    late_mean = sum(v for _, v in vals[-k:]) / k\n    answer = 'B' if late_mean > early_mean else 'A'",
-    "solution_note": "Trap: Chronological order masks improvement; reordering by module_family exposes Group_Epsilon’s calibration gains."
+    "question": "For Group_Epsilon calibration modules, is the mean accuracy_rate of the latest five sessions higher than that of the earliest five sessions? (A) Yes (B) No (C) Equal (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "values = [(int(float(r.get('session_index') or 0)), float(r['accuracy_rate'])) for r in ds.get('_records', []) if str(r.get('trainee_group') or '') == 'Group_Epsilon' and str(r.get('module_family') or '') == 'calibration' and r.get('accuracy_rate') is not None]\nvalues.sort()\nif len(values) < 5:\n    answer = 'D'\nelse:\n    early = sum(value for _, value in values[:5]) / 5\n    late = sum(value for _, value in values[-5:]) / 5\n    answer = 'A' if late > early else ('B' if late < early else 'C')",
+    "solution_note": "The question now asks a visible, data-defined trajectory comparison rather than an undefined best interaction."
   },
   {
     "id": "line_08_q17",

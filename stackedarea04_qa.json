@@ -67,9 +67,9 @@
     "id": "stacked_area_04_q09",
     "level": "L2",
     "question_type": "cross_entity_comparison",
-    "question": "What is passenger_count for coastal_express minus passenger_count for harbor_commute in the stated comparison? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-    "solution_code": "records = ds.get('_records', [])\nce_val = 0.0\nhc_val = 0.0\nfor r in records:\n    if r.get('week_index') == 100:\n        if r.get('route_corridor') == 'coastal_express':\n            ce_val = float(r['passenger_count'])\n        elif r.get('route_corridor') == 'harbor_commute':\n            hc_val = float(r['passenger_count'])\ndiff = ce_val - hc_val\nanswer = round(diff, 4)",
-    "solution_note": "Compares passenger counts of coastal_express and harbor_commute at week 100, when their ranks are close."
+    "question": "At week_index 100, what is passenger_count for coastal_express minus passenger_count for harbor_commute? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "r=ds.get('_records',[])\na=next((float(x.get('passenger_count')or 0)for x in r if int(x.get('week_index')or 0)==100 and str(x.get('route_corridor'))=='coastal_express'),None)\nb=next((float(x.get('passenger_count')or 0)for x in r if int(x.get('week_index')or 0)==100 and str(x.get('route_corridor'))=='harbor_commute'),None)\nanswer=round(a-b,4)if a is not None and b is not None else 0.0",
+    "solution_note": "The time point and subtraction direction are explicit."
   },
   {
     "id": "stacked_area_04_q10",
@@ -91,9 +91,9 @@
     "id": "stacked_area_04_q12",
     "level": "L2",
     "question_type": "trend_direction",
-    "question": "Which corridor shows a negative trend in passenger_count over time? (A) island_leisure (B) festival_shuttle (C) harbor_commute (D) coastal_express. Answer with the option letter only.",
-    "solution_code": "neg_trend = None\nfor corridor, direction in ds['subgroup_slope_direction'].items():\n    if direction == 'negative':\n        neg_trend = corridor\n        break\nif neg_trend == 'harbor_commute':\n    answer = 'C'\nelif neg_trend == 'island_leisure':\n    answer = 'A'\nelif neg_trend == 'festival_shuttle':\n    answer = 'B'\nelse:\n    answer = 'D'",
-    "solution_note": "Only harbor_commute has a negative slope direction per subgroup_slope_direction statistics."
+    "question": "Which listed corridor has a negative least-squares slope for passenger_count over time? Break an exact tie alphabetically. (A) island_leisure (B) festival_shuttle (C) harbor_commute (D) coastal_express. Answer with the option letter only.",
+    "solution_code": "o=['island_leisure','festival_shuttle','harbor_commute','coastal_express']\ns=ds.get('subgroup_slope_direction')or{}\na=[x for x in o if s.get(x)=='negative']\nb=min(a)if a else ''\nanswer={'island_leisure':'A','festival_shuttle':'B','harbor_commute':'C','coastal_express':'D'}.get(b,'D')",
+    "solution_note": "Select from the listed negative-slope corridors with the stated tie-break."
   },
   {
     "id": "stacked_area_04_q13",
@@ -123,9 +123,9 @@
     "id": "stacked_area_04_q16",
     "level": "L3",
     "question_type": "structural_trap",
-    "question": "Festival weeks show the highest total passenger counts. Is this driven by growth in core commuter routes? (A) Yes (B) No (C) Partially (D) Only in the second festival. Answer with the option letter only.",
-    "solution_code": "records = ds.get('_records', [])\nfestival = [r for r in records if str(r.get('event_stage')) in {'in_festival_1', 'in_festival_2'}]\nnonfestival = [r for r in records if str(r.get('event_stage')) not in {'in_festival_1', 'in_festival_2'}]\ndef mean(rows, corridors):\n    values = [float(r.get('passenger_count') or 0) for r in rows if str(r.get('route_corridor')) in corridors]\n    return sum(values) / len(values) if values else 0.0\ncore = {'harbor_commute', 'coastal_express'}\ncore_growth = mean(festival, core) - mean(nonfestival, core)\nshuttle_growth = mean(festival, {'festival_shuttle'}) - mean(nonfestival, {'festival_shuttle'})\nanswer = 'A' if core_growth > shuttle_growth else ('B' if shuttle_growth > core_growth else 'C')",
-    "solution_note": "Trap: peak totals are caused by festival_shuttle surges, while harbor_commute (core route) actually declines during these same weeks."
+    "question": "During festival weeks versus nonfestival weeks, do the core commuter routes (harbor_commute and coastal_express) have a larger increase in mean passenger_count than festival_shuttle? (A) Yes (B) No (C) Equal (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "records = [r for r in ds.get('_records', []) if r.get('passenger_count') is not None]\nfestival = [r for r in records if str(r.get('event_stage') or '') in {'in_festival_1', 'in_festival_2'}]\nnonfestival = [r for r in records if str(r.get('event_stage') or '') not in {'in_festival_1', 'in_festival_2'}]\ndef mean(rows, corridors):\n    values = [float(r['passenger_count']) for r in rows if str(r.get('route_corridor') or '') in corridors]\n    return sum(values) / len(values) if values else None\ncore_f, core_n = mean(festival, {'harbor_commute','coastal_express'}), mean(nonfestival, {'harbor_commute','coastal_express'})\nshuttle_f, shuttle_n = mean(festival, {'festival_shuttle'}), mean(nonfestival, {'festival_shuttle'})\nif None in {core_f, core_n, shuttle_f, shuttle_n}:\n    answer = 'D'\nelse:\n    core_growth, shuttle_growth = core_f-core_n, shuttle_f-shuttle_n\n    answer = 'A' if core_growth > shuttle_growth else ('B' if core_growth < shuttle_growth else 'C')",
+    "solution_note": "The question now compares like-for-like mean passenger-count changes for the core-route set and festival_shuttle."
   },
   {
     "id": "stacked_area_04_q17",

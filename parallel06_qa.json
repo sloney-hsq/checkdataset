@@ -99,9 +99,9 @@
     "id": "parallel_06_q13",
     "level": "L3",
     "question_type": "claim_verification",
-    "question": "The aggregate view suggests that higher 'approval_rate' correlates with better overall portfolio health. Is this claim valid when examining risk dimensions like 'collateral_quality'? (A) Yes (B) No (C) Cannot be determined (D) Only for some regimes. Answer with the option letter only.",
-    "solution_code": "rows=ds.get('_records',[]); x=[float(r.get('approval_rate') or 0) for r in rows]; y=[float(r.get('collateral_quality') or 0) for r in rows]; mx=sum(x)/len(x) if x else 0; my=sum(y)/len(y) if y else 0; n=sum((a-mx)*(b-my) for a,b in zip(x,y)); d=(sum((a-mx)**2 for a in x)*sum((b-my)**2 for b in y))**.5\nanswer='A' if d and n/d>0 else 'B'",
-    "solution_note": "Trap: Aggregate view shows loosened_screening leading on approval_rate but collapsing on collateral_quality; the correlation reverses when risk axes are considered."
+    "question": "Is the Pearson correlation between approval_rate and collateral_quality across all visible records positive? (A) Yes (B) No (C) Cannot be determined (D) Only for some regimes. Answer with the option letter only.",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if r.get('approval_rate') is not None and r.get('collateral_quality') is not None]\nxs, ys = [float(r['approval_rate']) for r in rows], [float(r['collateral_quality']) for r in rows]\nif len(xs) < 2:\n    answer = 'C'\nelse:\n    mx, my = sum(xs) / len(xs), sum(ys) / len(ys)\n    den = (sum((x-mx)**2 for x in xs) * sum((y-my)**2 for y in ys)) ** 0.5\n    if not den:\n        answer = 'C'\n    else:\n        corr = sum((x-mx)*(y-my) for x,y in zip(xs,ys)) / den\n        answer = 'A' if corr > 0 else 'B'",
+    "solution_note": "The undefined portfolio-health claim is replaced by the explicitly stated Pearson correlation of two visible axes."
   },
   {
     "id": "parallel_06_q14",
@@ -123,9 +123,9 @@
     "id": "parallel_06_q16",
     "level": "L3",
     "question_type": "structural_trap",
-    "question": "After brushing records with 'approval_rate' above 80 and 'booked_volume' above 5,000,000, how many distinct underwriting regimes are present? (A) 1 (B) 2 (C) 3 (D) 4. Answer with the option letter only.",
-    "solution_code": "rows = [r for r in ds.get('_records', []) if float(r.get('approval_rate') or 0) > 80 and float(r.get('booked_volume') or 0) > 5000000]\ncount = len({r.get('underwriting_regime') for r in rows if r.get('underwriting_regime')})\nanswer = {1: 'A', 2: 'B', 3: 'C', 4: 'D'}.get(count, 'D')",
-    "solution_note": "Count the visible underwriting_regime names after applying both stated brush conditions."
+    "question": "After brushing records with approval_rate above 80 and booked_volume above 5,000,000, how many distinct underwriting regimes are present? (A) 0 (B) 1 (C) 2 (D) 3 or more. Answer with the option letter only.",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if r.get('approval_rate') is not None and r.get('booked_volume') is not None and float(r['approval_rate']) > 80 and float(r['booked_volume']) > 5000000]\ncount = len({str(r.get('underwriting_regime') or '') for r in rows if r.get('underwriting_regime')})\nanswer = 'A' if count == 0 else ('B' if count == 1 else ('C' if count == 2 else 'D'))",
+    "solution_note": "The option ranges are complete and mutually exclusive for every possible distinct-regime count."
   },
   {
     "id": "parallel_06_q17",

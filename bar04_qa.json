@@ -91,9 +91,9 @@
     "id": "bar_04_q12",
     "level": "L2",
     "question_type": "cross_entity_comparison",
-    "question": "When comparing only warranty claim types, which hub has a higher first_visit_fix_rate: Harbor_Hub or Pine_Yard? (A) Harbor_Hub (B) Pine_Yard (C) They are equal (D) Cannot be determined. Answer with the option letter only.",
-    "solution_code": "records = ds.get('_records', [])\nwarranty_records = [r for r in records if r['claim_type'].startswith('warranty')]\npine_rates = [r['first_visit_fix_rate'] for r in warranty_records if r['hub_id'] == 'Pine_Yard']\nharbor_rates = [r['first_visit_fix_rate'] for r in warranty_records if r['hub_id'] == 'Harbor_Hub']\npine_mean = sum(pine_rates) / len(pine_rates) if pine_rates else 0\nharbor_mean = sum(harbor_rates) / len(harbor_rates) if harbor_rates else 0\nif pine_mean > harbor_mean:\n    answer = 'B'\nelif harbor_mean > pine_mean:\n    answer = 'A'\nelif abs(pine_mean - harbor_mean) < 1e-6:\n    answer = 'C'\nelse:\n    answer = 'D'",
-    "solution_note": "Compare average first_visit_fix_rate between the two hubs within warranty claim types."
+    "question": "When comparing the mean first_visit_fix_rate across all warranty claim types, which hub is higher: Harbor_Hub or Pine_Yard? (A) Harbor_Hub (B) Pine_Yard (C) They are equal (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if str(r.get('claim_type') or '').startswith('warranty')]\nharbor = [float(r.get('first_visit_fix_rate') or 0) for r in rows if r.get('hub_id') == 'Harbor_Hub']\npine = [float(r.get('first_visit_fix_rate') or 0) for r in rows if r.get('hub_id') == 'Pine_Yard']\nif not harbor or not pine:\n    answer = 'D'\nelse:\n    h, p = sum(harbor)/len(harbor), sum(pine)/len(pine)\n    answer = 'A' if h > p else ('B' if p > h else 'C')",
+    "solution_note": "Compare the unweighted mean first_visit_fix_rate across warranty claim-type records for the two named hubs."
   },
   {
     "id": "bar_04_q13",
@@ -107,9 +107,9 @@
     "id": "bar_04_q14",
     "level": "L3",
     "question_type": "reversal_detection",
-    "question": "Does Harbor_Hub rank higher than Pine_Yard in completed_jobs when considering only warranty claim types? (A) Yes (B) No (C) They tie (D) Cannot be determined. Answer with the option letter only.",
-    "solution_code": "records = ds.get('_records', [])\nwarranty_records = [r for r in records if r['claim_type'].startswith('warranty')]\nharbor_total = sum(r['completed_jobs'] for r in warranty_records if r['hub_id'] == 'Harbor_Hub')\npine_total = sum(r['completed_jobs'] for r in warranty_records if r['hub_id'] == 'Pine_Yard')\nif harbor_total > pine_total:\n    answer = 'A'\nelif pine_total > harbor_total:\n    answer = 'B'\nelif harbor_total == pine_total:\n    answer = 'C'\nelse:\n    answer = 'D'",
-    "solution_note": "Trap: Harbor_Hub may still have higher volume in warranty types, but the key reversal is in quality metrics, not volume."
+    "question": "Does Harbor_Hub have a higher total completed_jobs than Pine_Yard across all warranty claim types? (A) Yes (B) No (C) They tie (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if str(r.get('claim_type') or '').startswith('warranty')]\nharbor = [float(r.get('completed_jobs') or 0) for r in rows if r.get('hub_id') == 'Harbor_Hub']\npine = [float(r.get('completed_jobs') or 0) for r in rows if r.get('hub_id') == 'Pine_Yard']\nif not harbor or not pine:\n    answer = 'D'\nelse:\n    h, p = sum(harbor), sum(pine)\n    answer = 'A' if h > p else ('B' if p > h else 'C')",
+    "solution_note": "Sum completed_jobs across all warranty claim types before comparing the two named hubs."
   },
   {
     "id": "bar_04_q15",

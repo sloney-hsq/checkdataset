@@ -83,9 +83,9 @@
     "id": "scatter_03_q11",
     "level": "L2",
     "question_type": "pattern_synthesis",
-    "question": "Which clay blend shows the most consistent negative relationship between humidity and cooling time across all humidity ranges? (A) silica_rich (B) kaolin_base (C) grog_heavy (D) ball_clay_std. Answer with the option letter only.",
-    "solution_code": "options = ['silica_rich', 'kaolin_base', 'grog_heavy', 'ball_clay_std']\ncorrelations = ds.get('subgroup_pearson_r') or {}\nnegative = {blend: float(correlations[blend]) for blend in options if blend in correlations and float(correlations[blend]) < 0}\nbest = min(negative, key=negative.get) if negative else ''\nanswer = {'silica_rich': 'A', 'kaolin_base': 'B', 'grog_heavy': 'C', 'ball_clay_std': 'D'}.get(best, 'D')",
-    "solution_note": "Compare the subgroup correlations for the listed blends and select the strongest negative relationship."
+    "question": "Which listed clay blend has the most negative Pearson correlation coefficient between humidity and cooling time? Break an exact tie alphabetically. (A) silica_rich (B) kaolin_base (C) grog_heavy (D) ball_clay_std. Answer with the option letter only.",
+    "solution_code": "o=['silica_rich','kaolin_base','grog_heavy','ball_clay_std'];c=ds.get('subgroup_pearson_r')or{};a={x:float(c[x])for x in o if x in c};b=min(a,key=lambda x:(a[x],x))if a else ''\nanswer={'silica_rich':'A','kaolin_base':'B','grog_heavy':'C','ball_clay_std':'D'}.get(b,'D')",
+    "solution_note": "Use the most negative listed Pearson r."
   },
   {
     "id": "scatter_03_q12",
@@ -123,9 +123,9 @@
     "id": "scatter_03_q16",
     "level": "L3",
     "question_type": "structural_trap",
-    "question": "If a manager concludes that higher humidity always reduces cooling time based on the full chart, is this conclusion valid for all operating conditions? (A) Yes (B) No (C) Only for silica_rich (D) Only outside critical band. Answer with the option letter only.",
-    "solution_code": "rows=ds.get('_records',[])\ndef corr(g):\n x=[float(r.get('chamber_humidity') or 0) for r in g]; y=[float(r.get('cooling_time_minutes') or 0) for r in g]; mx=sum(x)/len(x) if x else 0; my=sum(y)/len(y) if y else 0; d=(sum((a-mx)**2 for a in x)*sum((b-my)**2 for b in y))**.5; return sum((a-mx)*(b-my) for a,b in zip(x,y))/d if d else 0\nband=[r for r in rows if r.get('clay_blend')=='silica_rich' and 27.19<=float(r.get('chamber_humidity') or 0)<=32.23]\nanswer='B' if corr(rows)<0 and corr(band)>0 else 'A'",
-    "solution_note": "Trap: The conclusion fails within the critical humidity band for silica_rich, where higher humidity increases cooling time — a Simpson's paradox scenario."
+    "question": "Within silica_rich records whose chamber_humidity is from 27.19 through 32.23, is the Pearson correlation between humidity and cooling time positive? (A) Yes (B) No (C) Cannot be determined (D) It is zero. Answer with the option letter only.",
+    "solution_code": "r=[x for x in ds.get('_records',[]) if str(x.get('clay_blend'))=='silica_rich' and 27.19<=float(x.get('chamber_humidity')or 0)<=32.23];x=[float(v.get('chamber_humidity')or 0)for v in r];y=[float(v.get('cooling_time_minutes')or 0)for v in r];mx=sum(x)/len(x)if x else 0;my=sum(y)/len(y)if y else 0;d=(sum((v-mx)**2 for v in x)*sum((v-my)**2 for v in y))**.5;c=sum((v-mx)*(w-my)for v,w in zip(x,y))/d if d else None\nanswer='C'if c is None else('A'if c>0 else('B'if c<0 else'D'))",
+    "solution_note": "Compute the correlation only in the named, visible band."
   },
   {
     "id": "scatter_03_q17",
@@ -139,9 +139,9 @@
     "id": "scatter_03_q18",
     "level": "L3",
     "question_type": "multi_step_derivation",
-    "question": "What percentage of the total humidity range (52-8=44 units) does the critical band occupy? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-    "solution_code": "band_width = 32.23 - 27.19\ntotal_range = 52.0 - 8.0\nanswer = round(band_width / total_range, 4)",
-    "solution_note": "Divide the stated critical-band width by the stated total humidity range."
+    "question": "What fraction of the total humidity range (52-8=44 units) does the critical band occupy? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer=round((32.23-27.19)/(52.0-8.0),4)",
+    "solution_note": "Return the fraction, not a percentage multiplied by 100."
   },
   {
     "id": "scatter_03_q19",

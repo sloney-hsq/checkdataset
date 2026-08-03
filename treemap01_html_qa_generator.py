@@ -429,8 +429,8 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'treemap_01_q01',
  {'id': 'treemap_01_q10',
   'level': 'L2',
   'question_type': 'trend_direction',
-  'question': "Is the highest continuity_score greater than the lowest within North Reach's primary_care program? "
-              '(A) Yes (B) No (C) They are equal. Answer with the option letter only.',
+  'question': "Is the highest continuity_score greater than the lowest within North Reach's primary_care program? (A) "
+              'Yes (B) No (C) They are equal. Answer with the option letter only.',
   'solution_code': "records=ds.get('_records',[])\n"
                    "values=[float(r.get('continuity_score') or 0) for r in records if str(r.get('service_region') or "
                    "'') == 'North Reach' and str(r.get('care_program') or '') == 'primary_care' and "
@@ -485,8 +485,8 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'treemap_01_q01',
                    'leader=min((region for region in choices if region in values),key=lambda '
                    'region:(values[region],region),default=None)\n'
                    "answer=choices.get(leader,'C')",
-  'solution_note': 'Uses the volume-weighted continuity_score stored on each displayed region node, matching the '
-                   'color metric.'},
+  'solution_note': 'Uses the volume-weighted continuity_score stored on each displayed region node, matching the color '
+                   'metric.'},
  {'id': 'treemap_01_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
@@ -507,70 +507,65 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'treemap_01_q01',
  {'id': 'treemap_01_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
-  'question': 'Does the region with the highest patient_volume also have the highest mean continuity_score? (A) Yes  '
-              '(B) No  (C) They are the same region  (D) Continuity is not measured. Answer with the option letter '
-              'only.',
+  'question': 'Is the unique region with the highest total clinic patient_volume also the unique region with the '
+              'highest mean clinic continuity_score? (A) Yes, it is the same region (B) No, they are different regions '
+              '(C) One or both metrics are tied for first (D) Data unavailable. Answer with the option letter only.',
   'solution_code': 'volume = {}\n'
                    'continuity = {}\n'
                    "for r in ds.get('_records', []):\n"
-                   "    if str(r.get('hierarchy_level')) == 'clinic':\n"
+                   "    if str(r.get('hierarchy_level') or '') == 'clinic':\n"
                    "        region = str(r.get('service_region') or '')\n"
                    '        if region:\n'
                    "            volume[region] = volume.get(region, 0.0) + float(r.get('patient_volume') or 0)\n"
                    "            continuity.setdefault(region, []).append(float(r.get('continuity_score') or 0))\n"
                    'means = {region: sum(values) / len(values) for region, values in continuity.items() if values}\n'
-                   "volume_leader = max(volume, key=volume.get) if volume else ''\n"
-                   "continuity_leader = max(means, key=means.get) if means else ''\n"
-                   "answer = 'A' if volume_leader and volume_leader == continuity_leader else ('B' if volume_leader "
-                   "and continuity_leader else 'D')",
-  'solution_note': "Trap: Simpson's paradox — the top region by volume is bottom by quality metric."},
+                   'if not volume or not means:\n'
+                   "    answer = 'D'\n"
+                   'else:\n'
+                   '    volume_top = {region for region, value in volume.items() if value == max(volume.values())}\n'
+                   '    continuity_top = {region for region, value in means.items() if value == max(means.values())}\n'
+                   "    answer = 'C' if len(volume_top) != 1 or len(continuity_top) != 1 else ('A' if volume_top == "
+                   "continuity_top else 'B')",
+  'solution_note': 'Uses total clinic volume and mean clinic continuity, with a separate outcome for tied leaders.'},
  {'id': 'treemap_01_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
-  'question': 'What causes North Reach to appear strong in the default view despite containing failing clinics? (A) '
-              'High missed_followup_rate  (B) Dominant urban clinics masking rural failures  (C) Low patient_volume '
-              'overall  (D) Uniform continuity across programs. Answer with the option letter only.',
-  'solution_code': "rows=[r for r in ds.get('_records',[]) if r.get('hierarchy_level')=='clinic' and "
-                   "r.get('service_region')=='North Reach']; urban=[r for r in rows if str(r.get('clinic_id') or "
-                   "'').startswith('U-')]; rural=[r for r in rows if str(r.get('clinic_id') or "
-                   "'').startswith('R-')]; uv=sum(float(r.get('patient_volume') or 0) for r in urban); "
-                   "rv=sum(float(r.get('patient_volume') or 0) for r in rural); "
-                   "rc=sum(float(r.get('continuity_score') or 0) for r in rural)/len(rural) if rural else 1\n"
-                   "answer='B' if uv>rv and rc<.5 else 'A'",
-  'solution_note': 'Trap: visual dominance of high-volume urban clinics hides low-volume, low-continuity rural '
-                   'clinics.'},
+  'question': 'Within North Reach, do clinics with continuity_score below 0.5 account for less total patient_volume '
+              'than clinics with continuity_score of at least 0.5? (A) Yes (B) No (C) They are equal (D) Data '
+              'unavailable. Answer with the option letter only.',
+  'solution_code': "rows = [r for r in ds.get('_records', []) if str(r.get('hierarchy_level') or '') == 'clinic' and "
+                   "str(r.get('service_region') or '') == 'North Reach']\n"
+                   "low = [r for r in rows if float(r.get('continuity_score') or 0) < 0.5]\n"
+                   "high = [r for r in rows if float(r.get('continuity_score') or 0) >= 0.5]\n"
+                   'if not low or not high:\n'
+                   "    answer = 'D'\n"
+                   'else:\n'
+                   "    low_volume = sum(float(r.get('patient_volume') or 0) for r in low)\n"
+                   "    high_volume = sum(float(r.get('patient_volume') or 0) for r in high)\n"
+                   "    answer = 'A' if low_volume < high_volume else ('B' if low_volume > high_volume else 'C')",
+  'solution_note': 'Uses visible patient_volume and continuity_score values; it does not infer a clinic type from an '
+                   'ID prefix.'},
  {'id': 'treemap_01_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
-  'question': "Which statement is true about North Reach's primary_care program? (A) All clinics have similar "
-              "continuity  (B) It has the highest average continuity  (C) It contains the network's worst clinics  "
-              '(D) It serves the fewest patients. Answer with the option letter only.',
-  'solution_code': "clinics = [r for r in ds.get('_records', []) if str(r.get('hierarchy_level')) == 'clinic']\n"
-                   "target = [r for r in clinics if str(r.get('service_region')) == 'North Reach' and "
-                   "str(r.get('care_program')) == 'primary_care']\n"
-                   'if not target:\n'
-                   "    answer = 'D'\n"
+  'question': "Within North Reach's primary_care program, is the minimum clinic continuity_score equal to the global "
+              'minimum continuity_score across all clinics? (A) Yes (B) No (C) Data unavailable (D) Not applicable. '
+              'Answer with the option letter only.',
+  'solution_code': "clinics = [r for r in ds.get('_records', []) if str(r.get('hierarchy_level') or '') == 'clinic']\n"
+                   "target = [r for r in clinics if str(r.get('service_region') or '') == 'North Reach' and "
+                   "str(r.get('care_program') or '') == 'primary_care']\n"
+                   'if not clinics or not target:\n'
+                   "    answer = 'C'\n"
                    'else:\n'
-                   "    target_scores = [float(r.get('continuity_score') or 0) for r in target]\n"
-                   "    global_min = min(float(r.get('continuity_score') or 0) for r in clinics) if clinics else "
-                   '0.0\n'
-                   '    target_mean = sum(target_scores) / len(target_scores)\n'
-                   '    program_means = {}\n'
-                   '    for r in clinics:\n'
-                   "        program = str(r.get('care_program') or '')\n"
-                   '        if program:\n'
-                   "            program_means.setdefault(program, []).append(float(r.get('continuity_score') or 0))\n"
-                   '    program_means = {program: sum(values) / len(values) for program, values in '
-                   'program_means.items() if values}\n'
-                   "    answer = 'C' if min(target_scores) == global_min else ('B' if target_mean == "
-                   "max(program_means.values()) else ('A' if max(target_scores) - min(target_scores) < 1e-9 else "
-                   "'D'))",
-  'solution_note': 'Trap: the dominant program contains the most fragile clinics, contradicting initial impression.'},
+                   "    target_min = min(float(r.get('continuity_score') or 0) for r in target)\n"
+                   "    global_min = min(float(r.get('continuity_score') or 0) for r in clinics)\n"
+                   "    answer = 'A' if target_min == global_min else 'B'",
+  'solution_note': 'Replaces overlapping multi-statement choices with one explicit, directly computable comparison.'},
  {'id': 'treemap_01_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
-  'question': 'After selecting the Missed Followup metric and drilling to North Reach > Primary Care, which clinic '
-              'has the lower missed_followup_rate: U-201 or U-202? (A) U-201 (B) U-202 (C) They are equal (D) Data '
+  'question': 'After selecting the Missed Followup metric and drilling to North Reach > Primary Care, which clinic has '
+              'the lower missed_followup_rate: U-201 or U-202? (A) U-201 (B) U-202 (C) They are equal (D) Data '
               'unavailable. Answer with the option letter only.',
   'solution_code': "rows = ds.get('_records', [])\n"
                    'def _rate(clinic):\n'
@@ -602,8 +597,8 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'treemap_01_q01',
  {'id': 'treemap_01_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
-  'question': 'Is South Valley more operationally resilient than North Reach based on mean continuity_score? (A) '
-              'Yes  (B) No  (C) They are equal  (D) Resilience is not defined. Answer with the option letter only.',
+  'question': 'Is South Valley more operationally resilient than North Reach based on mean continuity_score? (A) Yes  '
+              '(B) No  (C) They are equal  (D) Resilience is not defined. Answer with the option letter only.',
   'solution_code': 'by_region = {}\n'
                    "for r in ds.get('_records', []):\n"
                    "    if str(r.get('hierarchy_level')) == 'clinic':\n"
@@ -628,8 +623,8 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'treemap_01_q01',
               'letter only.',
   'solution_code': "records=ds.get('_records', [])\n"
                    "answer='B' if any('continuity_score' in r for r in records) else 'A'",
-  'solution_note': 'Identifies the visible continuity metric by its actual record field, without relying on an '
-                   'absent ds configuration key.'}]
+  'solution_note': 'Identifies the visible continuity metric by its actual record field, without relying on an absent '
+                   'ds configuration key.'}]
 def resolve_package() -> Dict[str, Any]:
     pkg_path = SCRIPT_DIR / PACKAGE_NAME
     if pkg_path.is_file():

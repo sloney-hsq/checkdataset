@@ -75,9 +75,9 @@
     "id": "line_02_q10",
     "level": "L2",
     "question_type": "outlier_identification",
-    "question": "How many regions have a standard deviation of missed_visit_rate greater than 2.0? Answer as an integer.",
-    "solution_code": "count = 0\nfor region, std_val in ds['group_std_y'].items():\n    if std_val > 2.0:\n        count += 1\nanswer = count",
-    "solution_note": "Count regions where group_std_y exceeds 2.0; only Rural_East qualifies."
+    "question": "How many regions have a population standard deviation (divide by n) of missed_visit_rate greater than 2.0? Answer as an integer.",
+    "solution_code": "count = sum(1 for std_val in ds['group_std_y'].values() if std_val > 2.0)\nanswer = count",
+    "solution_note": "Count regions whose population standard deviation, as provided by group_std_y, exceeds 2.0."
   },
   {
     "id": "line_02_q11",
@@ -91,9 +91,9 @@
     "id": "line_02_q12",
     "level": "L2",
     "question_type": "trend_direction",
-    "question": "Does the Rural_East region exhibit a negative overall trend in missed_visit_rate across all weeks? (A) Yes (B) No (C) Cannot be determined (D) Only in early weeks. Answer with the option letter only.",
-    "solution_code": "direction = ds['subgroup_slope_direction']['Rural_East']\nif direction == 'negative':\n    answer = 'A'\nelse:\n    answer = 'B'",
-    "solution_note": "The subgroup_slope_direction for Rural_East is 'negative', indicating an overall decline despite early deterioration."
+    "question": "Using the least-squares slope of missed_visit_rate over all weeks, does Rural_East have a negative trend? (A) Yes (B) No (C) Cannot be determined (D) Only in early weeks. Answer with the option letter only.",
+    "solution_code": "direction = ds['subgroup_slope_direction'].get('Rural_East')\nif direction is None:\n    answer = 'C'\nelif direction == 'negative':\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "The question defines trend as the all-week least-squares slope used for subgroup_slope_direction."
   },
   {
     "id": "line_02_q13",

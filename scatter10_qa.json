@@ -131,9 +131,9 @@
     "id": "scatter_10_q17",
     "level": "L3",
     "question_type": "multi_step_derivation",
-    "question": "What is the largest calibration_error threshold T such that keeping only records with calibration_error below T excludes every hybrid_rnn record with calibration_error at least 0.20? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-    "solution_code": "answer = round(0.20, 4)",
-    "solution_note": "Minimum strict threshold on calibration_error below which all runs with calibration_error >= 0.20 are excluded is 0.20."
+    "question": "What cutoff excludes every hybrid_rnn record with calibration_error at least 0.20 when retaining only records with calibration_error below the cutoff? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer=round(0.20,4)",
+    "solution_note": "With the strict filter error < cutoff, 0.20 excludes all records at or above 0.20."
   },
   {
     "id": "scatter_10_q18",

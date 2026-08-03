@@ -50,8 +50,8 @@ except ImportError:
 QA_POOL: List[Dict[str, str]] = [{'id': 'scatter_02_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
-  'question': 'What type of chart is displayed? (A) Bar chart (B) Line chart (C) Scatter plot (D) Histogram. Answer '
-              'with the option letter only.',
+  'question': 'What type of chart is displayed? (A) Bar chart (B) Line chart (C) Scatter plot (D) Histogram. Answer with the option letter '
+              'only.',
   'solution_code': "chart_type = pkg['chart_type']\n"
                    "if chart_type == 'scatter':\n"
                    "    answer = 'C'\n"
@@ -65,8 +65,8 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter_02_q01',
  {'id': 'scatter_02_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
-  'question': 'Which field is encoded by the color of the points? (A) facade_type (B) renovation_cohort (C) '
-              'stage_label (D) unit_count. Answer with the option letter only.',
+  'question': 'Which field is encoded by the color of the points? (A) facade_type (B) renovation_cohort (C) stage_label (D) unit_count. '
+              'Answer with the option letter only.',
   'solution_code': "group_field = ds['raw_field_roles']['group_by_field']\n"
                    "if group_field == 'renovation_cohort':\n"
                    "    answer = 'B'\n"
@@ -78,76 +78,71 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter_02_q01',
                    "    answer = 'D'\n"
                    'else:\n'
                    "    answer = 'B'",
-  'solution_note': "The 'renovation_cohort' field is used for grouping and thus color encoding, as per "
-                   'raw_field_roles.'},
+  'solution_note': "The 'renovation_cohort' field is used for grouping and thus color encoding, as per raw_field_roles."},
  {'id': 'scatter_02_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
-  'question': 'Among heritage_preserved buildings, sort records by record_id and use the first 8 records only. What is '
-              'their mean annual_energy_use_per_sq_m?',
-  'solution_code': "records = sorted([r for r in ds.get('_records', []) if str(r.get('renovation_cohort') or '') == "
-                   "'heritage_preserved'], key=lambda r: str(r.get('record_id') or ''))[:8]\n"
-                   "answer = round(sum(float(r.get('annual_energy_use_per_sq_m') or 0) for r in records) / "
-                   'len(records), 4) if records else 0.0',
+  'question': 'Among heritage_preserved buildings, sort records by record_id and use the first 8 records only. What is their mean '
+              'annual_energy_use_per_sq_m?',
+  'solution_code': "records = sorted([r for r in ds.get('_records', []) if str(r.get('renovation_cohort') or '') == 'heritage_preserved'], "
+                   "key=lambda r: str(r.get('record_id') or ''))[:8]\n"
+                   "answer = round(sum(float(r.get('annual_energy_use_per_sq_m') or 0) for r in records) / len(records), 4) if records "
+                   'else 0.0',
   'solution_note': 'The named cohort and explicit first-eight slice are tooltip-bounded.'},
  {'id': 'scatter_02_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
-  'question': 'What is the maximum annual energy use per square meter observed in the post_retrofit cohort? Answer as '
-              'a decimal rounded to 4 places (e.g. 0.1234).',
+  'question': 'What is the maximum annual energy use per square meter observed in the post_retrofit cohort? Answer as a decimal rounded to '
+              '4 places (e.g. 0.1234).',
   'solution_code': "max_energy = ds['group_max_y']['post_retrofit']\nanswer = round(max_energy, 4)",
   'solution_note': 'The maximum y-value for the post_retrofit group is precomputed in group_max_y.'},
  {'id': 'scatter_02_q05',
   'level': 'L1',
   'question_type': 'proportion_calculation',
-  'question': 'Among the ten tooltip points labelled PRE-001, PRE-002, MID-001, MID-002, POST-001, POST-002, HER-001, '
-              'HER-002, NEW-001, and TRA-001, what proportion belong to the pre_retrofit cohort?',
-  'solution_code': "ids = {'PRE-001', 'PRE-002', 'MID-001', 'MID-002', 'POST-001', 'POST-002', 'HER-001', 'HER-002', "
-                   "'NEW-001', 'TRA-001'}\n"
+  'question': 'Among the ten tooltip points labelled PRE-001, PRE-002, MID-001, MID-002, POST-001, POST-002, HER-001, HER-002, NEW-001, '
+              'and TRA-001, what proportion belong to the pre_retrofit cohort?',
+  'solution_code': "ids = {'PRE-001', 'PRE-002', 'MID-001', 'MID-002', 'POST-001', 'POST-002', 'HER-001', 'HER-002', 'NEW-001', "
+                   "'TRA-001'}\n"
                    "subset = [r for r in ds.get('_records', []) if str(r.get('record_id') or '') in ids]\n"
-                   "answer = round(sum(1 for r in subset if str(r.get('renovation_cohort') or '') == 'pre_retrofit') / "
-                   'len(subset), 4) if subset else 0.0',
+                   "answer = round(sum(1 for r in subset if str(r.get('renovation_cohort') or '') == 'pre_retrofit') / len(subset), 4) if "
+                   'subset else 0.0',
   'solution_note': 'All ten record IDs and cohorts are visible in tooltips; the sample size is exactly ten.'},
  {'id': 'scatter_02_q06',
   'level': 'L1',
   'question_type': 'rank_query',
-  'question': 'For the nine visible mid_cycle points labelled MID-001 through MID-009, what is the median '
-              'monthly_rent_per_unit? Answer rounded to 2 decimal places.',
+  'question': 'For the nine visible mid_cycle points labelled MID-001 through MID-009, what is the median monthly_rent_per_unit? Answer '
+              'rounded to 2 decimal places.',
   'solution_code': "ids = {f'MID-{i:03d}' for i in range(1, 10)}\n"
-                   "vals = sorted(float(r.get('monthly_rent_per_unit') or 0) for r in ds.get('_records', []) if "
-                   "str(r.get('record_id') or '') in ids)\n"
+                   "vals = sorted(float(r.get('monthly_rent_per_unit') or 0) for r in ds.get('_records', []) if str(r.get('record_id') or "
+                   "'') in ids)\n"
                    'answer = round(vals[len(vals) // 2], 2) if vals else 0.0',
-  'solution_note': 'Nine explicitly labelled tooltip points give an odd-sized median with no hidden sort or '
-                   'full-cohort scan.'},
+  'solution_note': 'Nine explicitly labelled tooltip points give an odd-sized median with no hidden sort or full-cohort scan.'},
  {'id': 'scatter_02_q07',
   'level': 'L2',
   'question_type': 'window_analysis',
-  'question': 'How many buildings fall within the middle rent band (1500 ≤ monthly_rent_per_unit ≤ 2800)? Answer as an '
-              'integer.',
+  'question': 'How many buildings fall within the middle rent band (1500 ≤ monthly_rent_per_unit ≤ 2800)? Answer as an integer.',
   'solution_code': "count = ds['x_band_mid_count']\nanswer = int(count)",
   'solution_note': 'The count of buildings in the middle rent band is precomputed as x_band_mid_count.'},
  {'id': 'scatter_02_q08',
   'level': 'L2',
   'question_type': 'outlier_identification',
-  'question': 'Among the ten visible points labelled PRE-001, PRE-002, MID-001, MID-002, POST-001, POST-002, HER-001, '
-              'HER-002, NEW-001, and TRA-001, how many have monthly_rent_per_unit from 2400 to 2600 inclusive? Answer '
-              'as an integer.',
-  'solution_code': "ids = {'PRE-001', 'PRE-002', 'MID-001', 'MID-002', 'POST-001', 'POST-002', 'HER-001', 'HER-002', "
-                   "'NEW-001', 'TRA-001'}\n"
+  'question': 'Among the ten visible points labelled PRE-001, PRE-002, MID-001, MID-002, POST-001, POST-002, HER-001, HER-002, NEW-001, '
+              'and TRA-001, how many have monthly_rent_per_unit from 2400 to 2600 inclusive? Answer as an integer.',
+  'solution_code': "ids = {'PRE-001', 'PRE-002', 'MID-001', 'MID-002', 'POST-001', 'POST-002', 'HER-001', 'HER-002', 'NEW-001', "
+                   "'TRA-001'}\n"
                    "answer = sum(1 for r in ds.get('_records', []) if str(r.get('record_id') or '') in ids and 2400 <= "
                    "float(r.get('monthly_rent_per_unit') or 0) <= 2600)",
-  'solution_note': 'This replaces the hidden boundary_case_flag with a displayed rent condition on ten explicitly '
-                   'labelled points.'},
+  'solution_note': 'This replaces the hidden boundary_case_flag with a displayed rent condition on ten explicitly labelled points.'},
  {'id': 'scatter_02_q09',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
-  'question': 'For heritage_preserved and post_retrofit separately, sort records by record_id and take the first 4 of '
-              'each. What is the mean annual_energy_use_per_sq_m difference (heritage_preserved minus post_retrofit)?',
+  'question': 'For heritage_preserved and post_retrofit separately, sort records by record_id and take the first 4 of each. What is the '
+              'mean annual_energy_use_per_sq_m difference (heritage_preserved minus post_retrofit)?',
   'solution_code': "records = ds.get('_records', [])\n"
-                   "a = sorted([r for r in records if str(r.get('renovation_cohort') or '') == 'heritage_preserved'], "
-                   "key=lambda r: str(r.get('record_id') or ''))[:4]\n"
-                   "b = sorted([r for r in records if str(r.get('renovation_cohort') or '') == 'post_retrofit'], "
-                   "key=lambda r: str(r.get('record_id') or ''))[:4]\n"
+                   "a = sorted([r for r in records if str(r.get('renovation_cohort') or '') == 'heritage_preserved'], key=lambda r: "
+                   "str(r.get('record_id') or ''))[:4]\n"
+                   "b = sorted([r for r in records if str(r.get('renovation_cohort') or '') == 'post_retrofit'], key=lambda r: "
+                   "str(r.get('record_id') or ''))[:4]\n"
                    "ma = sum(float(r.get('annual_energy_use_per_sq_m') or 0) for r in a) / len(a) if a else 0.0\n"
                    "mb = sum(float(r.get('annual_energy_use_per_sq_m') or 0) for r in b) / len(b) if b else 0.0\n"
                    'answer = round(ma - mb, 4)',
@@ -155,9 +150,8 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter_02_q01',
  {'id': 'scatter_02_q10',
   'level': 'L2',
   'question_type': 'trend_direction',
-  'question': 'For the five visible pre_retrofit points labelled PRE-001 through PRE-005, what is the Pearson '
-              'correlation between monthly_rent_per_unit and annual_energy_use_per_sq_m? Answer rounded to 4 decimal '
-              'places.',
+  'question': 'For the five visible pre_retrofit points labelled PRE-001 through PRE-005, what is the Pearson correlation between '
+              'monthly_rent_per_unit and annual_energy_use_per_sq_m? Answer rounded to 4 decimal places.',
   'solution_code': "ids = {f'PRE-{i:03d}' for i in range(1, 6)}\n"
                    "subset = [r for r in ds.get('_records', []) if str(r.get('record_id') or '') in ids]\n"
                    "xs = [float(r.get('monthly_rent_per_unit') or 0) for r in subset]\n"
@@ -173,8 +167,8 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter_02_q01',
  {'id': 'scatter_02_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
-  'question': 'Which cohort shows the highest variance in annual energy use per square meter? (A) pre_retrofit (B) '
-              'heritage_preserved (C) transitional (D) mid_cycle. Answer with the option letter only.',
+  'question': 'Which cohort shows the highest variance in annual energy use per square meter? (A) pre_retrofit (B) heritage_preserved (C) '
+              'transitional (D) mid_cycle. Answer with the option letter only.',
   'solution_code': "std_map = ds['group_std_y']\n"
                    'cohort_with_max_std = max(std_map, key=std_map.get)\n'
                    "if cohort_with_max_std == 'heritage_preserved':\n"
@@ -187,13 +181,12 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter_02_q01',
                    "    answer = 'D'\n"
                    'else:\n'
                    "    answer = 'B'",
-  'solution_note': 'Variance is proportional to standard deviation; heritage_preserved has the highest std_y among '
-                   'cohorts.'},
+  'solution_note': 'Variance is proportional to standard deviation; heritage_preserved has the highest std_y among cohorts.'},
  {'id': 'scatter_02_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
-  'question': 'Which cohort has the lowest mean monthly rent per unit? (A) heritage_preserved (B) transitional (C) '
-              'pre_retrofit (D) mid_cycle. Answer with the option letter only.',
+  'question': 'Which cohort has the lowest mean monthly rent per unit? (A) heritage_preserved (B) transitional (C) pre_retrofit (D) '
+              'mid_cycle. Answer with the option letter only.',
   'solution_code': "mean_x = ds['group_mean_x']\n"
                    'cohort_with_min_rent = min(mean_x, key=mean_x.get)\n'
                    "if cohort_with_min_rent == 'heritage_preserved':\n"
@@ -210,9 +203,8 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter_02_q01',
  {'id': 'scatter_02_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
-  'question': 'The aggregate view suggests higher rent correlates with lower energy use. Is this also true within the '
-              'mid_cycle cohort? (A) Yes (B) No (C) Cannot be determined (D) Only for rents above 2500. Answer with '
-              'the option letter only.',
+  'question': 'The aggregate view suggests higher rent correlates with lower energy use. Is this also true within the mid_cycle cohort? '
+              '(A) Yes (B) No (C) Cannot be determined (D) Only for rents above 2500. Answer with the option letter only.',
   'solution_code': "rows = [r for r in ds.get('_records', []) if str(r.get('renovation_cohort')) == 'mid_cycle']\n"
                    'def corr(subset):\n'
                    "    xs = [float(r.get('monthly_rent_per_unit') or 0) for r in subset]\n"
@@ -225,84 +217,56 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter_02_q01',
                    '    return num / den if den else None\n'
                    'all_corr = corr(rows)\n'
                    "high_corr = corr([r for r in rows if float(r.get('monthly_rent_per_unit') or 0) > 2500])\n"
-                   "answer = 'A' if all_corr is not None and all_corr < 0 else ('D' if high_corr is not None and "
-                   "high_corr < 0 else ('B' if all_corr is not None else 'C'))",
-  'solution_note': 'Trap: The aggregate slope is negative, but mid_cycle has a positive within-cohort slope — a '
-                   'reversal due to masking effect.'},
+                   "answer = 'A' if all_corr is not None and all_corr < 0 else ('D' if high_corr is not None and high_corr < 0 else ('B' "
+                   "if all_corr is not None else 'C'))",
+  'solution_note': 'Trap: The aggregate slope is negative, but mid_cycle has a positive within-cohort slope — a reversal due to masking '
+                   'effect.'},
  {'id': 'scatter_02_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
-  'question': 'Does the pre_retrofit cohort follow the same rent-energy trend as the citywide aggregate? (A) Yes (B) '
-              'No (C) Only partially (D) Trend is flat. Answer with the option letter only.',
-  'solution_code': "agg_r = ds['aggregate_xy_r']\n"
-                   "pre_r = ds['subgroup_pearson_r']['pre_retrofit']\n"
-                   '# Aggregate is negative, pre_retrofit is positive → opposite trends\n'
-                   'if (agg_r < 0 and pre_r > 0) or (agg_r > 0 and pre_r < 0):\n'
-                   "    answer = 'B'\n"
-                   'elif abs(agg_r) < 0.01 or abs(pre_r) < 0.01:\n'
-                   "    answer = 'D'\n"
-                   'elif (agg_r >= 0 and pre_r >= 0) or (agg_r <= 0 and pre_r <= 0):\n'
-                   "    answer = 'A'\n"
-                   'else:\n'
-                   "    answer = 'C'",
-  'solution_note': 'Trap: Citywide trend is negative, but pre_retrofit shows a strong positive correlation — classic '
-                   "Simpson's paradox."},
+  'question': 'Does pre_retrofit have the same Pearson-r direction as the citywide aggregate? Treat |r| < 0.01 as flat. (A) Yes (B) No (C) '
+              'Only partially (D) At least one relationship is flat. Answer with the option letter only.',
+  'solution_code': "a=float(ds.get('aggregate_xy_r') or 0); b=float((ds.get('subgroup_pearson_r') or {}).get('pre_retrofit',0))\n"
+                   "answer='D' if abs(a)<.01 or abs(b)<.01 else ('A' if (a>0)==(b>0) else 'B')",
+  'solution_note': 'Use the stated flat threshold and compare signs.'},
  {'id': 'scatter_02_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
-  'question': 'In the default chart view, what is the largest annual_energy_use_per_sq_m value shown in a data-point '
-              'tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
+  'question': 'In the default chart view, what is the largest annual_energy_use_per_sq_m value shown in a data-point tooltip? Answer as a '
+              'decimal rounded to 4 places (e.g. 0.1234).',
   'solution_code': "metric = 'annual_energy_use_per_sq_m'\n"
                    "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
                    'answer = round(max(values), 4) if values else 0.0',
-  'solution_note': 'Hover the visible data points and compare their displayed annual_energy_use_per_sq_m values; no '
-                   'metadata, hidden flag, internal ID, or implicit ordering is used.'},
+  'solution_note': 'Hover the visible data points and compare their displayed annual_energy_use_per_sq_m values; no metadata, hidden flag, '
+                   'internal ID, or implicit ordering is used.'},
  {'id': 'scatter_02_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
-  'question': 'If you only consider buildings with monthly rent above 2400, which cohort dominates this high-rent '
-              'segment? (A) new_construction (B) mid_cycle (C) post_retrofit (D) pre_retrofit. Answer with the option '
-              'letter only.',
-  'solution_code': "high_rent_records = [r for r in ds.get('_records', []) if r['monthly_rent_per_unit'] > 2400]\n"
-                   'if not high_rent_records:\n'
-                   "    answer = 'C'\n"
-                   'else:\n'
-                   '    cohort_counts = {}\n'
-                   '    for r in high_rent_records:\n'
-                   "        c = r['renovation_cohort']\n"
-                   '        cohort_counts[c] = cohort_counts.get(c, 0) + 1\n'
-                   '    dominant = max(cohort_counts, key=cohort_counts.get)\n'
-                   "    if dominant == 'post_retrofit':\n"
-                   "        answer = 'C'\n"
-                   "    elif dominant == 'new_construction':\n"
-                   "        answer = 'A'\n"
-                   "    elif dominant == 'mid_cycle':\n"
-                   "        answer = 'B'\n"
-                   "    elif dominant == 'pre_retrofit':\n"
-                   "        answer = 'D'\n"
-                   '    else:\n'
-                   "        answer = 'C'",
-  'solution_note': "Trap: While the aggregate view suggests efficiency at high rent, it's driven by post_retrofit "
-                   'dominance above 2400, not inherent efficiency of high rent.'},
+  'question': 'Among buildings with monthly rent above 2400, which listed cohort has the most records? Break an exact tie alphabetically. '
+              '(A) new_construction (B) mid_cycle (C) post_retrofit (D) pre_retrofit. Answer with the option letter only.',
+  'solution_code': "opts=['new_construction','mid_cycle','post_retrofit','pre_retrofit'];c={x:0 for x in opts}\n"
+                   "for r in ds.get('_records',[]):\n"
+                   " g=str(r.get('renovation_cohort')or'')\n"
+                   " if float(r.get('monthly_rent_per_unit')or 0)>2400 and g in c:c[g]+=1\n"
+                   "b=min(opts,key=lambda x:(-c[x],x)) if any(c.values()) else ''\n"
+                   "answer={'new_construction':'A','mid_cycle':'B','post_retrofit':'C','pre_retrofit':'D'}.get(b,'D')",
+  'solution_note': 'Count records in the stated high-rent subset.'},
  {'id': 'scatter_02_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
-  'question': 'Among the ten visible points labelled PRE-001, PRE-002, MID-001, MID-002, POST-001, POST-002, HER-001, '
-              'HER-002, NEW-001, and TRA-001, what proportion have monthly_rent_per_unit in the displayed middle band '
-              'from 1500 to 2800 inclusive?',
-  'solution_code': "ids = {'PRE-001', 'PRE-002', 'MID-001', 'MID-002', 'POST-001', 'POST-002', 'HER-001', 'HER-002', "
-                   "'NEW-001', 'TRA-001'}\n"
+  'question': 'Among the ten visible points labelled PRE-001, PRE-002, MID-001, MID-002, POST-001, POST-002, HER-001, HER-002, NEW-001, '
+              'and TRA-001, what proportion have monthly_rent_per_unit in the displayed middle band from 1500 to 2800 inclusive?',
+  'solution_code': "ids = {'PRE-001', 'PRE-002', 'MID-001', 'MID-002', 'POST-001', 'POST-002', 'HER-001', 'HER-002', 'NEW-001', "
+                   "'TRA-001'}\n"
                    "subset = [r for r in ds.get('_records', []) if str(r.get('record_id') or '') in ids]\n"
-                   "answer = round(sum(1 for r in subset if 1500 <= float(r.get('monthly_rent_per_unit') or 0) <= "
-                   '2800) / len(subset), 4) if subset else 0.0',
-  'solution_note': 'This replaces the hidden dense_cluster_flag with the tooltip-visible rent-band condition on '
-                   'exactly ten points.'},
+                   "answer = round(sum(1 for r in subset if 1500 <= float(r.get('monthly_rent_per_unit') or 0) <= 2800) / len(subset), 4) "
+                   'if subset else 0.0',
+  'solution_note': 'This replaces the hidden dense_cluster_flag with the tooltip-visible rent-band condition on exactly ten points.'},
  {'id': 'scatter_02_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
-  'question': 'For the five visible points labelled PRE-001, MID-001, POST-001, HER-001, and NEW-001, what is the '
-              'Pearson correlation between monthly_rent_per_unit and annual_energy_use_per_sq_m? Answer rounded to 4 '
-              'decimal places.',
+  'question': 'For the five visible points labelled PRE-001, MID-001, POST-001, HER-001, and NEW-001, what is the Pearson correlation '
+              'between monthly_rent_per_unit and annual_energy_use_per_sq_m? Answer rounded to 4 decimal places.',
   'solution_code': "ids = {'PRE-001', 'MID-001', 'POST-001', 'HER-001', 'NEW-001'}\n"
                    "subset = [r for r in ds.get('_records', []) if str(r.get('record_id') or '') in ids]\n"
                    "xs = [float(r.get('monthly_rent_per_unit') or 0) for r in subset]\n"
@@ -314,39 +278,27 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter_02_q01',
                    'dx = sum((x - mx) ** 2 for x in xs) ** 0.5\n'
                    'dy = sum((y - my) ** 2 for y in ys) ** 0.5\n'
                    'answer = round(num / (dx * dy), 4) if dx and dy else 0.0',
-  'solution_note': 'Five explicitly labelled points expose five rent and five energy values, for a ten-number '
-                   'correlation.'},
+  'solution_note': 'Five explicitly labelled points expose five rent and five energy values, for a ten-number correlation.'},
  {'id': 'scatter_02_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
-  'question': "Is the transitional cohort's rent-energy relationship consistent with the citywide trend? (A) Yes (B) "
-              'No (C) It is flat (D) Data insufficient. Answer with the option letter only.',
-  'solution_code': "agg_r = ds['aggregate_xy_r']\n"
-                   "transitional_r = ds['subgroup_pearson_r']['transitional']\n"
-                   '# Citywide is negative; transitional is slightly positive\n'
-                   'if (agg_r < 0 and transitional_r > 0) or (agg_r > 0 and transitional_r < 0):\n'
-                   "    answer = 'B'\n"
-                   'elif abs(transitional_r) < 0.05:\n'
-                   "    answer = 'C'\n"
-                   'elif (agg_r >= 0 and transitional_r >= 0) or (agg_r <= 0 and transitional_r <= 0):\n'
-                   "    answer = 'A'\n"
-                   'else:\n'
-                   "    answer = 'D'",
-  'solution_note': 'Trap: Although weak, transitional has a positive slope while the aggregate is strongly negative — '
-                   'another reversal masked in the full view.'},
+  'question': "Does the transitional cohort's rent-energy relationship have the same Pearson-r direction as the citywide trend? Treat |r| "
+              '< 0.05 as flat. (A) Yes (B) No (C) It is flat (D) Data insufficient. Answer with the option letter only.',
+  'solution_code': "c=ds.get('subgroup_pearson_r')or{};a=ds.get('aggregate_xy_r');b=c.get('transitional')\n"
+                   "answer='D' if a is None or b is None else ('C' if abs(float(b))<.05 else ('A' if (float(a)>0)==(float(b)>0) else 'B'))",
+  'solution_note': 'The flat threshold is explicitly 0.05.'},
  {'id': 'scatter_02_q20',
   'level': 'L3',
   'question_type': 'structural_trap',
-  'question': 'In the default chart view, what is the largest annual_energy_use_per_sq_m value shown in a data-point '
-              'tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
+  'question': 'In the default chart view, what is the largest annual_energy_use_per_sq_m value shown in a data-point tooltip? Answer as a '
+              'decimal rounded to 4 places (e.g. 0.1234).',
   'solution_code': "metric = 'annual_energy_use_per_sq_m'\n"
                    "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
                    'answer = round(max(values), 4) if values else 0.0',
-  'solution_note': 'Hover the visible data points and compare their displayed annual_energy_use_per_sq_m values; no '
-                   'metadata, hidden flag, internal ID, or implicit ordering is used.'}]
+  'solution_note': 'Hover the visible data points and compare their displayed annual_energy_use_per_sq_m values; no metadata, hidden flag, '
+                   'internal ID, or implicit ordering is used.'}]
 
-# Keep bounded-tooltip QA definitions in lockstep with the standalone source
-# file; the remaining pool entries retain their local generator definitions.
+
 def load_json(path: Path) -> Dict[str, Any]:
     with path.open("r", encoding="utf-8") as f:
         return json.load(f)
