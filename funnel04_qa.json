@@ -1,0 +1,162 @@
+[
+  {
+    "id": "funnel04_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Bar chart (B) Line chart (C) Funnel chart (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'funnel')\nif chart_type == 'funnel':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'funnel' in the package specification."
+  },
+  {
+    "id": "funnel04_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is used to group the data series in the funnel chart? (A) pipeline_stage (B) patient_count (C) channel (D) survival_rate. Answer with the option letter only.",
+    "solution_code": "group_field = ds['raw_field_roles']['group']\nif group_field == 'channel':\n    answer = 'C'\nelif group_field == 'pipeline_stage':\n    answer = 'A'\nelif group_field == 'patient_count':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The 'channel' field is specified as the grouping dimension in the raw_field_roles."
+  },
+  {
+    "id": "funnel04_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the patient_count for the 'transfer' channel at the 'intake' stage? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "count = ds['chart_specific']['group_stage_aggregates']['transfer']['intake']\nanswer = round(count, 4)",
+    "solution_note": "Direct lookup of the patient count for transfer channel at intake stage from precomputed aggregates."
+  },
+  {
+    "id": "funnel04_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum patient_count value across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_val = ds['y_global']['max']\nanswer = round(max_val, 4)",
+    "solution_note": "The global maximum patient count is precomputed in y_global statistics."
+  },
+  {
+    "id": "funnel04_q05",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "For the emergency channel at the intake stage, what is the patient_count? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(float(ds['chart_specific']['group_stage_aggregates']['emergency']['intake']), 4)",
+    "solution_note": "Read the single emergency-channel funnel tooltip at intake."
+  },
+  {
+    "id": "funnel04_q06",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "For the referral channel, what is the patient_count at the registration_complete stage?",
+    "solution_code": "gsa = ds['chart_specific']['group_stage_aggregates'].get('referral') or {}\ncount = float(gsa.get('registration_complete', 0.0))\nanswer = round(count, 4)",
+    "solution_note": "Direct lookup: referral channel at registration_complete stage."
+  },
+  {
+    "id": "funnel04_q07",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the difference in patient_count between 'transfer' and 'emergency' channels at the 'intake' stage? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "transfer_intake = ds['chart_specific']['group_stage_aggregates']['transfer']['intake']\nemergency_intake = ds['chart_specific']['group_stage_aggregates']['emergency']['intake']\ndiff = transfer_intake - emergency_intake\nanswer = round(diff, 4)",
+    "solution_note": "Compute difference between two specific channel-stage values from precomputed aggregates."
+  },
+  {
+    "id": "funnel04_q08",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the sum of patient_count values for the 'screening_program' channel across stages 1 to 3 (intake, triage, screening)? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "stages = ['intake', 'triage', 'screening']\ntotal = sum(ds['chart_specific']['group_stage_aggregates']['screening_program'][stage] for stage in stages)\nanswer = round(total, 4)",
+    "solution_note": "Sum patient counts for first three stages of screening_program channel using precomputed stage aggregates."
+  },
+  {
+    "id": "funnel04_q09",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the conversion rate from 'intake' to 'triage' stage (as a decimal)? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "conversion = ds['chart_specific']['conversion_rates']['triage']\nanswer = round(conversion, 4)",
+    "solution_note": "Retrieve precomputed conversion rate for triage stage relative to intake."
+  },
+  {
+    "id": "funnel04_q10",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "What is the survival_rate for the 'emergency' channel at the 'recovery_complete' stage? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\nfor r in records:\n    if r.get('channel') == 'emergency' and r.get('pipeline_stage') == 'recovery_complete':\n        answer = round(r['survival_rate'], 4)\n        break\nelse:\n    answer = 0.0",
+    "solution_note": "Find survival rate by scanning records for emergency channel at final stage."
+  },
+  {
+    "id": "funnel04_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which channel shows the highest patient_count at the 'intake' stage? (A) emergency (B) referral (C) self_present (D) transfer. Answer with the option letter only.",
+    "solution_code": "intake_counts = {\n    ch: ds['chart_specific']['group_stage_aggregates'][ch]['intake']\n    for ch in ds['group_counts'].keys()\n}\nbest = max(intake_counts, key=intake_counts.get)\nif best == 'transfer':\n    answer = 'D'\nelif best == 'emergency':\n    answer = 'A'\nelif best == 'self_present':\n    answer = 'C'\nelse:\n    answer = 'B'",
+    "solution_note": "Compare intake stage patient counts across channels to find the maximum."
+  },
+  {
+    "id": "funnel04_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "Does the 'referral' channel have a higher mean survival_rate than the 'emergency' channel? (A) Yes (B) No (C) Cannot be determined (D) They are equal. Answer with the option letter only.",
+    "solution_code": "ref_surv = ds['multi_y_stats']['survival_rate']['group_mean']['referral']\nemg_surv = ds['multi_y_stats']['survival_rate']['group_mean']['emergency']\nif ref_surv > emg_surv:\n    answer = 'A'\nelif ref_surv < emg_surv:\n    answer = 'B'\nelif ref_surv == emg_surv:\n    answer = 'D'\nelse:\n    answer = 'C'",
+    "solution_note": "Compare precomputed mean survival rates between referral and emergency channels."
+  },
+  {
+    "id": "funnel04_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The default view suggests optimizing the screening stage would improve overall outcomes. Is this claim correct when considering survival_rate? (A) Yes (B) No (C) Cannot be determined (D) Only for some channels. Answer with the option letter only.",
+    "solution_code": "rows = ds['_records']\nscreen = [float(r.get('survival_rate') or 0) for r in rows if str(r.get('pipeline_stage') or '') == 'screening']\nother = [float(r.get('survival_rate') or 0) for r in rows if str(r.get('pipeline_stage') or '') != 'screening']\nanswer = 'B' if screen and other and sum(screen) / len(screen) > sum(other) / len(other) else 'A'",
+    "solution_note": "Compare the visible survival_rate at screening with the downstream stages; a higher screening survival supports its filtering role."
+  },
+  {
+    "id": "funnel04_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "In the patient_count view, 'transfer' has the highest volume. Does 'transfer' also have the highest mean survival_rate? (A) Yes (B) No (C) Cannot be determined (D) Only at early stages. Answer with the option letter only.",
+    "solution_code": "surv_means = ds['multi_y_stats']['survival_rate']['group_mean']\nbest_surv = max(surv_means, key=surv_means.get)\nif best_surv == 'transfer':\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: Transfer leads in volume but referral has the highest survival rate; volume leadership does not imply outcome leadership."
+  },
+  {
+    "id": "funnel04_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "Which channel benefits most from the screening bottleneck in terms of survival outcomes? (A) emergency (B) referral (C) self_present (D) transfer. Answer with the option letter only.",
+    "solution_code": "surv_means = ds['multi_y_stats']['survival_rate']['group_mean']\nbest = max(surv_means, key=surv_means.get)\nif best == 'referral':\n    answer = 'B'\nelif best == 'emergency':\n    answer = 'A'\nelif best == 'self_present':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: The screening drop filters high-risk cases, benefiting referral channel most as it maintains highest survival rate."
+  },
+  {
+    "id": "funnel04_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "If the hospital optimizes screening throughput without changing protocols, what happens to downstream survival? (A) Improves for all channels (B) Worsens due to reduced filtering (C) Unchanged (D) Improves only for emergency. Answer with the option letter only.",
+    "solution_code": "rows = ds['_records']\nscreen = [float(r.get('survival_rate') or 0) for r in rows if str(r.get('pipeline_stage') or '') == 'screening']\ndownstream = [float(r.get('survival_rate') or 0) for r in rows if str(r.get('pipeline_stage') or '') != 'screening']\nanswer = 'B' if screen and downstream and sum(screen) / len(screen) > sum(downstream) / len(downstream) else 'C'",
+    "solution_note": "Use the visible screening-versus-downstream survival-rate contrast to identify the protective-filter effect."
+  },
+  {
+    "id": "funnel04_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the survival_rate difference between 'referral' and 'emergency' channels at the 'recovery_complete' stage? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\nref_surv = None\nemg_surv = None\nfor r in records:\n    if r['pipeline_stage'] == 'recovery_complete':\n        if r['channel'] == 'referral':\n            ref_surv = r['survival_rate']\n        elif r['channel'] == 'emergency':\n            emg_surv = r['survival_rate']\nif ref_surv is not None and emg_surv is not None:\n    diff = ref_surv - emg_surv\n    answer = round(diff, 4)\nelse:\n    answer = 0.0",
+    "solution_note": "Trap: The large survival gap at final stage is hidden in default view; requires metric switch and stage navigation to observe."
+  },
+  {
+    "id": "funnel04_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the patient_count drop ratio at the screening stage (stage 3) relative to triage? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "triage_total = ds['chart_specific']['stage_aggregates']['triage']\nscreening_total = ds['chart_specific']['stage_aggregates']['screening']\ndrop_ratio = (triage_total - screening_total) / triage_total\nanswer = round(drop_ratio, 4)",
+    "solution_note": "Trap: This large drop appears problematic in count view but is actually protective; the ratio quantifies the apparent bottleneck severity."
+  },
+  {
+    "id": "funnel04_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Is the 'emergency' channel the largest contributor to patient volume at intake? (A) Yes (B) No (C) Cannot be determined (D) Only after event 1. Answer with the option letter only.",
+    "solution_code": "intake_counts = {\n    ch: ds['chart_specific']['group_stage_aggregates'][ch]['intake']\n    for ch in ds['group_counts'].keys()\n}\nmax_channel = max(intake_counts, key=intake_counts.get)\nif max_channel == 'emergency':\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: Transfer actually has the highest intake volume, contradicting the impression that emergency dominates; emergency leads in some seeds but not this one."
+  },
+  {
+    "id": "funnel04_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "When viewing survival_rate instead of patient_count, which stage becomes the critical intervention point? (A) screening (B) detailed_diagnosis (C) procedure_day (D) recovery_complete. Answer with the option letter only.",
+    "solution_code": "by_stage = {}\nfor r in ds['_records']:\n    stage = str(r.get('pipeline_stage') or ''); by_stage.setdefault(stage, []).append(float(r.get('survival_rate') or 0))\nstage = min(by_stage, key=lambda k: sum(by_stage[k]) / len(by_stage[k])) if by_stage else ''\nanswer = {'screening': 'A', 'detailed_diagnosis': 'B', 'procedure_day': 'C', 'recovery_complete': 'D'}.get(stage, 'D')",
+    "solution_note": "Find the visible stage with the lowest mean survival_rate."
+  }
+]

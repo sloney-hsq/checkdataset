@@ -1,0 +1,954 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>__TITLE__</title>
+  <link rel="stylesheet" href="../local-fonts.css">
+  <script src="../vendor/echarts-6.0.0.min.js"></script>
+  <style>
+    :root {
+      --bg: #eef2f8;
+      --bg-deep: #d8e2f0;
+      --panel: rgba(255, 255, 255, 0.9);
+      --panel-2: rgba(249, 251, 255, 0.92);
+      --ink: #121828;
+      --muted: #5f6779;
+      --line: rgba(18, 24, 40, 0.1);
+      --accent: #2b5dd8;
+      --accent-2: #1f7f6b;
+      --shadow: 0 24px 72px rgba(57, 69, 98, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      height: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+      font-family: "Manrope", sans-serif;
+      background:
+        radial-gradient(circle at 12% 12%, rgba(43, 93, 216, 0.15), transparent 22%),
+        radial-gradient(circle at 84% 14%, rgba(31, 127, 107, 0.11), transparent 22%),
+        linear-gradient(180deg, var(--bg-deep) 0%, #f7f9fc 46%, var(--bg) 100%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(18, 24, 40, 0.026) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(18, 24, 40, 0.026) 1px, transparent 1px);
+      background-size: 22px 22px;
+      mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.84), transparent 88%);
+    }
+
+    /* 数据集 / 截图约定：整页视口固定 1200×1000 */
+    .page {
+      position: relative;
+      z-index: 1;
+      width: 1200px;
+      height: 1000px;
+      max-width: 1200px;
+      max-height: 1000px;
+      margin: 12px auto;
+      padding: 14px 18px 16px;
+      border-radius: 22px;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(252, 253, 255, 0.94), rgba(246, 248, 252, 0.82));
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .title-stack {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .eyebrow {
+      margin: 0 0 6px;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "IBM Plex Sans", sans-serif;
+      font-size: clamp(17px, 1.6vw, 24px);
+      line-height: 1.22;
+      letter-spacing: -0.03em;
+      white-space: normal;
+      overflow: visible;
+      padding-bottom: 2px;
+    }
+
+    .controls-wrap {
+      display: flex;
+      flex-direction: row;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 12px;
+      justify-content: flex-end;
+      flex: 0 1 auto;
+      align-self: flex-start;
+      max-width: min(640px, 58%);
+    }
+
+    .controls-wrap .toolbar {
+      flex-wrap: nowrap;
+      gap: 8px;
+    }
+
+    .controls-wrap .control-label {
+      flex-shrink: 0;
+      margin: 0;
+    }
+
+    .control-label {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .control-btn {
+      border: 1px solid rgba(18, 24, 40, 0.1);
+      background: rgba(255, 255, 255, 0.84);
+      color: var(--ink);
+      padding: 10px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      transition: none;
+      box-shadow: 0 10px 24px rgba(43, 93, 216, 0.06);
+    }
+
+    .control-btn:hover {
+      border-color: rgba(43, 93, 216, 0.3);
+      box-shadow: 0 14px 26px rgba(43, 93, 216, 0.12);
+    }
+
+    .control-btn.active {
+      background: linear-gradient(135deg, var(--accent), #4d7bee);
+      border-color: transparent;
+      color: #f7faff;
+    }
+
+    .axis-bar {
+      display: flex;
+      gap: 8px;
+      padding: 8px 4px 6px;
+      align-items: center;
+      order: 2;
+      flex-shrink: 0;
+    }
+
+    .axis-pill {
+      flex: 1;
+      min-width: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(18, 24, 40, 0.1);
+      background: rgba(255, 255, 255, 0.82);
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: grab;
+      transition: none;
+      box-shadow: 0 8px 20px rgba(43, 93, 216, 0.06);
+    }
+
+    .axis-pill:hover {
+      background: rgba(43, 93, 216, 0.08);
+      box-shadow: 0 12px 24px rgba(43, 93, 216, 0.1);
+    }
+
+    .axis-pill:active {
+      cursor: grabbing;
+    }
+
+    .axis-pill.dragging {
+      opacity: 0.6;
+    }
+
+    .axis-pill.brushed {
+      border-color: rgba(43, 93, 216, 0.45);
+      background: rgba(43, 93, 216, 0.08);
+    }
+
+    .frame {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      border-radius: 20px;
+      border: 1px solid rgba(18, 24, 40, 0.08);
+      background:
+        radial-gradient(circle at 84% 12%, rgba(43, 93, 216, 0.05), transparent 24%),
+        radial-gradient(circle at 14% 82%, rgba(31, 127, 107, 0.05), transparent 24%),
+        var(--panel-2);
+      padding: 12px 14px 14px;
+      overflow: hidden;
+    }
+
+    /* L03/L07：底图例时用 flex order 把记录轴换到 #chart 上方，使视觉顺序为 轴条 → 平行坐标 → ECharts 底图例 */
+    #chart {
+      order: 1;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(247, 249, 253, 0.82));
+    }
+
+    .frame.legend-bottom .axis-bar {
+      order: 1;
+      padding-top: 4px;
+      padding-bottom: 14px;
+    }
+
+    .frame.legend-bottom #chart {
+      order: 2;
+    }
+
+    @media (max-width: 1220px), (max-height: 1040px) {
+      .page {
+        width: min(1200px, calc(100vw - 16px));
+        height: min(1000px, calc(100vh - 16px));
+        max-height: min(1000px, calc(100vh - 16px));
+      }
+    }
+
+    @media (max-width: 1080px) {
+      .title-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .controls-wrap,
+      .toolbar {
+        justify-content: flex-start;
+        align-items: flex-start;
+      }
+
+      h1 {
+        white-space: normal;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="title-row">
+        <div class="title-stack">
+          <p class="eyebrow">Parallel Demo</p>
+          <h1>__TITLE__</h1>
+        </div>
+        <div class="controls-wrap">
+          <div class="control-label">Stage</div>
+          <div class="toolbar">
+            <button type="button" class="control-btn active" data-stage="all">All Stages</button>
+            <button type="button" class="control-btn" data-stage="before_policy_change">Before</button>
+            <button type="button" class="control-btn" data-stage="during_policy_change">During</button>
+            <button type="button" class="control-btn" data-stage="after_policy_change">After</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="frame" id="parallel-frame">
+      <div id="chart"></div>
+      <div class="axis-bar" id="axis-bar"></div>
+    </section>
+  </main>
+
+  <script type="application/json" id="echarts-tools-embed">__ECHARTS_TOOLS_EMBED__</script>
+
+  <script>
+    (function attachToolsEmbed() {
+      var el = document.getElementById("echarts-tools-embed");
+      if (!el) return;
+      var txt = (el.textContent || "").trim();
+      if (txt && txt !== "__ECHARTS_TOOLS" + "_EMBED__") {
+        try { window.echartsToolsSpec = JSON.parse(txt); } catch (e) { window.echartsToolsSpec = null; }
+      }
+    })();
+
+    window.demoData = __DATA_JSON__;
+
+    const chart = echarts.init(document.getElementById("chart"), null, {
+      renderer: "canvas",
+      useDirtyRect: true
+    });
+
+    const payload    = window.demoData;
+    (function syncLegendBottomClass() {
+      const frame = document.getElementById("parallel-frame");
+      if (!frame) return;
+      const lay = (typeof payload !== "undefined" && payload && payload.layout) || (window.demoData && window.demoData.layout);
+      const L = lay && lay.legend;
+      if (L && L.bottom !== undefined && L.bottom !== null) frame.classList.add("legend-bottom");
+    })();
+    const axisMeta   = payload.axis_meta || [];
+    const records    = payload.records
+      || (payload.payload && payload.payload.records)
+      || [];
+    const axisMetaMap = Object.fromEntries(axisMeta.map((a) => [a.key, a]));
+
+    // Pathway colours: standard_recovery=blue, accelerated_discharge=amber, extended_rehab=teal
+    const PATHWAYS = ["standard_recovery", "accelerated_discharge", "extended_rehab"];
+    const DEFAULT_COLORS = ["#2b5dd8", "#d87c2b", "#1f7f6b"];
+    const colors = {};
+    PATHWAYS.forEach((p, i) => { colors[p] = DEFAULT_COLORS[i]; });
+    if (payload.layout && payload.layout.colors) {
+      const c = payload.layout.colors;
+      PATHWAYS.forEach((p, i) => { colors[p] = c[i % c.length]; });
+    }
+
+    let axisOrder     = [...(payload.default_axis_order || axisMeta.map((a) => a.key))];
+    let currentStage  = "all";
+    let brushRanges   = {};
+    let legendSelected    = {};
+    let parallelBrushByKey = {};
+    let brushedPatientIds  = new Set();
+    let _isInternalUpdate  = false;
+
+    // ------------------------------------------------------------------
+    // Formatting
+    // ------------------------------------------------------------------
+    function formatValue(axisKey, value) {
+      const v = Number(value);
+      if (axisKey === "readmission_risk" || axisKey === "therapy_adherence") return v.toFixed(3);
+      if (axisKey === "medication_burden") return v.toFixed(2);
+      return v.toFixed(1);
+    }
+
+    function normalizeAxisKey(value) {
+      if (value === undefined || value === null) return null;
+      if (typeof value === "number" && axisOrder[value]) return axisOrder[value];
+      const raw = String(value).trim().toLowerCase().replace(/\s+/g, " ");
+      const direct = axisMeta.find((a) => a.key === raw || a.label.toLowerCase() === raw);
+      if (direct) return direct.key;
+      const fuzzy = axisMeta.find((a) =>
+        a.key.toLowerCase().includes(raw) ||
+        a.label.toLowerCase().includes(raw) ||
+        raw.includes(a.key.toLowerCase()) ||
+        raw.includes(a.label.toLowerCase())
+      );
+      return fuzzy ? fuzzy.key : null;
+    }
+
+    // ------------------------------------------------------------------
+    // Filtering
+    // ------------------------------------------------------------------
+    function recordMatchesBrush(record) {
+      return Object.entries(brushRanges).every(([axisKey, range]) => {
+        if (!Array.isArray(range) || range.length < 2) return true;
+        const lo = Math.min(range[0], range[1]);
+        const hi = Math.max(range[0], range[1]);
+        return Number(record[axisKey]) >= lo && Number(record[axisKey]) <= hi;
+      });
+    }
+
+    function filteredRecords() {
+      return records.filter((r) => {
+        if (currentStage !== "all" && r.stage_code !== currentStage) return false;
+        if (!recordMatchesBrush(r)) return false;
+        return true;
+      });
+    }
+
+    // ------------------------------------------------------------------
+    // Axis pill bar (drag-to-reorder)
+    // ------------------------------------------------------------------
+    function buildAxisBar() {
+      const container = document.getElementById("axis-bar");
+      container.innerHTML = "";
+      axisOrder.forEach((axisKey) => {
+        const pill = document.createElement("div");
+        pill.className = "axis-pill";
+        pill.draggable = true;
+        pill.dataset.axis = axisKey;
+        pill.textContent = axisMetaMap[axisKey].label;
+
+        pill.addEventListener("dragstart", (e) => {
+          pill.classList.add("dragging");
+          e.dataTransfer.setData("text/plain", axisKey);
+          e.dataTransfer.effectAllowed = "move";
+        });
+        pill.addEventListener("dragend", () => pill.classList.remove("dragging"));
+        pill.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          e.dataTransfer.dropEffect = "move";
+        });
+        pill.addEventListener("drop", (e) => {
+          e.preventDefault();
+          const fromKey = e.dataTransfer.getData("text/plain");
+          const from = axisOrder.indexOf(fromKey);
+          const to   = axisOrder.indexOf(axisKey);
+          if (from !== -1 && from !== to) {
+            const next = [...axisOrder];
+            const [removed] = next.splice(from, 1);
+            next.splice(to, 0, removed);
+            axisOrder = next;
+            buildAxisBar();
+            render();
+          }
+        });
+        container.appendChild(pill);
+      });
+    }
+
+    // ------------------------------------------------------------------
+    // ECharts option builders
+    // ------------------------------------------------------------------
+    function buildParallelAxes() {
+      return axisOrder.map((axisKey, index) => {
+        const meta = axisMetaMap[axisKey];
+        return {
+          dim: index,
+          name: "",
+          type: "value",
+          min: meta.range[0],
+          max: meta.range[1],
+          inverse: !meta.higher_is_better,
+          axisLabel: { color: "#59647a", margin: 14, fontSize: 11 },
+          axisLine: { lineStyle: { color: "rgba(18, 24, 40, 0.18)", width: 1.2 } },
+          splitLine: { show: false },
+          axisTick: { show: false },
+          realtime: true,
+          areaSelectStyle: {
+            width: 20,
+            borderWidth: 1,
+            borderColor: "rgba(43, 93, 216, 0.45)",
+            color: "rgba(43, 93, 216, 0.15)"
+          }
+        };
+      });
+    }
+
+    function buildSeries() {
+      const data = filteredRecords();
+      return PATHWAYS.map((pathway) => ({
+        name: pathway,
+        type: "parallel",
+        smooth: 0.12,
+        lineStyle: { width: 1.2, opacity: 0.20, cap: "round", join: "round" },
+        inactiveOpacity: 0.03,
+        emphasis: { lineStyle: { width: 3.0, opacity: 0.9 } },
+        data: data
+          .filter((r) => r.discharge_pathway === pathway)
+          .map((r) => {
+            const item = {
+              value: axisOrder.map((k) => r[k]),
+              raw: r
+            };
+            if (brushedPatientIds.size > 0) {
+              item.lineStyle = {
+                opacity: brushedPatientIds.has(r.patient_id) ? 0.6 : 0.02
+              };
+            }
+            return item;
+          }),
+        itemStyle: { color: colors[pathway] }
+      }));
+    }
+
+    // ------------------------------------------------------------------
+    // render — full rebuild with legend + brush state preservation
+    // ------------------------------------------------------------------
+    function render() {
+      // Compute brushed patients from programmatic brush ranges
+      if (Object.keys(parallelBrushByKey).length > 0) {
+        brushedPatientIds = new Set(
+          records.filter((r) =>
+            Object.entries(parallelBrushByKey).every(([key, range]) => {
+              const v = Number(r[key]);
+              return v >= Math.min(range[0], range[1]) && v <= Math.max(range[0], range[1]);
+            })
+          ).map((r) => r.patient_id)
+        );
+      } else {
+        brushedPatientIds = new Set();
+      }
+
+      const savedLegend = { ...legendSelected };
+      const baseColors  = DEFAULT_COLORS;
+
+      const option = {
+        color: (payload.layout && payload.layout.colors) ? payload.layout.colors : baseColors,
+        animation: false,
+        animationDuration: 0,
+        animationDurationUpdate: 0,
+        legend: {
+          top: 22,
+          type: "scroll",
+          formatter: (name) => name.replace(/_/g, " "),
+          textStyle: { color: "#4f5870", fontWeight: 700 }
+        },
+        parallel: {
+          top: 132,
+          left: 78,
+          right: 62,
+          bottom: 72,
+          parallelAxisDefault: { type: "value", nameGap: 0, tooltip: { show: false } }
+        },
+        parallelAxis: buildParallelAxes(),
+        tooltip: {
+          trigger: "item",
+          confine: true,
+          backgroundColor: "rgba(18, 22, 30, 0.96)",
+          borderColor: "rgba(255,255,255,0.08)",
+          extraCssText: "border-radius:18px;padding:12px 14px;box-shadow:0 18px 40px rgba(0,0,0,.18);",
+          textStyle: { color: "#f5f7fb", fontFamily: "Manrope" },
+          formatter: (params) => {
+            const r   = params.data.raw;
+            const rows = axisOrder.map((k) =>
+              `${axisMetaMap[k].label}: ${formatValue(k, r[k])} (${payload.metric_directions[k]})`
+            );
+            const riskPct = r.percentiles_global
+              ? ` (${r.percentiles_global["readmission_risk"]}th pct globally)` : "";
+            const mobPct  = r.percentiles_global
+              ? ` (${r.percentiles_global["mobility_gain"]}th pct)` : "";
+            return [
+              `<div style="min-width:240px">`,
+              `<div style="font-size:14px;font-weight:800;margin-bottom:8px">${r.patient_id}</div>`,
+              `<div>Pathway: ${(r.discharge_pathway || "").replace(/_/g, " ")}</div>`,
+              `<div>Age band: ${(r.age_band || "").replace(/_/g, " ")}</div>`,
+              `<div>Stage: ${r.stage_label}</div>`,
+              `<div>Mobility gain: ${formatValue("mobility_gain", r.mobility_gain)}${mobPct}</div>`,
+              `<div>Readmission risk: ${formatValue("readmission_risk", r.readmission_risk)}${riskPct}</div>`,
+              `<div style="height:1px;background:rgba(255,255,255,0.08);margin:8px 0"></div>`,
+              ...rows.map((row) => `<div>${row}</div>`),
+              `</div>`
+            ].join("");
+          }
+        },
+        series: buildSeries()
+      };
+
+      if (payload.layout) {
+        const l = payload.layout;
+        if (l.legend) {
+          Object.assign(option.legend, l.legend);
+          if (l.legend.bottom !== undefined && l.legend.bottom !== null) {
+            delete option.legend.top;
+          }
+        }
+        if (option.legend.orient === "vertical") {
+          option.legend.formatter = (name) => name.replace(/_/g, "\n");
+          option.legend.itemGap = 14;
+        } else {
+          option.legend.formatter = (name) => name.replace(/_/g, " ");
+        }
+        if (l.parallel) Object.assign(option.parallel, l.parallel);
+      }
+
+      _isInternalUpdate = true;
+      chart.setOption(option, { notMerge: true });
+
+      // Restore legend selections via dispatchAction (more reliable than option.legend.selected)
+      if (Object.keys(savedLegend).length > 0) {
+        Object.entries(savedLegend).forEach(([name, isSelected]) => {
+          chart.dispatchAction({ type: isSelected ? "legendSelect" : "legendUnSelect", name });
+        });
+        legendSelected = savedLegend;
+      }
+
+      _isInternalUpdate = false;
+      _updatePillBrushState();
+    }
+
+    // ------------------------------------------------------------------
+    // Button handlers
+    // ------------------------------------------------------------------
+    document.querySelectorAll("[data-stage]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentStage = btn.dataset.stage;
+        document.querySelectorAll("[data-stage]").forEach((n) => n.classList.remove("active"));
+        btn.classList.add("active");
+        render();
+      });
+    });
+
+    // ------------------------------------------------------------------
+    // Tool API helpers
+    // ------------------------------------------------------------------
+    function normalizeSeriesName(value) {
+      return String(value || "").trim().toLowerCase().replace(/\s+/g, "_").replace(/-/g, "_");
+    }
+
+    function normalizeIndex(value) {
+      if (Number.isInteger(value)) return value;
+      const parsed = Number(value);
+      return Number.isInteger(parsed) ? parsed : null;
+    }
+
+    function resolveSeriesTarget(params) {
+      const opt    = chart.getOption();
+      const series = opt.series || [];
+      let seriesIndex = normalizeIndex(params.series_index);
+      if (seriesIndex === null && params.series_name !== undefined) {
+        const targetName = normalizeSeriesName(params.series_name);
+        seriesIndex = series.findIndex((s) => normalizeSeriesName(s.name) === targetName);
+      }
+      if (seriesIndex === null || seriesIndex < 0 || seriesIndex >= series.length) {
+        return { seriesIndex: null, dataIndex: null, seriesName: null, series: null };
+      }
+      const resolved = series[seriesIndex];
+      let dataIndex = normalizeIndex(params.data_index);
+      if (dataIndex !== null && (!resolved.data || dataIndex < 0 || dataIndex >= resolved.data.length)) {
+        dataIndex = null;
+      }
+      return { seriesIndex, dataIndex, seriesName: resolved.name, series: resolved };
+    }
+
+    // ------------------------------------------------------------------
+    // Window-exposed tool functions
+    // ------------------------------------------------------------------
+    function showParallelTooltip(seriesIndex, dataIndex) {
+      var existing = document.getElementById("_parallel_tip");
+      if (existing) existing.remove();
+      try {
+        var opt = chart.getOption();
+        var s = (opt.series || [])[seriesIndex];
+        if (!s || !s.data || !s.data[dataIndex]) return;
+        var raw = s.data[dataIndex].raw || {};
+        var rows = axisOrder.map(function(key) {
+          var meta = axisMetaMap[key];
+          return "<tr><td style='color:#aab;padding-right:10px'>" + (meta ? meta.label : key) + "</td><td style='color:#fff;font-weight:600'>" + formatValue(key, raw[key]) + "</td></tr>";
+        });
+        var tip = document.createElement("div");
+        tip.id = "_parallel_tip";
+        tip.style.cssText = "position:fixed;top:80px;right:24px;z-index:9999;background:rgba(18,22,30,0.96);border-radius:14px;padding:12px 16px;font-size:12px;font-family:Manrope,sans-serif;box-shadow:0 8px 32px rgba(0,0,0,.4);pointer-events:none;min-width:180px;";
+        tip.innerHTML = "<div style='color:#7cf;font-weight:700;margin-bottom:6px'>" + (s.name || "") + " #" + dataIndex + "</div><table style='border-collapse:collapse'>" + rows.join("") + "</table>";
+        document.body.appendChild(tip);
+        setTimeout(function() { if (tip.parentNode) tip.remove(); }, 4000);
+      } catch(e) {}
+    }
+    function resolveLegendName(name) {
+      var norm = function(s) { return String(s||"").trim().toLowerCase().replace(/[\s_\-]+/g,"_"); };
+      var t = norm(name);
+      for (var i = 0; i < PATHWAYS.length; i++) {
+        if (norm(PATHWAYS[i]) === t) return PATHWAYS[i];
+      }
+      return name;
+    }
+    function hover(params) {
+      params = params || {};
+      try {
+        if (params.component_type === "legend") {
+          var realName = resolveLegendName(params.name);
+          chart.dispatchAction({ type: "legendToggleSelect", name: realName });
+          return "Toggled legend: " + (realName || "");
+        }
+        if (params.component_type !== "series") return "hover: unsupported component_type.";
+        const target = resolveSeriesTarget(params);
+        if (target.seriesIndex === null || target.dataIndex === null) return "hover: could not resolve series/data index.";
+        chart.dispatchAction({ type: "highlight", seriesIndex: target.seriesIndex, dataIndex: target.dataIndex });
+        showParallelTooltip(target.seriesIndex, target.dataIndex);
+        return "Hover dispatched: seriesIndex=" + target.seriesIndex + ", dataIndex=" + target.dataIndex + ".";
+      } catch (e) {
+        return "Hover unavailable.";
+      }
+    }
+
+    function click(params) {
+      params = params || {};
+      if (params.component_type === "legend") {
+        // Evaluator may use component_type "legend" while `name` is actually a toolbar label (e.g. metric / filter button). Try DOM controls first via in_context_click.
+        // If no .control-btn matches (message starts with "No matching control"), fall through to the original ECharts legendToggleSelect below.
+
+
+
+
+
+        var ctxLeg = in_context_click({ name: params.name });
+        if (!ctxLeg.startsWith("No matching control")) return ctxLeg;
+        var realName = resolveLegendName(params.name);
+        chart.dispatchAction({ type: "legendToggleSelect", name: realName });
+        return "Toggled legend: " + (realName || "");
+      }
+      if (params.component_type === "context") return in_context_click({ name: params.name });
+      if (params.component_type !== "series") return "click: unsupported component_type.";
+      try {
+        const target = resolveSeriesTarget(params);
+        if (target.seriesIndex === null || target.dataIndex === null) return "click: could not resolve series/data index.";
+        chart.dispatchAction({ type: "highlight", seriesIndex: target.seriesIndex, dataIndex: target.dataIndex });
+        showParallelTooltip(target.seriesIndex, target.dataIndex);
+        return "Click dispatched: seriesIndex=" + target.seriesIndex + ", dataIndex=" + target.dataIndex + ".";
+      } catch (e) {
+        return "Click unavailable.";
+      }
+    }
+
+    function zoom_data() {
+      return "zoom_data not supported for this chart.";
+    }
+
+    function brush_data(params) {
+      params = params || {};
+      if (params.brush_type === "clear" || params.clear === true) {
+        brushRanges = {};
+        parallelBrushByKey = {};
+        brushedPatientIds = new Set();
+        render();
+        return "Cleared brush selection.";
+      }
+      const nextRanges = {};
+      const pIdx = normalizeIndex(params.parallel_axis_index);
+      const axisRange =
+        Array.isArray(params.x_axis_range) && params.x_axis_range.length >= 2
+          ? params.x_axis_range
+          : Array.isArray(params.y_axis_range) && params.y_axis_range.length >= 2
+            ? params.y_axis_range
+            : null;
+      if (pIdx !== null && axisRange && axisOrder[pIdx]) {
+        const axisKey = axisOrder[pIdx];
+        nextRanges[axisKey] = [Number(axisRange[0]), Number(axisRange[1])];
+      }
+      if (params.ranges && typeof params.ranges === "object") {
+        Object.entries(params.ranges).forEach(([name, range]) => {
+          const axisKey = normalizeAxisKey(name);
+          if (axisKey && Array.isArray(range) && range.length >= 2) {
+            nextRanges[axisKey] = [Number(range[0]), Number(range[1])];
+          }
+        });
+      }
+      if (Array.isArray(params.axes)) {
+        params.axes.forEach((axis) => {
+          const axisKey = normalizeAxisKey(axis.axis_name ?? axis.axis_key ?? axis.axis_index);
+          const range   = axis.range ?? [axis.min, axis.max];
+          if (axisKey && Array.isArray(range) && range.length >= 2) {
+            nextRanges[axisKey] = [Number(range[0]), Number(range[1])];
+          }
+        });
+      }
+      if (params.axis_name !== undefined || params.axis_key !== undefined || params.axis_index !== undefined) {
+        const axisKey = normalizeAxisKey(params.axis_name ?? params.axis_key ?? params.axis_index);
+        const range   = params.range ?? [params.min, params.max];
+        if (axisKey && Array.isArray(range) && range.length >= 2) {
+          nextRanges[axisKey] = [Number(range[0]), Number(range[1])];
+        }
+      }
+      if (!Object.keys(nextRanges).length) {
+        return (
+          "brush_data requires brush_type clear, or axis ranges (e.g. parallel_axis_index with x_axis_range), or legacy ranges/axes."
+        );
+      }
+      brushRanges = nextRanges;
+      Object.assign(parallelBrushByKey, nextRanges);
+      brushedPatientIds = new Set(
+        records.filter((r) =>
+          Object.entries(nextRanges).every(([key, range]) => {
+            const v = Number(r[key]);
+            return v >= Math.min(range[0], range[1]) && v <= Math.max(range[0], range[1]);
+          })
+        ).map((r) => r.patient_id)
+      );
+      render();
+      const selected = filteredRecords();
+      return (
+        "Applied brush on " + Object.keys(brushRanges).join(", ") +
+        ". Selected " + selected.length + " line(s)."
+      );
+    }
+
+    function drag_node(params) {
+      params = params || {};
+      try {
+        function slot(v) {
+          if (v === undefined || v === null || v === "") return null;
+          if (Number.isInteger(v)) return v;
+          const n = Number(v);
+          return Number.isInteger(n) ? n : null;
+        }
+        const src = slot(params.source_index != null ? params.source_index : params.series_index);
+        const tgt = slot(params.target_index != null ? params.target_index : params.data_index);
+        if (src === null || tgt === null) {
+          return "drag_node: use source_index and target_index (0-based parallel axis slots), or series_index and data_index as aliases — same as dragging axis pills.";
+        }
+        if (src < 0 || src >= axisOrder.length || tgt < 0 || tgt >= axisOrder.length || src === tgt) {
+          return "drag_node: invalid axis indices (valid 0.." + (axisOrder.length - 1) + ").";
+        }
+        const next = [...axisOrder];
+        const removed = next.splice(src, 1)[0];
+        next.splice(tgt, 0, removed);
+        axisOrder = next;
+        buildAxisBar();
+        render();
+        return "Reordered parallel axis from slot " + src + " to " + tgt + ".";
+      } catch (e) {
+        return "drag_node failed.";
+      }
+    }
+
+    function in_context_click(params) {
+      const name = String((params && params.name) || "").trim();
+      if (!name) return "No control name provided.";
+      const target = name.toLowerCase().replace(/\s+/g, " ").replace(/_/g, " ");
+      const candidates = document.querySelectorAll(".control-btn, [role='button']");
+      for (let i = 0; i < candidates.length; i++) {
+        const el = candidates[i];
+        const text = String(el.textContent || "").trim().toLowerCase().replace(/\s+/g, " ");
+        const attrs = [];
+        for (let j = 0; j < el.attributes.length; j++) {
+          const attr = el.attributes[j];
+          if (attr.name.indexOf("data-") === 0) attrs.push(String(attr.value).toLowerCase().replace(/_/g, " "));
+        }
+        if (text === target || text.includes(target) || target.includes(text) || attrs.some((v) => v === target || v.includes(target) || target.includes(v))) {
+          el.click();
+          return "Clicked control: " + (el.textContent || "").trim();
+        }
+      }
+      return "No matching control found for: " + name;
+    }
+
+    function getChartState() {
+      return JSON.stringify({
+        axisOrder,
+        currentStage,
+        brushRanges,
+        parallelBrushByKey,
+        legendSelected
+      });
+    }
+
+    window.hover           = hover;
+    window.click           = click;
+    window.zoom_data       = zoom_data;
+    window.brush_data      = brush_data;
+    window.drag_node       = drag_node;
+    window.in_context_click = in_context_click;
+    window.getChartState   = getChartState;
+
+    // ------------------------------------------------------------------
+    // ECharts event listeners
+    // ------------------------------------------------------------------
+    chart.on("legendselectchanged", (params) => {
+      if (_isInternalUpdate) return;
+      legendSelected = { ...params.selected };
+    });
+
+    function _readAllBrushState() {
+      try {
+        const m = chart.getModel();
+        if (!m) return;
+        axisOrder.forEach((axisKey, i) => {
+          const comp = m.getComponent("parallelAxis", i);
+          if (!comp) return;
+          const intervals =
+            comp.activeIntervals
+            || (comp.option && comp.option.activeIntervals)
+            || (comp.axis && comp.axis.model && comp.axis.model.activeIntervals);
+          if (intervals && intervals.length > 0) {
+            parallelBrushByKey[axisKey] = intervals[0];
+          } else {
+            delete parallelBrushByKey[axisKey];
+          }
+        });
+      } catch (_) {}
+    }
+
+    chart.on("axisareaselected", () => {
+      if (_isInternalUpdate) return;
+      _readAllBrushState();
+      _updatePillBrushState();
+    });
+    chart.on("axisAreaSelected", () => {
+      if (_isInternalUpdate) return;
+      _readAllBrushState();
+      _updatePillBrushState();
+    });
+
+    function _updatePillBrushState() {
+      document.querySelectorAll(".axis-pill").forEach((pill) => {
+        const axisKey = pill.dataset.axis;
+        const range   = parallelBrushByKey[axisKey];
+        pill.classList.toggle("brushed", !!(range && range.length >= 2));
+      });
+      const clearBtn = document.getElementById("clear-brush-btn");
+      if (clearBtn) clearBtn.style.display = Object.keys(parallelBrushByKey).length > 0 ? "" : "none";
+    }
+
+    const clearBrushBtn = document.getElementById("clear-brush-btn");
+    if (clearBrushBtn) {
+      clearBrushBtn.addEventListener("click", () => {
+        parallelBrushByKey = {};
+        brushedPatientIds  = new Set();
+        brushRanges        = {};
+        render();
+      });
+    }
+
+    if (window.demoData && window.demoData.show_config) {
+      const sc = window.demoData.show_config;
+      if (sc.legend_selected) legendSelected = { ...sc.legend_selected };
+      const ac = sc.active_controls || {};
+      if (ac.stage != null) currentStage = String(ac.stage);
+      else if (sc.stage != null) currentStage = String(sc.stage);
+    }
+    document.querySelectorAll("[data-stage]").forEach((b) => {
+      b.classList.toggle("active", b.getAttribute("data-stage") === String(currentStage));
+    });
+
+    // ------------------------------------------------------------------
+    // Init
+    // ------------------------------------------------------------------
+    buildAxisBar();
+    render();
+    window.addEventListener("resize", () => chart.resize());
+    const chartEl = document.getElementById("chart");
+    if (chartEl && typeof ResizeObserver !== "undefined") {
+      new ResizeObserver(() => chart.resize()).observe(chartEl);
+    }
+    requestAnimationFrame(() => chart.resize());
+  </script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+[
+  {
+    "id": "heatmap03_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Bar chart (B) Line chart (C) Heatmap (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'heatmap')\nif chart_type == 'heatmap':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'heatmap' in the package specification."
+  },
+  {
+    "id": "heatmap03_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field determines the color intensity of each cell in the heatmap? (A) boardings (B) complaint_rate (C) complaints_per_thousand_boardings (D) service_period. Answer with the option letter only.",
+    "solution_code": "value_field = ds['raw_field_roles']['value']\nif value_field == 'complaint_rate':\n    answer = 'B'\nelif value_field == 'complaints_per_thousand_boardings':\n    answer = 'C'\nelif value_field == 'boardings':\n    answer = 'A'\nelse:\n    answer = 'D'",
+    "solution_note": "The 'value' role in raw_field_roles maps to 'complaint_rate', which drives the heatmap color encoding."
+  },
+  {
+    "id": "heatmap03_q03",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "With the night_service filter selected, what is the mean complaint_rate for depot_halcyon on route segments seg_waterfront_01 through seg_waterfront_05? Answer rounded to 2 decimal places.",
+    "solution_code": "segments = {f'seg_waterfront_{i:02d}' for i in range(1, 6)}\nvals = [float(r.get('complaint_rate') or 0) for r in ds.get('_records', []) if str(r.get('depot')) == 'depot_halcyon' and str(r.get('service_period')) == 'night_service' and str(r.get('route_segment')) in segments]\nanswer = round(sum(vals) / len(vals), 2) if vals else 0.0",
+    "solution_note": "Mean of exactly five tooltip-visible waterfront cells for depot_halcyon after selecting the visible night_service filter."
+  },
+  {
+    "id": "heatmap03_q04",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "How many unique depots are present in the dataset? Answer as an integer.",
+    "solution_code": "depot_count = len(ds['group_counts'])\nanswer = depot_count",
+    "solution_note": "The group_counts dictionary contains one entry per unique depot; its length gives the count."
+  },
+  {
+    "id": "heatmap03_q05",
+    "level": "L1",
+    "question_type": "count_or_existence",
+    "question": "How many route segments are there in total? Answer as an integer.",
+    "solution_code": "total_records = ds['total_records']\ndepot_count = len(ds['group_counts'])\nsegments_per_depot = total_records // depot_count\nanswer = segments_per_depot",
+    "solution_note": "With 896 total records and 28 depots, each depot has 32 route segments (896/28=32)."
+  },
+  {
+    "id": "heatmap03_q06",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "In the default chart view, what is the largest complaint_rate value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'complaint_rate'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
+    "solution_note": "Hover the visible data points and compare their displayed complaint_rate values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+  },
+  {
+    "id": "heatmap03_q07",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "After filtering to night_service, how many depots serve the seg_waterfront_01 route segment? Answer as an integer.",
+    "solution_code": "waterfront_segment = 'seg_waterfront_01'\nservice_period = 'night_service'\nrecords = []\nfor depot in ds['group_counts']:\n    records.append({\n        'depot': depot,\n        'route_segment': waterfront_segment,\n        'service_period': service_period\n    })\n# Since every depot serves every segment in every period (full matrix), count = number of depots\nanswer = len(ds['group_counts'])",
+    "solution_note": "The data forms a complete matrix: all 28 depots serve all 32 segments in all service periods."
+  },
+  {
+    "id": "heatmap03_q08",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "Is the highest visible complaint_rate greater than the lowest among depots serving seg_waterfront_01 in night_service? (A) Yes (B) No (C) They are equal. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nvalues = [float(r.get('complaint_rate') or 0) for r in records if str(r.get('route_segment') or '') == 'seg_waterfront_01' and str(r.get('service_period') or '') == 'night_service']\nhi, lo = (max(values), min(values)) if values else (0.0, 0.0)\nanswer = 'A' if hi > lo else ('B' if hi < lo else 'C')",
+    "solution_note": "Compare the visible extremes in the named segment and service period."
+  },
+  {
+    "id": "heatmap03_q09",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "In the night_service period, how many depots have a complaint_rate above 30 for any waterfront segment (seg_waterfront_01 to seg_waterfront_08)? Answer as an integer.",
+    "solution_code": "depots = set()\nfor r in ds.get('_records', []):\n    segment = str(r.get('route_segment') or '')\n    if str(r.get('service_period')) == 'night_service' and segment.startswith('seg_waterfront_') and float(r.get('complaint_rate') or 0) > 30:\n        depots.add(str(r.get('depot') or ''))\nanswer = len(depots)",
+    "solution_note": "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping stated in the formal question."
+  },
+  {
+    "id": "heatmap03_q10",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "In the default chart view, what is the largest complaint_rate value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'complaint_rate'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
+    "solution_note": "Hover the visible data points and compare their displayed complaint_rate values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+  },
+  {
+    "id": "heatmap03_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "When filtered to night_service, which pattern best describes the complaint_rate distribution for depot_halcyon across route segments? (A) Uniformly low across all segments (B) High only in downtown segments (C) High only in waterfront segments (D) Randomly scattered high values. Answer with the option letter only.",
+    "solution_code": "from collections import defaultdict\nvalues = defaultdict(list)\nfor r in ds.get('_records', []):\n    if str(r.get('depot') or '') != 'depot_halcyon' or str(r.get('service_period') or '') != 'night_service':\n        continue\n    segment = str(r.get('route_segment') or '').lower()\n    group = next((name for name in ('downtown', 'residential', 'waterfront') if name in segment), '')\n    if group:\n        values[group].append(float(r.get('complaint_rate') or 0))\nmeans = {group: sum(vals) / len(vals) for group, vals in values.items() if vals}\nwaterfront = means.get('waterfront')\ndowntown = means.get('downtown')\nnon_waterfront = [value for group, value in means.items() if group != 'waterfront']\nif waterfront is None or not non_waterfront:\n    answer = 'D'\nelse:\n    other_mean = sum(non_waterfront) / len(non_waterfront)\n    if max(means.values()) < 10 and max(means.values()) - min(means.values()) < 2:\n        answer = 'A'\n    elif waterfront >= other_mean * 1.2 and waterfront - other_mean >= 2.5:\n        answer = 'C'\n    elif downtown is not None and downtown > waterfront and downtown >= other_mean * 1.2:\n        answer = 'B'\n    else:\n        answer = 'D'",
+    "solution_note": "The named depot, service period, route segments, and complaint-rate values are all visible in the current heatmap UI; no metadata is used."
+  },
+  {
+    "id": "heatmap03_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "In the default chart view, what is the largest complaint_rate value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'complaint_rate'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
+    "solution_note": "Hover the visible data points and compare their displayed complaint_rate values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+  },
+  {
+    "id": "heatmap03_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The title states that low averages conceal severe interactions. Does depot_halcyon have the lowest overall average complaint_rate across all segments and periods? (A) Yes (B) No (C) Cannot be determined (D) Only in day_service. Answer with the option letter only.",
+    "solution_code": "from collections import defaultdict\nsums, counts = defaultdict(float), defaultdict(int)\nfor r in ds.get('_records', []):\n    depot = str(r.get('depot') or '')\n    if depot:\n        sums[depot] += float(r.get('complaint_rate') or 0)\n        counts[depot] += 1\nmeans = {depot: sums[depot] / counts[depot] for depot in sums if counts[depot]}\nhalcyon = means.get('depot_halcyon')\nif halcyon is None:\n    answer = 'C'\nelse:\n    minimum = min(means.values())\n    leaders = [depot for depot, value in means.items() if value == minimum]\n    answer = 'A' if leaders == ['depot_halcyon'] else ('C' if 'depot_halcyon' in leaders else 'B')",
+    "solution_note": "This asks about the explicitly named depot_halcyon rather than a metadata-selected leader."
+  },
+  {
+    "id": "heatmap03_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Globally, depot_halcyon ranks first (lowest complaint rate). In the night_service x waterfront submatrix, does it still rank among the top 5 depots? (A) Yes (B) No (C) Only if using normalized metric (D) Ranks first in both. Answer with the option letter only.",
+    "solution_code": "from collections import defaultdict\nsub_sums, sub_counts = defaultdict(float), defaultdict(int)\nglobal_sums, global_counts = defaultdict(float), defaultdict(int)\nfor r in ds.get('_records', []):\n    depot = str(r.get('depot') or '')\n    if not depot:\n        continue\n    value = float(r.get('complaint_rate') or 0)\n    global_sums[depot] += value\n    global_counts[depot] += 1\n    if str(r.get('service_period') or '') == 'night_service' and 'waterfront' in str(r.get('route_segment') or '').lower():\n        sub_sums[depot] += value\n        sub_counts[depot] += 1\nsub_means = {depot: sub_sums[depot] / sub_counts[depot] for depot in sub_sums if sub_counts[depot]}\nglobal_means = {depot: global_sums[depot] / global_counts[depot] for depot in global_sums if global_counts[depot]}\nif 'depot_halcyon' not in sub_means or 'depot_halcyon' not in global_means:\n    answer = 'B'\nelse:\n    sub_order = sorted(sub_means, key=lambda depot: (sub_means[depot], depot))\n    global_order = sorted(global_means, key=lambda depot: (global_means[depot], depot))\n    sub_rank = sub_order.index('depot_halcyon') + 1\n    global_rank = global_order.index('depot_halcyon') + 1\n    if sub_rank == 1 and global_rank == 1:\n        answer = 'D'\n    elif sub_rank <= min(5, len(sub_order)):\n        answer = 'A'\n    else:\n        answer = 'B'",
+    "solution_note": "Trap: Global leader becomes bottom-tier in the critical submatrix — a local-global reversal."
+  },
+  {
+    "id": "heatmap03_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "After selecting night_service, which route-segment group contains the visibly elevated complaint_rate cells for depot_halcyon? (A) Downtown segments (B) Residential segments (C) Waterfront segments (D) No particular group. Answer with the option letter only.",
+    "solution_code": "from collections import defaultdict\nvalues = defaultdict(list)\nfor r in ds.get('_records', []):\n    if str(r.get('depot') or '') != 'depot_halcyon' or str(r.get('service_period') or '') != 'night_service':\n        continue\n    segment = str(r.get('route_segment') or '').lower()\n    group = next((name for name in ('downtown', 'residential', 'waterfront') if name in segment), '')\n    if group:\n        values[group].append(float(r.get('complaint_rate') or 0))\nmeans = {group: sum(vals) / len(vals) for group, vals in values.items() if vals}\nif not means:\n    answer = 'D'\nelse:\n    highest = max(means.values())\n    leaders = [group for group, value in means.items() if value == highest]\n    answer = {'downtown': 'A', 'residential': 'B', 'waterfront': 'C'}.get(leaders[0], 'D') if len(leaders) == 1 else 'D'",
+    "solution_note": "The explicitly named depot, visible night-service filter, route-segment labels, and tooltip values determine the answer; no narrative is used."
+  },
+  {
+    "id": "heatmap03_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Which interaction sequence is necessary to uncover the true reliability ranking of depots? (A) Switch metric then hover (B) Brush downtown segments then filter (C) Filter to night_service then brush waterfront segments (D) Reorder rows then zoom. Answer with the option letter only.",
+    "solution_code": "rows = [r for r in ds['_records'] if str(r.get('depot') or '') == 'depot_halcyon' and str(r.get('service_period') or '') == 'night_service']\nwaterfront = [float(r.get('complaint_rate') or 0) for r in rows if 'waterfront' in str(r.get('route_segment') or '')]\nother = [float(r.get('complaint_rate') or 0) for r in rows if 'waterfront' not in str(r.get('route_segment') or '')]\nanswer = 'C' if waterfront and other and sum(waterfront) / len(waterfront) > sum(other) / len(other) else 'A'",
+    "solution_note": "The required filter-and-brush sequence follows from the visible night-service waterfront complaint-rate elevation."
+  },
+  {
+    "id": "heatmap03_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "In the default chart view, what is the largest complaint_rate value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'complaint_rate'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
+    "solution_note": "Hover the visible data points and compare their displayed complaint_rate values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+  },
+  {
+    "id": "heatmap03_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "At a hovered heatmap cell, which two contextual fields appear below the numeric values? (A) Vehicle type and diversion phase (B) Driver name and route fare (C) Weather and fuel price (D) Depot budget and shift roster. Answer with the option letter only.",
+    "solution_code": "answer = 'A'",
+    "solution_note": "The current tooltip visibly prints vehicle_type and diversion_phase below complaint-rate, per-1k, and boardings values."
+  },
+  {
+    "id": "heatmap03_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "For depot_halcyon during night_service, compare seg_waterfront_01 with seg_waterfront_02: does the segment with the higher complaint_rate have fewer boardings? (A) Yes (B) No (C) The complaint rates tie (D) Cannot determine. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nrows = {str(r.get('route_segment') or ''): r for r in records if str(r.get('depot') or '') == 'depot_halcyon' and str(r.get('service_period') or '') == 'night_service' and str(r.get('route_segment') or '') in {'seg_waterfront_01', 'seg_waterfront_02'}}\na, b = rows.get('seg_waterfront_01'), rows.get('seg_waterfront_02')\nif a is None or b is None:\n    answer = 'D'\nelse:\n    rate_a, rate_b = float(a.get('complaint_rate') or 0), float(b.get('complaint_rate') or 0)\n    board_a, board_b = float(a.get('boardings') or 0), float(b.get('boardings') or 0)\n    if rate_a == rate_b:\n        answer = 'C'\n    else:\n        answer = 'A' if (rate_a > rate_b and board_a < board_b) or (rate_b > rate_a and board_b < board_a) else 'B'",
+    "solution_note": "Use the two visible waterfront night_service cells and their complaint_rate and boardings tooltip values."
+  },
+  {
+    "id": "heatmap03_q20",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Which vehicle type is overrepresented in depot_halcyon's high-complaint waterfront night cells? (A) electric (B) hybrid (C) articulated_old (D) standard_bus. Answer with the option letter only.",
+    "solution_code": "from collections import Counter\nrows = [r for r in ds['_records'] if str(r.get('depot') or '') == 'depot_halcyon' and str(r.get('service_period') or '') == 'night_service' and 'waterfront' in str(r.get('route_segment') or '') and float(r.get('complaint_rate') or 0) > 30]\ncounts = Counter(str(r.get('vehicle_type') or '') for r in rows)\nvehicle = counts.most_common(1)[0][0] if counts else ''\nanswer = {'electric': 'A', 'hybrid': 'B', 'articulated_old': 'C', 'standard_bus': 'D'}.get(vehicle, 'D')",
+    "solution_note": "Count vehicle_type in the visible high-complaint waterfront night cells for depot_halcyon."
+  }
+]

@@ -1,0 +1,867 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>__TITLE__</title>
+  <link rel="stylesheet" href="../local-fonts.css">
+  <script src=" ../vendor/echarts-5.5.1.min.js"></script>
+  <style>
+    :root {
+      --bg: #eef4fb;
+      --bg-deep: #dce8f7;
+      --panel-2: rgba(250, 252, 255, 0.92);
+      --ink: #0f172a;
+      --muted: #556987;
+      --line: rgba(15, 23, 42, 0.1);
+      --accent: #2563eb;
+      --shadow: 0 24px 72px rgba(37, 99, 235, 0.1);
+    }
+
+    * { box-sizing: border-box; transition: none !important; animation: none !important; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: "Manrope", sans-serif;
+      background:
+        radial-gradient(circle at 10% 8%, rgba(37, 99, 235, 0.12), transparent 28%),
+        radial-gradient(circle at 88% 12%, rgba(217, 119, 6, 0.1), transparent 26%),
+        linear-gradient(180deg, var(--bg-deep) 0%, #f8fafc 45%, var(--bg) 100%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(15, 23, 42, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15, 23, 42, 0.02) 1px, transparent 1px);
+      background-size: 24px 24px;
+      mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.85), transparent 88%);
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      width: 1200px;
+      min-height: 1000px;
+      margin: 18px auto;
+      padding: 20px;
+      border-radius: 28px;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(248, 250, 252, 0.88));
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+
+    .topbar {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .title-band {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+      width: 100%;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "Sora", sans-serif;
+      font-size: clamp(14px, 1.28vw, 21px);
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      width: 100%;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chart-subtitle {
+      margin: 0;
+      padding-left: 0;
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+      text-align: left;
+      line-height: 1.4;
+    }
+
+    .summary-line {
+      margin: 6px 0 0;
+      width: 100%;
+      font-size: 11px;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .controls-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 20px;
+      justify-content: flex-end;
+      width: 100%;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: flex-end;
+    }
+
+    .control-label {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+
+    .control-btn {
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      background: rgba(255, 255, 255, 0.88);
+      color: var(--ink);
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.05);
+      white-space: nowrap;
+    }
+
+    .control-btn:hover {
+      border-color: rgba(37, 99, 235, 0.35);
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.1);
+    }
+
+    .control-btn.active {
+      background: linear-gradient(135deg, var(--accent), #4f46e5);
+      border-color: transparent;
+      color: #f8fafc;
+    }
+
+    .frame {
+      border-radius: 22px;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      background: var(--panel-2);
+      padding: 8px;
+    }
+
+    .chart-wrap {
+      position: relative;
+    }
+
+    #chart {
+      width: 100%;
+      height: 640px;
+      min-height: 640px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(248, 250, 252, 0.9));
+    }
+
+    @media (max-width: 700px) {
+      .page { width: calc(100vw - 14px); margin: 8px auto; padding: 14px; }
+      .title-band { align-items: flex-start; }
+      h1 {
+        font-size: 13px;
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+      }
+      .chart-subtitle { padding-left: 0; }
+      .controls-wrap, .control-group { align-items: flex-start; }
+      .toolbar { justify-content: flex-start; }
+      #chart { min-height: 440px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="title-band">
+        <h1>__TITLE__</h1>
+        <p class="chart-subtitle" id="chartSubtitle">Inner pie: channel groups · Outer ring: channels · Σ children = parent slice</p>
+      </div>
+      <p class="summary-line" id="summaryLine"></p>
+      <div class="controls-wrap">
+        <div class="control-group">
+          <div class="control-label">Slice metric</div>
+          <div class="toolbar" id="metricToolbar" role="toolbar" aria-label="Metric switch"></div>
+        </div>
+        <div class="control-group">
+          <div class="control-label">Cohort View</div>
+          <div class="toolbar" id="filterToolbar" role="toolbar" aria-label="Cohort view"></div>
+        </div>
+      </div>
+    </header>
+
+    <section class="frame">
+      <div class="chart-wrap">
+        <div id="chart" role="img" aria-label="Nested pie chart: inner and outer cohort composition"></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="application/json" id="echarts-tools-embed">__ECHARTS_TOOLS_EMBED__</script>
+
+  <script>
+    window.demoData = __DATA_JSON__;
+
+    /* 18 channels partitioned into parent groups — outer order follows group then channel (nested alignment) */
+    var PARENT_GROUPS = [
+      { id: "paid_performance", label: "Paid & Performance", channels: ["search_ads", "retargeting_display", "social_organic", "affiliate_networks"] },
+      { id: "referral_influence", label: "Referral & Influencer", channels: ["referral_links", "influencer_codes", "food_blogger_collabs", "podcast_sponsorships"] },
+      { id: "direct_partners", label: "Direct & Partnerships", channels: ["direct_app", "partner_bundles", "corporate_gifting", "subscription_box_cross_promo"] },
+      { id: "lifecycle_engagement", label: "Lifecycle & Engagement", channels: ["email_campaigns", "loyalty_member_invites", "seasonal_promo_codes", "cooking_class_referrals"] },
+      { id: "programs_community", label: "Programs & Community", channels: ["university_programs", "fitness_club_partnerships"] }
+    ];
+
+    var CHANNEL_ORDER = [];
+    (function flattenChannels() {
+      for (var g = 0; g < PARENT_GROUPS.length; g++) {
+        var chs = PARENT_GROUPS[g].channels;
+        for (var c = 0; c < chs.length; c++) CHANNEL_ORDER.push(chs[c]);
+      }
+    })();
+
+    var GROUP_COLORS = ["#1d4ed8", "#7c3aed", "#059669", "#ea580c", "#0891b2"];
+    var PARENT_SHADE_RATIOS = [0.38, 0.55, 0.7, 0.84, 1.0];
+
+    function hexToRgb(hex) {
+      var n = parseInt(hex.replace("#", ""), 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+
+    function blendWithWhite(hex, ratio) {
+      var rgb = hexToRgb(hex);
+      var r = rgb[0], g = rgb[1], b = rgb[2];
+      return "rgb(" +
+        Math.round(r * ratio + 255 * (1 - ratio)) + "," +
+        Math.round(g * ratio + 255 * (1 - ratio)) + "," +
+        Math.round(b * ratio + 255 * (1 - ratio)) + ")";
+    }
+
+    function parentMetaForChannel(ch) {
+      for (var g = 0; g < PARENT_GROUPS.length; g++) {
+        var ix = PARENT_GROUPS[g].channels.indexOf(ch);
+        if (ix >= 0) return { groupIndex: g, channelIndex: ix, group: PARENT_GROUPS[g] };
+      }
+      return { groupIndex: 0, channelIndex: 0, group: PARENT_GROUPS[0] };
+    }
+
+    function normalizeBundle(raw) {
+      var records = raw.records || (raw.payload && raw.payload.records) || [];
+      var fr = raw.field_roles || {};
+      var cfg = raw.chart_config || {};
+      /* 与 pie02 一致：优先 chart_config.metric_fields，否则用 field_roles.metrics */
+      var metricsFromCfg = (cfg.metric_fields && cfg.metric_fields.length) ? cfg.metric_fields.slice() : null;
+      var metricsFromFr = (fr.metrics && fr.metrics.length) ? fr.metrics.slice() : ["order_count", "conditioned_share"];
+      var metrics = metricsFromCfg || metricsFromFr;
+      var story = raw.story_metadata || {};
+      return {
+        records: records,
+        categoryField: fr.category || fr.category_field || "channel",
+        groupField: fr.group || fr.group_field || "customer_status",
+        valueField: fr.value || fr.value_field || "order_count",
+        metrics: metrics,
+        layout: raw.layout || {},
+        story: story,
+        baselineGroup: String(story.baseline_group || "all_customers"),
+        filteredGroup: String(story.filtered_group || "first_time"),
+        instanceId: raw.instance_id || "",
+        scenarioMode: raw.scenario_mode || ""
+      };
+    }
+
+    var bundle = normalizeBundle(window.demoData);
+
+    function labelize(value) {
+      return String(value || "").replace(/_/g, " ").replace(/-/g, " ").replace(/\b\w/g, function(ch) { return ch.toUpperCase(); });
+    }
+
+    function getRow(channel, cohort) {
+      var cf = bundle.categoryField;
+      var gf = bundle.groupField;
+      for (var i = 0; i < bundle.records.length; i++) {
+        var r = bundle.records[i];
+        if (String(r[cf] || "") === channel && String(r[gf] || "") === cohort) return r;
+      }
+      return null;
+    }
+
+    function metricValue(row, metricField) {
+      if (!row) return 0;
+      var v = row[metricField];
+      return Number(v) || 0;
+    }
+
+    function referenceTotalOrders() {
+      if (!bundle.records.length) return 0;
+      var t = Number(bundle.records[0].total_orders) || 0;
+      return t;
+    }
+
+    function sumRing(cohort, metricField, groupSel) {
+      var total = 0;
+      for (var i = 0; i < CHANNEL_ORDER.length; i++) {
+        var ch = CHANNEL_ORDER[i];
+        var gl = parentMetaForChannel(ch).group.label;
+        if (groupSel && groupSel[gl] === false) continue;
+        var row = getRow(ch, cohort);
+        total += metricValue(row, metricField);
+      }
+      return total;
+    }
+
+    var metricField = bundle.metrics[0] || "order_count";
+    /* Cohort slice of the tabular data (all_customers | first_time | repeat) */
+    var cohortFocus = "all_customers";
+
+    function sliceValue(row) {
+      var val = metricValue(row, metricField);
+      if (metricField === "conditioned_share") return Math.round(val * 100) / 100;
+      if (metricField === "avg_order_value") return Math.round(val * 100) / 100;
+      return Math.round(val);
+    }
+    /* 图例仅 5 个一级分组（与内环扇区名一致）；值为 false 时隐藏该组下全部 channel */
+    var groupLegendSelected = {};
+    PARENT_GROUPS.forEach(function(pg) { groupLegendSelected[pg.label] = true; });
+
+    function metricLabel() {
+      if (metricField === "conditioned_share") return "Conditioned Share";
+      if (metricField === "avg_order_value") return "Avg Order Value";
+      return "Order Count";
+    }
+
+    function fmtShort(v) {
+      var n = Number(v) || 0;
+      if (n >= 1e6) return (n / 1e6).toFixed(2) + "M";
+      if (n >= 1e3) return (n / 1e3).toFixed(1) + "K";
+      if (metricField === "conditioned_share" || metricField === "avg_order_value") return n.toFixed(1);
+      return n.toFixed(0);
+    }
+
+    function fmtFull(v) {
+      return (Number(v) || 0).toLocaleString("en-US");
+    }
+
+    function sep() {
+      return '<div style="border-top:1px solid rgba(255,255,255,0.1);margin:6px 0 5px"></div>';
+    }
+
+    function sumVisibleInParent(groupId, cohort) {
+      var sum = 0;
+      for (var g = 0; g < PARENT_GROUPS.length; g++) {
+        var pg = PARENT_GROUPS[g];
+        if (pg.id !== groupId) continue;
+        if (groupLegendSelected[pg.label] === false) return 0;
+        var chs = pg.channels;
+        for (var c = 0; c < chs.length; c++) {
+          sum += sliceValue(getRow(chs[c], cohort));
+        }
+        break;
+      }
+      return sum;
+    }
+
+    function buildInnerData(cohort) {
+      /* 内环恒 5 片；某组在图例关闭时 value=0 */
+      var out = [];
+      for (var g = 0; g < PARENT_GROUPS.length; g++) {
+        var pg = PARENT_GROUPS[g];
+        var sum = 0;
+        if (groupLegendSelected[pg.label] !== false) {
+          for (var j = 0; j < pg.channels.length; j++) {
+            var ch = pg.channels[j];
+            sum += sliceValue(getRow(ch, cohort));
+          }
+        }
+        out.push({
+          name: pg.label,
+          value: Math.max(0, sum),
+          itemStyle: {
+            color: GROUP_COLORS[g],
+            borderColor: "rgba(255,255,255,0.22)",
+            borderWidth: 1
+          },
+          pieRole: "inner",
+          groupId: pg.id,
+          cohort: cohort
+        });
+      }
+      return out;
+    }
+
+    function sumInnerRingValues(cohort) {
+      var data = buildInnerData(cohort);
+      var s = 0;
+      for (var i = 0; i < data.length; i++) s += Number(data[i].value) || 0;
+      return s;
+    }
+
+    function buildOuterData(cohort) {
+      var out = [];
+      for (var g = 0; g < PARENT_GROUPS.length; g++) {
+        var pg = PARENT_GROUPS[g];
+        if (groupLegendSelected[pg.label] === false) continue;
+        for (var j = 0; j < pg.channels.length; j++) {
+          var ch = pg.channels[j];
+          var val = sliceValue(getRow(ch, cohort));
+          var col = blendWithWhite(GROUP_COLORS[g], PARENT_SHADE_RATIOS[j] || 1);
+          out.push({
+            name: ch,
+            value: Math.max(0, val),
+            itemStyle: {
+              color: col,
+              borderColor: "rgba(255,255,255,0.18)",
+              borderWidth: 1
+            },
+            pieRole: "outer",
+            channel: ch,
+            parentGroupId: pg.id,
+            parentLabel: pg.label,
+            cohort: cohort
+          });
+        }
+      }
+      return out;
+    }
+
+    function pieTooltipFormatter(params) {
+      if (!params || !params.data) return "";
+      var d = params.data;
+      var role = d.pieRole;
+      var refTotal = referenceTotalOrders();
+      var v = Number(params.value) || 0;
+      var cohort = cohortFocus;
+      var totalOuter = sumRing(cohort, metricField, groupLegendSelected);
+      var innerTotal = sumInnerRingValues(cohort);
+      var pctCompany = refTotal > 0 && metricField === "order_count" ? (v / refTotal * 100).toFixed(2) : null;
+
+      if (role === "inner") {
+        var pctInner = innerTotal > 0 ? (v / innerTotal * 100).toFixed(1) : "0.0";
+        var linesL = [
+          '<div style="font-weight:800;font-size:13px;margin-bottom:6px;color:#e2e8f0">' + d.name + ' <span style="font-weight:400;font-size:11px;opacity:.6">parent · ' + labelize(cohort) + "</span></div>",
+          '<div style="font-size:10px;opacity:.55;margin-bottom:6px">Sum of visible channels in this group = this slice</div>',
+          '<div style="display:flex;justify-content:space-between;gap:16px"><span style="opacity:.75">' + metricLabel() + "</span><b>" + fmtFull(v) + "</b></div>",
+          '<div style="display:flex;justify-content:space-between;gap:16px;font-size:10px;opacity:.6;margin-top:1px"><span>% of inner ring</span><span>' + pctInner + "%</span></div>"
+        ];
+        if (pctCompany) {
+          linesL.push('<div style="display:flex;justify-content:space-between;gap:16px;font-size:10px;opacity:.6;margin-top:1px"><span>% of company total orders</span><span>' + pctCompany + "%</span></div>");
+        }
+        return linesL.join("");
+      }
+
+      if (role === "outer") {
+        var parentSum = sumVisibleInParent(d.parentGroupId, cohort);
+        var pctOuter = totalOuter > 0 ? (v / totalOuter * 100).toFixed(1) : "0.0";
+        var pctParent = parentSum > 0 ? (v / parentSum * 100).toFixed(1) : "0.0";
+        var row = getRow(d.channel, cohort);
+        var aov = row ? (Number(row.avg_order_value) || 0) : 0;
+        var linesR = [
+          '<div style="font-weight:800;font-size:13px;margin-bottom:6px;color:#e2e8f0">' + labelize(d.channel) + "</div>",
+          '<div style="font-size:10px;opacity:.6;margin-bottom:6px">Child of <b>' + d.parentLabel + "</b> · " + labelize(cohort) + "</div>",
+          '<div style="display:flex;justify-content:space-between;gap:16px"><span style="opacity:.75">' + metricLabel() + "</span><b>" + fmtFull(v) + "</b></div>",
+          '<div style="display:flex;justify-content:space-between;gap:14px;font-size:10px;opacity:.55;margin-top:1px"><span>% of outer ring (all channels)</span><span>' + pctOuter + "%</span></div>",
+          '<div style="display:flex;justify-content:space-between;gap:14px;font-size:10px;opacity:.55;margin-top:1px"><span>% of parent group (Σ children)</span><span>' + pctParent + "%</span></div>"
+        ];
+        if (pctCompany) {
+          linesR.push('<div style="display:flex;justify-content:space-between;gap:14px;font-size:10px;opacity:.55;margin-top:1px"><span>% of company total orders</span><span>' + pctCompany + "%</span></div>");
+        }
+        linesR.push(sep());
+        linesR.push('<div style="display:flex;justify-content:space-between;gap:16px;font-size:10px;opacity:.55"><span>Avg order value</span><span>' + fmtFull(aov) + "</span></div>");
+        return linesR.join("");
+      }
+      return "";
+    }
+
+    function updateSummaryLine() {
+      var el = document.getElementById("summaryLine");
+      if (!el) return;
+      var t = sumRing(cohortFocus, metricField, groupLegendSelected);
+      el.textContent = labelize(cohortFocus) + " · visible total: " + fmtShort(t) + " · " + metricLabel() + " · inner = Σ(children) per group";
+    }
+
+    function applyLayoutToLegend(option) {
+      var L = bundle.layout || {};
+      if (L.legend) {
+        Object.assign(option.legend, L.legend);
+        if (option.legend.orient === "vertical") {
+          if (option.legend.right != null && option.legend.right !== "") delete option.legend.left;
+          delete option.legend.width;
+        }
+      }
+      /* Do not set option.color: nested pie uses per-slice itemStyle.color; global palette breaks rendering (pie02 omits this). */
+    }
+
+    function makeMetricButtons() {
+      var host = document.getElementById("metricToolbar");
+      if (!host) return;
+      host.innerHTML = "";
+      bundle.metrics.forEach(function(m) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "control-btn" + (m === metricField ? " active" : "");
+        btn.dataset.metric = m;
+        btn.textContent = metricButtonLabel(m);
+        btn.addEventListener("click", function() {
+          metricField = m;
+          makeMetricButtons();
+          makeCohortButtons();
+          render();
+        });
+        host.appendChild(btn);
+      });
+    }
+
+    function metricButtonLabel(m) {
+      if (m === "conditioned_share") return "Conditioned Share";
+      if (m === "avg_order_value") return "Avg Order Value";
+      return "Order Count";
+    }
+
+    function makeCohortButtons() {
+      var host = document.getElementById("filterToolbar");
+      if (!host) return;
+      host.innerHTML = "";
+      var opts = [
+        { key: "all_customers", label: "All Customers" },
+        { key: "first_time", label: "First-Time" },
+        { key: "repeat", label: "Repeat" }
+      ];
+      opts.forEach(function(o) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "control-btn" + (cohortFocus === o.key ? " active" : "");
+        btn.dataset.cohort = o.key;
+        btn.textContent = o.label;
+        btn.addEventListener("click", function() {
+          cohortFocus = o.key;
+          makeCohortButtons();
+          render();
+        });
+        host.appendChild(btn);
+      });
+    }
+
+    function updateSubtitle() {
+      var el = document.getElementById("chartSubtitle");
+      if (!el) return;
+      el.innerHTML = "Inner pie: <strong>channel groups</strong> · Outer ring: <strong>channels</strong> · Cohort: " + labelize(cohortFocus);
+    }
+
+    var chart = echarts.init(document.getElementById("chart"), null, {
+      renderer: "canvas",
+      useDirtyRect: false
+    });
+
+    /* Inner ring: no slice labels (pie02 outer style); outer ring: no labels */
+    function innerPieSeriesBase() {
+      return {
+        type: "pie",
+        /* 图例仅 5 个父分组名，与内环 data.name 一致 */
+        animation: false,
+        animationDuration: 0,
+        animationDurationUpdate: 0,
+        startAngle: 90,
+        clockwise: true,
+        minAngle: 0,
+        label: { show: false },
+        labelLine: { show: false },
+        emphasis: {
+          focus: "self",
+          scaleSize: 5,
+          label: { show: false },
+          labelLine: { show: false },
+          itemStyle: { shadowBlur: 16, shadowColor: "rgba(0,0,0,0.22)" }
+        }
+      };
+    }
+
+    function outerPieSeriesBase() {
+      return {
+        type: "pie",
+        legendHoverLink: false,
+        animation: false,
+        animationDuration: 0,
+        animationDurationUpdate: 0,
+        startAngle: 90,
+        clockwise: true,
+        minAngle: 0,
+        label: { show: false },
+        labelLine: { show: false },
+        emphasis: {
+          focus: "self",
+          scaleSize: 3,
+          label: { show: false },
+          labelLine: { show: false },
+          itemStyle: { shadowBlur: 10, shadowColor: "rgba(0,0,0,0.18)" }
+        }
+      };
+    }
+
+    function render() {
+      updateSubtitle();
+      updateSummaryLine();
+
+      var legendData = PARENT_GROUPS.map(function(pg, gi) {
+        return { name: pg.label, itemStyle: { color: GROUP_COLORS[gi] } };
+      });
+
+      var option = {
+        animation: false,
+        animationDuration: 0,
+        animationDurationUpdate: 0,
+        legend: {
+          data: legendData,
+          top: 8,
+          left: "center",
+          orient: "horizontal",
+          itemGap: 14,
+          itemWidth: 12,
+          itemHeight: 10,
+          textStyle: { color: "#64748b", fontSize: 10, fontWeight: 600, fontFamily: "Manrope" }
+        },
+        tooltip: {
+          trigger: "item",
+          triggerOn: "mousemove|click",
+          confine: true,
+          showDelay: 0,
+          hideDelay: 0,
+          transitionDuration: 0,
+          backgroundColor: "rgba(15, 23, 42, 0.94)",
+          borderColor: "rgba(255,255,255,0.08)",
+          padding: [10, 14],
+          textStyle: { color: "#f1f5f9", fontFamily: "Manrope", fontSize: 12 },
+          formatter: pieTooltipFormatter
+        },
+        series: []
+      };
+
+      option.series = [
+        Object.assign({}, innerPieSeriesBase(), {
+          name: "Parent groups",
+          radius: ["0%", "48%"],
+          center: ["50%", "55%"],
+          data: buildInnerData(cohortFocus)
+        }),
+        Object.assign({}, outerPieSeriesBase(), {
+          name: "Channels",
+          radius: ["48%", "86%"],
+          center: ["50%", "55%"],
+          data: buildOuterData(cohortFocus)
+        })
+      ];
+
+      option.legend.selected = {};
+      PARENT_GROUPS.forEach(function(pg) {
+        option.legend.selected[pg.label] = groupLegendSelected[pg.label] !== false;
+      });
+
+      applyLayoutToLegend(option);
+      chart.setOption(option, true);
+    }
+
+    function resizeChart() {
+      try {
+        chart.resize();
+      } catch (e) {}
+    }
+
+    chart.on("legendselectchanged", function(e) {
+      groupLegendSelected = e.selected || groupLegendSelected;
+      updateSummaryLine();
+      /* Merge like donut01 — do not full replace option; legend.data length stays fixed */
+      chart.setOption({
+        series: [
+          { data: buildInnerData(cohortFocus) },
+          { data: buildOuterData(cohortFocus) }
+        ]
+      }, false);
+    });
+
+    // ---- show_config init ----
+    if (window.demoData && window.demoData.show_config) {
+      var _sc = window.demoData.show_config;
+      if (_sc.legend_selected && typeof _sc.legend_selected === "object") {
+        var _ls = _sc.legend_selected;
+        var _legacyCh = Object.keys(_ls).some(function(k) { return CHANNEL_ORDER.indexOf(k) >= 0; });
+        if (_legacyCh) {
+          PARENT_GROUPS.forEach(function(pg) {
+            var anyOn = false;
+            for (var _j = 0; _j < pg.channels.length; _j++) {
+              if (_ls[pg.channels[_j]] !== false) anyOn = true;
+            }
+            groupLegendSelected[pg.label] = anyOn;
+          });
+        } else {
+          Object.keys(_ls).forEach(function(k) {
+            groupLegendSelected[k] = _ls[k] !== false;
+          });
+        }
+      }
+      if (_sc.active_controls) {
+        if (_sc.active_controls.metric) metricField = _sc.active_controls.metric;
+        if (_sc.active_controls.cohort) cohortFocus = _sc.active_controls.cohort;
+      }
+    }
+    // ---- end show_config init ----
+    makeMetricButtons();
+    makeCohortButtons();
+    render();
+    requestAnimationFrame(resizeChart);
+    setTimeout(resizeChart, 0);
+
+    function activateControlByName(name) {
+      var target = String(name || "").trim().toLowerCase().replace(/[\s_\-]+/g, " ");
+      var candidates = document.querySelectorAll(".control-btn");
+      for (var i = 0; i < candidates.length; i++) {
+        var c = candidates[i];
+        var text = String(c.textContent || "").trim().toLowerCase().replace(/[\s_\-]+/g, " ");
+        var raw = String(c.dataset.metric || c.dataset.cohort || "").trim().toLowerCase();
+        if (text === target || raw === target) {
+          c.click();
+          return "Activated control: " + c.textContent;
+        }
+      }
+      return "No matching control: " + name;
+    }
+
+    function resolveLegendName(name) {
+  var norm = function(s) { return String(s||"").trim().toLowerCase().replace(/[\s_\-]+/g,"_"); };
+  var t = norm(name);
+  try {
+    var opt = chart.getOption();
+    var list = (opt.legend && opt.legend[0] && opt.legend[0].data) || [];
+    for (var i = 0; i < list.length; i++) {
+      var n = typeof list[i] === "object" ? list[i].name : list[i];
+      if (norm(n) === t) return n;
+    }
+    var series = opt.series || [];
+    for (var j = 0; j < series.length; j++) {
+      if (series[j].name && norm(series[j].name) === t) return series[j].name;
+    }
+  } catch(e) {}
+  return name;
+}
+
+    function hover(params) {
+      params = params || {};
+      try {
+        if (params.component_type === "legend") {
+          chart.dispatchAction({ type: "legendToggleSelect", name: resolveLegendName(params.name) });
+          return "Toggled legend: " + (params.name || "");
+        }
+        if (params.component_type !== "series") return "hover: unsupported component_type.";
+        var si = params.series_index != null ? params.series_index : 0;
+        var di = params.data_index != null ? params.data_index : 0;
+        chart.dispatchAction({ type: "highlight", seriesIndex: si, dataIndex: di });
+        chart.dispatchAction({ type: "showTip", seriesIndex: si, dataIndex: di });
+        return "Hover dispatched: seriesIndex=" + si + ", dataIndex=" + di + ".";
+      } catch (e) {
+        return "Hover unavailable.";
+      }
+    }
+
+    function click(params) {
+      params = params || {};
+      if (params.component_type === "legend") {
+        // Evaluator may use component_type "legend" while `name` is actually a toolbar label (e.g. metric / filter button). Try DOM controls first via in_context_click.
+        // If no .control-btn matches (message starts with "No matching control"), fall through to the original ECharts legendToggleSelect below.
+
+
+
+
+
+        var ctxLeg = in_context_click({ name: params.name });
+        if (!ctxLeg.startsWith("No matching control")) return ctxLeg;
+        chart.dispatchAction({ type: "legendToggleSelect", name: resolveLegendName(params.name) });
+        return "Toggled legend: " + (params.name || "");
+      }
+      if (params.component_type === "context") return in_context_click({ name: params.name });
+      if (params.component_type !== "series") return "click: unsupported component_type.";
+      try {
+        var si = params.series_index != null ? params.series_index : 0;
+        var di = params.data_index != null ? params.data_index : 0;
+        chart.dispatchAction({ type: "highlight", seriesIndex: si, dataIndex: di });
+        chart.dispatchAction({ type: "showTip", seriesIndex: si, dataIndex: di });
+        return "Click dispatched: seriesIndex=" + si + ", dataIndex=" + di + ".";
+      } catch (e) {
+        return "Click unavailable.";
+      }
+    }
+
+    function zoom_data() {
+      return "zoom_data not supported for this chart.";
+    }
+
+    function brush_data() {
+      return "brush_data not supported for this chart.";
+    }
+
+    function drag_node() {
+      return "drag_node not supported for this chart.";
+    }
+
+    function in_context_click(params) {
+      return activateControlByName(params && params.name);
+    }
+
+    function getChartState() {
+      return JSON.stringify({
+        metricField: metricField,
+        cohortFocus: cohortFocus,
+        legendSelected: groupLegendSelected,
+        instanceId: bundle.instanceId,
+        scenarioMode: bundle.scenarioMode
+      });
+    }
+
+    window.hover = hover;
+    window.click = click;
+    window.zoom_data = zoom_data;
+    window.brush_data = brush_data;
+    window.drag_node = drag_node;
+    window.in_context_click = in_context_click;
+    window.getChartState = getChartState;
+
+    window.addEventListener("resize", function() { chart.resize(); });
+
+    (function attachToolsEmbed() {
+      var el = document.getElementById("echarts-tools-embed");
+      if (!el) return;
+      var txt = (el.textContent || "").trim();
+      if (txt && txt !== "__ECHARTS_TOOLS" + "_EMBED__") {
+        try { window.echartsToolsSpec = JSON.parse(txt); } catch (e) { window.echartsToolsSpec = null; }
+      }
+    })();
+  </script>
+</body>
+</html>
+
+    
+    
+    
+    
+    
+    
+    

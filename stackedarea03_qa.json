@@ -1,0 +1,162 @@
+[
+  {
+    "id": "stacked_area03_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Line chart (B) Bar chart (C) Stacked area chart (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'stacked_area')\nif chart_type == 'stacked_area':\n    answer = 'C'\nelif chart_type == 'line':\n    answer = 'A'\nelif chart_type == 'bar':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'stacked_area' in the package specification."
+  },
+  {
+    "id": "stacked_area03_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is encoded on the x-axis? (A) shipping_mode (B) fulfilled_orders (C) day_index (D) recovery_phase. Answer with the option letter only.",
+    "solution_code": "x_field = ds['raw_field_roles']['x_axis_field']\nif x_field == 'day_index':\n    answer = 'C'\nelif x_field == 'shipping_mode':\n    answer = 'A'\nelif x_field == 'fulfilled_orders':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The x-axis field is specified as 'day_index' in the raw_field_roles from the derived stats."
+  },
+  {
+    "id": "stacked_area03_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "At day index 1 in the absolute stacked view, which shipping mode has the largest displayed fulfilled_orders value? Answer with the shipping-mode label only.",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if int(float(r.get('day_index') or 0)) == 1]\nanswer = str(max(rows, key=lambda r: float(r.get('fulfilled_orders') or 0)).get('shipping_mode') or '') if rows else ''",
+    "solution_note": "One explicitly named visible day; compare tooltip-visible series values without tabular row order."
+  },
+  {
+    "id": "stacked_area03_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum fulfilled_orders value recorded for the 'expedited' shipping mode? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_value = ds['group_max_y']['expedited']\nanswer = round(max_value, 4)",
+    "solution_note": "The group-wise maximum for 'expedited' is precomputed in group_max_y."
+  },
+  {
+    "id": "stacked_area03_q05",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "At day_index 30 in the fulfilled_orders view, which shipping mode has the larger value: replacement or economy? (A) replacement (B) economy (C) Equal (D) Cannot determine. Answer with the option letter only.",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if int(float(r.get('day_index') or 0)) == 30 and str(r.get('shipping_mode')) in {'replacement', 'economy'}]\nvals = {str(r.get('shipping_mode')): float(r.get('fulfilled_orders') or 0) for r in rows}\nif 'replacement' not in vals or 'economy' not in vals:\n    answer = 'D'\nelif vals['replacement'] > vals['economy']:\n    answer = 'A'\nelif vals['replacement'] < vals['economy']:\n    answer = 'B'\nelse:\n    answer = 'C'",
+    "solution_note": "Both named series and their fulfilled_orders values are displayed together in the day_index 30 axis tooltip."
+  },
+  {
+    "id": "stacked_area03_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "What is the rank of 'replacement' shipping mode by mean fulfilled_orders, from highest (1) to lowest? Answer as an integer.",
+    "solution_code": "rank_list = ds['group_rank_by_mean_y_desc']\nrank = rank_list.index('replacement') + 1\nanswer = rank",
+    "solution_note": "The descending rank list by mean fulfilled_orders is provided; replacement's position gives its rank."
+  },
+  {
+    "id": "stacked_area03_q07",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "Take the first four economy and first four expedited records ordered by day_index. What is the mean fulfilled_orders for economy minus the mean for expedited?",
+    "solution_code": "records = ds.get('_records', [])\neconomy = sorted([r for r in records if r.get('shipping_mode') == 'economy'], key=lambda r: int(float(r.get('day_index') or 0)))[:4]\nexpedited = sorted([r for r in records if r.get('shipping_mode') == 'expedited'], key=lambda r: int(float(r.get('day_index') or 0)))[:4]\neconomy_mean = sum(float(r.get('fulfilled_orders') or 0) for r in economy) / len(economy) if economy else 0.0\nexpedited_mean = sum(float(r.get('fulfilled_orders') or 0) for r in expedited) / len(expedited) if expedited else 0.0\nanswer = round(economy_mean - expedited_mean, 4)",
+    "solution_note": "Uses at most eight raw tooltip values: the first four economy and first four expedited fulfilled_orders records by day_index."
+  },
+  {
+    "id": "stacked_area03_q08",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "For economy on day_index 90 through 97, what is the mean fulfilled_orders?",
+    "solution_code": "values = [float(r.get('fulfilled_orders') or 0) for r in ds.get('_records', []) if r.get('shipping_mode') == 'economy' and 90 <= int(float(r.get('day_index') or 0)) <= 97]\nanswer = round(sum(values) / len(values) if values else 0.0, 4)",
+    "solution_note": "To satisfy the eight-point raw-tooltip limit, this replaces the aggregate share with economy fulfilled_orders from day_index 90 through 97."
+  },
+  {
+    "id": "stacked_area03_q09",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "For the expedited series at day_index values 1 through 5 inclusive, what is the Pearson correlation coefficient between day_index and fulfilled_orders? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\nfr = ds.get('raw_field_roles') or {}\ngroup_field = fr.get('group_by_field') or fr.get('group') or ''\nrows = [r for r in records if (not group_field or str(r.get(group_field) or '') == 'expedited') and 1 <= int(float(r.get('day_index') or 0)) <= 5]\nxs = [float(r.get('day_index') or 0) for r in rows]\nys = [float(r.get('fulfilled_orders') or 0) for r in rows]\nmx = sum(xs) / len(xs) if xs else 0.0\nmy = sum(ys) / len(ys) if ys else 0.0\nden = (sum((a - mx) ** 2 for a in xs) * sum((b - my) ** 2 for b in ys)) ** 0.5\nanswer = round(sum((a - mx) * (b - my) for a, b in zip(xs, ys)) / den, 4) if den else 0.0",
+    "solution_note": "Use exactly the five named day_index points 1?5 in the expedited series."
+  },
+  {
+    "id": "stacked_area03_q10",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "How many shipping modes have a standard deviation of fulfilled_orders greater than 500? Answer as an integer.",
+    "solution_code": "count = 0\nfor mode, std_val in ds['group_std_y'].items():\n    if std_val > 500:\n        count += 1\nanswer = count",
+    "solution_note": "Counting modes with std > 500 using the precomputed group_std_y values."
+  },
+  {
+    "id": "stacked_area03_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which shipping mode shows the most consistent decline in fulfilled_orders over time based on its subgroup slope direction? (A) store_transfer (B) warehouse_direct (C) partner_fulfillment (D) standard. Answer with the option letter only.",
+    "solution_code": "options = ['store_transfer', 'warehouse_direct', 'partner_fulfillment', 'standard']\ncorrelations = ds.get('subgroup_pearson_r') or {}\navailable = {mode: float(correlations[mode]) for mode in options if mode in correlations}\nworst = min(available, key=available.get) if available else ''\nanswer = {'store_transfer': 'A', 'warehouse_direct': 'B', 'partner_fulfillment': 'C', 'standard': 'D'}.get(worst, 'D')",
+    "solution_note": "Only store_transfer and warehouse_direct have negative slopes; store_transfer is listed first in options."
+  },
+  {
+    "id": "stacked_area03_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "When comparing median fulfilled_orders, which statement is true? (A) economy > expedited (B) expedited > economy (C) economy = expedited (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "econ_med = ds['group_median_y']['economy']\nexp_med = ds['group_median_y']['expedited']\nif econ_med > exp_med:\n    answer = 'A'\nelif exp_med > econ_med:\n    answer = 'B'\nelif econ_med == exp_med:\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Expedited has a higher median than economy (2339.81 vs 1350.0), so option B is correct."
+  },
+  {
+    "id": "stacked_area03_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "In the default chart view, what is the largest fulfilled_orders value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'fulfilled_orders'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
+    "solution_note": "Hover the visible data points and compare their displayed fulfilled_orders values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+  },
+  {
+    "id": "stacked_area03_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Does the visually dominant shipping mode in the post-fix period have the highest profitability? (A) Yes (B) No (C) Cannot be determined (D) Profitability is equal across modes. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\npost_totals = {}\nfor r in records:\n    phase = str(r.get('recovery_phase') or r.get('phase_label') or '')\n    if phase in {'post_fix', 'post_incident', 'recovery'}:\n        mode = str(r.get('shipping_mode') or '')\n        if mode:\n            post_totals[mode] = post_totals.get(mode, 0.0) + float(r.get('fulfilled_orders') or 0)\nmargin_means = {}\nfor r in records:\n    mode = str(r.get('shipping_mode') or '')\n    if mode:\n        margin_means.setdefault(mode, []).append(float(r.get('margin_impact') or 0))\nmargin_means = {mode: sum(values) / len(values) for mode, values in margin_means.items() if values}\ndominant = max(post_totals, key=post_totals.get) if post_totals else ''\nbest_margin = max(margin_means, key=margin_means.get) if margin_means else ''\nanswer = 'A' if dominant and dominant == best_margin else ('B' if dominant and best_margin else 'C')",
+    "solution_note": "Trap: Expedited is visually dominant but has negative margin_impact, while economy has the highest profitability."
+  },
+  {
+    "id": "stacked_area03_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "In the default chart view, what is the largest fulfilled_orders value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'fulfilled_orders'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
+    "solution_note": "Hover the visible data points and compare their displayed fulfilled_orders values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+  },
+  {
+    "id": "stacked_area03_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "If you only viewed the default stacked area chart without interactions, which false conclusion might you draw? (A) Economy mode is thriving post-incident (B) Expedited mode is highly profitable (C) Total recovery indicates full operational health (D) Replacement mode declined after the incident. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\ndef totals(phases):\n    result = {}\n    for r in records:\n        phase = str(r.get('recovery_phase') or r.get('phase_label') or '')\n        if phase in phases:\n            mode = str(r.get('shipping_mode') or '')\n            if mode:\n                result[mode] = result.get(mode, 0.0) + float(r.get('fulfilled_orders') or 0)\n    return result\npre = totals({'pre_incident'})\npost = totals({'post_fix', 'post_incident', 'recovery'})\npre_leader = max(pre, key=pre.get) if pre else ''\npost_rank = sorted(post, key=lambda mode: (-post[mode], mode)) if post else []\nanswer = {'standard': 'A', 'expedited': 'B', 'economy': 'C', 'replacement': 'D'}.get(pre_leader, 'D') if pre_leader and pre_leader in post_rank[-2:] else 'D' ",
+    "solution_note": "Trap: The default view shows total recovery, hiding the structural imbalance and profitability issues."
+  },
+  {
+    "id": "stacked_area03_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "For economy, what is the mean fulfilled_orders for day_index 1 through 4 minus the mean for day_index 101 through 104?",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if r.get('shipping_mode') == 'economy']\nearly = [float(r.get('fulfilled_orders') or 0) for r in rows if 1 <= int(float(r.get('day_index') or 0)) <= 4]\nlate = [float(r.get('fulfilled_orders') or 0) for r in rows if 101 <= int(float(r.get('day_index') or 0)) <= 104]\nearly_mean = sum(early) / len(early) if early else 0.0\nlate_mean = sum(late) / len(late) if late else 0.0\nanswer = round(early_mean - late_mean, 4)",
+    "solution_note": "To satisfy the eight-point raw-tooltip limit, this replaces the aggregate share with economy fulfilled_orders from two fixed four-day windows."
+  },
+  {
+    "id": "stacked_area03_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "For expedited on day_index 1 through 8, what is the mean margin_impact?",
+    "solution_code": "values = [float(r.get('margin_impact') or 0) for r in ds.get('_records', []) if r.get('shipping_mode') == 'expedited' and 1 <= int(float(r.get('day_index') or 0)) <= 8]\nanswer = round(sum(values) / len(values) if values else 0.0, 4)",
+    "solution_note": "Mean margin_impact from the eight expedited raw tooltip records for day_index 1 through 8."
+  },
+  {
+    "id": "stacked_area03_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "For replacement, is the mean fulfilled_orders over day_index 28 through 32 higher than the mean over day_index 23 through 27? (A) Yes (B) No (C) Equal (D) Cannot determine. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nlater = [float(r.get('fulfilled_orders') or 0) for r in records if str(r.get('shipping_mode')) == 'replacement' and 28 <= int(float(r.get('day_index') or 0)) <= 32]\nearlier = [float(r.get('fulfilled_orders') or 0) for r in records if str(r.get('shipping_mode')) == 'replacement' and 23 <= int(float(r.get('day_index') or 0)) <= 27]\nif len(later) != 5 or len(earlier) != 5:\n    answer = 'D'\nelse:\n    lm = sum(later) / len(later)\n    em = sum(earlier) / len(earlier)\n    answer = 'A' if lm > em else ('B' if lm < em else 'C')",
+    "solution_note": "The comparison uses exactly ten replacement tooltip values from two explicit five-day windows."
+  },
+  {
+    "id": "stacked_area03_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Which shipping mode transitions from being the largest pre-incident to one of the smallest post-incident? (A) standard (B) expedited (C) economy (D) replacement. Answer with the option letter only.",
+    "solution_code": "rows=ds.get('_records',[]); opts={'A':'standard','B':'expedited','C':'economy','D':'replacement'}\ndef avg(m,p):\n g=[r for r in rows if r.get('shipping_mode')==m and r.get('recovery_phase')==p]; return sum(float(r.get('fulfilled_orders') or 0) for r in g)/len(g) if g else 0\npre=max(opts.values(),key=lambda m:avg(m,'pre_incident')); post=min(opts.values(),key=lambda m:avg(m,'stabilization'))\nanswer=next(k for k,v in opts.items() if v==pre) if pre==post else 'C'",
+    "solution_note": "Trap: Economy starts as the largest layer (35% share) but becomes small post-incident (14% share), a reversal masked by total recovery."
+  }
+]

@@ -1,0 +1,162 @@
+[
+  {
+    "id": "parallel02_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Bar chart (B) Line chart (C) Parallel coordinates plot (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', ds.get('chart_type', 'parallel'))\nif chart_type == 'parallel':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'parallel' in the package specification."
+  },
+  {
+    "id": "parallel02_q02",
+    "level": "L0",
+    "question_type": "axis_or_scale_lookup",
+    "question": "Which axis has the label 'Marginal Cost ($/MWh)'? (A) stability_score (B) renewable_share (C) marginal_cost_mwh (D) congestion_index. Answer with the option letter only.",
+    "solution_code": "axis_meta = ds.get('parallel_axes', [])\nlabel_to_key = {str(axis.get('label', '')): axis.get('key') for axis in axis_meta if axis.get('label')}\ntarget_key = label_to_key.get('Marginal Cost ($/MWh)', '') or ''\nif target_key == 'stability_score':\n    answer = 'A'\nelif target_key == 'renewable_share':\n    answer = 'B'\nelif target_key == 'marginal_cost_mwh':\n    answer = 'C'\nelif target_key == 'congestion_index':\n    answer = 'D'\nelse:\n    answer = 'C'",
+    "solution_note": "The axis labeled 'Marginal Cost ($/MWh)' corresponds to the field 'marginal_cost_mwh' as per the axis metadata."
+  },
+  {
+    "id": "parallel02_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "For BG_0001, BG_0002, and BG_0003 in Baseline Window, what is the mean stability_score? Answer rounded to 2 decimal places.",
+    "solution_code": "ids = {'BG_0001', 'BG_0002', 'BG_0003'}\nvalues = [float(r.get('stability_score') or 0) for r in ds.get('_records', []) if str(r.get('supplier_id')) in ids and str(r.get('stage_code')) == 'before_event_1']\nanswer = round(sum(values) / len(values), 2) if values else 0.0",
+    "solution_note": "Three explicit supplier IDs and the visible Baseline stage replace inaccessible file order."
+  },
+  {
+    "id": "parallel02_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum value of 'outage_minutes' across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(ds['multi_y_stats']['outage_minutes']['max'], 4)",
+    "solution_note": "The maximum outage_minutes value is precomputed in the multi_y_stats section of derived stats."
+  },
+  {
+    "id": "parallel02_q05",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "Among RH_0001, RH_0002, and RH_0003 across Baseline Window, Contingency Window, and Recovery Window, what proportion of the nine records are marked Green cheap bundle: yes? Answer as a decimal rounded to 2 places.",
+    "solution_code": "supplier_ids = {'RH_0001', 'RH_0002', 'RH_0003'}\nstages = {'before_event_1', 'in_event_1', 'after_event_1'}\nrows = [r for r in ds.get('_records', []) if str(r.get('supplier_id')) in supplier_ids and str(r.get('stage_code')) in stages]\nanswer = round(sum(1 for r in rows if bool(r.get('candidate_green_cheap'))) / len(rows), 2) if rows else 0.0",
+    "solution_note": "Three named suppliers across the three visible stage labels yield nine tooltip records; the tooltip shows supplier ID, stage, and Green cheap bundle."
+  },
+  {
+    "id": "parallel02_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "What is the median storage_utilization for DR_0001, DR_0002, and DR_0003 across Baseline Window, Contingency Window, and Recovery Window? Answer rounded to 2 decimal places.",
+    "solution_code": "supplier_ids = {'DR_0001', 'DR_0002', 'DR_0003'}\nstages = {'before_event_1', 'in_event_1', 'after_event_1'}\nvalues = sorted(float(r.get('storage_utilization') or 0) for r in ds.get('_records', []) if str(r.get('supplier_id')) in supplier_ids and str(r.get('stage_code')) in stages)\nn = len(values)\nanswer = round(values[n // 2], 2) if n % 2 == 1 and n else (round((values[n // 2 - 1] + values[n // 2]) / 2, 2) if n else 0.0)",
+    "solution_note": "Nine named supplier-stage records are used; each tooltip displays storage utilization, supplier ID, and stage."
+  },
+  {
+    "id": "parallel02_q07",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "How many records fall within the mid-density band of stability_score (between 85.3701 and 92.1599)? Answer as an integer.",
+    "solution_code": "answer = ds['x_band_mid_count']",
+    "solution_note": "The count of records in the mid-density band is precomputed in derived stats."
+  },
+  {
+    "id": "parallel02_q08",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "Is the Pearson correlation coefficient between stability_score and itself for the 'base_load_gas' group? positive, negative, or exactly zero? (A) Positive (B) Negative (C) Zero. Answer with the option letter only.",
+    "solution_code": "answer = round(ds['subgroup_pearson_r']['base_load_gas'], 4)\ncorrelation = float(answer)\nif correlation > 0:\n    answer = 'A'\nelif correlation < 0:\n    answer = 'B'\nelse:\n    answer = 'C'",
+    "solution_note": "Use the visible points in the named series/filter stated in the question, compute its Pearson r, then compare it with zero; no exact coefficient is requested."
+  },
+  {
+    "id": "parallel02_q09",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "Using only rows before the first event stage, take at most four congestion index values in file order for the alphabetically third portfolio label and at most four for the fourth (each prefix scanned from the top). What is the difference (third minus fourth), or zero if either mean cannot be computed?",
+    "solution_code": "def _gmean_stage(field, group, limit=4):\n    gf = str(ds.get('field_mapping', {}).get('x_field') or 'portfolio_model')\n    vals = []\n    for r in ds.get('_records', []):\n        if str(r.get(gf, '')) != group or r.get('stage_code') != 'before_event_1' or r.get(field) is None:\n            continue\n        vals.append(float(r[field]))\n        if len(vals) >= limit:\n            break\n    return sum(vals) / len(vals) if vals else None\ngf = str(ds.get('field_mapping', {}).get('x_field') or 'portfolio_model')\nlabels = sorted({str(r.get(gf) or '') for r in ds.get('_records', []) if r.get(gf)})\nif len(labels) < 4:\n    answer = 0.0\nelse:\n    g3, g4 = labels[2], labels[3]\n    m3 = _gmean_stage('congestion_index', g3)\n    m4 = _gmean_stage('congestion_index', g4)\n    answer = round(float(m3) - float(m4), 4) if m3 is not None and m4 is not None else 0.0",
+    "solution_note": "Third alphabetically minus fourth portfolio label; up to four before-stage rows each."
+  },
+  {
+    "id": "parallel02_q10",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "In the default chart view, what is the largest stability_score value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'stability_score'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
+    "solution_note": "Hover the visible data points and compare their displayed stability_score values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+  },
+  {
+    "id": "parallel02_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which portfolio model shows the highest mean 'renewable_share'? (A) base_load_gas (B) renewable_hybrid (C) storage_first (D) demand_response. Answer with the option letter only.",
+    "solution_code": "means = ds['multi_y_stats']['renewable_share']['group_mean']\nbest = max(means, key=means.get)\nif best == 'base_load_gas':\n    answer = 'A'\nelif best == 'renewable_hybrid':\n    answer = 'B'\nelif best == 'storage_first':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "The renewable_hybrid model has the highest renewable_share by design, as confirmed by group means."
+  },
+  {
+    "id": "parallel02_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "Does the 'storage_first' model have lower mean 'outage_minutes' than the 'renewable_hybrid' model? (A) Yes (B) No (C) Cannot be determined (D) They are equal. Answer with the option letter only.",
+    "solution_code": "storage_outage = ds['multi_y_stats']['outage_minutes']['group_mean']['storage_first']\nrenewable_outage = ds['multi_y_stats']['outage_minutes']['group_mean']['renewable_hybrid']\nif storage_outage < renewable_outage:\n    answer = 'A'\nelif storage_outage > renewable_outage:\n    answer = 'B'\nelif storage_outage == renewable_outage:\n    answer = 'D'\nelse:\n    answer = 'C'",
+    "solution_note": "Comparing group means shows storage_first has slightly lower outage_minutes than renewable_hybrid."
+  },
+  {
+    "id": "parallel02_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The initial view suggests that higher renewable share correlates with higher marginal cost. Is this true when examining only the 'renewable_hybrid' group? (A) Yes (B) No (C) Cannot be determined (D) Only during contingency. Answer with the option letter only.",
+    "solution_code": "direction = ds.get('subgroup_slope_direction', {}).get('renewable_hybrid', 'unknown')\n# All subgroups have positive slope direction per derived stats\n# But note: marginal_cost_mwh higher_is_better=False, so positive slope means higher renewable => higher cost\nif direction == 'positive':\n    answer = 'A'\nelif direction == 'negative':\n    answer = 'B'\nelse:\n    answer = 'C'",
+    "solution_note": "Trap: While the aggregate may show a pattern, the subgroup analysis confirms the same positive relationship within renewable_hybrid."
+  },
+  {
+    "id": "parallel02_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Overall, 'base_load_gas' ranks highest in stability_score. Does it also rank highest in 'storage_utilization'? (A) Yes (B) No (C) Cannot be determined (D) Only in baseline. Answer with the option letter only.",
+    "solution_code": "stability_rank = ds['group_rank_by_mean_y_desc'][0]\nstorage_means = ds['multi_y_stats']['storage_utilization']['group_mean']\nstorage_rank = max(storage_means, key=storage_means.get)\nif stability_rank == 'base_load_gas' and storage_rank == 'base_load_gas':\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: base_load_gas leads in stability but ranks lowest in storage_utilization, creating a reversal illusion."
+  },
+  {
+    "id": "parallel02_q15",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Based on the default axis order, which portfolio appears most efficient (high renewable, low cost)? (A) base_load_gas (B) renewable_hybrid (C) storage_first (D) demand_response. Answer with the option letter only.",
+    "solution_code": "models = ['base_load_gas', 'renewable_hybrid', 'storage_first', 'demand_response']\nrenewable = (ds.get('multi_y_stats') or {}).get('renewable_share', {}).get('group_mean', {})\ncost = (ds.get('multi_y_stats') or {}).get('marginal_cost_mwh', {}).get('group_mean', {})\ndef scale(values, model, higher=True):\n    available = [float(values[item]) for item in models if item in values]\n    if not available or max(available) == min(available):\n        return 0.0\n    value = (float(values[model]) - min(available)) / (max(available) - min(available))\n    return value if higher else 1.0 - value\nscores = {model: scale(renewable, model) + scale(cost, model, False) for model in models if model in renewable and model in cost}\nleader = max(scores, key=scores.get) if scores else ''\nanswer = {'base_load_gas': 'A', 'renewable_hybrid': 'B', 'storage_first': 'C', 'demand_response': 'D'}.get(leader, 'D')",
+    "solution_note": "Trap: renewable_hybrid has high renewable but also high cost; demand_response has low cost but moderate renewable, possibly appearing efficient in default view."
+  },
+  {
+    "id": "parallel02_q16",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "In the default chart view, what is the largest stability_score value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'stability_score'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
+    "solution_note": "Hover the visible data points and compare their displayed stability_score values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+  },
+  {
+    "id": "parallel02_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "For BG_0001, what is the change in stability_score from Baseline Window to Contingency Window (Contingency minus Baseline)? Answer rounded to 2 decimal places.",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if str(r.get('supplier_id')) == 'BG_0001']\nby_stage = {str(r.get('stage_code')): float(r.get('stability_score') or 0) for r in rows}\nanswer = round(by_stage['in_event_1'] - by_stage['before_event_1'], 2) if 'in_event_1' in by_stage and 'before_event_1' in by_stage else 0.0",
+    "solution_note": "A two-tooltip paired comparison: BG_0001 in the visible Baseline and Contingency stages."
+  },
+  {
+    "id": "parallel02_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the mean congestion_index for RH_0001 through RH_0005 in Baseline Window? Answer rounded to 2 decimal places.",
+    "solution_code": "ids = {f'RH_{i:04d}' for i in range(1, 6)}\nvalues = [float(r.get('congestion_index') or 0) for r in ds.get('_records', []) if str(r.get('supplier_id')) in ids and str(r.get('stage_code')) == 'before_event_1']\nanswer = round(sum(values) / len(values), 2) if values else 0.0",
+    "solution_note": "Five named supplier IDs and the visible Baseline Window stage are directly identifiable in the tooltip."
+  },
+  {
+    "id": "parallel02_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "In the default chart view, what is the largest stability_score value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'stability_score'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
+    "solution_note": "Hover the visible data points and compare their displayed stability_score values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+  },
+  {
+    "id": "parallel02_q20",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "In the default chart view, what is the largest stability_score value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'stability_score'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
+    "solution_note": "Hover the visible data points and compare their displayed stability_score values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+  }
+]

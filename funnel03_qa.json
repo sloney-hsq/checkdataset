@@ -1,0 +1,162 @@
+[
+  {
+    "id": "funnel03_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Bar chart  (B) Line chart  (C) Funnel chart  (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg['chart_type']\nif chart_type == 'funnel':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'funnel' in the package specification."
+  },
+  {
+    "id": "funnel03_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is used to group the data series in the funnel? (A) pipeline_stage  (B) stage_order  (C) cohort_group  (D) churn_rate. Answer with the option letter only.",
+    "solution_code": "group_field = ds['raw_field_roles']['group']\nif group_field == 'cohort_group':\n    answer = 'C'\nelif group_field == 'pipeline_stage':\n    answer = 'A'\nelif group_field == 'stage_order':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The grouping field is specified as 'cohort_group' in the raw_field_roles from derived stats."
+  },
+  {
+    "id": "funnel03_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the conversion_count for the 'activation_focused' cohort at the 'subscription_started' stage? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "value = ds['chart_specific']['group_stage_aggregates']['activation_focused']['subscription_started']\nanswer = round(value, 4)",
+    "solution_note": "Direct lookup of the conversion count for a specific cohort and stage from precomputed aggregates."
+  },
+  {
+    "id": "funnel03_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum conversion_count across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_val = ds['y_global']['max']\nanswer = round(max_val, 4)",
+    "solution_note": "The global maximum conversion count is provided in the derived statistics."
+  },
+  {
+    "id": "funnel03_q05",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "For the paid_urgent cohort at stage_order 1, what is the conversion_count? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\nanswer = round(next((float(r['conversion_count']) for r in records if r.get('cohort_group') == 'paid_urgent' and int(r.get('stage_order', 0)) == 1), 0.0), 4)",
+    "solution_note": "Read the single paid_urgent funnel tooltip at stage_order 1."
+  },
+  {
+    "id": "funnel03_q06",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "For the paid_urgent cohort only, what is the mean conversion_count across stage_order 1 through 8?",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if str(r.get('cohort_group') or '') == 'paid_urgent' and 1 <= int(r.get('stage_order') or 0) <= 8]\nrows = sorted(rows, key=lambda r: int(r.get('stage_order') or 0))\nvals = [float(r.get('conversion_count') or 0) for r in rows]\nanswer = round(sum(vals) / len(vals), 4) if len(vals) == 8 else 0.0",
+    "solution_note": "One named cohort and eight explicitly numbered funnel stages; exactly eight tooltip values are averaged."
+  },
+  {
+    "id": "funnel03_q07",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "At the 'active_use_week_12' stage, how many more users does the 'direct_cautious' cohort retain compared to the 'skipped_activation' cohort? Answer as an integer (e.g. 1234).",
+    "solution_code": "dc_val = ds['chart_specific']['group_stage_aggregates']['direct_cautious']['active_use_week_12']\nsa_val = ds['chart_specific']['group_stage_aggregates']['skipped_activation']['active_use_week_12']\ndiff = dc_val - sa_val\nanswer = round(diff)",
+    "solution_note": "Compare final-stage retention between two cohorts using precomputed stage aggregates."
+  },
+  {
+    "id": "funnel03_q08",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the sum of conversion_count values for the 'fast_converters' cohort across stages 10 to 12 ('billing_connected' to 'active_use_week_2')? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "stages = ['billing_connected', 'active_use_week_1', 'active_use_week_2']\nfc_data = ds['chart_specific']['group_stage_aggregates']['fast_converters']\ntotal = sum(fc_data[stage] for stage in stages)\nanswer = round(total, 4)",
+    "solution_note": "Sum conversion counts over a specific window of stages for a given cohort."
+  },
+  {
+    "id": "funnel03_q09",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the churn_rate for the 'activation_focused' cohort at the 'active_use_week_12' stage? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\nfor r in records:\n    if r['cohort_group'] == 'activation_focused' and r['pipeline_stage'] == 'active_use_week_12':\n        answer = round(r['churn_rate'], 4)\n        break\nelse:\n    answer = 0.0",
+    "solution_note": "Extract churn rate for a specific cohort and stage by scanning records."
+  },
+  {
+    "id": "funnel03_q10",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "What is the minimum conversion_count among all cohorts at the 'active_use_week_12' stage? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "stage = 'active_use_week_12'\nmin_val = min(\n    ds['chart_specific']['group_stage_aggregates'][cohort][stage]\n    for cohort in ds['group_counts'].keys()\n)\nanswer = round(min_val, 4)",
+    "solution_note": "Find the smallest value at the final stage across all cohorts."
+  },
+  {
+    "id": "funnel03_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which cohort shows the highest conversion_count at the 'trial_signup' stage? (A) fast_converters  (B) activation_focused  (C) skipped_activation  (D) direct_cautious. Answer with the option letter only.",
+    "solution_code": "stage = 'trial_signup'\ngsa = ds['chart_specific']['group_stage_aggregates']\nbest = max(gsa.keys(), key=lambda c: gsa[c][stage])\nif best == 'fast_converters':\n    answer = 'A'\nelif best == 'activation_focused':\n    answer = 'B'\nelif best == 'skipped_activation':\n    answer = 'C'\nelif best == 'direct_cautious':\n    answer = 'D'\nelse:\n    answer = 'C'",
+    "solution_note": "Identify the leading cohort at the initial stage by comparing precomputed aggregates."
+  },
+  {
+    "id": "funnel03_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "At the 'feature_activation' stage, which cohort has the lowest conversion_count? (A) paid_urgent  (B) referral_balanced  (C) organic_slow  (D) activation_focused. Answer with the option letter only.",
+    "solution_code": "stage = 'feature_activation'\ngsa = ds['chart_specific']['group_stage_aggregates']\nworst = min(gsa.keys(), key=lambda c: gsa[c][stage])\nif worst == 'paid_urgent':\n    answer = 'A'\nelif worst == 'referral_balanced':\n    answer = 'B'\nelif worst == 'organic_slow':\n    answer = 'C'\nelif worst == 'activation_focused':\n    answer = 'D'\nelse:\n    answer = 'A'",
+    "solution_note": "Determine the cohort with the smallest value at a mid-funnel stage."
+  },
+  {
+    "id": "funnel03_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The initial funnel view suggests that 'fast_converters' is the best-performing cohort. Is this claim valid when considering long-term retention through 'active_use_week_12'? (A) Yes  (B) No  (C) Cannot be determined  (D) Depends on conditions. Answer with the option letter only.",
+    "solution_code": "fc_final = ds['chart_specific']['group_stage_aggregates']['fast_converters']['active_use_week_12']\naf_final = ds['chart_specific']['group_stage_aggregates']['activation_focused']['active_use_week_12']\nif af_final > fc_final:\n    answer = 'B'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: while 'fast_converters' leads early, 'activation_focused' surpasses it in final retention, contradicting the initial impression."
+  },
+  {
+    "id": "funnel03_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Does the cohort ranking by conversion_count reverse between stage 9 ('subscription_started') and stage 17 ('active_use_week_12') for 'fast_converters' versus 'activation_focused'? (A) Yes  (B) No  (C) Cannot be determined  (D) Only partially. Answer with the option letter only.",
+    "solution_code": "stage9 = 'subscription_started'\nstage17 = 'active_use_week_12'\ngsa = ds['chart_specific']['group_stage_aggregates']\nfc9 = gsa['fast_converters'][stage9]\naf9 = gsa['activation_focused'][stage9]\nfc17 = gsa['fast_converters'][stage17]\naf17 = gsa['activation_focused'][stage17]\n\n# At stage9, fast_converters > activation_focused\n# At stage17, activation_focused > fast_converters?\nif fc9 > af9 and af17 > fc17:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: the rank order reverses due to higher late-stage churn in 'fast_converters', a classic Simpson's paradox scenario."
+  },
+  {
+    "id": "funnel03_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "The aggregate funnel appears healthy through stage 10. Which cohort is primarily responsible for masking severe late-stage churn? (A) fast_converters  (B) activation_focused  (C) skipped_activation  (D) organic_slow. Answer with the option letter only.",
+    "solution_code": "sm = ds['story_metadata']\nhigh_churn = sm['high_churn_risk']\nif high_churn == 'skipped_activation':\n    answer = 'C'\nelif high_churn == 'fast_converters':\n    answer = 'A'\nelif high_churn == 'activation_focused':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: 'skipped_activation' maintains decent volume early but collapses late, hiding its fragility in aggregate views."
+  },
+  {
+    "id": "funnel03_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "At the visible 'active_use_week_12' stage, which of these cohorts has the highest conversion_count? (A) fast_converters  (B) activation_focused  (C) skipped_activation  (D) direct_cautious. Answer with the option letter only.",
+    "solution_code": "stage = 'active_use_week_12'\ncandidates = [('fast_converters', 'A'), ('activation_focused', 'B'), ('skipped_activation', 'C'), ('direct_cautious', 'D')]\nvalues = {name: max((float(r.get('conversion_count') or 0) for r in ds.get('_records', []) if str(r.get('cohort_group') or '') == name and str(r.get('pipeline_stage') or '') == stage), default=float('-inf')) for name, _ in candidates}\nanswer = max(candidates, key=lambda pair: values[pair[0]])[1]",
+    "solution_note": "Compare the four named, tooltip-visible cohort values at the explicitly named final stage; no story metadata is used."
+  },
+  {
+    "id": "funnel03_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the difference in churn_rate between 'skipped_activation' and 'activation_focused' at the 'active_use_week_12' stage? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\nsa_churn = None\naf_churn = None\nfor r in records:\n    if r['pipeline_stage'] == 'active_use_week_12':\n        if r['cohort_group'] == 'skipped_activation':\n            sa_churn = r['churn_rate']\n        elif r['cohort_group'] == 'activation_focused':\n            af_churn = r['churn_rate']\nif sa_churn is not None and af_churn is not None:\n    diff = sa_churn - af_churn\n    answer = round(diff, 4)\nelse:\n    answer = 0.0",
+    "solution_note": "Trap: the large churn gap reveals why 'skipped_activation' fails long-term despite strong early numbers."
+  },
+  {
+    "id": "funnel03_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the ratio of 'activation_focused' to 'fast_converters' conversion_count at the 'active_use_week_12' stage? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "af_val = ds['chart_specific']['group_stage_aggregates']['activation_focused']['active_use_week_12']\nfc_val = ds['chart_specific']['group_stage_aggregates']['fast_converters']['active_use_week_12']\nratio = af_val / fc_val if fc_val > 0 else 0\nanswer = round(ratio, 4)",
+    "solution_note": "Trap: the ratio exceeds 1.0, proving 'activation_focused' outperforms 'fast_converters' in retention despite lower initial conversion."
+  },
+  {
+    "id": "funnel03_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Is the 'skipped_activation' cohort's churn_rate at 'active_use_week_12' higher than the global average churn_rate? (A) Yes  (B) No  (C) Equal  (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "global_avg = ds['multi_y_stats']['churn_rate']['mean']\nrecords = ds.get('_records', [])\nsa_churn = None\nfor r in records:\n    if r['cohort_group'] == 'skipped_activation' and r['pipeline_stage'] == 'active_use_week_12':\n        sa_churn = r['churn_rate']\n        break\nif sa_churn is not None and sa_churn > global_avg:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: 'skipped_activation' has extremely high churn (0.6052) far above the global average (~0.2018), exposing hidden risk."
+  },
+  {
+    "id": "funnel03_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "When comparing mean conversion_count across all stages, which cohort ranks highest? (A) fast_converters  (B) skipped_activation  (C) direct_cautious  (D) activation_focused. Answer with the option letter only.",
+    "solution_code": "rank_desc = ds['group_rank_by_mean_y_desc']\ntop = rank_desc[0] if rank_desc else ''\nif top == 'fast_converters':\n    answer = 'A'\nelif top == 'skipped_activation':\n    answer = 'B'\nelif top == 'direct_cautious':\n    answer = 'C'\nelif top == 'activation_focused':\n    answer = 'D'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: although 'activation_focused' wins at the end, 'fast_converters' has the highest overall mean due to strong early performance."
+  }
+]

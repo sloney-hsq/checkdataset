@@ -1,0 +1,162 @@
+[
+  {
+    "id": "parallel01_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Bar chart  (B) Scatter plot  (C) Parallel coordinates  (D) Line chart. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'parallel')\nif chart_type == 'parallel':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'scatter':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'parallel' in the package specification."
+  },
+  {
+    "id": "parallel01_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is used to group or color the lines in the parallel coordinates chart? (A) supplier_id  (B) stage_code  (C) contract_model  (D) risk_exposure_band. Answer with the option letter only.",
+    "solution_code": "group_field = ds['raw_field_roles']['group_by_field']\nif group_field == 'contract_model':\n    answer = 'C'\nelif group_field == 'supplier_id':\n    answer = 'A'\nelif group_field == 'stage_code':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The raw_field_roles specifies 'contract_model' as the group_by_field, which determines line coloring."
+  },
+  {
+    "id": "parallel01_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "How many visible resilience_partner records have cold_chain_integrity below 65? Answer as an integer.",
+    "solution_code": "answer = sum(1 for r in ds.get('_records', []) if str(r.get('contract_model') or '') == 'resilience_partner' and r.get('cold_chain_integrity') is not None and float(r.get('cold_chain_integrity')) < 65)",
+    "solution_note": "Count over the tooltip-visible contract-model label and axis value; no file order."
+  },
+  {
+    "id": "parallel01_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum spoilage_rate observed across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_value = ds['multi_y_stats']['spoilage_rate']['max']\nanswer = round(max_value, 4)",
+    "solution_note": "Uses the global maximum spoilage_rate from the derived statistics."
+  },
+  {
+    "id": "parallel01_q05",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "Do at least two visible records share the same contract model? (A) Yes (B) No. Answer with the option letter only.",
+    "solution_code": "from collections import Counter\ncounts = Counter(str(r.get('contract_model') or '') for r in ds.get('_records', []) if r.get('contract_model') is not None)\nanswer = 'A' if any(n >= 2 for n in counts.values()) else 'B'",
+    "solution_note": "Uses only the visible Contract model tooltip label; no file order."
+  },
+  {
+    "id": "parallel01_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "What is the maximum visible primary plotted value in this parallel-coordinates chart? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
+    "solution_note": "Read the visible primary-metric extreme; this is an extremum question."
+  },
+  {
+    "id": "parallel01_q07",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "Let G1 and G2 be the first two distinct group labels when sorted alphabetically. What is the mean unit cost of up to four earliest non-null rows for G1 minus that for G2 (zero if either side is empty)?",
+    "solution_code": "gf = str((ds.get('raw_field_roles') or {}).get('group_by_field') or (ds.get('raw_field_roles') or {}).get('series') or 'contract_model')\nlabels = sorted({str(r.get(gf) or '') for r in ds.get('_records', []) if r.get(gf)})\nif len(labels) < 2:\n    answer = round(0.0, 4)\nelse:\n    g1, g2 = labels[0], labels[1]\n\n    def _first_n_unit_costs(model, n):\n        vs = []\n        for r in ds.get('_records', []):\n            if str(r.get(gf) or '') != model:\n                continue\n            v = r.get('unit_cost')\n            if v is None:\n                continue\n            vs.append(float(v))\n            if len(vs) >= n:\n                break\n        return vs\n    a_vs = _first_n_unit_costs(g1, 4)\n    b_vs = _first_n_unit_costs(g2, 4)\n    a_mean = sum(a_vs) / len(a_vs) if a_vs else 0.0\n    b_mean = sum(b_vs) / len(b_vs) if b_vs else 0.0\n    answer = round(a_mean - b_mean, 4) if a_vs and b_vs else round(0.0, 4)",
+    "solution_note": "Alphabetically first two group labels; difference of means on up to four earliest non-null unit costs per label."
+  },
+  {
+    "id": "parallel01_q08",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the mean spoilage_rate for resilience_partner suppliers RP_001 through RP_008 during before_event_1 (8 points)?",
+    "solution_code": "vals=[float(r.get('spoilage_rate') or 0) for r in ds.get('_records', []) if str(r.get('supplier_id','')) in {f'RP_{i:03d}' for i in range(1,9)} and str(r.get('stage_code')) == 'before_event_1']\nanswer=round(sum(vals)/len(vals),4) if vals else 0.0",
+    "solution_note": "Eight fixed resilience_partner supplier-stage values."
+  },
+  {
+    "id": "parallel01_q09",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "Is the Pearson correlation coefficient between on_time_rate and fill_rate across all records? positive, negative, or exactly zero? (A) Positive (B) Negative (C) Zero. Answer with the option letter only.",
+    "solution_code": "r_value = ds['aggregate_xy_r']\nanswer = round(r_value, 4)\ncorrelation = float(answer)\nif correlation > 0:\n    answer = 'A'\nelif correlation < 0:\n    answer = 'B'\nelse:\n    answer = 'C'",
+    "solution_note": "Use the visible points in the named series/filter stated in the question, compute its Pearson r, then compare it with zero; no exact coefficient is requested."
+  },
+  {
+    "id": "parallel01_q10",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "How many records have cold_chain_integrity below 65? Answer as an integer.",
+    "solution_code": "count = sum(1 for r in ds.get('_records', []) if float(r['cold_chain_integrity']) < 65)\nanswer = count",
+    "solution_note": "Counts the number of records with cold_chain_integrity values under the specified threshold."
+  },
+  {
+    "id": "parallel01_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "In the default chart view, what is the largest cold_chain_integrity value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'cold_chain_integrity'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
+    "solution_note": "Hover the visible data points and compare their displayed cold_chain_integrity values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+  },
+  {
+    "id": "parallel01_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "In the default chart view, what is the largest cold_chain_integrity value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'cold_chain_integrity'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
+    "solution_note": "Hover the visible data points and compare their displayed cold_chain_integrity values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+  },
+  {
+    "id": "parallel01_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The initial view suggests that low unit_cost correlates with overall supplier quality. Is this claim valid when considering cold_chain_integrity? (A) Yes  (B) No  (C) Cannot be determined  (D) Only for some models. Answer with the option letter only.",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if r.get('unit_cost') is not None and r.get('cold_chain_integrity') is not None]\nxs = [float(r['unit_cost']) for r in rows]\nys = [float(r['cold_chain_integrity']) for r in rows]\nn = len(xs)\nmx = sum(xs) / n if n else 0.0\nmy = sum(ys) / n if n else 0.0\nnum = sum((x - mx) * (y - my) for x, y in zip(xs, ys))\nden = (sum((x - mx) ** 2 for x in xs) * sum((y - my) ** 2 for y in ys)) ** 0.5\ncorr = num / den if den else 0.0\nanswer = 'A' if corr < 0 else 'B' ",
+    "solution_note": "Trap: The initial impression is misleading because low-cost suppliers (throughput_locked) have poor cold_chain_integrity, revealing a hidden trade-off."
+  },
+  {
+    "id": "parallel01_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Sorting suppliers by unit_cost (lowest first) makes throughput_locked appear best. Does sorting by cold_chain_integrity (highest first) preserve this ranking? (A) Yes  (B) No  (C) Partially  (D) Depends on stage. Answer with the option letter only.",
+    "solution_code": "unit_cost_rank = ds['multi_y_stats']['unit_cost']['group_rank_asc'][0]  # throughput_locked\ncold_rank = ds['multi_y_stats']['cold_chain_integrity']['group_rank_asc'][-1]  # resilience_partner is best\nif unit_cost_rank != cold_rank:\n    answer = 'B'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: Unit cost ranks throughput_locked first, but cold_chain_integrity ranks resilience_partner first — a complete reversal."
+  },
+  {
+    "id": "parallel01_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "Does resilience_partner have a higher mean cold_chain_integrity than spot_market across their visible records? (A) Yes (B) No (C) Equal (D) Cannot determine. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nresilience = [float(r.get('cold_chain_integrity') or 0) for r in records if str(r.get('contract_model') or '') == 'resilience_partner']\nspot = [float(r.get('cold_chain_integrity') or 0) for r in records if str(r.get('contract_model') or '') == 'spot_market']\nr_mean = sum(resilience) / len(resilience) if resilience else None\ns_mean = sum(spot) / len(spot) if spot else None\nanswer = 'D' if r_mean is None or s_mean is None else ('A' if r_mean > s_mean else ('B' if r_mean < s_mean else 'C'))",
+    "solution_note": "Compute the two visible contract-model means on the cold_chain_integrity axis."
+  },
+  {
+    "id": "parallel01_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Is the apparent market-wide trade-off between cost efficiency and freshness risk actually a systemic issue or concentrated in one contract model? (A) Systemic across all models  (B) Concentrated in throughput_locked  (C) Concentrated in resilience_partner  (D) Evenly distributed. Answer with the option letter only.",
+    "solution_code": "means = {}\nfor r in ds.get('_records', []):\n    model = str(r.get('contract_model') or '')\n    if model and r.get('cold_chain_integrity') is not None:\n        means.setdefault(model, []).append(float(r['cold_chain_integrity']))\nmeans = {model: sum(values) / len(values) for model, values in means.items() if values}\nweakest = min(means, key=means.get) if means else ''\nanswer = 'B' if weakest == 'throughput_locked' else ('C' if weakest == 'resilience_partner' else 'A')",
+    "solution_note": "Trap: The aggregate illusion suggests a universal trade-off, but the weakness is isolated to the throughput_locked contract model."
+  },
+  {
+    "id": "parallel01_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "How many visible throughput_locked records in the in_event_1 stage have spoilage_rate above 0? Answer as an integer.",
+    "solution_code": "answer = sum(1 for r in ds.get('_records', []) if str(r.get('contract_model') or '') == 'throughput_locked' and str(r.get('stage_code') or '') == 'in_event_1' and r.get('spoilage_rate') is not None and float(r.get('spoilage_rate')) > 0)",
+    "solution_note": "Count over tooltip-visible contract model, stage, and spoilage rate; no file order."
+  },
+  {
+    "id": "parallel01_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "In the default chart view, what is the largest cold_chain_integrity value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'cold_chain_integrity'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
+    "solution_note": "Hover the visible data points and compare their displayed cold_chain_integrity values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+  },
+  {
+    "id": "parallel01_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The title 'Fast-Turn Suppliers Hiding a Cold-Chain Fragility Profile' implies that high on_time_rate correlates with low cold_chain_integrity. Is this true for the throughput_locked model? (A) Yes  (B) No  (C) Only before events  (D) Inversely correlated. Answer with the option letter only.",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if str(r.get('contract_model')) == 'throughput_locked' and r.get('on_time_rate') is not None and r.get('cold_chain_integrity') is not None]\nxs = [float(r['on_time_rate']) for r in rows]\nys = [float(r['cold_chain_integrity']) for r in rows]\nn = len(xs)\nmx = sum(xs) / n if n else 0.0\nmy = sum(ys) / n if n else 0.0\nnum = sum((x - mx) * (y - my) for x, y in zip(xs, ys))\nden = (sum((x - mx) ** 2 for x in xs) * sum((y - my) ** 2 for y in ys)) ** 0.5\ncorr = num / den if den else 0.0\nanswer = 'A' if corr < 0 else ('B' if corr >= 0 else 'C')",
+    "solution_note": "Trap: Within throughput_locked, high on-time performance coexists with poor cold-chain integrity, confirming the title's implication."
+  },
+  {
+    "id": "parallel01_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "In the default chart view, what is the largest cold_chain_integrity value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'cold_chain_integrity'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
+    "solution_note": "Hover the visible data points and compare their displayed cold_chain_integrity values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+  }
+]

@@ -1,0 +1,1019 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>__TITLE__</title>
+  <link rel="stylesheet" href="../local-fonts.css">
+  <script src=" ../vendor/echarts-5.5.1.min.js"></script>
+  <style>
+    :root {
+      --bg: #f0f4f8;
+      --bg-deep: #dfe8f0;
+      --panel: rgba(255, 255, 255, 0.92);
+      --panel-2: rgba(252, 253, 255, 0.94);
+      --ink: #0f172a;
+      --muted: #556987;
+      --line: rgba(15, 23, 42, 0.1);
+      --accent: #0d9488;
+      --accent-2: #b45309;
+      --shadow: 0 24px 72px rgba(13, 148, 136, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: "Manrope", sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(13, 148, 136, 0.14), transparent 30%),
+        radial-gradient(circle at 90% 8%, rgba(180, 83, 9, 0.08), transparent 26%),
+        linear-gradient(180deg, var(--bg-deep) 0%, #f8fafc 48%, var(--bg) 100%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(15, 23, 42, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15, 23, 42, 0.02) 1px, transparent 1px);
+      background-size: 24px 24px;
+      mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.85), transparent 88%);
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      width: min(1680px, calc(100vw - 28px));
+      margin: 18px auto;
+      padding: 18px;
+      border-radius: 28px;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(248, 250, 252, 0.9));
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+
+    .topbar {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .title-band {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px 24px;
+      width: 100%;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "Sora", sans-serif;
+      font-size: clamp(16px, 1.45vw, 24px);
+      line-height: 1.2;
+      letter-spacing: -0.03em;
+      text-align: left;
+      flex: 1 1 280px;
+      min-width: 0;
+    }
+
+    .chart-subtitle {
+      margin: 0;
+      padding: 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: #64748b;
+      text-align: right;
+      line-height: 1.35;
+      flex: 0 1 360px;
+      max-width: 100%;
+    }
+
+    .controls-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px 20px;
+      justify-content: flex-end;
+      width: 100%;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    .control-label {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .control-btn {
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      background: rgba(255, 255, 255, 0.88);
+      color: var(--ink);
+      padding: 9px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      transition: none;
+      box-shadow: 0 8px 20px rgba(13, 148, 136, 0.06);
+      white-space: nowrap;
+    }
+
+    .control-btn:hover {
+      border-color: rgba(13, 148, 136, 0.35);
+      box-shadow: 0 12px 24px rgba(13, 148, 136, 0.12);
+    }
+
+    .control-btn.active {
+      background: linear-gradient(135deg, var(--accent), #0f766e);
+      border-color: transparent;
+      color: #f8fafc;
+    }
+
+    .frame {
+      border-radius: 22px;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      background: var(--panel-2);
+      padding: 10px;
+    }
+
+    #chart {
+      width: 100%;
+      min-height: 680px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(248, 250, 252, 0.9));
+    }
+
+    @media (max-width: 900px) {
+      .page { width: calc(100vw - 14px); margin: 8px auto; padding: 12px; }
+      .title-band { flex-direction: column; align-items: stretch; }
+      h1 { flex: none; text-align: center; }
+      .chart-subtitle { flex: none; text-align: center; font-size: 11px; }
+      .controls-wrap, .control-group { align-items: flex-start; justify-content: flex-start; }
+      .toolbar { justify-content: flex-start; }
+      #chart { min-height: 540px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="title-band">
+        <h1>__TITLE__</h1>
+        <p class="chart-subtitle" id="chartSubtitle"></p>
+      </div>
+      <div class="controls-wrap">
+        <div class="control-group">
+          <div class="control-label">Metric</div>
+          <div class="toolbar" role="toolbar" aria-label="Metric switch">
+            <button type="button" class="control-btn active" data-metric="active_subscriptions">Active subscriptions</button>
+            <button type="button" class="control-btn" data-metric="renewal_rate">Renewal rate</button>
+            <button type="button" class="control-btn" data-metric="waste_cost_per_subscriber">Waste $ / subscriber</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <div class="control-label">Residence clusters</div>
+          <div class="toolbar" role="toolbar" aria-label="Cluster filter">
+            <button type="button" class="control-btn active" data-bands="all">All clusters</button>
+            <button type="button" class="control-btn" data-bands="north">North towers</button>
+            <button type="button" class="control-btn" data-bands="west">West complex</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <div class="control-label">Categories</div>
+          <div class="toolbar">
+            <button type="button" class="control-btn active" data-sort="class">Plan order</button>
+            <button type="button" class="control-btn" data-sort="value_desc">Sort by visible total</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="frame">
+      <div id="chart" role="img" aria-label="Grouped bar chart of meal plan subscriptions by residence cluster"></div>
+    </section>
+  </main>
+
+  <script type="application/json" id="echarts-tools-embed">__ECHARTS_TOOLS_EMBED__</script>
+
+  <script>
+    window.demoData = __DATA_JSON__;
+
+    (function applyTitleFromBundle() {
+      const d = window.demoData;
+      if (!d || typeof d.title !== "string" || !d.title.trim()) return;
+      const t = d.title.trim();
+      document.title = t;
+      const h1 = document.querySelector(".title-band h1");
+      if (h1) h1.textContent = t;
+    })();
+
+    const NORTH_TOWERS = new Set(["north_tower_a", "north_tower_b"]);
+    const WEST_COMPLEX = new Set(["west_complex_alpha", "west_complex_beta"]);
+
+    function normalizeBundle(raw) {
+      const records = raw.records || (raw.payload && raw.payload.records) || [];
+      const fr = raw.field_roles || {};
+      const metrics = (fr.metrics && fr.metrics.length)
+        ? fr.metrics
+        : ["active_subscriptions", "renewal_rate", "waste_cost_per_subscriber"];
+      return {
+        records,
+        categoryField: fr.category_field || "meal_plan_id",
+        valueFieldDefault: fr.value_field || "active_subscriptions",
+        groupField: fr.group_by_field || "residence_cluster",
+        metrics,
+        layout: raw.layout || {},
+        story: raw.story_metadata || raw.story || null,
+        fieldRoles: fr,
+      };
+    }
+
+    const bundle = normalizeBundle(window.demoData);
+    const records = bundle.records;
+
+    const chart = echarts.init(document.getElementById("chart"), null, {
+      renderer: "canvas",
+      useDirtyRect: true,
+    });
+
+    echarts.registerTheme("no-animation", {
+      animation: false,
+      animationDuration: 0,
+      animationDurationUpdate: 0,
+    });
+    chart.setOption({ animation: false });
+
+    /** 退出 toolbox「框选缩放」模式，避免用一次后仍卡在 dataZoomSelect 光标状态 */
+    function exitDataZoomSelectMode() {
+      try {
+        chart.dispatchAction({
+          type: "takeGlobalCursor",
+          key: "dataZoomSelect",
+          brushOption: { brushType: "clear" },
+        });
+      } catch (e) { /* noop */ }
+    }
+
+    let lastBrushXRange = null;
+
+    function clearBrushAreas() {
+      try {
+        chart.dispatchAction({ type: "brush", areas: [] });
+      } catch (e) { /* noop */ }
+    }
+
+    function clearBrushToolCompletely() {
+      clearBrushAreas();
+      try {
+        chart.dispatchAction({ type: "takeGlobalCursor", key: "brush", brushOption: { brushType: false } });
+      } catch (e) { /* noop */ }
+      lastBrushXRange = null;
+    }
+
+    function clampPct(x) {
+      return Math.max(0, Math.min(100, x));
+    }
+
+    /** ECharts lineY: vertical strip on x (category index range). Matches echarts_tools.json brush_data lineY. */
+    function dispatchBrushLineYOnXAxis(xLo, xHi) {
+      if (!Number.isFinite(xLo) || !Number.isFinite(xHi)) return;
+      const n = categoriesOrdered().length;
+      if (n <= 0) return;
+      const xMin = Math.max(0, Math.min(n - 1, Math.min(xLo, xHi)));
+      const xMax = Math.max(0, Math.min(n - 1, Math.max(xLo, xHi)));
+      try {
+        chart.dispatchAction({
+          type: "brush",
+          areas: [
+            {
+              brushType: "lineY",
+              coordRange: [xMin, xMax],
+              xAxisIndex: 0,
+            },
+          ],
+        });
+        lastBrushXRange = [xMin, xMax];
+      } catch (e) { /* noop */ }
+    }
+
+    let metricField = bundle.valueFieldDefault || "active_subscriptions";
+    let bandFilter = "all";
+    let sortMode = "class";
+
+    const allBands = [...new Set(records.map((r) => r[bundle.groupField]).filter(Boolean))].sort();
+
+    function visibleBands() {
+      if (bandFilter === "north") return allBands.filter((b) => NORTH_TOWERS.has(String(b)));
+      if (bandFilter === "west") return allBands.filter((b) => WEST_COMPLEX.has(String(b)));
+      return allBands.slice();
+    }
+
+    function metricMeta(field) {
+      if (field === "renewal_rate") {
+        return {
+          label: "Renewal rate",
+          formatter: (v) => ((Number(v) || 0) * 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "%",
+          isRate: true,
+        };
+      }
+      if (field === "waste_cost_per_subscriber") {
+        return {
+          label: "Waste cost per subscriber (USD)",
+          formatter: (v) => "$" + (Number(v) || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+          isRate: false,
+        };
+      }
+      return {
+        label: "Active subscriptions",
+        formatter: (v) => (Number(v) || 0).toLocaleString("en-US", { maximumFractionDigits: 0 }),
+        isRate: false,
+      };
+    }
+
+    function baseCategoryOrder() {
+      const seen = new Set();
+      const out = [];
+      for (const r of records) {
+        const c = r[bundle.categoryField];
+        if (c && !seen.has(c)) {
+          seen.add(c);
+          out.push(c);
+        }
+      }
+      return out;
+    }
+
+    function categoriesOrdered() {
+      const base = baseCategoryOrder();
+      if (sortMode !== "value_desc") return base;
+      const bands = visibleBands();
+      const sumByCat = {};
+      base.forEach((c) => { sumByCat[c] = 0; });
+      records.forEach((r) => {
+        if (!bands.includes(r[bundle.groupField])) return;
+        const c = r[bundle.categoryField];
+        sumByCat[c] = (sumByCat[c] || 0) + Number(r[metricField] || 0);
+      });
+      return base.slice().sort((a, b) => sumByCat[b] - sumByCat[a]);
+    }
+
+    function rowMap() {
+      const m = new Map();
+      for (const r of records) {
+        m.set(`${r[bundle.groupField]}||${r[bundle.categoryField]}`, r);
+      }
+      return m;
+    }
+
+    let cachedRowMap = null;
+    function getRow(band, cls) {
+      if (!cachedRowMap) cachedRowMap = rowMap();
+      return cachedRowMap.get(`${band}||${cls}`) || null;
+    }
+
+    function bandMaxMetric(band, field) {
+      let mx = 0;
+      for (const r of records) {
+        if (r[bundle.groupField] !== band) continue;
+        mx = Math.max(mx, Number(r[field]) || 0);
+      }
+      return mx;
+    }
+
+    function rankInBandByMetric(band, cls, field) {
+      const rows = records.filter((r) => r[bundle.groupField] === band);
+      const high = field !== "waste_cost_per_subscriber";
+      rows.sort((a, b) => {
+        const av = Number(a[field]) || 0;
+        const bv = Number(b[field]) || 0;
+        return high ? bv - av : av - bv;
+      });
+      const i = rows.findIndex((r) => r[bundle.categoryField] === cls);
+      return i >= 0 ? i + 1 : null;
+    }
+
+    function paletteColors() {
+      const L = bundle.layout;
+      if (L.colors && L.colors.length) return L.colors;
+      return [
+        "#0d9488", "#dc2626", "#2563eb", "#d97706", "#7c3aed",
+        "#db2777", "#0891b2", "#ca8a04",
+      ];
+    }
+
+    function formatLegendOneLine(name) {
+      return String(name).replace(/_/g, " ");
+    }
+
+    function formatLegendTwoLines(name) {
+      const parts = String(name).split("_").filter(Boolean);
+      if (parts.length <= 1) return parts[0] || String(name);
+      const mid = Math.ceil(parts.length / 2);
+      return parts.slice(0, mid).join(" ") + "\n" + parts.slice(mid).join(" ");
+    }
+
+    function buildSeries() {
+      const bands = visibleBands();
+      const categories = categoriesOrdered();
+      const colors = paletteColors();
+      cachedRowMap = null;
+      return bands.map((bandName, idx) => {
+        const byCat = {};
+        records.forEach((r) => {
+          if (r[bundle.groupField] !== bandName) return;
+          byCat[r[bundle.categoryField]] = r;
+        });
+        const data = categories.map((cat) => {
+          const row = byCat[cat];
+          const v = row ? Number(row[metricField] || 0) : 0;
+          return { value: v, raw: row || null, name: cat };
+        });
+        return {
+          name: bandName,
+          type: "bar",
+          animation: false,
+          animationDuration: 0,
+          animationDurationUpdate: 0,
+          barMaxWidth: 12,
+          barGap: "14%",
+          emphasis: { focus: "series", scale: false },
+          itemStyle: {
+            color: colors[idx % colors.length],
+            borderRadius: bundle.layout.shape_mode ? [4, 4, 0, 0] : [2, 2, 0, 0],
+          },
+          data,
+        };
+      });
+    }
+
+    function tooltipLinesForRow(raw, bandLabel) {
+      if (!raw) return [];
+      const sub = Number(raw.active_subscriptions) || 0;
+      const rn = Number(raw.renewal_rate) || 0;
+      const waste = Number(raw.waste_cost_per_subscriber) || 0;
+      const churn = Number(raw.churn_rate) || 0;
+      const leaderSub = bandMaxMetric(bandLabel, "active_subscriptions");
+      const pctLeader = leaderSub > 0 ? ((sub / leaderSub) * 100).toFixed(1) : "—";
+      const rk = rankInBandByMetric(bandLabel, raw[bundle.categoryField], "active_subscriptions");
+      const phase = raw.relaunch_phase_label || raw.relaunch_phase || "";
+      return [
+        `residence_cluster: ${raw.residence_cluster || bandLabel}`,
+        `active_subscriptions: ${sub.toLocaleString("en-US")}`,
+        `renewal_rate: ${(rn * 100).toFixed(2)}%`,
+        `waste_cost_per_subscriber: $${waste.toFixed(2)}`,
+        `churn_rate: ${(churn * 100).toFixed(2)}%`,
+        `rank_in_cluster (by active_subscriptions): ${rk != null ? rk : "—"} · pct of cluster leader: ${pctLeader}%`,
+        phase ? `phase: ${phase}` : null,
+      ].filter(Boolean);
+    }
+
+    function render() {
+      const categories = categoriesOrdered();
+      const meta = metricMeta(metricField);
+      const series = buildSeries();
+
+      const sc = window.demoData && window.demoData.show_config;
+      const legSel = sc && sc.legend_selected ? { ...sc.legend_selected } : null;
+      const dzSc = sc && sc.data_zoom;
+
+      const subtitleText =
+        meta.label + " · " + String(bundle.categoryField || "category").replace(/_/g, " ") +
+        " × " + String(bundle.groupField || "group").replace(/_/g, " ");
+      const subEl = document.getElementById("chartSubtitle");
+      if (subEl) subEl.textContent = subtitleText;
+
+      const option = {
+        color: paletteColors(),
+        animation: false,
+        animationDuration: 0,
+        animationDurationUpdate: 0,
+        legend: {
+          type: "plain",
+          top: 10,
+          left: "center",
+          orient: "horizontal",
+          width: "88%",
+          itemGap: 12,
+          itemWidth: 14,
+          itemHeight: 10,
+          formatter: (name) => formatLegendOneLine(name),
+          textStyle: { color: "#64748b", fontWeight: 600, fontSize: 10, lineHeight: 14 },
+          ...(legSel ? { selected: legSel } : {}),
+        },
+        grid: {
+          left: "4%",
+          right: "3%",
+          top: 118,
+          bottom: categories.length > 28 ? 77 : 55,
+          containLabel: true,
+        },
+        toolbox: {
+          right: 14,
+          top: 10,
+          feature: {
+            dataZoom: { yAxisIndex: false },
+            brush: { type: ["lineX", "clear"] },
+            restore: {},
+          },
+          iconStyle: { borderColor: "#64748b" },
+        },
+        brush: {
+          toolbox: ["lineX", "clear"],
+          xAxisIndex: 0,
+          throttleDelay: 40,
+        },
+        dataZoom: [
+          {
+            type: "slider",
+            xAxisIndex: 0,
+            bottom: 10,
+            height: 18,
+            brushSelect: true,
+            fillerColor: "rgba(15, 23, 42, 0.08)",
+            borderColor: "rgba(15, 23, 42, 0.12)",
+            backgroundColor: "rgba(15, 23, 42, 0.04)",
+            dataBackground: {
+              lineStyle: { color: "rgba(15, 23, 42, 0.26)" },
+              areaStyle: { color: "rgba(15, 23, 42, 0.06)" },
+            },
+            ...(dzSc ? { start: dzSc.start, end: dzSc.end } : {}),
+          },
+          {
+            type: "inside",
+            xAxisIndex: 0,
+            filterMode: "filter",
+            zoomOnMouseWheel: true,
+            moveOnMouseMove: true,
+            moveOnMouseWheel: true,
+            zoomLock: false,
+          },
+        ],
+        tooltip: {
+          trigger: "item",
+          confine: true,
+          axisPointer: { type: "line", show: false },
+          backgroundColor: "rgba(15, 23, 42, 0.94)",
+          borderColor: "rgba(255,255,255,0.08)",
+          textStyle: { color: "#f1f5f9", fontFamily: "Manrope", fontSize: 12 },
+          formatter: (params) => {
+            const cur = Array.isArray(params) ? params[0] : params;
+            if (!cur) return "";
+            const axisVal =
+              cur.axisValue != null && cur.axisValue !== ""
+                ? cur.axisValue
+                : (cur.data && cur.data.name != null ? cur.data.name : cur.name);
+            const raw = cur.data && cur.data.raw;
+            const valNum = cur.data && cur.data.value != null ? cur.data.value : cur.value;
+            const valStr = meta.formatter(valNum);
+            const mk = cur.marker || "";
+            const lines = [
+              `<div style="font-weight:800;margin-bottom:6px">${bundle.categoryField}: ${axisVal}</div>`,
+              `<div style="margin-top:4px"><span style="opacity:.75">${mk} ${formatLegendOneLine(cur.seriesName)}</span> · <b>${valStr}</b></div>`,
+            ];
+            if (raw) {
+              tooltipLinesForRow(raw, cur.seriesName).forEach((ln) => {
+                lines.push(`<div style="opacity:.88;font-size:11px;margin-left:10px">${ln}</div>`);
+              });
+            }
+            return lines.join("");
+          },
+        },
+        xAxis: {
+          type: "category",
+          data: categories,
+          axisLabel: {
+            color: "#64748b",
+            rotate: categories.length > 22 ? 48 : 32,
+            interval: 0,
+            fontSize: 9,
+            margin: 8,
+            hideOverlap: true,
+          },
+          axisTick: { alignWithLabel: true },
+        },
+        yAxis: {
+          type: "value",
+          name: meta.label,
+          nameLocation: "middle",
+          nameGap: 48,
+          nameTextStyle: { color: "#475569", fontWeight: 700 },
+          axisLabel: {
+            color: "#64748b",
+            formatter: (v) => {
+              if (metricField === "renewal_rate") return ((Number(v) || 0) * 100).toFixed(0) + "%";
+              if (metricField === "waste_cost_per_subscriber") return "$" + Number(v).toFixed(0);
+              return Number(v) / 1000 >= 1 ? (v / 1000).toFixed(1) + "k" : v;
+            },
+          },
+          splitLine: { lineStyle: { type: [4, 4], color: "rgba(15,23,42,0.08)" } },
+        },
+        series,
+      };
+
+      const L = bundle.layout;
+      if (L.legend) Object.assign(option.legend, L.legend);
+      if (L.grid) Object.assign(option.grid, L.grid);
+      if (L.legend && L.legend.bottom != null && L.legend.top == null) delete option.legend.top;
+
+      const leg = option.legend;
+      if (leg.orient === "vertical") {
+        if (leg.right != null && leg.right !== "") delete leg.left;
+        if (leg.left != null && leg.left !== "" && (leg.right == null || leg.right === "")) delete leg.right;
+        if (leg.left == null && leg.right == null) leg.left = "left";
+        delete leg.width;
+      }
+      const orient = leg.orient === "vertical" ? "vertical" : "horizontal";
+      const fontSpec = {
+        fontSize: 10,
+        fontWeight: 600,
+        lineHeight: 14,
+        color: (leg.textStyle && leg.textStyle.color) || "#64748b",
+      };
+      leg.textStyle = { ...(leg.textStyle || {}), ...fontSpec };
+      leg.itemWidth = 14;
+      leg.itemHeight = orient === "vertical" ? 12 : 10;
+
+      if (orient === "horizontal") {
+        leg.type = "plain";
+        leg.formatter = (name) => formatLegendOneLine(name);
+        if (leg.left == null) leg.left = "center";
+        leg.width = leg.width || "88%";
+        leg.itemGap = leg.itemGap != null ? Math.max(leg.itemGap, 12) : 12;
+        const g = option.grid;
+        const baseTop = (g.top != null && !Number.isNaN(Number(g.top))) ? Number(g.top) : 118;
+        g.top = Math.max(baseTop, 108);
+        if (leg.bottom != null && leg.top == null) {
+          // legend at bottom: sit above dataZoom slider (bottom:10, height:18) → push to ≥38px
+          leg.bottom = Math.max(typeof leg.bottom === "number" ? leg.bottom : 12, 38);
+          const baseBot = (g.bottom != null && !Number.isNaN(Number(g.bottom))) ? Number(g.bottom) : 55;
+          g.bottom = Math.max(baseBot, 90);
+        }
+      } else {
+        leg.type = "plain";
+        leg.formatter = (name) => formatLegendTwoLines(name);
+        leg.width = 112;
+        leg.itemGap = Math.max(leg.itemGap != null ? leg.itemGap : 10, 8);
+        const g = option.grid;
+        if (leg.left != null && leg.left !== "" && g.left != null && !Number.isNaN(Number(g.left))) {
+          g.left = Math.max(Number(g.left), 118);
+        }
+        if (leg.right != null && leg.right !== "" && g.right != null && !Number.isNaN(Number(g.right))) {
+          g.right = Math.max(Number(g.right), 130);
+        }
+      }
+
+      chart.setOption(option, true);
+    }
+
+    document.querySelectorAll("[data-metric]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        metricField = btn.getAttribute("data-metric");
+        document.querySelectorAll("[data-metric]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        render();
+      });
+    });
+
+    document.querySelectorAll("[data-bands]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        bandFilter = btn.getAttribute("data-bands");
+        document.querySelectorAll("[data-bands]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        render();
+      });
+    });
+
+    document.querySelectorAll("[data-sort]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        sortMode = btn.getAttribute("data-sort");
+        document.querySelectorAll("[data-sort]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        render();
+      });
+    });
+
+    (function applyInitialUiHooks() {
+      const story = bundle.story || {};
+      const prof = (window.demoData && window.demoData.variation_profile) || {};
+      const layoutBias = prof.html_layout_bias || story.html_layout_bias;
+      if (layoutBias === "sorted") {
+        sortMode = "value_desc";
+        document.querySelectorAll("[data-sort]").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-sort") === "value_desc");
+        });
+      }
+      const initMetric = bundle.layout.initial_metric;
+      if (initMetric && ["active_subscriptions", "renewal_rate", "waste_cost_per_subscriber"].includes(initMetric)) {
+        metricField = initMetric;
+        document.querySelectorAll("[data-metric]").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-metric") === initMetric);
+        });
+      }
+      const legendFocus = bundle.layout.legend_focus || prof.legend_focus;
+      if (legendFocus === "north_focus") {
+        bandFilter = "north";
+        document.querySelectorAll("[data-bands]").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-bands") === "north");
+        });
+      } else if (legendFocus === "west_focus") {
+        bandFilter = "west";
+        document.querySelectorAll("[data-bands]").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-bands") === "west");
+        });
+      }
+    })();
+
+    // ---- show_config active_controls ----
+    (function applyShowConfig() {
+      const sc = window.demoData && window.demoData.show_config;
+      if (!sc || !sc.active_controls) return;
+      const ac = sc.active_controls;
+      const metricVal = ac.metric != null && ac.metric !== "" ? ac.metric : sc.metric_field;
+      if (metricVal) {
+        metricField = metricVal;
+        document.querySelectorAll("[data-metric]").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-metric") === String(metricVal));
+        });
+      }
+      if (ac.bands) {
+        bandFilter = ac.bands;
+        document.querySelectorAll("[data-bands]").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-bands") === ac.bands);
+        });
+      }
+      if (ac.sort) {
+        sortMode = ac.sort;
+        document.querySelectorAll("[data-sort]").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-sort") === ac.sort);
+        });
+      }
+    })();
+    // ---- end show_config ----
+
+    render();
+
+    chart.on("datazoom", () => {
+      requestAnimationFrame(exitDataZoomSelectMode);
+    });
+
+    chart.on("brushEnd", () => {
+      chart.dispatchAction({ type: "takeGlobalCursor", key: "brush", brushOption: { brushType: false } });
+    });
+
+    chart.on("brushSelected", (params) => {
+      const batch = params.batch;
+      if (!batch || !batch[0] || !batch[0].areas || batch[0].areas.length === 0) {
+        lastBrushXRange = null;
+        return;
+      }
+      const area = batch[0].areas[0];
+      if (!area.coordRange || !area.coordRange.length) {
+        lastBrushXRange = null;
+        return;
+      }
+      const [i0, i1] = area.coordRange[0];
+      const cats = categoriesOrdered();
+      const n = cats.length;
+      if (!n) return;
+      const a = Math.max(0, Math.min(n - 1, Math.floor(Math.min(i0, i1))));
+      const b = Math.max(0, Math.min(n - 1, Math.ceil(Math.max(i0, i1))));
+      lastBrushXRange = [Math.min(a, b), Math.max(a, b)];
+      const start = clampPct((Math.min(a, b) / n) * 100);
+      const end = clampPct(((Math.max(a, b) + 1) / n) * 100);
+      chart.dispatchAction({ type: "dataZoom", dataZoomIndex: 0, start, end });
+      requestAnimationFrame(exitDataZoomSelectMode);
+    });
+
+    function laneNames() {
+      return visibleBands();
+    }
+
+    function normalizeSeriesName(name) {
+      return String(name == null ? "" : name)
+        .trim()
+        .toLowerCase()
+        .replace(/[\s_\-]+/g, "_");
+    }
+
+    function resolveSeriesName(name) {
+      const lanes = laneNames();
+      if (!lanes.length) return null;
+      const direct = lanes.find((lane) => lane === name);
+      if (direct != null) return direct;
+      const target = normalizeSeriesName(name);
+      if (!target) return null;
+      const normalized = lanes.find((lane) => normalizeSeriesName(lane) === target);
+      return normalized != null ? normalized : null;
+    }
+
+    function seriesIndexByName(name) {
+      const lanes = laneNames();
+      const resolved = resolveSeriesName(name);
+      const i = resolved == null ? -1 : lanes.indexOf(resolved);
+      return i >= 0 ? i : 0;
+    }
+
+    function hover(params) {
+      params = params || {};
+      try {
+        if (params.component_type === "legend") {
+          var legendName = resolveSeriesName(params.name) || params.name;
+          chart.dispatchAction({ type: "legendToggleSelect", name: legendName });
+          return "Toggled legend: " + (legendName || "");
+        }
+        if (params.component_type !== "series") return "hover: unsupported component_type.";
+        var si = params.series_index != null ? params.series_index : seriesIndexByName(params.series_name);
+        var di = params.data_index != null ? params.data_index : 0;
+        chart.dispatchAction({ type: "highlight", seriesIndex: si, dataIndex: di });
+        chart.dispatchAction({ type: "showTip", seriesIndex: si, dataIndex: di });
+        return "Hover dispatched: seriesIndex=" + si + ", dataIndex=" + di + ".";
+      } catch (e) {
+        return "Hover unavailable.";
+      }
+    }
+
+    function click(params) {
+      params = params || {};
+      if (params.component_type === "legend") {
+        // Evaluator may use component_type "legend" while `name` is actually a toolbar label (e.g. metric / filter button). Try DOM controls first via in_context_click.
+        // If no .control-btn matches (message starts with "No matching control"), fall through to the original ECharts legendToggleSelect below.
+
+
+
+
+
+        var ctxLeg = in_context_click({ name: params.name });
+        if (!ctxLeg.startsWith("No matching control")) return ctxLeg;
+        var legendName = resolveSeriesName(params.name) || params.name;
+        chart.dispatchAction({ type: "legendToggleSelect", name: legendName });
+        return "Toggled legend: " + (legendName || "");
+      }
+      if (params.component_type === "context") return in_context_click({ name: params.name });
+      if (params.component_type !== "series") return "click: unsupported component_type.";
+      try {
+        var si = params.series_index != null ? params.series_index : seriesIndexByName(params.series_name);
+        var di = params.data_index != null ? params.data_index : 0;
+        chart.dispatchAction({ type: "highlight", seriesIndex: si, dataIndex: di });
+        chart.dispatchAction({ type: "showTip", seriesIndex: si, dataIndex: di });
+        return "Click dispatched: seriesIndex=" + si + ", dataIndex=" + di + ".";
+      } catch (e) {
+        return "Click unavailable.";
+      }
+    }
+
+    function zoom_data(params) {
+      params = params || {};
+      const action = { type: "dataZoom", dataZoomIndex: params.data_zoom_index != null ? params.data_zoom_index : 0 };
+      if (params.start_percent != null) action.start = clampPct(params.start_percent);
+      if (params.end_percent != null) action.end = clampPct(params.end_percent);
+      if (params.start_value != null) action.startValue = params.start_value;
+      if (params.end_value != null) action.endValue = params.end_value;
+      chart.dispatchAction(action);
+      requestAnimationFrame(exitDataZoomSelectMode);
+      return "zoom_data: " + JSON.stringify(params);
+    }
+
+    /**
+     * Matches repo echarts_tools.json: brush_type is required (rect|polygon|lineX|lineY|clear).
+     * lineX + x_axis_range: category window via dataZoom. lineY: brush strip on x. clear: remove brush overlay.
+     */
+    function brush_data(params) {
+      params = params || {};
+      const bt = params.brush_type;
+      if (bt == null || bt === "") {
+        return "brush_data: missing brush_type (required; see echarts_tools.json)";
+      }
+      if (bt === "clear") {
+        clearBrushToolCompletely();
+        return "Brush cleared.";
+      }
+      if (bt === "lineY") {
+        const xr = params.x_axis_range || params.y_axis_range;
+        if (!xr || xr.length < 2) {
+          return "brush_data: lineY requires x_axis_range: [min, max] (category indices for vertical brush on x)";
+        }
+        dispatchBrushLineYOnXAxis(Number(xr[0]), Number(xr[1]));
+        return "brush_data: " + JSON.stringify(params);
+      }
+      if (bt === "lineX") {
+        const xr = params.x_axis_range;
+        if (!xr || xr.length < 2) {
+          return "brush_data: lineX requires x_axis_range: [min, max] (category indices for this bar chart)";
+        }
+        const cats = categoriesOrdered();
+        const n = cats.length;
+        const [v0, v1] = xr;
+        const lo = Math.max(0, Math.min(n - 1, Math.floor(Math.min(v0, v1))));
+        const hi = Math.max(0, Math.min(n - 1, Math.ceil(Math.max(v0, v1))));
+        chart.dispatchAction({
+          type: "dataZoom",
+          dataZoomIndex: 0,
+          start: clampPct((lo / n) * 100),
+          end: clampPct(((hi + 1) / n) * 100),
+        });
+        requestAnimationFrame(exitDataZoomSelectMode);
+        return "brush_data: " + JSON.stringify(params);
+      }
+      if (bt === "rect" || bt === "polygon") {
+        return "brush_data: rect/polygon are not driven via brush_data on this chart; use toolbox or lineX/lineY with ranges.";
+      }
+      return "brush_data: unsupported brush_type: " + String(bt);
+    }
+
+    function drag_node() {
+      return "drag_node not supported for this chart.";
+    }
+
+    function activateControlByName(name) {
+      const normKey = (v) =>
+        String(v || "")
+          .trim()
+          .toLowerCase()
+          .replace(/_/g, " ")
+          .replace(/\s+/g, " ");
+      const target = normKey(name);
+      if (!target) return "No matching control: ";
+      const candidates = document.querySelectorAll(".control-btn");
+      for (let i = 0; i < candidates.length; i += 1) {
+        const c = candidates[i];
+        const text = normKey(c.textContent || "");
+        const ds = c.dataset || {};
+        const raw = normKey(ds.value || ds.metric || ds.bands || ds.sort || "");
+        if (text === target || raw === target) {
+          c.click();
+          return "Activated control: " + String(c.textContent || "").trim();
+        }
+      }
+      return "No matching control: " + name;
+    }
+
+    function in_context_click(params) {
+      return activateControlByName(params && params.name);
+    }
+
+    function getChartState() {
+      const opt = chart.getOption();
+      const dz = (opt.dataZoom && opt.dataZoom[0]) || {};
+      return JSON.stringify({
+        metricField,
+        bandFilter,
+        sortMode,
+        dataZoom: { x: { start: dz.start, end: dz.end } },
+        brushXRange: lastBrushXRange,
+      });
+    }
+
+    window.hover = hover;
+    window.click = click;
+    window.zoom_data = zoom_data;
+    window.brush_data = brush_data;
+    window.drag_node = drag_node;
+    window.in_context_click = in_context_click;
+    window.getChartState = getChartState;
+
+    window.addEventListener("resize", () => {
+      chart.resize();
+      render();
+    });
+
+    (function attachToolsEmbed() {
+      const el = document.getElementById("echarts-tools-embed");
+      if (!el) return;
+      const txt = (el.textContent || "").trim();
+      if (txt && txt !== "__ECHARTS_TOOLS" + "_EMBED__") {
+        try {
+          window.echartsToolsSpec = JSON.parse(txt);
+        } catch (e) {
+          window.echartsToolsSpec = null;
+        }
+      }
+    })();
+  </script>
+</body>
+</html>

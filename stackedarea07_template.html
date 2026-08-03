@@ -1,0 +1,856 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>__TITLE__</title>
+  <link rel="stylesheet" href="../local-fonts.css">
+  <script src="../vendor/echarts-6.0.0.min.js"></script>
+  <style>
+    :root {
+      --bg: #eef4fb;
+      --bg-deep: #dce8f7;
+      --panel: rgba(255, 255, 255, 0.9);
+      --panel-2: rgba(250, 252, 255, 0.92);
+      --ink: #0f172a;
+      --muted: #556987;
+      --line: rgba(15, 23, 42, 0.1);
+      --accent: #2563eb;
+      --shadow: 0 24px 72px rgba(37, 99, 235, 0.1);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+      font-family: "IBM Plex Sans", sans-serif;
+      background:
+        radial-gradient(circle at 10% 8%, rgba(37, 99, 235, 0.12), transparent 28%),
+        radial-gradient(circle at 88% 12%, rgba(217, 119, 6, 0.1), transparent 26%),
+        linear-gradient(180deg, var(--bg-deep) 0%, #f8fafc 45%, var(--bg) 100%);
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(15, 23, 42, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15, 23, 42, 0.02) 1px, transparent 1px);
+      background-size: 24px 24px;
+      mask-image: radial-gradient(circle at center, rgba(0, 0, 0, 0.85), transparent 88%);
+    }
+    .page {
+      position: relative;
+      z-index: 1;
+      width: 1200px;
+      height: 1000px;
+      max-width: 1200px;
+      max-height: 1000px;
+      margin: 0;
+      padding: 14px 18px 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(248, 250, 252, 0.88));
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+    .topbar {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+      margin-bottom: 10px;
+      flex-shrink: 0;
+    }
+    .title-band {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 20px;
+      flex-wrap: wrap;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(16px, 1.5vw, 25px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      flex: 1 1 280px;
+    }
+    .chart-subtitle {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: #64748b;
+      line-height: 1.3;
+      text-align: right;
+      flex: 0 1 460px;
+      max-width: 100%;
+    }
+    .controls-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 16px;
+      justify-content: flex-end;
+      width: 100%;
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: flex-end;
+    }
+    .control-label {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+    .frame {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: 18px;
+      background: var(--panel-2);
+      padding: 8px;
+      overflow: hidden;
+    }
+    .metric-btn {
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      background: rgba(255, 255, 255, 0.88);
+      color: var(--ink);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      transition: none;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.06);
+      white-space: nowrap;
+    }
+    .metric-btn:hover {
+      border-color: rgba(37, 99, 235, 0.35);
+      box-shadow: 0 12px 24px rgba(37, 99, 235, 0.12);
+    }
+    .metric-btn.active {
+      background: linear-gradient(135deg, var(--accent), #4f46e5);
+      border-color: transparent;
+      color: #fff;
+    }
+    #chart {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      height: 100%;
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(248, 250, 252, 0.9));
+    }
+
+    @media (max-width: 1220px), (max-height: 1040px) {
+      .page {
+        width: min(1200px, calc(100vw - 16px));
+        height: min(1000px, calc(100vh - 16px));
+        max-width: min(1200px, calc(100vw - 16px));
+        max-height: min(1000px, calc(100vh - 16px));
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="title-band">
+        <h1>__TITLE__</h1>
+        <p class="chart-subtitle" id="chartSubtitle"></p>
+      </div>
+      <div class="controls-wrap">
+        <div class="control-group">
+          <div class="control-label">Metric</div>
+          <div class="toolbar" role="toolbar" aria-label="Metric switch">
+            <button type="button" class="metric-btn control-btn active" data-metric="audience_reach">audience_reach</button>
+            <button type="button" class="metric-btn control-btn" data-metric="engaged_watch_time">engaged_watch_time</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <div class="control-label">View</div>
+          <div class="toolbar" role="toolbar" aria-label="View switch">
+            <button type="button" class="metric-btn control-btn active" data-view="absolute_stacked">absolute_stacked</button>
+            <button type="button" class="metric-btn control-btn" data-view="normalized_share">normalized_share</button>
+            <button type="button" class="metric-btn control-btn" data-view="isolated_component">isolated_component</button>
+          </div>
+        </div>
+      </div>
+    </header>
+    <section class="frame">
+      <div id="chart"></div>
+    </section>
+  </main>
+
+  <script type="application/json" id="echarts-tools-embed">__ECHARTS_TOOLS_EMBED__</script>
+  <script>
+(function attachToolsEmbed() {
+  var el = document.getElementById("echarts-tools-embed");
+  if (!el) return;
+  var txt = (el.textContent || "").trim();
+  if (txt && txt !== "__ECHARTS_TOOLS" + "_EMBED__") {
+    try { window.echartsToolsSpec = JSON.parse(txt); } catch (e) { window.echartsToolsSpec = null; }
+  }
+})();
+  </script>
+  <script>
+    window.demoData = __DATA_JSON__;
+
+    const chartDom = document.getElementById("chart");
+    const chart = echarts.init(chartDom, null, {
+      renderer: "canvas",
+      useDirtyRect: true
+    });
+
+    const rawBundle = window.demoData || {};
+    const records = (rawBundle.payload && rawBundle.payload.records) || rawBundle.records || [];
+    const layout = rawBundle.layout || {};
+    const L = layout;
+    const layout_id =
+      rawBundle.layout_id ||
+      (rawBundle.chart_instance && rawBundle.chart_instance.layout_id) ||
+      layout.layout_id ||
+      "";
+    const groupField = (rawBundle.field_roles && rawBundle.field_roles.group_by_field) || "acquisition_channel";
+    const xField = (rawBundle.field_roles && rawBundle.field_roles.x_axis_field) || "week_index";
+    let metricField = "audience_reach";
+    let layoutName = "absolute_stacked";
+    let currentZoom = null;
+    if (rawBundle.show_config) {
+      const sc0 = rawBundle.show_config;
+      if (sc0.data_zoom && sc0.data_zoom.start != null && sc0.data_zoom.end != null) {
+        currentZoom = { start: Number(sc0.data_zoom.start), end: Number(sc0.data_zoom.end) };
+      }
+      if (sc0.active_controls) {
+        if (sc0.active_controls.metric != null) metricField = sc0.active_controls.metric;
+        if (sc0.active_controls.view != null) layoutName = sc0.active_controls.view;
+      } else if (sc0.metric_field != null) {
+        metricField = sc0.metric_field;
+      }
+    }
+
+    const sourceNames = [...new Set(records.map((r) => r[groupField]))];
+    sourceNames.sort((a, b) => String(a).localeCompare(String(b)));
+    let sourceOrder = sourceNames.slice();
+    const days = [...new Set(records.map((r) => Number(r[xField]) || 0))].sort((a, b) => a - b);
+
+    const byDaySource = new Map();
+    records.forEach((r) => {
+      byDaySource.set(`${r[xField]}||${r[groupField]}`, r);
+    });
+
+    function getColorPalette() {
+      if (layout.colors && layout.colors.length) return layout.colors;
+      return ["#1a5fb4", "#26a69a", "#66bb6a", "#ffa726", "#8d6e63", "#78909c", "#b84a28"];
+    }
+    const _initPalette = getColorPalette();
+    const colorBySource = {};
+    sourceNames.forEach((name, i) => {
+      colorBySource[name] = _initPalette[i % _initPalette.length];
+    });
+    const subtitleEl = document.getElementById("chartSubtitle");
+    if (subtitleEl) {
+      const mode = String(rawBundle.scenario_mode || "").replace(/_/g, " ");
+      const sid = rawBundle.seed_id ? ("Seed: " + rawBundle.seed_id) : "";
+      subtitleEl.textContent = [sid, mode && ("Mode: " + mode)].filter(Boolean).join(" · ");
+    }
+
+    function safeNumber(v) {
+      const n = Number(v);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function normalizedShareForRow(row) {
+      if (!row) return 0;
+      const total = dayTotal(Number(row[xField]), metricField);
+      return total > 0 ? safeNumber(row[metricField]) / total : 0;
+    }
+
+    function getCurrentYValue(row) {
+      if (!row) return 0;
+      if (layoutName === "normalized_share") return normalizedShareForRow(row);
+      return safeNumber(row[metricField]);
+    }
+
+    function getCurrentYLabel() {
+      return layoutName === "normalized_share" ? "normalized_share" : metricField;
+    }
+
+    function formatCurrentYValue(value) {
+      return layoutName === "normalized_share"
+        ? (value * 100).toFixed(2) + "%"
+        : value.toFixed(2);
+    }
+
+    function applyActiveControlsFromShowConfig() {
+      const sc = window.demoData.show_config;
+      if (!sc || !sc.active_controls) return;
+      Object.keys(sc.active_controls).forEach(function (attr) {
+        const val = String(sc.active_controls[attr]);
+        document.querySelectorAll("[data-" + attr + "]").forEach(function (b) {
+          if (b.getAttribute("data-" + attr) === val) {
+            b.classList.add("active");
+          } else {
+            b.classList.remove("active");
+          }
+        });
+      });
+    }
+
+    function syncControlState() {
+      if (!window.demoData.show_config) {
+        document.querySelectorAll("[data-metric]").forEach((n) => {
+          n.classList.toggle("active", n.dataset.metric === metricField);
+        });
+        document.querySelectorAll("[data-view]").forEach((n) => {
+          n.classList.toggle("active", n.dataset.view === layoutName);
+        });
+      }
+      chartDom.style.cursor = "default";
+    }
+
+    function readCurrentZoom() {
+      try {
+        const opt = chart.getOption();
+        const dz = opt && opt.dataZoom && opt.dataZoom[0];
+        if (!dz) return;
+        if (Number.isFinite(dz.start) && Number.isFinite(dz.end)) {
+          currentZoom = { start: dz.start, end: dz.end };
+        }
+      } catch (e) {}
+    }
+
+    function formatPercent(v) {
+      return (safeNumber(v) * 100).toFixed(2) + "%";
+    }
+
+    function seriesDataFor(source) {
+      const out = [];
+      for (let i = 0; i < days.length; i++) {
+        const day = days[i];
+        const row = byDaySource.get(`${day}||${source}`);
+        const v = row ? getCurrentYValue(row) : 0;
+        out.push({ value: v, raw: row || null, weekIndex: day });
+      }
+      return out;
+    }
+
+    function computeDayRank(day, source, field) {
+      const vals = sourceNames.map((s) => {
+        const row = byDaySource.get(`${day}||${s}`);
+        const value = field === "normalized_share"
+          ? normalizedShareForRow(row)
+          : (row ? safeNumber(row[field]) : 0);
+        return { source: s, value };
+      }).sort((a, b) => b.value - a.value);
+      for (let i = 0; i < vals.length; i++) {
+        if (vals[i].source === source) return i + 1;
+      }
+      return null;
+    }
+
+    function dayTotal(day, field) {
+      return sourceNames.reduce((acc, s) => {
+        const row = byDaySource.get(`${day}||${s}`);
+        return acc + (row ? Number(row[field] || 0) : 0);
+      }, 0);
+    }
+
+    function buildSeries() {
+      return sourceOrder.map((src) => ({
+        name: src,
+        type: "line",
+        stack: "total",
+        clip: true,
+        itemStyle: { color: colorBySource[src] },
+        areaStyle: {},
+        silent: layoutName === "isolated_component" && src !== "organic_following" && src !== "retention_return",
+        showSymbol: false,
+        smooth: 0,
+        animation: false,
+        data: seriesDataFor(src),
+        lineStyle: {
+          color: colorBySource[src],
+          width: 1.6
+        }
+      }));
+    }
+
+    function exitDataZoomSelectMode() {
+      try {
+        chart.dispatchAction({
+          type: "takeGlobalCursor",
+          key: "dataZoomSelect",
+          brushOption: { brushType: "clear" }
+        });
+      } catch (e) {}
+    }
+
+    function render() {
+      const xMin = 1;
+      const xMax = 156;
+      const colors = sourceNames.map((s) => colorBySource[s]);
+      const isNorm = layoutName === "normalized_share";
+      const totalDays = days.length || 1;
+      const defaultStart = ((xMin - 1) / totalDays) * 100;
+      const defaultEnd = (xMax / totalDays) * 100;
+      const dzStart = currentZoom && Number.isFinite(currentZoom.start) ? currentZoom.start : defaultStart;
+      const dzEnd = currentZoom && Number.isFinite(currentZoom.end) ? currentZoom.end : defaultEnd;
+      const option = {
+        color: colors,
+        animation: false,
+        animationDuration: 0,
+        animationDurationUpdate: 0,
+        legend: (function () {
+          const leg = {
+            type: "scroll",
+            top: 16,
+            textStyle: { color: "#4e655d", fontWeight: 700 }
+          };
+          const scLeg = window.demoData.show_config && window.demoData.show_config.legend_selected;
+          if (scLeg && typeof scLeg === "object") {
+            leg.selected = Object.assign({}, scLeg);
+          }
+          return leg;
+        })(),
+        grid: {
+          left: "5%",
+          right: "5%",
+          top: "15%",
+          bottom: "12%",
+          containLabel: true
+        },
+        toolbox: {
+          right: 18,
+          top: 12,
+          feature: {
+            dataZoom: { yAxisIndex: "none" },
+            brush: { type: ["lineX", "clear"] },
+            restore: {}
+          },
+          iconStyle: { borderColor: "#71877f" }
+        },
+        brush: {
+          toolbox: ["lineX", "clear"],
+          xAxisIndex: 0,
+          throttleDelay: 30
+        },
+        xAxis: {
+          type: "category",
+          show: true,
+          boundaryGap: false,
+          name: "week_index",
+          nameLocation: "middle",
+          nameGap: 34,
+          data: days,
+          axisLabel: {
+            show: true,
+            color: "#557068",
+            margin: 14,
+            hideOverlap: true,
+            showMinLabel: true,
+            showMaxLabel: true,
+            interval: 0,
+            formatter: (val) => {
+              const n = Number(val);
+              if (n === 1 || n === xMax || n % 26 === 0) return String(val);
+              return "";
+            },
+          },
+          axisTick: { show: true },
+          axisLine: { show: true, lineStyle: { color: "rgba(17,33,29,0.35)", width: 1.2 } },
+          axisPointer: {
+            show: true,
+            type: "line",
+            snap: true,
+            lineStyle: { color: "rgba(37,99,235,0.35)", width: 1 },
+            label: { show: true, backgroundColor: "#2563eb" }
+          }
+        },
+        yAxis: {
+          type: "value",
+          name: isNorm ? "normalized_share" : metricField,
+          nameLocation: "middle",
+          nameGap: 48,
+          min: isNorm ? 0 : null,
+          max: isNorm ? 1 : null,
+          axisLabel: {
+            color: "#557068",
+            formatter: (v) => isNorm ? (v * 100).toFixed(0) + "%" : (Math.abs(v) >= 1000 ? (v / 1000).toFixed(1) + "k" : String(v))
+          },
+          splitLine: { lineStyle: { color: "rgba(17,33,29,0.08)", type: [4, 4] } }
+        },
+        dataZoom: [
+          { type: "slider", xAxisIndex: 0, bottom: 14, height: 22, brushSelect: true, filterMode: "filter", start: dzStart, end: dzEnd },
+          { type: "inside", xAxisIndex: 0, filterMode: "filter", start: dzStart, end: dzEnd }
+        ],
+        tooltip: {
+          trigger: "axis",
+          axisPointer: { type: "cross", label: { backgroundColor: "#2563eb" } },
+          confine: true,
+          backgroundColor: "rgba(255, 255, 255, 0.95)",
+          borderColor: "rgba(15, 23, 42, 0.1)",
+          borderWidth: 1,
+          padding: 12,
+          textStyle: { color: "#0f172a", fontSize: 13 },
+          formatter: (params) => {
+            if (!params || !params.length) return "";
+            const day = params[0].axisValue;
+            let html = `<div style="font-weight:700;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid #e2e8f0;">Week Index: ${day}</div>`;
+            // Sort params to match visual stack order (top to bottom)
+            const sortedParams = [...params].reverse();
+            
+            sortedParams.forEach(p => {
+              const d = p.data || {};
+              const row = d.raw;
+              if (!row) return;
+              const val = getCurrentYValue(row);
+              const valStr = formatCurrentYValue(val);
+              const marker = p.marker;
+              html += `<div style="display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:4px;">
+                <div style="display:flex;align-items:center;gap:6px;">
+                  ${marker}
+                  <span style="color:#475569;font-weight:500;">${p.seriesName}</span>
+                </div>
+                <div style="font-weight:600;">${valStr}</div>
+              </div>`;
+            });
+            return html;
+          }
+        },
+        series: buildSeries()
+      };
+      (option.dataZoom || []).forEach((d) => {
+        if (d && d.type === "slider" && (d.xAxisIndex === 0 || d.xAxisIndex === "all")) {
+          d.left = "center";
+          if (d.width == null) d.width = "88%";
+        }
+      });
+
+      if (L && L.legend) {
+        Object.assign(option.legend, L.legend);
+        if (L.legend.bottom !== undefined && L.legend.bottom !== null) {
+          delete option.legend.top;
+        }
+      }
+      {
+        const scLegPost = window.demoData.show_config && window.demoData.show_config.legend_selected;
+        if (scLegPost && typeof scLegPost === "object" && option.legend) {
+          option.legend.selected = Object.assign({}, scLegPost);
+        }
+      }
+      {
+        const leg = option.legend;
+        if (
+          leg &&
+          leg.orient === "vertical" &&
+          leg.left == null &&
+          typeof leg.right === "number" &&
+          Number.isFinite(leg.right)
+        ) {
+          leg.right = leg.right + 25;
+        }
+      }
+      if (option.legend && option.legend.orient === "vertical") {
+        option.legend.formatter = (name) => name.replace(/_/g, "\n");
+      } else if (option.legend) {
+        option.legend.formatter = (name) => name.replace(/_/g, " ");
+      }
+      if (L && L.grid) Object.assign(option.grid || {}, L.grid);
+      {
+        const legB = option.legend;
+        if (
+          legB &&
+          legB.bottom != null &&
+          legB.top == null &&
+          legB.orient === "horizontal"
+        ) {
+          const BOTTOM_LEGEND_OVERVIEW_NUDGE_PX = 28;
+          const dzArr = option.dataZoom || [];
+          const dzX = dzArr.find((d) => d && d.type === "slider" && d.xAxisIndex === 0);
+          if (dzX && typeof dzX.bottom === "number") {
+            dzX.bottom = Math.max(10, dzX.bottom - BOTTOM_LEGEND_OVERVIEW_NUDGE_PX);
+          }
+          const h = dzX && typeof dzX.height === "number" ? dzX.height : 22;
+          const dzB = dzX && typeof dzX.bottom === "number" ? dzX.bottom : 10;
+          const bandTop = dzB + h;
+          const gap = 10;
+          if (typeof legB.bottom === "number") {
+            legB.bottom = Math.max(bandTop + gap, legB.bottom - BOTTOM_LEGEND_OVERVIEW_NUDGE_PX);
+          }
+          const g = option.grid || {};
+          if (typeof g.bottom === "number") {
+            g.bottom = Math.max(52, g.bottom - BOTTOM_LEGEND_OVERVIEW_NUDGE_PX);
+          }
+          const lid = layout_id;
+          const isL03OrL07 =
+            lid === "L03" ||
+            lid === "L07" ||
+            lid == null ||
+            lid === "";
+          if (isL03OrL07) {
+            // L03 / L07：底图例 — grid 底边上移；图例再微调；与 scatter03 对齐
+            const gFine = option.grid || {};
+            if (typeof gFine.bottom === "number") {
+              gFine.bottom += 50;
+              gFine.bottom += 20;
+            }
+            if (typeof legB.bottom === "number") {
+              legB.bottom = Math.max(0, legB.bottom - 5);
+            }
+            const xa = option.xAxis;
+            if (xa && typeof xa === "object" && !Array.isArray(xa)) {
+              xa.offset = -20;
+            }
+          }
+        }
+      }
+      if (option.legend && option.legend.orient === "vertical") {
+        if (option.legend.right != null) delete option.legend.left;
+      }
+      if (L && L.shape_mode) {
+        const syms = ["circle", "triangle", "diamond", "rect", "roundRect", "pin", "arrow"];
+        option.series.forEach((s, i) => {
+          s.symbol = syms[i % 7];
+          s.symbolSize = 8;
+          s.showSymbol = true;
+        });
+      }
+      chart.setOption(option, true);
+      syncControlState();
+    }
+
+    function resolveLegendName(name) {
+  var norm = function(s) { return String(s||"").trim().toLowerCase().replace(/[\s_\-]+/g,"_"); };
+  var t = norm(name);
+  try {
+    var opt = chart.getOption();
+    var list = (opt.legend && opt.legend[0] && opt.legend[0].data) || [];
+    for (var i = 0; i < list.length; i++) {
+      var n = typeof list[i] === "object" ? list[i].name : list[i];
+      if (norm(n) === t) return n;
+    }
+    var series = opt.series || [];
+    for (var j = 0; j < series.length; j++) {
+      if (series[j].name && norm(series[j].name) === t) return series[j].name;
+    }
+  } catch(e) {}
+  return name;
+}
+    function hover(params) {
+      params = params || {};
+      try {
+        if (params.component_type === "legend") {
+          chart.dispatchAction({ type: "legendToggleSelect", name: resolveLegendName(params.name) });
+          return "Toggled legend: " + (params.name || "");
+        }
+        if (params.component_type !== "series") return "hover: unsupported component_type.";
+        var si = params.series_index != null ? params.series_index : 0;
+        var di = params.data_index != null ? params.data_index : 0;
+        chart.dispatchAction({ type: "highlight", seriesIndex: si, dataIndex: di });
+        chart.dispatchAction({ type: "showTip", seriesIndex: si, dataIndex: di });
+        return "Hover dispatched: seriesIndex=" + si + ", dataIndex=" + di + ".";
+      } catch (e) {
+        return "Hover unavailable.";
+      }
+    }
+
+    function click(params) {
+      params = params || {};
+      if (params.component_type === "legend") {
+        // Evaluator may use component_type "legend" while `name` is actually a toolbar label (e.g. metric / filter button). Try DOM controls first via in_context_click.
+        // If no .control-btn matches (message starts with "No matching control"), fall through to the original ECharts legendToggleSelect below.
+
+
+
+
+
+        var ctxLeg = in_context_click({ name: params.name });
+        if (!ctxLeg.startsWith("No matching control")) return ctxLeg;
+        chart.dispatchAction({ type: "legendToggleSelect", name: resolveLegendName(params.name) });
+        return "Toggled legend: " + (params.name || "");
+      }
+      if (params.component_type === "context") return in_context_click({ name: params.name });
+      if (params.component_type !== "series") return "click: unsupported component_type.";
+      try {
+        var si = params.series_index != null ? params.series_index : 0;
+        var di = params.data_index != null ? params.data_index : 0;
+        chart.dispatchAction({ type: "highlight", seriesIndex: si, dataIndex: di });
+        chart.dispatchAction({ type: "showTip", seriesIndex: si, dataIndex: di });
+        return "Click dispatched: seriesIndex=" + si + ", dataIndex=" + di + ".";
+      } catch (e) {
+        return "Click unavailable.";
+      }
+    }
+
+    function zoom_data(params) {
+      params = params || {};
+      try {
+        const action = { type: "dataZoom", dataZoomIndex: params.data_zoom_index != null ? params.data_zoom_index : 0 };
+        if (params.start_percent != null) action.start = params.start_percent;
+        if (params.end_percent != null) action.end = params.end_percent;
+        if (params.start_value != null) action.startValue = params.start_value;
+        if (params.end_value != null) action.endValue = params.end_value;
+        chart.dispatchAction(action);
+        requestAnimationFrame(exitDataZoomSelectMode);
+        return "Zoomed data with " + JSON.stringify(params);
+      } catch (e) {
+        return "zoom_data unavailable.";
+      }
+    }
+
+    function brush_data(params) {
+      params = params || {};
+      try {
+        if (params.brush_type === "clear" || params.clear === true) {
+          chart.dispatchAction({ type: "dataZoom", dataZoomIndex: 0, start: 0, end: 100 });
+          currentZoom = { start: 0, end: 100 };
+          requestAnimationFrame(exitDataZoomSelectMode);
+          return "Brush cleared; x range reset to full.";
+        }
+        if (params.brush_type === "lineX" && params.x_axis_range && params.x_axis_range.length >= 2) {
+          const n = days.length || 1;
+          const x0 = Number(params.x_axis_range[0]);
+          const x1 = Number(params.x_axis_range[1]);
+          const lo = Math.max(0, Math.min(n - 1, Math.floor(Math.min(x0, x1))));
+          const hi = Math.max(0, Math.min(n - 1, Math.ceil(Math.max(x0, x1))));
+          chart.dispatchAction({ type: "dataZoom", dataZoomIndex: 0, start: (lo / n) * 100, end: ((hi + 1) / n) * 100 });
+          requestAnimationFrame(exitDataZoomSelectMode);
+          return "Brushed lineX with " + JSON.stringify(params);
+        }
+        if (params.brush_type != null && params.brush_type !== "lineX") {
+          return "brush_data: only lineX and clear are supported for this chart.";
+        }
+        return "brush_data: provide brush_type lineX with x_axis_range, or brush_type clear.";
+      } catch (e) {
+        return "brush_data unavailable.";
+      }
+    }
+
+    function drag_node() {
+      return "drag_node not supported for this chart.";
+    }
+
+    function activateControlByName(name) {
+      var target = String(name || "").trim().toLowerCase().replace(/[\s_\-]+/g, " ");
+      const candidates = document.querySelectorAll(".control-btn");
+      for (let i = 0; i < candidates.length; i += 1) {
+        const c = candidates[i];
+        var text = String(c.textContent || "").trim().toLowerCase().replace(/[\s_\-]+/g, " ");
+        const raw = String(c.dataset.value || "").trim().toLowerCase();
+        const dm = String(c.dataset.metric || "").trim().toLowerCase();
+        const dv = String(c.dataset.view || "").trim().toLowerCase();
+        if (text === target || raw === target || dm === target || dv === target) {
+          c.click();
+          return "Activated control: " + (c.textContent || "").trim();
+        }
+      }
+      return "No matching control: " + name;
+    }
+
+    function in_context_click(params) {
+      return activateControlByName(params && params.name);
+    }
+
+    function getChartState() {
+      const opt = chart.getOption();
+      const dz = (opt.dataZoom && opt.dataZoom[0]) || {};
+      return JSON.stringify({
+        metricField,
+        layoutName,
+        sourceOrder,
+        dataZoom: { start: dz.start, end: dz.end }
+      });
+    }
+
+    chart.on("datazoom", () => {
+      readCurrentZoom();
+      requestAnimationFrame(exitDataZoomSelectMode);
+    });
+    chart.on("brushEnd", () => {
+      chart.dispatchAction({ type: "takeGlobalCursor", key: "brush", brushOption: { brushType: false } });
+    });
+    chart.on("brushSelected", (params) => {
+      const batch = params.batch;
+      if (!batch || !batch[0] || !batch[0].areas || batch[0].areas.length === 0) return;
+      const area = batch[0].areas[0];
+      if (!area.coordRange || !area.coordRange.length) return;
+      const [i0, i1] = area.coordRange[0];
+      const n = days.length || 1;
+      const lo = Math.max(0, Math.min(n - 1, Math.floor(Math.min(i0, i1))));
+      const hi = Math.max(0, Math.min(n - 1, Math.ceil(Math.max(i0, i1))));
+      chart.dispatchAction({ type: "dataZoom", dataZoomIndex: 0, start: (lo / n) * 100, end: ((hi + 1) / n) * 100 });
+      requestAnimationFrame(exitDataZoomSelectMode);
+    });
+
+    document.querySelectorAll("[data-metric]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        readCurrentZoom();
+        metricField = btn.dataset.metric;
+        document.querySelectorAll("[data-metric]").forEach((n) => n.classList.remove("active"));
+        btn.classList.add("active");
+        render();
+      });
+    });
+
+    document.querySelectorAll("[data-view]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        readCurrentZoom();
+        layoutName = btn.dataset.view;
+        document.querySelectorAll("[data-view]").forEach((n) => n.classList.remove("active"));
+        btn.classList.add("active");
+        render();
+      });
+    });
+
+    window.hover = hover;
+    window.click = click;
+    window.zoom_data = zoom_data;
+    window.brush_data = brush_data;
+    window.drag_node = drag_node;
+    window.in_context_click = in_context_click;
+    window.getChartState = getChartState;
+
+    applyActiveControlsFromShowConfig();
+    render();
+    requestAnimationFrame(function () {
+      chart.resize();
+    });
+    (function attachChartResizeObserver() {
+      const el = document.getElementById("chart");
+      if (!el || typeof ResizeObserver === "undefined") return;
+      const ro = new ResizeObserver(function () {
+        chart.resize();
+        requestAnimationFrame(function () {
+          chart.resize();
+        });
+      });
+      ro.observe(el);
+    })();
+    window.addEventListener("resize", function () {
+      chart.resize();
+    });
+  </script>
+</body>
+</html>

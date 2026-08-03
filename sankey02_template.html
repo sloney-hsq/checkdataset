@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>__TITLE__</title>
+  <link rel="stylesheet" href="../local-fonts.css">
+  <script src=" ../vendor/echarts-5.5.1.min.js"></script>
+  <style>
+    :root {
+      --bg: #f7f8fb;
+      --panel: #ffffff;
+      --ink: #111827;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --accent: #3b5bdb;
+    }
+    * { box-sizing: border-box; transition: none !important; animation: none !important; }
+    body {
+      margin: 0;
+      width: 1200px;
+      height: 1000px;
+      max-height: 1000px;
+      overflow: hidden;
+      font-family: "Inter", sans-serif;
+      color: var(--ink);
+      background: linear-gradient(180deg, #f8fafc 0%, #eef2f8 100%);
+    }
+    .page {
+      width: 1200px;
+      height: 1000px;
+      max-height: 1000px;
+      overflow: hidden;
+      margin: 0;
+      padding: 20px 20px 28px;
+    }
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--panel);
+      padding: 24px 24px 20px;
+      box-shadow: 0 10px 28px rgba(11, 23, 45, 0.04);
+    }
+    .panel-head {
+      margin-bottom: 24px;
+    }
+    .panel-head-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+      gap: 24px;
+    }
+    .panel-head-title-block {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .panel-head-title-block h1 {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .panel-head-title-block .vis-state {
+      margin: 8px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: left;
+      line-height: 1.45;
+    }
+    .panel-head-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 14px;
+    }
+    .panel-head-controls-row {
+      display: flex;
+      justify-content: flex-end;
+      align-items: flex-end;
+      flex-wrap: nowrap;
+      gap: 32px;
+      max-width: 100%;
+      overflow-x: auto;
+    }
+    .panel-head-controls-row .btn-row {
+      flex-wrap: nowrap;
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+    .control-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      line-height: 1;
+    }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+    }
+    .btn {
+      border: 1px solid var(--line);
+      border-radius: 100px;
+      padding: 7px 18px;
+      background: #fff;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn:hover {
+      border-color: #cbd5e1;
+    }
+    .btn.active {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+    }
+    #chartWrap {
+      position: relative;
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #fcfdff;
+    }
+    #chart {
+      width: 100%;
+      height: 750px;
+      border-radius: 12px;
+      background: #fcfdff;
+    }
+    #brushOverlay {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+      background: transparent;
+    }
+    #brushBand {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      display: none;
+      pointer-events: none;
+      background: rgba(59, 91, 219, 0.14);
+      border-top: 1px dashed rgba(59, 91, 219, 0.55);
+      border-bottom: 1px dashed rgba(59, 91, 219, 0.55);
+    }
+    @media (max-width: 980px) {
+      .panel-head-top { flex-direction: column; align-items: flex-start; gap: 8px; }
+      .panel-head-controls-row {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+      }
+      .control-group { align-items: flex-start; }
+      #chart { height: 600px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-head-top">
+          <div class="panel-head-title-block">
+            <h1>__TITLE__</h1>
+            <p class="vis-state" id="summaryText"></p>
+          </div>
+        </div>
+        <div class="panel-head-controls">
+          <div class="panel-head-controls-row">
+            <div class="control-group">
+              <span class="control-label">Slice metric</span>
+              <div id="metricGroup" class="btn-row"></div>
+            </div>
+            <div class="control-group">
+              <span class="control-label">Transport lane</span>
+              <div id="laneGroup" class="btn-row"></div>
+            </div>
+          </div>
+          <div class="panel-head-controls-row">
+            <div class="control-group">
+              <span class="control-label">Packaging</span>
+              <div id="packagingGroup" class="btn-row"></div>
+            </div>
+            <div class="control-group">
+              <span class="control-label">Vertical brush</span>
+              <div class="btn-row">
+                <button class="btn control-btn" id="brushTopBtn" type="button" data-control="brush:top_40">Top 40%</button>
+                <button class="btn control-btn" id="brushMidBtn" type="button" data-control="brush:middle_40">Middle 40%</button>
+                <button class="btn control-btn" id="brushBottomBtn" type="button" data-control="brush:bottom_40">Bottom 40%</button>
+                <button class="btn control-btn" id="clearBrushBtn" type="button" data-control="brush:clear">Clear brush</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="chartWrap">
+        <div id="chart"></div>
+        <div id="brushOverlay">
+          <div id="brushBand"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="application/json" id="echarts-tools-embed">__ECHARTS_TOOLS_EMBED__</script>
+  <script>
+    window.demoData = __DATA_JSON__;
+
+    function labelize(s) {
+      return String(s || "").replace(/_/g, " ").replace(/-/g, " ").replace(/\b\w/g, function(ch) { return ch.toUpperCase(); });
+    }
+    function toNumber(v, fallback) {
+      var n = Number(v);
+      return Number.isFinite(n) ? n : fallback;
+    }
+    function unique(arr) {
+      var out = [];
+      arr.forEach(function(v) { if (out.indexOf(v) < 0) out.push(v); });
+      return out;
+    }
+
+    var raw = window.demoData || {};
+    var records = ((raw.payload || {}).records || raw.records || []).slice();
+    var chart = echarts.init(document.getElementById("chart"), null, { renderer: "canvas", useDirtyRect: true });
+    var chartWrap = document.getElementById("chartWrap");
+    var lastGraphRef = { nodes: [], links: [] };
+    var brushOverlay = document.getElementById("brushOverlay");
+    var brushBand = document.getElementById("brushBand");
+    var state = {
+      metric: ((raw.chart_config || {}).default_metric) || "flow_volume",
+      lane: "all",
+      packaging: "all",
+      stageWindow: [1, 6],
+      brushRange: null,
+      selectedNode: null,
+      nodeYPercentMap: {},
+      pinnedSankey: null
+    };
+
+    var metricFields = unique((((raw.chart_config || {}).metric_fields) || ["flow_volume"]).concat(["flow_volume", "spoilage_tons", "temperature_breach_rate"]));
+    var lanes = unique(["all"].concat(records.map(function(r) { return String(r.transport_lane || ""); }).filter(Boolean)));
+    var packagings = unique(["all"].concat(records.map(function(r) { return String(r.packaging_method || ""); }).filter(Boolean)));
+
+    function makeButtons(hostId, values, active, onClick, ctlPrefix) {
+      var host = document.getElementById(hostId);
+      if (!host) return;
+      host.innerHTML = "";
+      var prefix = ctlPrefix || "control";
+      values.forEach(function(v) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn control-btn" + (String(v) === String(active) ? " active" : "");
+        btn.dataset.value = String(v);
+        btn.dataset.control = prefix + ":" + String(v);
+        if (prefix === "metric" || prefix === "lane" || prefix === "packaging") {
+          btn.setAttribute("data-" + prefix, String(v));
+        }
+        btn.textContent = labelize(v);
+        btn.addEventListener("click", function() { onClick(v); });
+        host.appendChild(btn);
+      });
+    }
+
+    function applyActiveControlsToDom(sc) {
+      if (!sc || !sc.active_controls) return;
+      Object.keys(sc.active_controls).forEach(function(attr) {
+        var val = sc.active_controls[attr];
+        if (val == null) return;
+        var sval = String(val);
+        document.querySelectorAll("[data-" + attr + "]").forEach(function(b) {
+          if (b.getAttribute("data-" + attr) === sval) {
+            b.classList.add("active");
+          } else {
+            b.classList.remove("active");
+          }
+        });
+      });
+    }
+
+    function rangesApproxEqual(a, b) {
+      if (!a || !b || a.length < 2 || b.length < 2) return false;
+      return Math.abs(a[0] - b[0]) < 0.6 && Math.abs(a[1] - b[1]) < 0.6;
+    }
+
+    function refreshBrushPresetButtons() {
+      var br = state.brushRange;
+      var presets = [
+        { id: "brushTopBtn", range: [0, 40] },
+        { id: "brushMidBtn", range: [30, 70] },
+        { id: "brushBottomBtn", range: [60, 100] }
+      ];
+      presets.forEach(function(p) {
+        var el = document.getElementById(p.id);
+        if (!el) return;
+        var on = br && rangesApproxEqual(br, p.range);
+        el.classList.toggle("active", !!on);
+      });
+      var clearEl = document.getElementById("clearBrushBtn");
+      if (clearEl) clearEl.classList.toggle("active", !br);
+    }
+
+    function refreshFilterButtons() {
+      makeButtons("metricGroup", metricFields, state.metric, function(v) { state.metric = String(v); render(); }, "metric");
+      makeButtons("laneGroup", lanes, state.lane, function(v) { state.lane = String(v); render(); }, "lane");
+      makeButtons("packagingGroup", packagings, state.packaging, function(v) { state.packaging = String(v); render(); }, "packaging");
+    }
+
+    function applyLayout(option, layout) {
+      var L = layout || {};
+      if (Array.isArray(L.colors) && L.colors.length) {
+        option.color = L.colors.slice();
+      }
+      if (L.legend) {
+        option.legend = option.legend || {};
+        Object.assign(option.legend, L.legend);
+      }
+      if (L.grid && option.series && option.series[0]) {
+        var g = L.grid;
+        if (g.top != null) option.series[0].top = g.top;
+        if (g.right != null) option.series[0].right = g.right;
+        if (g.left != null) option.series[0].left = g.left;
+        if (g.bottom != null) option.series[0].bottom = g.bottom;
+      }
+      if (option.series && option.series[0]) {
+        var s = option.series[0];
+        s.lineStyle = s.lineStyle || {};
+        if (L.shape_mode === false) {
+          s.nodeWidth = 12;
+        }
+        if (L.shape_mode) {
+          s.lineStyle.curveness = 0.56;
+        } else {
+          s.lineStyle.curveness = 0.48;
+        }
+      }
+      return option;
+    }
+
+    function layerIndexFromStageId(stageId) {
+      var m = String(stageId || "").match(/layer_(\d+)_/);
+      return m ? parseInt(m[1], 10) : 0;
+    }
+
+    function layerOfNode(nodeName) {
+      if (!nodeName) return 0;
+      var n = String(nodeName);
+      if (n === "crossdock_central" || /^cd_/.test(n)) return 4;
+      if (/^farm_/.test(n)) return 1;
+      if (/^pack_/.test(n)) return 2;
+      if (/^tran_/.test(n)) return 3;
+      if (/^hub_/.test(n)) return 5;
+      if (/^retail_/.test(n)) return 6;
+      return 0;
+    }
+
+    function nodeVerticalPercent(nodeName) {
+      var key = String(nodeName || "");
+      if (state.nodeYPercentMap && Object.prototype.hasOwnProperty.call(state.nodeYPercentMap, key)) {
+        return state.nodeYPercentMap[key];
+      }
+      var stageNodes = {};
+      records.forEach(function(r) {
+        var s = String(r.source_node || "");
+        var t = String(r.target_node || "");
+        var ss = layerOfNode(s);
+        var ts = layerOfNode(t);
+        if (!stageNodes[ss]) stageNodes[ss] = [];
+        if (!stageNodes[ts]) stageNodes[ts] = [];
+        if (stageNodes[ss].indexOf(s) < 0) stageNodes[ss].push(s);
+        if (stageNodes[ts].indexOf(t) < 0) stageNodes[ts].push(t);
+      });
+      Object.keys(stageNodes).forEach(function(k) { stageNodes[k].sort(); });
+      var st = layerOfNode(nodeName);
+      var arr = stageNodes[st] || [nodeName];
+      var idx = Math.max(0, arr.indexOf(nodeName));
+      return ((idx + 0.5) / Math.max(1, arr.length)) * 100;
+    }
+
+    function refreshNodeYPercentMapFromChart() {
+      var map = {};
+      try {
+        var model = chart.getModel && chart.getModel();
+        var seriesModel = model && model.getSeriesByIndex ? model.getSeriesByIndex(0) : null;
+        var data = seriesModel && seriesModel.getData ? seriesModel.getData() : null;
+        var rect = chartWrap.getBoundingClientRect();
+        var h = Math.max(1, rect.height);
+        if (data && data.count) {
+          for (var i = 0; i < data.count(); i += 1) {
+            var name = data.getName(i);
+            var layout = data.getItemLayout ? data.getItemLayout(i) : null;
+            if (!name || !layout) continue;
+            var y = 0;
+            if (layout.y != null) {
+              y = Number(layout.y);
+            } else if (layout.y0 != null && layout.y1 != null) {
+              y = (Number(layout.y0) + Number(layout.y1)) / 2;
+            } else {
+              continue;
+            }
+            var pct = (y / h) * 100;
+            pct = Math.max(0, Math.min(100, pct));
+            map[String(name)] = pct;
+          }
+        }
+      } catch (err) {
+      }
+      state.nodeYPercentMap = map;
+    }
+
+    function filteredRecords() {
+      var sMin = Math.min(state.stageWindow[0], state.stageWindow[1]);
+      var sMax = Math.max(state.stageWindow[0], state.stageWindow[1]);
+      return records.filter(function(r) {
+        var laneOk = state.lane === "all" || String(r.transport_lane || "") === state.lane;
+        var packOk = state.packaging === "all" || String(r.packaging_method || "") === state.packaging;
+        var st = layerIndexFromStageId(r.stage_id);
+        if (!st) st = layerOfNode(r.source_node);
+        var stageOk = st >= sMin && st <= sMax;
+        var brushOk = true;
+        if (state.brushRange) {
+          var p1 = nodeVerticalPercent(String(r.source_node || ""));
+          var p2 = nodeVerticalPercent(String(r.target_node || ""));
+          var pm = (p1 + p2) / 2;
+          brushOk = pm >= state.brushRange[0] && pm <= state.brushRange[1];
+        }
+        return laneOk && packOk && stageOk && brushOk;
+      });
+    }
+
+    function buildSankeyData() {
+      var data = filteredRecords();
+      var nodeMap = {};
+      var links = [];
+      data.forEach(function(r) {
+        var source = String(r.source_node || "");
+        var target = String(r.target_node || "");
+        var metric = state.metric;
+        var value = toNumber(r[metric], 0);
+        if (metric === "temperature_breach_rate") value = value * 1000;
+        if (metric === "spoilage_tons") value = value * 1.15;
+        value = Math.max(1, value);
+        if (!nodeMap[source]) nodeMap[source] = { name: source };
+        if (!nodeMap[target]) nodeMap[target] = { name: target };
+        links.push({
+          source: source,
+          target: target,
+          value: Number(value.toFixed(2)),
+          raw: r,
+          lineStyle: { color: "source", opacity: 0.34, curveness: 0.48 }
+        });
+      });
+      return { nodes: Object.keys(nodeMap).map(function(k) { return nodeMap[k]; }), links: links, count: data.length };
+    }
+
+    function clearPinnedSankeyVisual() {
+      state.pinnedSankey = null;
+      try {
+        chart.dispatchAction({ type: "downplay", seriesIndex: 0 });
+      } catch (e) {}
+    }
+
+    function applyPinnedSankeyHighlight(spec) {
+      if (!spec || spec.dataIndex == null || !spec.dataType) return;
+      var si = spec.seriesIndex != null ? spec.seriesIndex : 0;
+      try {
+        chart.dispatchAction({ type: "downplay", seriesIndex: si });
+        chart.dispatchAction({
+          type: "highlight",
+          seriesIndex: si,
+          dataIndex: spec.dataIndex,
+          dataType: spec.dataType
+        });
+        state.pinnedSankey = { seriesIndex: si, dataIndex: spec.dataIndex, dataType: spec.dataType };
+      } catch (e) {}
+    }
+
+    function reapplyPinnedSankeyHighlight() {
+      if (!state.pinnedSankey) return;
+      var p = state.pinnedSankey;
+      try {
+        chart.dispatchAction({
+          type: "highlight",
+          seriesIndex: p.seriesIndex,
+          dataIndex: p.dataIndex,
+          dataType: p.dataType
+        });
+      } catch (e) {}
+    }
+
+    function render() {
+      state.pinnedSankey = null;
+      hideEdgeTooltip();
+      var graph = buildSankeyData();
+      lastGraphRef.nodes = graph.nodes;
+      lastGraphRef.links = graph.links;
+      var subtitle = [
+        "Records: " + graph.count,
+        "Metric: " + labelize(state.metric),
+        "Lane: " + labelize(state.lane),
+        "Packaging: " + labelize(state.packaging),
+        "Stage window: " + state.stageWindow[0] + "-" + state.stageWindow[1],
+        state.brushRange ? ("Brush Y: " + state.brushRange[0] + "%-" + state.brushRange[1] + "%") : "Brush Y: none"
+      ].join(" | ");
+      document.getElementById("summaryText").textContent = subtitle;
+
+      var option = {
+        animation: false,
+        animationDuration: 0,
+        animationDurationUpdate: 0,
+        tooltip: {
+          trigger: "item",
+          triggerOn: "mousemove|click",
+          confine: true,
+          transitionDuration: 0,
+          position: function(point) {
+            var x = point[0] + 12;
+            var y = point[1] + 12;
+            if (x + 340 > 1200) x = point[0] - 350;
+            if (y + 300 > 1000) y = point[1] - 310;
+            return [Math.max(0, x), Math.max(0, y)];
+          },
+          formatter: function(params) {
+            var dataType = params && params.dataType;
+            var nm = params && (params.name || (params.data && params.data.name));
+            if (dataType === "node" && nm) {
+              var name = String(nm);
+              var inLinks = [];
+              var outLinks = [];
+              (lastGraphRef.links || []).forEach(function(l) {
+                var s = String(l.source);
+                var t = String(l.target);
+                if (s === name) outLinks.push(l);
+                if (t === name) inLinks.push(l);
+              });
+              var S = '<span style="font-size:11px;line-height:1.6">';
+              var E = '</span>';
+              var lines = ["<strong style='font-size:13px'>" + name + "</strong>"];
+              if (inLinks.length) {
+                lines.push(S + "<em>Incoming (" + inLinks.length + ")</em>" + E);
+                inLinks.forEach(function(l) {
+                  var r = l.raw || {};
+                  var fv = r.flow_volume != null ? (+r.flow_volume).toFixed(2) : (l.value != null ? (+l.value).toFixed(2) : "—");
+                  var extra = r.spoilage_tons != null ? "  spoil:" + (+r.spoilage_tons).toFixed(2) : "";
+                  extra += r.temperature_breach_rate != null ? "  tbr:" + (+r.temperature_breach_rate).toFixed(3) : "";
+                  extra += r.transport_lane ? "  lane:" + r.transport_lane : "";
+                  extra += r.stage_id ? "  sid:" + r.stage_id : "";
+                  lines.push(S + "&nbsp;&nbsp;" + String(l.source) + " → " + name + "&nbsp;&nbsp;flow:" + fv + extra + E);
+                });
+              }
+              if (outLinks.length) {
+                lines.push(S + "<em>Outgoing (" + outLinks.length + ")</em>" + E);
+                outLinks.forEach(function(l) {
+                  var r = l.raw || {};
+                  var fv = r.flow_volume != null ? (+r.flow_volume).toFixed(2) : (l.value != null ? (+l.value).toFixed(2) : "—");
+                  var extra = r.spoilage_tons != null ? "  spoil:" + (+r.spoilage_tons).toFixed(2) : "";
+                  extra += r.temperature_breach_rate != null ? "  tbr:" + (+r.temperature_breach_rate).toFixed(3) : "";
+                  extra += r.transport_lane ? "  lane:" + r.transport_lane : "";
+                  extra += r.stage_id ? "  sid:" + r.stage_id : "";
+                  lines.push(S + "&nbsp;&nbsp;" + name + " → " + String(l.target) + "&nbsp;&nbsp;flow:" + fv + extra + E);
+                });
+              }
+              if (!inLinks.length && !outLinks.length) lines.push(S + "No connections" + E);
+              return lines.join("<br>");
+            }
+            var data = params && params.data ? params.data : {};
+            if (!data.raw) return "<strong>" + (data.name || nm || "") + "</strong>";
+            var r = data.raw;
+            return [
+              "<strong>" + String(r.source_node || "") + " → " + String(r.target_node || "") + "</strong>",
+              "flow_volume: " + toNumber(r.flow_volume, 0).toFixed(2),
+              "spoilage_tons: " + toNumber(r.spoilage_tons, 0).toFixed(2),
+              "temperature_breach_rate: " + toNumber(r.temperature_breach_rate, 0).toFixed(4),
+              "stage_id: " + String(r.stage_id || ""),
+              "transport_lane: " + String(r.transport_lane || ""),
+              "packaging_method: " + String(r.packaging_method || ""),
+              "breach_event_stage: " + String(r.breach_event_stage || "")
+            ].join("<br>");
+          }
+        },
+        title: { text: "", top: 10, left: "center" },
+        series: [{
+          type: "sankey",
+          left: 18,
+          right: 24,
+          top: 86,
+          bottom: 42,
+          data: graph.nodes,
+          links: graph.links,
+          draggable: false,
+          emphasis: {
+            focus: "trajectory",
+            blurScope: "global",
+            lineStyle: { opacity: 1, width: 1.2 },
+            itemStyle: { borderWidth: 1, shadowBlur: 6 }
+          },
+          blur: {
+            itemStyle: { opacity: 0.12 },
+            lineStyle: { opacity: 0.08 }
+          },
+          lineStyle: { color: "gradient", curveness: 0.48 },
+          nodeAlign: "justify",
+          layoutIterations: 64,
+          animation: false
+        }]
+      };
+      applyLayout(option, raw.layout || {});
+      chart.setOption(option, true);
+      refreshNodeYPercentMapFromChart();
+      updateBrushBandFromState();
+      refreshFilterButtons();
+      refreshBrushPresetButtons();
+    }
+
+    function setBrushPreset(range) {
+      state.brushRange = range ? [range[0], range[1]] : null;
+      render();
+    }
+
+    function updateBrushBandFromState() {
+      if (!state.brushRange) {
+        brushBand.style.display = "none";
+        return;
+      }
+      var wrapH = chartWrap.clientHeight || 1;
+      var topPct = Math.max(0, Math.min(100, state.brushRange[0]));
+      var botPct = Math.max(0, Math.min(100, state.brushRange[1]));
+      var topPx = (topPct / 100) * wrapH;
+      var botPx = (botPct / 100) * wrapH;
+      brushBand.style.top = Math.min(topPx, botPx) + "px";
+      brushBand.style.height = Math.max(2, Math.abs(botPx - topPx)) + "px";
+      brushBand.style.display = "block";
+    }
+
+    function yToPercent(clientY) {
+      var rect = chartWrap.getBoundingClientRect();
+      var y = Math.max(0, Math.min(rect.height, clientY - rect.top));
+      return (y / Math.max(1, rect.height)) * 100;
+    }
+
+    var dragState = {
+      dragging: false,
+      startPct: 0,
+      moved: false
+    };
+
+    function beginVerticalBrush(clientY) {
+      dragState.dragging = true;
+      dragState.moved = false;
+      dragState.startPct = yToPercent(clientY);
+      state.brushRange = [dragState.startPct, dragState.startPct];
+      updateBrushBandFromState();
+      brushOverlay.style.pointerEvents = "auto";
+    }
+
+    function moveVerticalBrush(clientY) {
+      if (!dragState.dragging) return;
+      var nowPct = yToPercent(clientY);
+      if (Math.abs(nowPct - dragState.startPct) > 0.6) dragState.moved = true;
+      state.brushRange = [Math.min(dragState.startPct, nowPct), Math.max(dragState.startPct, nowPct)];
+      updateBrushBandFromState();
+    }
+
+    function endVerticalBrush(clientY) {
+      if (!dragState.dragging) return;
+      moveVerticalBrush(clientY);
+      dragState.dragging = false;
+      brushOverlay.style.pointerEvents = "none";
+      if (!dragState.moved) {
+        state.brushRange = null;
+      } else {
+        var span = Math.abs(state.brushRange[1] - state.brushRange[0]);
+        if (span < 2) state.brushRange = null;
+      }
+      render();
+    }
+
+    chartWrap.addEventListener("mousedown", function(evt) {
+      if (evt.button !== 0) return;
+      beginVerticalBrush(evt.clientY);
+    });
+    window.addEventListener("mousemove", function(evt) {
+      if (!dragState.dragging) return;
+      moveVerticalBrush(evt.clientY);
+    });
+    window.addEventListener("mouseup", function(evt) {
+      if (!dragState.dragging) return;
+      endVerticalBrush(evt.clientY);
+    });
+    chartWrap.addEventListener("dblclick", function() {
+      state.brushRange = null;
+      render();
+    });
+    document.getElementById("brushTopBtn").addEventListener("click", function() { setBrushPreset([0, 40]); });
+    document.getElementById("brushMidBtn").addEventListener("click", function() { setBrushPreset([30, 70]); });
+    document.getElementById("brushBottomBtn").addEventListener("click", function() { setBrushPreset([60, 100]); });
+    document.getElementById("clearBrushBtn").addEventListener("click", function() { setBrushPreset(null); });
+
+    // Custom DOM tooltip for Sankey edges (ECharts showTip does not work for edges programmatically)
+    var _edgeTooltipEl = null;
+    function getEdgeTooltipEl() {
+      if (!_edgeTooltipEl) {
+        _edgeTooltipEl = document.createElement("div");
+        _edgeTooltipEl.style.cssText = [
+          "position:fixed", "z-index:9999", "pointer-events:none",
+          "background:#fff", "border:1px solid #e5e7eb", "border-radius:8px",
+          "padding:10px 14px", "font-size:13px", "line-height:1.6",
+          "box-shadow:0 4px 16px rgba(0,0,0,0.12)", "max-width:320px",
+          "display:none", "color:#111827"
+        ].join(";");
+        document.body.appendChild(_edgeTooltipEl);
+      }
+      return _edgeTooltipEl;
+    }
+    function showEdgeTooltip(link) {
+      var el = getEdgeTooltipEl();
+      var r = link.raw || {};
+      var lines = [
+        "<strong>" + String(link.source) + " \u2192 " + String(link.target) + "</strong>",
+        "flow_volume: " + (r.flow_volume != null ? Number(r.flow_volume).toFixed(2) : "\u2014"),
+        "spoilage_tons: " + (r.spoilage_tons != null ? Number(r.spoilage_tons).toFixed(2) : "\u2014"),
+        "temperature_breach_rate: " + (r.temperature_breach_rate != null ? Number(r.temperature_breach_rate).toFixed(4) : "\u2014"),
+        "stage_id: " + (r.stage_id != null ? r.stage_id : "\u2014"),
+        "transport_lane: " + (r.transport_lane || "\u2014"),
+        "packaging_method: " + (r.packaging_method || "\u2014"),
+        "breach_event_stage: " + (r.breach_event_stage || "\u2014")
+      ];
+      el.innerHTML = lines.join("<br>");
+      var chartDom = document.getElementById("chart");
+      var rect = chartDom ? chartDom.getBoundingClientRect() : { left: 200, top: 200, width: 800, height: 600 };
+      el.style.display = "block";
+      el.style.left = (rect.left + rect.width * 0.35) + "px";
+      el.style.top  = (rect.top  + rect.height * 0.55) + "px";
+    }
+    function hideEdgeTooltip() {
+      if (_edgeTooltipEl) _edgeTooltipEl.style.display = "none";
+    }
+
+    // Sankey: resolve a node name -> its index in lastGraphRef.nodes
+    function resolveNodeIndex(name) {
+      var nodes = lastGraphRef.nodes || [];
+      var target = String(name || "");
+      for (var i = 0; i < nodes.length; i++) {
+        if (String(nodes[i].name) === target) return i;
+      }
+      return -1;
+    }
+    // Sankey: resolve an edge by source+target -> its index in lastGraphRef.links
+    function resolveEdgeIndex(source, target) {
+      var links = lastGraphRef.links || [];
+      for (var i = 0; i < links.length; i++) {
+        if (String(links[i].source) === String(source) && String(links[i].target) === String(target)) return i;
+      }
+      return -1;
+    }
+
+    function hover(params) {
+      params = params || {};
+      try {
+        if (params.component_type === "legend") {
+          chart.dispatchAction({ type: "legendToggleSelect", name: params.name });
+          return "Toggled legend: " + (params.name || "");
+        }
+        if (params.component_type !== "series") return "hover: unsupported component_type.";
+        var si = params.series_index != null ? params.series_index : 0;
+
+        // Sankey requires dataType ("node" or "edge") for highlight/showTip.
+        // series_name is treated as a node name; data_type can override.
+        var dt = String(params.data_type || "node");
+        var di = params.data_index != null ? params.data_index : 0;
+
+        if (params.series_name != null) {
+          var ni = resolveNodeIndex(params.series_name);
+          if (ni >= 0) { di = ni; dt = "node"; }
+        }
+        // Edge lookup: if caller passes source_node + target_node -> highlight that edge directly
+        if (params.source_node != null && params.target_node != null) {
+          var ei = resolveEdgeIndex(params.source_node, params.target_node);
+          if (ei >= 0) { di = ei; dt = "edge"; }
+        }
+
+        chart.dispatchAction({ type: "highlight", seriesIndex: si, dataIndex: di, dataType: dt });
+        // ECharts showTip does not work for Sankey edges programmatically; use custom DOM tooltip
+        if (dt === "edge") {
+          var link = (lastGraphRef.links || [])[di];
+          if (link) showEdgeTooltip(link);
+        } else {
+          hideEdgeTooltip();
+          chart.dispatchAction({ type: "showTip", seriesIndex: si, dataIndex: di, dataType: dt });
+        }
+        return "Hover dispatched: seriesIndex=" + si + ", dataIndex=" + di + ", dataType=" + dt + ".";
+      } catch (e) {
+        return "Hover unavailable.";
+      }
+    }
+    function click(params) {
+      params = params || {};
+      if (params.component_type === "legend") {
+        // Evaluator may use component_type "legend" while `name` is actually a toolbar label (e.g. metric / filter button). Try DOM controls first via in_context_click.
+        // If no .control-btn matches (message starts with "No matching control"), fall through to the original ECharts legendToggleSelect below.
+
+
+
+
+
+        var ctxLeg = in_context_click({ name: params.name });
+        if (!ctxLeg.startsWith("No matching control")) return ctxLeg;
+        chart.dispatchAction({ type: "legendToggleSelect", name: params.name });
+        return "Toggled legend: " + (params.name || "");
+      }
+      if (params.component_type === "context") return in_context_click({ name: params.name });
+      if (params.component_type !== "series") return "click: unsupported component_type.";
+      try {
+        var si = params.series_index != null ? params.series_index : 0;
+
+        // Sankey requires dataType for highlight. series_name = node name.
+        var dt = String(params.data_type || "node");
+        var di = params.data_index != null ? params.data_index : 0;
+
+        if (params.series_name != null) {
+          var ni = resolveNodeIndex(params.series_name);
+          if (ni >= 0) { di = ni; dt = "node"; }
+        }
+        // Edge lookup: source_node + target_node -> highlight that edge + show edge tooltip
+        if (params.source_node != null && params.target_node != null) {
+          var ei = resolveEdgeIndex(params.source_node, params.target_node);
+          if (ei >= 0) { di = ei; dt = "edge"; }
+        }
+
+        // For edges: highlight the edge directly + custom DOM tooltip (ECharts showTip doesn't work for edges).
+        // For nodes: use applyPinnedSankeyHighlight to pin trajectory focus.
+        if (dt === "edge") {
+          chart.dispatchAction({ type: "downplay", seriesIndex: si });
+          chart.dispatchAction({ type: "highlight", seriesIndex: si, dataIndex: di, dataType: "edge" });
+          state.pinnedSankey = { seriesIndex: si, dataIndex: di, dataType: "edge" };
+          var link = (lastGraphRef.links || [])[di];
+          if (link) showEdgeTooltip(link);
+        } else {
+          hideEdgeTooltip();
+          applyPinnedSankeyHighlight({ seriesIndex: si, dataIndex: di, dataType: dt });
+          chart.dispatchAction({ type: "showTip", seriesIndex: si, dataIndex: di, dataType: dt });
+        }
+        return "Click dispatched: seriesIndex=" + si + ", dataIndex=" + di + ", dataType=" + dt + ".";
+      } catch (e) {
+        return "Click unavailable.";
+      }
+    }
+    function zoom_data() {
+      return "zoom_data not supported for this chart.";
+    }
+    function brush_data() {
+      return "brush_data not supported for this chart.";
+    }
+    function drag_node() {
+      return "drag_node not supported for this chart.";
+    }
+    function normalizeControlName(s) {
+      return String(s || "").trim().toLowerCase().replace(/[\s_\-]+/g, " ");
+    }
+    function normalizeControlId(s) {
+      return String(s || "").trim().toLowerCase().replace(/\s+/g, "");
+    }
+    function activateControlByName(name) {
+      var raw = String(name || "").trim();
+      if (!raw) return "No matching control: (empty name)";
+      var n = normalizeControlName(raw);
+      var rawLc = raw.toLowerCase().replace(/\s+/g, " ");
+      var candidates = document.querySelectorAll(".control-btn");
+
+      function clickBtn(c) {
+        c.click();
+        return "Activated control: " + String(c.textContent || "").trim();
+      }
+
+      // Pass 1: exact match on visible label, dataset value, or data-control (short names like "All" must not use substring heuristics).
+      for (var i = 0; i < candidates.length; i += 1) {
+        var c = candidates[i];
+        var dv = normalizeControlName(c.dataset && c.dataset.value ? c.dataset.value : "");
+        var dc = normalizeControlName(c.dataset && c.dataset.control ? c.dataset.control : "");
+        var text = normalizeControlName(c.textContent || "");
+        var dcAttr = (c.dataset && c.dataset.control) ? String(c.dataset.control).trim().toLowerCase() : "";
+        if (text === n || (dv && dv === n) || (dc && dc === n)) return clickBtn(c);
+        if (dcAttr && rawLc === dcAttr) return clickBtn(c);
+        if (dcAttr && normalizeControlId(raw) === normalizeControlId(dcAttr)) return clickBtn(c);
+      }
+
+      // Pass 2: explicit prefix:value (e.g. lane:all, packaging:all, metric:flow_volume, brush:top_40) — disambiguates multiple "All" buttons.
+      var colon = raw.indexOf(":");
+      if (colon > 0) {
+        var pfx = raw.slice(0, colon).trim().toLowerCase();
+        var rest = raw.slice(colon + 1).trim().toLowerCase().replace(/_/g, " ");
+        var restNorm = normalizeControlName(rest);
+        for (var j = 0; j < candidates.length; j += 1) {
+          var c2 = candidates[j];
+          var dc2 = (c2.dataset && c2.dataset.control) ? String(c2.dataset.control).trim().toLowerCase() : "";
+          if (!dc2 || dc2.indexOf(":") < 0) continue;
+          var parts = dc2.split(":");
+          if (parts[0] !== pfx) continue;
+          var valJoined = parts.slice(1).join(":").replace(/_/g, " ");
+          var valNorm = normalizeControlName(valJoined);
+          if (valNorm === restNorm || normalizeControlName(valJoined.replace(/:/g, " ")) === restNorm) return clickBtn(c2);
+        }
+      }
+
+      // Pass 3: safe fuzzy — long user string contained in data-control (e.g. metric id); never use text.indexOf(shortUser) (was matching "all" inside "wall"/"recall").
+      for (var k = 0; k < candidates.length; k += 1) {
+        var c3 = candidates[k];
+        var dv3 = normalizeControlName(c3.dataset && c3.dataset.value ? c3.dataset.value : "");
+        var dc3 = normalizeControlName(c3.dataset && c3.dataset.control ? c3.dataset.control : "");
+        var text3 = normalizeControlName(c3.textContent || "");
+        if (text3.length >= 3 && n.length >= text3.length && n.indexOf(text3) >= 0) return clickBtn(c3);
+        if (n.length >= 10 && dc3.length >= n.length && dc3.indexOf(n) >= 0) return clickBtn(c3);
+        if (n.length >= 10 && dv3.length >= 5 && n.indexOf(dv3) >= 0) return clickBtn(c3);
+      }
+
+      return "No matching control: " + raw;
+    }
+    function in_context_click(params) {
+      return activateControlByName(params && params.name);
+    }
+    function getChartState() {
+      return JSON.stringify({
+        metric: state.metric,
+        lane: state.lane,
+        packaging: state.packaging,
+        stage_window: state.stageWindow,
+        brush_range: state.brushRange,
+        selected_node: state.selectedNode,
+        pinned_sankey: state.pinnedSankey
+      });
+    }
+
+    (function attachToolsEmbed() {
+      var el = document.getElementById("echarts-tools-embed");
+      if (!el) return;
+      var txt = (el.textContent || "").trim();
+      if (txt && txt !== "__ECHARTS_TOOLS" + "_EMBED__") {
+        try {
+          window.echartsToolsSpec = JSON.parse(txt);
+        } catch (e) {
+          window.echartsToolsSpec = null;
+        }
+      }
+    })();
+
+    window.hover = hover;
+    window.click = click;
+    window.zoom_data = zoom_data;
+    window.brush_data = brush_data;
+    window.drag_node = drag_node;
+    window.in_context_click = in_context_click;
+    window.getChartState = getChartState;
+
+    chart.on("click", function(params) {
+      if (params && params.componentType === "series" && params.seriesType === "sankey") {
+        if (params.dataType === "node" || params.dataType === "edge") {
+          applyPinnedSankeyHighlight({
+            seriesIndex: params.seriesIndex != null ? params.seriesIndex : 0,
+            dataIndex: params.dataIndex,
+            dataType: params.dataType
+          });
+        } else {
+          clearPinnedSankeyVisual();
+        }
+      }
+      if (params && params.data && params.data.raw) {
+        state.selectedNode = params.data.raw.source_node || null;
+      } else if (params && params.dataType === "node" && params.name != null) {
+        state.selectedNode = String(params.name);
+      }
+    });
+    chart.on("globalout", function() {
+      if (state.pinnedSankey) {
+        setTimeout(reapplyPinnedSankeyHighlight, 0);
+      }
+    });
+    window.addEventListener("resize", function() { chart.resize(); updateBrushBandFromState(); });
+    // ---- show_config init ----
+    var _showSc = window.demoData && window.demoData.show_config;
+    if (_showSc) {
+      if (_showSc.metric_field != null && String(_showSc.metric_field) && metricFields.indexOf(String(_showSc.metric_field)) >= 0) {
+        state.metric = String(_showSc.metric_field);
+      }
+      if (_showSc.active_controls) {
+        if (_showSc.active_controls.metric && metricFields.indexOf(_showSc.active_controls.metric) >= 0) {
+          state.metric = String(_showSc.active_controls.metric);
+        }
+        if (_showSc.active_controls.lane && lanes.indexOf(_showSc.active_controls.lane) >= 0) {
+          state.lane = String(_showSc.active_controls.lane);
+        }
+        if (_showSc.active_controls.packaging && packagings.indexOf(_showSc.active_controls.packaging) >= 0) {
+          state.packaging = String(_showSc.active_controls.packaging);
+        }
+      }
+    }
+    // ---- end show_config init ----
+    render();
+    if (_showSc) {
+      applyActiveControlsToDom(_showSc);
+    }
+  </script>
+</body>
+</html>

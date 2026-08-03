@@ -1,0 +1,162 @@
+[
+  {
+    "id": "heatmap02_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Bar chart (B) Line chart (C) Heatmap (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'heatmap')\nif chart_type == 'heatmap':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'heatmap' in the package specification."
+  },
+  {
+    "id": "heatmap02_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field determines the color intensity in the heatmap? (A) shipment_volume (B) spoilage_rate (C) normalized_spoilage_index (D) chamber_profile. Answer with the option letter only.",
+    "solution_code": "value_field = ds['raw_field_roles']['value']\nif value_field == 'spoilage_rate':\n    answer = 'B'\nelif value_field == 'normalized_spoilage_index':\n    answer = 'C'\nelif value_field == 'shipment_volume':\n    answer = 'A'\nelse:\n    answer = 'D'",
+    "solution_note": "The 'value' role in raw_field_roles maps to 'spoilage_rate', which drives color encoding."
+  },
+  {
+    "id": "heatmap02_q03",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "For leaf_lettuce in chamber_01 through chamber_10, what proportion of the total shipment_volume comes from chamber_01 through chamber_05? Answer as a decimal rounded to 3 places.",
+    "solution_code": "chambers = {f'chamber_{i:02d}' for i in range(1, 11)}\nfirst_half = {f'chamber_{i:02d}' for i in range(1, 6)}\nrows = [r for r in ds.get('_records', []) if str(r.get('produce_type')) == 'leaf_lettuce' and str(r.get('storage_chamber')) in chambers]\ntotal = sum(float(r.get('shipment_volume') or 0) for r in rows)\nnumerator = sum(float(r.get('shipment_volume') or 0) for r in rows if str(r.get('storage_chamber')) in first_half)\nanswer = round(numerator / total, 3) if total else 0.0",
+    "solution_note": "Exactly ten named heatmap cells are used. Each tooltip identifies the produce and chamber and shows Shipment kg."
+  },
+  {
+    "id": "heatmap02_q04",
+    "level": "L1",
+    "question_type": "count_or_existence",
+    "question": "How many distinct produce types are present in the dataset? Answer as an integer.",
+    "solution_code": "produce_types = ds['group_counts']\nanswer = len(produce_types)",
+    "solution_note": "The group_counts dictionary contains one entry per produce type; its length gives the count."
+  },
+  {
+    "id": "heatmap02_q05",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the spoilage rate for 'leaf_lettuce' in 'chamber_01'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\nfor r in records:\n    if r.get('produce_type') == 'leaf_lettuce' and r.get('storage_chamber') == 'chamber_01':\n        answer = round(float(r['spoilage_rate']), 4)\n        break\nelse:\n    answer = 0.0",
+    "solution_note": "Direct lookup of the specific cell value from the record list."
+  },
+  {
+    "id": "heatmap02_q06",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "For leaf_lettuce in chamber_01 through chamber_10, what proportion of the total shipment_volume comes from cells whose tooltip shows the pickup delay band delayed_2day? Answer as a decimal rounded to 3 places.",
+    "solution_code": "chambers = {f'chamber_{i:02d}' for i in range(1, 11)}\nrows = [r for r in ds.get('_records', []) if str(r.get('produce_type')) == 'leaf_lettuce' and str(r.get('storage_chamber')) in chambers]\ntotal = sum(float(r.get('shipment_volume') or 0) for r in rows)\nnumerator = sum(float(r.get('shipment_volume') or 0) for r in rows if str(r.get('pickup_delay_band')) == 'delayed_2day')\nanswer = round(numerator / total, 3) if total else 0.0",
+    "solution_note": "Exactly ten named cells are used; the tooltip shows both Shipment kg and the pickup-delay label."
+  },
+  {
+    "id": "heatmap02_q07",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "Does the low_vent_mid_humid chamber profile occur for potato? (A) Yes (B) No. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nanswer = 'A' if any(str(r.get('produce_type') or '') == 'potato' and str(r.get('chamber_profile') or '') == 'low_vent_mid_humid' for r in records) else 'B'",
+    "solution_note": "Check the named potato/profile subset rather than averaging a broad range."
+  },
+  {
+    "id": "heatmap02_q08",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "Across chamber_01, chamber_02, chamber_03, and chamber_04 only, what is the mean spoilage_rate for leaf_lettuce minus the mean spoilage_rate for potato?",
+    "solution_code": "ch = {'chamber_01', 'chamber_02', 'chamber_03', 'chamber_04'}\nrows = ds.get('_records', [])\nleaf = [float(r.get('spoilage_rate') or 0) for r in rows if str(r.get('produce_type') or '') == 'leaf_lettuce' and str(r.get('storage_chamber') or '') in ch]\npotato = [float(r.get('spoilage_rate') or 0) for r in rows if str(r.get('produce_type') or '') == 'potato' and str(r.get('storage_chamber') or '') in ch]\nanswer = round(sum(leaf) / 4 - sum(potato) / 4, 4) if len(leaf) == 4 and len(potato) == 4 else 0.0",
+    "solution_note": "Two named produce rows and four named chambers each: eight tooltip values total."
+  },
+  {
+    "id": "heatmap02_q09",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "How many chambers show a spoilage rate above 40.0 for any produce type? Answer as an integer.",
+    "solution_code": "records = ds.get('_records', [])\nhigh_spoilage_chambers = set()\nfor r in records:\n    if r.get('spoilage_rate', 0) > 40.0:\n        high_spoilage_chambers.add(r['storage_chamber'])\nanswer = len(high_spoilage_chambers)",
+    "solution_note": "Collect unique chambers where any produce exceeds 40% spoilage rate."
+  },
+  {
+    "id": "heatmap02_q10",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Across potato in chamber_01 through chamber_10 only, what is the total shipment_volume from cells whose spoilage_rate is above 35.0? Answer as an integer.",
+    "solution_code": "chambers = {f'chamber_{i:02d}' for i in range(1, 11)}\nrows = [r for r in ds.get('_records', []) if str(r.get('produce_type')) == 'potato' and str(r.get('storage_chamber')) in chambers]\nanswer = sum(int(r.get('shipment_volume') or 0) for r in rows if float(r.get('spoilage_rate') or 0) > 35.0)",
+    "solution_note": "At most ten named potato cells are inspected; each tooltip shows both spoilage rate and Shipment kg."
+  },
+  {
+    "id": "heatmap02_q11",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "For potato in chamber_14 through chamber_21, are all eight displayed spoilage_rate values above 35.0? (A) Yes (B) No (C) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "chambers = {f'chamber_{i:02d}' for i in range(14, 22)}\nvalues = [float(r.get('spoilage_rate') or 0) for r in ds.get('_records', []) if str(r.get('produce_type')) == 'potato' and str(r.get('storage_chamber')) in chambers]\nanswer = 'A' if len(values) == 8 and all(v > 35.0 for v in values) else ('B' if len(values) == 8 else 'C')",
+    "solution_note": "Eight named, visible potato cells are checked directly; no reorder or hidden-block metadata is used."
+  },
+  {
+    "id": "heatmap02_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "Which produce type has the highest spoilage rate in the 'low_vent_mid_humid' chamber profile? (A) leaf_lettuce (B) potato (C) carrot (D) beet. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nmax_spoilage = -1\nbest_produce = None\nfor r in records:\n    if r.get('chamber_profile') == 'low_vent_mid_humid':\n        if r['spoilage_rate'] > max_spoilage:\n            max_spoilage = r['spoilage_rate']\n            best_produce = r['produce_type']\nif best_produce == 'potato':\n    answer = 'B'\nelif best_produce == 'leaf_lettuce':\n    answer = 'A'\nelif best_produce == 'carrot':\n    answer = 'C'\nelif best_produce == 'beet':\n    answer = 'D'\nelse:\n    answer = 'A'",
+    "solution_note": "Scan all low_vent_mid_humid records to find the produce with maximum spoilage rate."
+  },
+  {
+    "id": "heatmap02_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Based on row averages alone, root vegetables appear more stable than leafy greens. Does this hold true within the 'low_vent_mid_humid' chamber block? (A) Yes (B) No (C) Only for some root vegetables (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nroot_veggies = {'potato', 'carrot', 'beet', 'turnip'}\nleafy_greens = {'leaf_lettuce', 'romaine', 'spinach', 'kale', 'arugula', 'swiss_chard', 'bok_choy', 'cabbage'}\nblock_root = [r['spoilage_rate'] for r in records if r.get('chamber_profile') == 'low_vent_mid_humid' and r.get('produce_type') in root_veggies]\nblock_leafy = [r['spoilage_rate'] for r in records if r.get('chamber_profile') == 'low_vent_mid_humid' and r.get('produce_type') in leafy_greens]\navg_root = sum(block_root) / len(block_root) if block_root else 0\navg_leafy = sum(block_leafy) / len(block_leafy) if block_leafy else 0\nif avg_root > avg_leafy:\n    answer = 'B'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: Row averages suggest root veggies are stable, but within the risk block, their spoilage exceeds leafy greens."
+  },
+  {
+    "id": "heatmap02_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "At chamber_17, which has the highest displayed spoilage_rate among leaf_lettuce, potato, carrot, and beet? (A) leaf_lettuce (B) potato (C) carrot (D) beet. Answer with the option letter only.",
+    "solution_code": "produce = {'leaf_lettuce': 'A', 'potato': 'B', 'carrot': 'C', 'beet': 'D'}\nvalues = {p: float(r.get('spoilage_rate') or 0) for r in ds.get('_records', []) for p in produce if str(r.get('produce_type')) == p and str(r.get('storage_chamber')) == 'chamber_17'}\nanswer = produce[max(values, key=values.get)] if values else 'D'",
+    "solution_note": "Four named cells at one visible chamber are compared directly."
+  },
+  {
+    "id": "heatmap02_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "For potato, is the displayed spoilage_rate at chamber_14 higher than at chamber_13? (A) Yes (B) No (C) They are equal. Answer with the option letter only.",
+    "solution_code": "values = {str(r.get('storage_chamber')): float(r.get('spoilage_rate') or 0) for r in ds.get('_records', []) if str(r.get('produce_type')) == 'potato' and str(r.get('storage_chamber')) in {'chamber_13', 'chamber_14'}}\nanswer = 'A' if values.get('chamber_14', 0) > values.get('chamber_13', 0) else ('B' if values.get('chamber_14', 0) < values.get('chamber_13', 0) else 'C')",
+    "solution_note": "A direct two-cell comparison replaces the unavailable reorder interaction."
+  },
+  {
+    "id": "heatmap02_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "For potato, is the mean displayed spoilage_rate in chamber_14 through chamber_17 higher than the mean in chamber_18 through chamber_21? (A) First four higher (B) Last four higher (C) Equal. Answer with the option letter only.",
+    "solution_code": "first = {f'chamber_{i:02d}' for i in range(14, 18)}\nlast = {f'chamber_{i:02d}' for i in range(18, 22)}\nrows = [r for r in ds.get('_records', []) if str(r.get('produce_type')) == 'potato']\na = [float(r.get('spoilage_rate') or 0) for r in rows if str(r.get('storage_chamber')) in first]\nb = [float(r.get('spoilage_rate') or 0) for r in rows if str(r.get('storage_chamber')) in last]\nma, mb = (sum(a) / len(a) if a else 0.0), (sum(b) / len(b) if b else 0.0)\nanswer = 'A' if ma > mb else ('B' if ma < mb else 'C')",
+    "solution_note": "Two explicitly named four-cell windows are compared using eight visible tooltip values."
+  },
+  {
+    "id": "heatmap02_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "For potato, carrot, beet, and turnip, what is the mean spoilage_rate across chamber_08 and chamber_17 only?",
+    "solution_code": "produce = {'potato', 'carrot', 'beet', 'turnip'}\nch = {'chamber_08', 'chamber_17'}\nvals = [float(r.get('spoilage_rate') or 0) for r in ds.get('_records', []) if str(r.get('produce_type') or '') in produce and str(r.get('storage_chamber') or '') in ch]\nanswer = round(sum(vals) / len(vals), 4) if len(vals) == 8 else 0.0",
+    "solution_note": "Four named root-vegetable rows times two fixed low_vent_mid_humid chambers: eight tooltip values."
+  },
+  {
+    "id": "heatmap02_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "How many root vegetable records (potato, carrot, beet, turnip) have spoilage_rate above 35.0? Answer as an integer.",
+    "solution_code": "records = ds.get('_records', [])\nroot_veggies = {'potato', 'carrot', 'beet', 'turnip'}\ncount = sum(1 for r in records if r.get('produce_type') in root_veggies and r.get('spoilage_rate', 0) > 35.0)\nanswer = count",
+    "solution_note": "Trap: Despite low row averages, many root veg records exceed 35% spoilage in the hidden block."
+  },
+  {
+    "id": "heatmap02_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Does switching to the 'normalized_spoilage_index' metric confirm that root vegetables show anomalous spoilage in the risk block beyond their baseline fragility? (A) Yes (B) No (C) Normalized index is lower (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "metrics = (ds.get('raw_field_roles') or {}).get('metrics') or []\nhas_normalized = 'normalized_spoilage_index' in metrics\nif has_normalized:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: The normalized metric is designed to reveal condition-specific anomalies for root vegetables in the block."
+  },
+  {
+    "id": "heatmap02_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "In the default view, which produce type appears most stable by row average? (A) potato (B) leaf_lettuce (C) carrot (D) beet. Answer with the option letter only.",
+    "solution_code": "group_ranks = ds.get('group_rank_by_mean_y_asc', [])\nif group_ranks:\n    most_stable = group_ranks[0]\n    if most_stable == 'potato':\n        answer = 'A'\n    elif most_stable == 'carrot':\n        answer = 'C'\n    elif most_stable == 'beet':\n        answer = 'D'\n    else:\n        answer = 'A'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: Potato appears most stable globally (lowest row average), but is worst in the hidden block."
+  }
+]

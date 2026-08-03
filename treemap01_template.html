@@ -1,0 +1,1588 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>__TITLE__</title>
+  <link rel="stylesheet" href="../local-fonts.css">
+  <script src=" ../vendor/echarts-5.5.1.min.js"></script>
+  <style>
+    :root {
+      --surface: rgba(255, 255, 255, 0.82);
+      --ink: #162127;
+      --muted: #5c6a72;
+      --line: rgba(22, 33, 39, 0.1);
+      --accent: #cb5d38;
+      --shadow: 0 24px 70px rgba(20, 31, 34, 0.1);
+      --chart-bg: #ffffff;
+    }
+
+    * { box-sizing: border-box; transition: none !important; animation: none !important; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: "Instrument Sans", sans-serif;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(203, 93, 56, 0.12), transparent 24%),
+        radial-gradient(circle at 88% 14%, rgba(34, 106, 112, 0.1), transparent 22%),
+        repeating-linear-gradient(90deg, rgba(22, 33, 39, 0.022) 0, rgba(22, 33, 39, 0.022) 1px, transparent 1px, transparent 96px),
+        linear-gradient(180deg, #f5f4ef 0%, #eceee8 100%);
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      width: min(1280px, calc(100vw - 24px));
+      margin: 18px auto 32px;
+      padding: 22px 22px 20px;
+      border-radius: 30px;
+      border: 1px solid var(--line);
+      background: rgba(252, 250, 245, 0.96);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+    .page::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 1px;
+      border-radius: 30px 30px 0 0;
+      background: linear-gradient(90deg, rgba(203, 93, 56, 0), rgba(203, 93, 56, 0.55), rgba(34, 106, 112, 0.35), rgba(34, 106, 112, 0));
+      pointer-events: none;
+    }
+
+    /* ── header ── */
+    .topbar { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+
+    .hero-copy {
+      position: relative;
+      overflow: hidden;
+      border-radius: 28px;
+      padding: 10px 16px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+    .hero-copy::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto auto 0;
+      width: 180px;
+      height: 180px;
+      background: radial-gradient(circle, rgba(203, 93, 56, 0.18), transparent 70%);
+      pointer-events: none;
+    }
+
+    h1 {
+      position: relative;
+      margin: 0;
+      max-width: 1080px;
+      font: 700 clamp(16px, 1.8vw, 25px)/1.02 "Space Grotesk", sans-serif;
+      letter-spacing: -0.04em;
+      text-wrap: balance;
+      color: var(--ink);
+    }
+
+    .chart-subtitle {
+      position: relative;
+      margin: 10px 0 0;
+      min-width: 0;
+      max-width: 100%;
+      width: 100%;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow-x: auto;
+      overflow-y: hidden;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+    }
+
+    /* ── controls ── */
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 20px;
+      align-items: flex-start;
+    }
+
+    .control-group { display: flex; flex-direction: column; gap: 4px; }
+
+    .control-label {
+      margin-bottom: 2px;
+      font: 600 11px/1 "Space Grotesk", sans-serif;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 4px; }
+
+    .ctrl-btn {
+      border: 1px solid rgba(22, 33, 39, 0.1);
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--ink);
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 700;
+      line-height: 1.3;
+      white-space: nowrap;
+      box-shadow: 0 8px 18px rgba(17, 29, 33, 0.06);
+    }
+    .ctrl-btn:hover {
+      border-color: rgba(203, 93, 56, 0.35);
+      background: #fff;
+    }
+    .ctrl-btn.active {
+      border-color: var(--accent);
+      background: linear-gradient(135deg, #cf6a41 0%, #b84f2d 100%);
+      color: #fffaf6;
+      box-shadow: 0 16px 28px rgba(184, 79, 45, 0.22);
+    }
+
+    /* ── region dot legend ── */
+    .region-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px 12px;
+      margin: 2px 0 6px;
+      padding: 7px 12px;
+      background: rgba(248, 250, 254, 0.8);
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      border-radius: 12px;
+    }
+    .region-legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #475569;
+      padding: 3px 6px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      user-select: none;
+      background: transparent;
+    }
+    .region-legend-item:hover {
+      background: rgba(255,255,255,0.9);
+      border-color: rgba(148, 163, 184, 0.45);
+    }
+    .region-legend-item.is-active {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      color: #0f172a;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+    }
+    .region-legend-item.is-dimmed {
+      color: #94a3b8;
+      border-color: transparent;
+      background: transparent;
+    }
+    .region-legend-item.is-dimmed .region-dot {
+      background: #cbd5e1 !important;
+    }
+    .region-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ── vis state bar ── */
+    .vis-state { margin: 2px 0 6px; font-size: 10px; color: #94a3b8; letter-spacing: 0.025em; }
+
+    /* ── chart frame ── */
+    .chart-frame {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+      background: var(--chart-bg);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    #chart { width: 100%; height: 700px; background: var(--chart-bg); }
+
+    .api-tooltip-panel {
+      position: absolute;
+      top: 116px;
+      right: 30px;
+      z-index: 8;
+      width: 300px;
+      max-width: calc(100% - 40px);
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.98);
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.18);
+      backdrop-filter: blur(8px);
+      overflow: hidden;
+    }
+    .api-tooltip-panel[hidden] { display: none; }
+
+    @media (max-width: 840px) {
+      .page { width: calc(100vw - 12px); margin: 8px auto; padding: 14px 12px; border-radius: 18px; }
+      .hero-copy { border-radius: 24px; }
+      h1 { font-size: clamp(19px, 6vw, 27px); }
+      #chart { height: 520px; }
+      .region-legend { display: none; }
+      .api-tooltip-panel {
+        top: 16px;
+        right: 16px;
+        left: 16px;
+        width: auto;
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+<body>
+<main class="page">
+  <header class="topbar">
+    <div class="hero-copy">
+      <h1>__TITLE__</h1>
+      <p class="chart-subtitle" id="chartCaption">__CHART_CAPTION__</p>
+    </div>
+
+    <div class="controls-row">
+      <div class="control-group">
+        <div class="control-label">Analysis Metric</div>
+        <div class="toolbar" id="metricToolbar">
+          <button type="button" class="ctrl-btn control-btn" data-metric="patient_volume"
+                  data-control="metric:patient_volume" data-value="patient_volume">Patient Volume</button>
+          <button type="button" class="ctrl-btn control-btn" data-metric="continuity_score"
+                  data-control="metric:continuity_score" data-value="continuity_score">Continuity Score</button>
+          <button type="button" class="ctrl-btn control-btn" data-metric="missed_followup_rate"
+                  data-control="metric:missed_followup_rate" data-value="missed_followup_rate">Missed Followup</button>
+        </div>
+      </div>
+      <div class="control-group">
+        <div class="control-label">Region</div>
+        <div class="toolbar">
+          <button type="button" class="ctrl-btn control-btn" id="clearRegionFilter"
+                  data-region="all" data-control="region:all" data-value="show all">Show All</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="region-legend" id="regionLegend" aria-label="Region color legend"></div>
+    <p class="vis-state" id="visState"></p>
+  </header>
+
+  <div class="chart-frame">
+    <div id="chart" role="img"
+         aria-label="Three-level health network treemap: service regions, care programs, clinics. Tile area follows the selected analysis metric; fill color uses the fixed region palette with lightness mapped from the same metric's color field."></div>
+    <div id="apiTooltipPanel" class="api-tooltip-panel" hidden></div>
+  </div>
+</main>
+
+<script type="application/json" id="echarts-tools-embed">__ECHARTS_TOOLS_EMBED__</script>
+
+<script>
+  window.demoData = __DATA_JSON__;
+
+  /* ─── helpers ─── */
+  function toNum(v, fb) {
+    var n = Number(v);
+    return isFinite(n) ? n : (fb !== undefined ? fb : 0);
+  }
+
+  function fmtVol(n) {
+    n = toNum(n, 0);
+    if (n >= 1e6) return (n / 1e6).toFixed(2) + "M";
+    if (n >= 1e3) return (n / 1e3).toFixed(1) + "K";
+    return n.toFixed(0);
+  }
+
+  function pctStr(part, total) {
+    if (!total || total <= 0) return "\u2014";
+    return ((part / total) * 100).toFixed(1) + "%";
+  }
+
+  function toRgbArray(c) {
+    if (c == null || c === "") return [0, 0, 0];
+    var s = String(c).trim();
+    if (s.charAt(0) === "#") {
+      var h = s.slice(1);
+      if (h.length === 3) {
+        h = h.charAt(0) + h.charAt(0) + h.charAt(1) + h.charAt(1) + h.charAt(2) + h.charAt(2);
+      }
+      var n = parseInt(h, 16);
+      if (!isFinite(n)) return [0, 0, 0];
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+    var m = s.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/i);
+    if (m) {
+      return [
+        Math.max(0, Math.min(255, Math.round(+m[1]))),
+        Math.max(0, Math.min(255, Math.round(+m[2]))),
+        Math.max(0, Math.min(255, Math.round(+m[3])))
+      ];
+    }
+    return [0, 0, 0];
+  }
+
+  function rgbToHex(rgb) {
+    function h(n) {
+      n = Math.max(0, Math.min(255, Math.round(n)));
+      return ("0" + n.toString(16)).slice(-2);
+    }
+    return "#" + h(rgb[0]) + h(rgb[1]) + h(rgb[2]);
+  }
+
+  function mixHex(hexA, hexB, ratio) {
+    var a = toRgbArray(hexA);
+    var b = toRgbArray(hexB);
+    var t = Math.max(0, Math.min(1, ratio));
+    return rgbToHex([
+      a[0] * (1 - t) + b[0] * t,
+      a[1] * (1 - t) + b[1] * t,
+      a[2] * (1 - t) + b[2] * t
+    ]);
+  }
+
+  function clamp01(v) {
+    return Math.max(0, Math.min(1, v));
+  }
+
+  function darkenRgb(hex, mult, floorV) {
+    floorV = floorV == null ? 36 : floorV;
+    var rgb = toRgbArray(hex);
+    return rgbToHex([
+      Math.max(floorV, rgb[0] * mult),
+      Math.max(floorV, rgb[1] * mult),
+      Math.max(floorV, rgb[2] * mult)
+    ]);
+  }
+
+  function shadeByDepth(hex, depth) {
+    if (depth <= 1) return mixHex(hex, "#ffffff", 0.04);
+    if (depth === 2) return mixHex(hex, "#ffffff", 0.11);
+    return mixHex(hex, "#ffffff", 0.17);
+  }
+
+  function regionBaseColor(region, fallback) {
+    var idx = REGION_ORDER.indexOf(String(region || ""));
+    if (idx >= 0) return REGION_PALETTE[idx];
+    return fallback || "#94a3b8";
+  }
+
+  /**
+   * Patient Volume / Continuity Score / Missed Followup 共用同一套配色：
+   * 区域色 = REGION_PALETTE；明暗仅由当前 metric 的 color 字段在 min–max 内归一化后的 t 决定。
+   */
+  function metricColor(_metric, value, range, depth, baseHex) {
+    var lo = range && isFinite(range.min) ? range.min : 0;
+    var hi = range && isFinite(range.max) ? range.max : 1;
+    var denom = hi - lo;
+    var t = denom > 0 ? clamp01((value - lo) / denom) : 0.5;
+    var base = baseHex || "#64748b";
+
+    var pale = mixHex(base, "#ffffff", 0.70);
+    var deep = darkenRgb(base, 0.55, 34);
+    var out = mixHex(pale, deep, t);
+    return shadeByDepth(out, depth);
+  }
+
+  function fmtMetricValue(field, value) {
+    var v = toNum(value, 0);
+    if (field === "continuity_score" || field === "missed_followup_rate") {
+      return (v * 100).toFixed(1) + "%";
+    }
+    return fmtVol(v);
+  }
+
+  /* ─── domain constants ─── */
+  var REGION_ORDER = [
+    "North Reach",     "South Valley",    "East Plains",   "West Hills",
+    "Central Metro",   "Coastal District","Mountain Zone", "Desert Corridor",
+    "River Basin",     "Forest County",   "Urban Core",    "Rural Network"
+  ];
+
+  var REGION_PALETTE = [
+    "#2563eb",
+    "#059669",
+    "#d97706",
+    "#b91c1c",
+    "#7c3aed",
+    "#0891b2",
+    "#9d174d",
+    "#4d7c0f",
+    "#475569",
+    "#0f766e",
+    "#b45309",
+    "#7c2d12"
+  ];
+
+  var REGION_SHORT = {
+    "North Reach":      "N. Reach",
+    "South Valley":     "S. Valley",
+    "East Plains":      "E. Plains",
+    "West Hills":       "W. Hills",
+    "Central Metro":    "C. Metro",
+    "Coastal District": "Coastal",
+    "Mountain Zone":    "Mountain",
+    "Desert Corridor":  "Desert",
+    "River Basin":      "River",
+    "Forest County":    "Forest",
+    "Urban Core":       "Urban",
+    "Rural Network":    "Rural Net."
+  };
+
+  /* ─── data loading ─── */
+  var raw      = window.demoData || {};
+  var payload  = raw.payload    || {};
+  var recordsRaw = Array.isArray(payload.records) ? payload.records
+    : (Array.isArray(raw.records) ? raw.records : []);
+  var hiRoot   = payload.hierarchy_root || raw.hierarchy_root || null;
+  var chartCfg = raw.chart_config || {};
+  var showCfg  = raw.show_config  || null;
+  var metricModes = chartCfg.metric_modes || {
+    patient_volume: {
+      label: "Patient Volume",
+      area_field: "patient_volume",
+      color_field: "patient_volume"
+    },
+    continuity_score: {
+      label: "Continuity Score",
+      area_field: "continuity_weighted_volume",
+      color_field: "continuity_score"
+    },
+    missed_followup_rate: {
+      label: "Missed Followup",
+      area_field: "missed_followup_burden",
+      color_field: "missed_followup_rate"
+    }
+  };
+
+  function modeCfg(metric) {
+    if (metricModes && metricModes[metric]) return metricModes[metric];
+    return metricModes.patient_volume;
+  }
+
+  function defaultRangeFor(field) {
+    if (field === "continuity_score") return { min: 0.15, max: 0.95 };
+    if (field === "missed_followup_rate") return { min: 0.05, max: 0.65 };
+    if (field === "patient_volume") return { min: 500, max: 85000 };
+    return { min: 0, max: 1 };
+  }
+
+  /* ─── state ─── */
+  var state = {
+    metric:       String(chartCfg.default_metric || "patient_volume"),
+    regionFilter: "all",
+    selectedNode: null
+  };
+
+  /* show_config (show variant): sync state + light controls before first render (no global strip of .active). */
+  if (showCfg && showCfg.active_controls) {
+    var ac = showCfg.active_controls;
+    if (ac.metric != null) state.metric = String(ac.metric);
+    if (ac.region != null) state.regionFilter = String(ac.region);
+  } else if (showCfg && showCfg.metric_field != null) {
+    state.metric = String(showCfg.metric_field);
+  }
+
+  /* ─── chart init ─── */
+  var chart = echarts.init(
+    document.getElementById("chart"), null,
+    { renderer: "canvas", useDirtyRect: false }
+  );
+
+  /* ─── tree helpers ─── */
+  function deepClone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  function rebuildHierarchyFromRecords(records) {
+    if (!Array.isArray(records) || !records.length) return null;
+    var nodes = Object.create(null);
+    var parentById = Object.create(null);
+    var order = [];
+
+    records.forEach(function(r) {
+      var nid = String(r && r.node_id || "").trim();
+      if (!nid || nodes[nid]) return;
+
+      var level = String(r.hierarchy_level || "");
+      var pv = toNum(r.patient_volume, 0);
+      var cont = toNum(r.continuity_score, 0.5);
+      var mfr = toNum(r.missed_followup_rate, 0.3);
+      var cwv = r.continuity_weighted_volume != null
+        ? toNum(r.continuity_weighted_volume, pv * cont)
+        : pv * cont;
+      var mfb = r.missed_followup_burden != null
+        ? toNum(r.missed_followup_burden, pv * mfr)
+        : pv * mfr;
+      var node = {
+        name: String(r.node_name || r.clinic_id || nid),
+        node_id: nid,
+        service_region: r.service_region,
+        care_program: r.care_program,
+        clinic_id: r.clinic_id,
+        hierarchy_level: level,
+        patient_volume: pv,
+        continuity_score: cont,
+        missed_followup_rate: mfr,
+        continuity_weighted_volume: cwv,
+        missed_followup_burden: mfb,
+        event_stage: String(r.event_stage || ""),
+        value: pv,
+        children: []
+      };
+      if (level === "clinic") {
+        node.staffing_gap_flag = !!r.staffing_gap_flag;
+      }
+      nodes[nid] = node;
+      parentById[nid] = String(r.parent_id || "").trim();
+      order.push(nid);
+    });
+
+    if (!order.length) return null;
+
+    var roots = [];
+    order.forEach(function(nid) {
+      var pid = parentById[nid];
+      if (pid && nodes[pid] && pid !== nid) {
+        nodes[pid].children.push(nodes[nid]);
+      } else {
+        roots.push(nid);
+      }
+    });
+
+    var rootId = nodes.ROOT ? "ROOT" : "";
+    if (!rootId) {
+      for (var i = 0; i < roots.length; i++) {
+        var cand = nodes[roots[i]];
+        if (cand && cand.hierarchy_level === "root") {
+          rootId = roots[i];
+          break;
+        }
+      }
+    }
+    if (!rootId && roots.length) rootId = roots[0];
+    if (!rootId) rootId = order[0];
+
+    function cleanup(node) {
+      var kids = node.children || [];
+      kids.forEach(cleanup);
+      if (!kids.length) delete node.children;
+    }
+
+    var root = nodes[rootId] || null;
+    if (!root) return null;
+    cleanup(root);
+    return root;
+  }
+
+  if (Array.isArray(recordsRaw) && recordsRaw.length) {
+    hiRoot = rebuildHierarchyFromRecords(recordsRaw) || hiRoot;
+  }
+  if (!hiRoot || !Array.isArray(hiRoot.children) || !hiRoot.children.length) {
+    hiRoot = rebuildHierarchyFromRecords(recordsRaw) || null;
+  }
+
+  function filterToRegion(root, region) {
+    if (!root || region === "all") return root;
+    var kids = (root.children || []).filter(function(c) {
+      return String(c.service_region || c.name || "") === region;
+    });
+    if (!kids.length) return root;
+    var d = kids[0];
+    return {
+      name:           d.name,
+      value:          d.value,
+      service_region: d.service_region,
+      node_id:        d.node_id,
+      hierarchy_level:"region",
+      patient_volume: d.patient_volume,
+      continuity_score: d.continuity_score,
+      missed_followup_rate: d.missed_followup_rate,
+      continuity_weighted_volume: d.continuity_weighted_volume,
+      missed_followup_burden: d.missed_followup_burden,
+      children:       d.children || [],
+      _regionRoot:    true
+    };
+  }
+
+  function collectFieldRange(node, field, acc) {
+    if (!node) return acc;
+    var value = toNum(node[field], null);
+    if (value !== null && isFinite(value)) {
+      acc.min = Math.min(acc.min, value);
+      acc.max = Math.max(acc.max, value);
+    }
+    (node.children || []).forEach(function(ch) { collectFieldRange(ch, field, acc); });
+    return acc;
+  }
+
+  function applyMetricMode(node, depth, metric, mode, colorRange, inheritedRegionColor) {
+    if (!node) return;
+    var regionColor = regionBaseColor(node.service_region, inheritedRegionColor);
+    var areaValue = toNum(node[mode.area_field], 0);
+    node.value = Math.max(areaValue, 1e-6);
+    var colorValue = toNum(node[mode.color_field], null);
+    if (colorValue !== null) {
+      node.itemStyle = {
+        color: metricColor(metric, colorValue, colorRange, Math.max(depth, 1), regionColor)
+      };
+    }
+    (node.children || []).forEach(function(ch) {
+      applyMetricMode(ch, depth + 1, metric, mode, colorRange, regionColor);
+    });
+  }
+
+  function _apiNormName(value) {
+    return String(value == null ? "" : value)
+      .replace(/[\u200B-\u200D\uFEFF\u2060]/g, "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLowerCase();
+  }
+
+  /* ─── API drill state (function call only; does not affect mouse interaction) ─── */
+  var _apiDrillPath = [];  // stack of node names; [] = root view
+  var _apiRenderedTree = null;
+  var _apiTipFormatter = null;
+
+  function _apiFindNode(root, nameLower) {
+    if (!root) return null;
+    if (_apiNormName(root.name) === nameLower) return root;
+    var kids = root.children || [];
+    for (var i = 0; i < kids.length; i++) {
+      var found = _apiFindNode(kids[i], nameLower);
+      if (found) return found;
+    }
+    return null;
+  }
+
+  function _apiFindPath(root, nameLower, trail) {
+    if (!root) return null;
+    var baseTrail = trail || [];
+    if (_apiNormName(root.name) === nameLower) {
+      return { node: root, path: baseTrail.slice() };
+    }
+    var kids = root.children || [];
+    for (var i = 0; i < kids.length; i++) {
+      var child = kids[i];
+      var childTrail = baseTrail.concat(String(child.name || ""));
+      if (_apiNormName(child.name) === nameLower) {
+        return { node: child, path: childTrail };
+      }
+      var found = _apiFindPath(child, nameLower, childTrail);
+      if (found) return found;
+    }
+    return null;
+  }
+
+  function _apiCurrentRoot() {
+    var node = hiRoot;
+    for (var i = 0; i < _apiDrillPath.length; i++) {
+      var kids = node.children || [];
+      var next = null;
+      for (var j = 0; j < kids.length; j++) {
+        if (_apiNormName(kids[j].name) === _apiNormName(_apiDrillPath[i])) { next = kids[j]; break; }
+      }
+      if (!next) break;
+      node = next;
+    }
+    return node;
+  }
+
+  function _apiBuildTreePathInfo(root, names) {
+    if (!root) return [];
+    var info = [{ name: String(root.name || ""), value: root.value }];
+    var node = root;
+    var path = names || [];
+    for (var i = 0; i < path.length; i++) {
+      var next = null;
+      var kids = node.children || [];
+      for (var j = 0; j < kids.length; j++) {
+        if (_apiNormName(kids[j].name) === _apiNormName(path[i])) {
+          next = kids[j];
+          break;
+        }
+      }
+      if (!next) break;
+      node = next;
+      info.push({ name: String(node.name || ""), value: node.value });
+    }
+    return info;
+  }
+
+  function _apiRenderedNodeDetails(name) {
+    var low = _apiNormName(name);
+    if (!low || !_apiRenderedTree) return null;
+    var found = _apiFindPath(_apiRenderedTree, low, []);
+    if (!found || !found.node) return null;
+    return {
+      node: found.node,
+      path: found.path.slice(),
+      treePathInfo: _apiBuildTreePathInfo(_apiRenderedTree, found.path)
+    };
+  }
+
+  function _apiHideTooltipPanel() {
+    var panel = document.getElementById("apiTooltipPanel");
+    if (!panel) return;
+    panel.hidden = true;
+    panel.innerHTML = "";
+  }
+
+  function _apiHideNativeTooltip() {
+    try {
+      chart.dispatchAction({ type: "hideTip" });
+    } catch (e) {}
+  }
+
+  function _apiShowTooltipPanel(name) {
+    var panel = document.getElementById("apiTooltipPanel");
+    if (!panel || !_apiTipFormatter) return false;
+    var details = _apiRenderedNodeDetails(name);
+    if (!details) {
+      _apiHideTooltipPanel();
+      return false;
+    }
+    _apiHideNativeTooltip();
+    panel.innerHTML = _apiTipFormatter({
+      data: details.node,
+      treePathInfo: details.treePathInfo
+    });
+    panel.hidden = false;
+    return true;
+  }
+
+  function _apiRefreshTooltipPanel() {
+    if (!state.selectedNode) {
+      _apiHideTooltipPanel();
+      return;
+    }
+    _apiShowTooltipPanel(state.selectedNode);
+  }
+
+  function _apiCurrentSearchContext() {
+    if (_apiDrillPath.length > 0) {
+      return {
+        root: _apiCurrentRoot(),
+        prefix: _apiDrillPath.slice()
+      };
+    }
+    var visibleRoot = filterToRegion(deepClone(hiRoot), state.regionFilter);
+    var prefix = [];
+    if (visibleRoot && visibleRoot._regionRoot) {
+      prefix = [String(visibleRoot.name || "")];
+    }
+    return {
+      root: visibleRoot,
+      prefix: prefix
+    };
+  }
+
+  function _apiAutoDrillToDescendant(name) {
+    var low = _apiNormName(name);
+    if (!low) return "click: name required.";
+    var ctx = _apiCurrentSearchContext();
+    var found = _apiFindPath(ctx.root, low, []);
+    if (!found) return "Node not visible in current view: " + name;
+
+    var target = found.node;
+    var absolutePath = ctx.prefix.concat(found.path);
+    if (!target || !target.children || !target.children.length) {
+      if (!absolutePath.length) {
+        _apiRefreshTooltipPanel();
+        return "Focused leaf: " + (target && target.name ? target.name : name);
+      }
+      _apiDrillPath = absolutePath.slice(0, -1);
+      _apiRender();
+      return "Focused leaf: " + (target && target.name ? target.name : name);
+    }
+
+    _apiDrillPath = absolutePath.slice();
+    _apiRender();
+    return "Drill into: " + target.name;
+  }
+
+  function _apiDrillTo(name) {
+    var low = _apiNormName(name);
+    if (!low) return "click: name required.";
+    // Root → reset
+    if (low === _apiNormName(hiRoot.name)) {
+      _apiDrillPath = [];
+      _apiRender();
+      return "Drill back to root.";
+    }
+    // Ancestor in current path → drill back
+    for (var a = _apiDrillPath.length - 1; a >= 0; a--) {
+      if (_apiNormName(_apiDrillPath[a]) === low) {
+        _apiDrillPath = _apiDrillPath.slice(0, a + 1);
+        _apiRender();
+        return "Drill back to: " + _apiDrillPath[a];
+      }
+    }
+    // Child of current view → drill in
+    var cur = _apiCurrentRoot();
+    var kids = cur.children || [];
+    for (var k = 0; k < kids.length; k++) {
+      if (_apiNormName(kids[k].name) === low) {
+        if (kids[k].children && kids[k].children.length) {
+          _apiDrillPath.push(String(kids[k].name));
+          _apiRender();
+          return "Drill into: " + kids[k].name;
+        }
+        _apiRefreshTooltipPanel();
+        return "Focused leaf: " + kids[k].name;
+      }
+    }
+    return _apiAutoDrillToDescendant(name);
+  }
+
+  function _apiRender() {
+    render();
+  }
+
+  function buildDataTree() {
+    if (!hiRoot) return { name: "No data", value: 1, children: [] };
+    var drillRoot = _apiCurrentRoot();
+    var cloned    = deepClone(drillRoot);
+    var tree      = (_apiDrillPath.length === 0) ? filterToRegion(cloned, state.regionFilter) : cloned;
+    var mode      = modeCfg(state.metric);
+    var startDepth = tree._regionRoot ? 1 : 0;
+    var colorRange = collectFieldRange(tree, mode.color_field, { min: Infinity, max: -Infinity });
+    if (!isFinite(colorRange.min) || !isFinite(colorRange.max) || colorRange.min >= colorRange.max) {
+      colorRange = defaultRangeFor(mode.color_field);
+    }
+    applyMetricMode(tree, startDepth, state.metric, mode, colorRange, null);
+    function ensureTreemapNodeIds(node) {
+      if (!node) return;
+      if (node.node_id != null && String(node.node_id).trim() !== "" && node.id == null) {
+        node.id = String(node.node_id);
+      }
+      (node.children || []).forEach(ensureTreemapNodeIds);
+    }
+    ensureTreemapNodeIds(tree);
+    return tree;
+  }
+
+  function sumMetricArea(node) {
+    if (!node) return 0;
+    var own = toNum(node.value, 0);
+    if (!node.children || !node.children.length) return own;
+    return node.children.reduce(function(s, c) { return s + sumMetricArea(c); }, 0);
+  }
+
+  /* ─── region legend ─── */
+  function buildRegionLegend() {
+    var host = document.getElementById("regionLegend");
+    if (!host) return;
+    host.innerHTML = "";
+    REGION_ORDER.forEach(function(reg, i) {
+      var item = document.createElement("button");
+      item.type = "button";
+      item.className = "region-legend-item control-btn";
+      item.setAttribute("data-region", reg);
+      item.setAttribute("data-control", "region:" + reg);
+      var dot  = document.createElement("span");
+      dot.className = "region-dot";
+      dot.style.background = REGION_PALETTE[i];
+      var lbl  = document.createElement("span");
+      lbl.textContent = REGION_SHORT[reg] || reg;
+      item.appendChild(dot);
+      item.appendChild(lbl);
+      item.addEventListener("click", function() {
+        state.regionFilter = state.regionFilter === reg ? "all" : reg;
+        render();
+      });
+      host.appendChild(item);
+    });
+  }
+  buildRegionLegend();
+
+  function countLeavesTreemap(node) {
+    if (!node) return 0;
+    if (!node.children || !node.children.length) return 1;
+    return node.children.reduce(function(sum, child) {
+      return sum + countLeavesTreemap(child);
+    }, 0);
+  }
+
+  /* ─── render ─── */
+  function render() {
+    var dataTree = buildDataTree();
+    var mode = modeCfg(state.metric);
+    var rootMetricArea = sumMetricArea(dataTree);
+    var regLabel = REGION_SHORT[state.regionFilter] || state.regionFilter;
+    var metricLabel = String(mode.label || state.metric);
+
+    var prevRegion = state.regionFilter;
+    state.regionFilter = "all";
+    var totalTree = buildDataTree();
+    state.regionFilter = prevRegion;
+    dataTree = buildDataTree();
+
+    var capEl = document.getElementById("chartCaption");
+    if (capEl) {
+      capEl.textContent = [
+        raw.instance_id && ("Instance: " + raw.instance_id),
+        raw.scenario_mode && ("Mode: " + String(raw.scenario_mode).replace(/_/g, " ")),
+        "Metric: " + metricLabel + " (area: " + mode.area_field + ", color: " + mode.color_field + ")",
+        "Region: " + (state.regionFilter === "all" ? "All" : regLabel),
+        "Tiles: " + String(countLeavesTreemap(dataTree)) + "/" + String(countLeavesTreemap(totalTree))
+      ].filter(Boolean).join(" | ");
+    }
+
+    document.getElementById("visState").textContent =
+      "Tip: switching metric changes tile size & color encoding (see tooltip header) \u00b7 click a tile to drill \u00b7 breadcrumb to go back";
+
+    var legEl = document.getElementById("regionLegend");
+    if (legEl) {
+      legEl.style.display = "";
+    }
+
+    var bcH = 26;
+    var seriesBot = 40;
+    var bcBot = 12;
+
+    function fieldLabel(field) {
+      var map = {
+        patient_volume: "Patient volume",
+        continuity_weighted_volume: "Continuity-weighted volume",
+        missed_followup_burden: "Missed follow-up burden",
+        continuity_score: "Continuity score",
+        missed_followup_rate: "Missed follow-up rate"
+      };
+      return map[field] || String(field || "").replace(/_/g, " ");
+    }
+
+    function tipFmt(info) {
+      var d = info && info.data;
+      if (!d) return "";
+
+      var areaValue = toNum(d.value, 0);
+      var vol = toNum(d.patient_volume, 0);
+      var cont = toNum(d.continuity_score, null);
+      var mfr = toNum(d.missed_followup_rate, null);
+      var cwv = toNum(d.continuity_weighted_volume, null);
+      var mfb = toNum(d.missed_followup_burden, null);
+      var gap = d.staffing_gap_flag;
+      var level = String(d.hierarchy_level || "");
+      var metricKey = String(state.metric || "patient_volume");
+
+      var pathHtml = "<b style='color:#0f172a;'>" + String(d.name || "") + "</b>";
+
+      var parentArea = 0;
+      if (info.treePathInfo && info.treePathInfo.length >= 2) {
+        var pv = info.treePathInfo[info.treePathInfo.length - 2].value;
+        parentArea = toNum(pv, 0);
+      }
+
+      var SEP = "<div style='border-top:1px solid rgba(148,163,184,0.28);margin:7px 0 6px'></div>";
+
+      function kv(label, valueHtml, sub) {
+        var s = (
+          "<div style='display:flex;justify-content:space-between;align-items:baseline;gap:16px;font-size:12px;margin-top:8px'>" +
+          "<span style='color:#64748b;flex-shrink:0'>" + label + "</span>" +
+          "<span style='text-align:right'>" + valueHtml + "</span></div>"
+        );
+        if (sub) {
+          s += "<div style='font-size:10px;color:#94a3b8;margin-top:2px;line-height:1.3'>" + sub + "</div>";
+        }
+        return s;
+      }
+
+      function pctRows() {
+        var p = [];
+        if (parentArea > 0 && areaValue < parentArea) {
+          p.push(
+            "<div style='display:flex;justify-content:space-between;gap:22px;font-size:10px;color:#64748b;margin-top:10px'>" +
+            "<span>% of parent (this view\u2019s size metric)</span><span>" + pctStr(areaValue, parentArea) + "</span></div>"
+          );
+        }
+        p.push(
+          "<div style='display:flex;justify-content:space-between;gap:22px;font-size:10px;color:#64748b;margin-top:2px'>" +
+          "<span>% of view total (this view\u2019s size metric)</span><span>" + pctStr(areaValue, rootMetricArea) + "</span></div>"
+        );
+        return p.join("");
+      }
+
+      function contStyle(c) {
+        if (c === null || !isFinite(c)) return "#475569";
+        return c < 0.35 ? "#b91c1c" : c < 0.55 ? "#d97706" : c > 0.75 ? "#059669" : "#475569";
+      }
+
+      function mfrStyle(r) {
+        if (r === null || !isFinite(r)) return "#475569";
+        return r > 0.45 ? "#b91c1c" : r > 0.28 ? "#d97706" : "#0f766e";
+      }
+
+      var rows = [
+        "<div style='font-size:11px;font-weight:700;margin-bottom:9px;padding-bottom:8px;" +
+          "border-bottom:1px solid rgba(148,163,184,0.28);line-height:1.4'>" + pathHtml + "</div>"
+      ];
+
+      if (metricKey === "patient_volume") {
+        rows.push(
+          "<div style='font-size:10px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#1d4ed8;margin-bottom:4px'>" +
+          "Patient volume</div>"
+        );
+        rows.push(
+          kv(
+            "Patients represented",
+            "<b style='color:#0f172a'>" + fmtMetricValue("patient_volume", areaValue) + "</b>"
+          )
+        );
+        rows.push(pctRows());
+        rows.push(SEP);
+        rows.push(
+          "<div style='font-size:10px;font-weight:700;color:#94a3b8;margin-bottom:4px'>Care quality (same node, different encodings elsewhere)</div>"
+        );
+        if (cont !== null) {
+          rows.push(
+            kv(
+              "Continuity score",
+              "<b style='color:" + contStyle(cont) + "'>" + fmtMetricValue("continuity_score", cont) + "</b>"
+            )
+          );
+        }
+        if (mfr !== null) {
+          rows.push(
+            kv(
+              "Missed follow-up rate",
+              "<b style='color:" + mfrStyle(mfr) + "'>" + fmtMetricValue("missed_followup_rate", mfr) + "</b>"
+            )
+          );
+        }
+      } else if (metricKey === "continuity_score") {
+        var colorValue = toNum(d.continuity_score, null);
+        rows.push(
+          "<div style='font-size:10px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#047857;margin-bottom:10px'>" +
+          "Continuity</div>"
+        );
+        if (cwv !== null && isFinite(cwv)) {
+          rows.push(
+            kv(
+              "Continuity-weighted volume",
+              "<b style='color:#0f172a'>" + fmtMetricValue("continuity_weighted_volume", cwv) + "</b>"
+            )
+          );
+        } else {
+          rows.push(
+            kv(
+              "Continuity-weighted volume",
+              "<b style='color:#0f172a'>" + fmtMetricValue("continuity_weighted_volume", areaValue) + "</b>"
+            )
+          );
+        }
+        if (colorValue !== null && isFinite(colorValue)) {
+          rows.push(
+            kv(
+              "Continuity score (color)",
+              "<b style='color:" + contStyle(colorValue) + "'>" + fmtMetricValue("continuity_score", colorValue) + "</b>"
+            )
+          );
+        } else {
+          rows.push(
+            "<div style='font-size:10px;color:#94a3b8;margin-top:8px'>Continuity score not available on this aggregate.</div>"
+          );
+        }
+        rows.push(pctRows());
+        rows.push(SEP);
+        rows.push(
+          "<div style='font-size:10px;font-weight:700;color:#94a3b8;margin-bottom:4px'>Volume &amp; access context</div>"
+        );
+        rows.push(
+          kv(
+            "Raw patient volume",
+            "<b style='color:#0f172a'>" + fmtMetricValue("patient_volume", vol) + "</b>"
+          )
+        );
+        if (mfr !== null) {
+          rows.push(
+            kv(
+              "Missed follow-up rate",
+              "<b style='color:" + mfrStyle(mfr) + "'>" + fmtMetricValue("missed_followup_rate", mfr) + "</b>"
+            )
+          );
+        }
+      } else if (metricKey === "missed_followup_rate") {
+        var rateVal = toNum(d.missed_followup_rate, null);
+        rows.push(
+          "<div style='font-size:10px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#c2410c;margin-bottom:4px'>" +
+          "Missed follow-up</div>"
+        );
+        if (mfb !== null && isFinite(mfb)) {
+          rows.push(
+            kv(
+              "Burden (size)",
+              "<b style='color:#0f172a'>" + fmtMetricValue("missed_followup_burden", mfb) + "</b>"
+            )
+          );
+        } else {
+          rows.push(
+            kv(
+              "Burden (size)",
+              "<b style='color:#0f172a'>" + fmtMetricValue("missed_followup_burden", areaValue) + "</b>"
+            )
+          );
+        }
+        if (rateVal !== null && isFinite(rateVal)) {
+          rows.push(
+            kv(
+              "Missed rate (color)",
+              "<b style='color:" + mfrStyle(rateVal) + "'>" + fmtMetricValue("missed_followup_rate", rateVal) + "</b>"
+            )
+          );
+        } else {
+          rows.push(
+            "<div style='font-size:10px;color:#94a3b8;margin-top:8px'>Missed rate not available on this aggregate.</div>"
+          );
+        }
+        rows.push(pctRows());
+        rows.push(SEP);
+        rows.push(
+          "<div style='font-size:10px;font-weight:700;color:#94a3b8;margin-bottom:4px'>Underlying scale</div>"
+        );
+        rows.push(
+          kv(
+            "Patient volume",
+            "<b style='color:#0f172a'>" + fmtMetricValue("patient_volume", vol) + "</b>"
+          )
+        );
+        if (cont !== null) {
+          rows.push(
+            kv(
+              "Continuity score",
+              "<b style='color:" + contStyle(cont) + "'>" + fmtMetricValue("continuity_score", cont) + "</b>"
+            )
+          );
+        }
+      } else {
+        var af = mode.area_field;
+        var cf = mode.color_field;
+        var cv = toNum(d[cf], null);
+        rows.push(
+          "<div style='font-size:10px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#64748b;margin-bottom:4px'>" +
+          metricLabel + "</div>"
+        );
+        if (af === cf) {
+          rows.push(kv("Value", "<b style='color:#0f172a'>" + fmtMetricValue(af, areaValue) + "</b>"));
+        } else {
+          rows.push(kv("Tile size", "<b style='color:#0f172a'>" + fmtMetricValue(af, areaValue) + "</b>"));
+          if (cv !== null && isFinite(cv)) {
+            rows.push(kv("Color", "<b style='color:#0f172a'>" + fmtMetricValue(cf, cv) + "</b>"));
+          }
+        }
+        rows.push(pctRows());
+      }
+
+      return (
+        "<div style=\"" +
+        "box-sizing:border-box;width:276px;min-width:276px;max-width:276px;" +
+        "height:300px;min-height:300px;max-height:300px;" +
+        "overflow-x:hidden;overflow-y:auto;overflow-wrap:break-word;word-break:break-word;" +
+        "font-family:Manrope,sans-serif;color:#0f172a;line-height:1.35\">" +
+        rows.join("") + "</div>"
+      );
+    }
+
+    var TOOLTIP_VIEW_MAX_W = 1200;
+    var TOOLTIP_VIEW_MAX_H = 1000;
+
+    var option = {
+      backgroundColor: "transparent",
+      color: REGION_PALETTE.slice(),
+      animation: false,
+      animationDuration: 0,
+      animationDelay: 0,
+      animationDurationUpdate: 0,
+      animationDelayUpdate: 0,
+      animationEasing: "linear",
+      animationEasingUpdate: "linear",
+      stateAnimation: { duration: 0, easing: "linear" },
+
+      tooltip: {
+        trigger: "item",
+        triggerOn: "mousemove|click",
+        confine: true,
+        showDelay: 0,
+        hideDelay: 0,
+        transitionDuration: 0,
+        backgroundColor: "rgba(255,255,255,0.98)",
+        borderColor: "#cbd5e1",
+        borderWidth: 1,
+        padding: [10, 12],
+        textStyle: { color: "#0f172a", fontFamily: "Manrope, sans-serif", fontSize: 12 },
+        extraCssText:
+          "box-sizing:border-box;width:300px;min-width:300px;max-width:300px;" +
+          "height:320px;min-height:320px;max-height:320px;" +
+          "overflow:hidden;pointer-events:auto;",
+        position: function (point, _params, _dom, _rect, size) {
+          var margin = 14;
+          var tw = size.contentSize[0] || 300;
+          var th = size.contentSize[1] || 320;
+          var vw = Math.min(TOOLTIP_VIEW_MAX_W, size.viewSize[0]);
+          var vh = Math.min(TOOLTIP_VIEW_MAX_H, size.viewSize[1]);
+          var x = point[0] + margin;
+          var y = point[1] + margin;
+          if (x + tw > vw) x = Math.max(0, vw - tw);
+          if (y + th > vh) y = Math.max(0, vh - th);
+          if (x < 0) x = 0;
+          if (y < 0) y = 0;
+          return [x, y];
+        },
+        formatter: tipFmt
+      },
+
+      series: [{
+        type: "treemap",
+        name: "Health Network",
+        roam: true,
+        nodeClick: "zoomToNode",
+        // Show the root container and its first-level region tiles on load.
+        // With depth 1 ECharts only presents the root block initially.
+        leafDepth: 5,
+        left: 10,
+        right: 10,
+        top: 10,
+        bottom: seriesBot,
+        animation: false,
+        animationDuration: 0,
+        animationDurationUpdate: 0,
+        sort: true,
+
+        breadcrumb: {
+          show: true,
+          height: bcH,
+          left: 12,
+          bottom: bcBot,
+          emptyItemWidth: 22,
+          itemStyle: {
+            color: "#f8fafc",
+            borderColor: "#cbd5e1",
+            borderWidth: 1,
+            shadowBlur: 0,
+            textStyle: { color: "#475569", fontSize: 11, fontFamily: "Manrope,sans-serif" }
+          },
+          emphasis: {
+            itemStyle: {
+              color: "#e2e8f0",
+              borderColor: "#94a3b8",
+              textStyle: { color: "#334155" }
+            }
+          }
+        },
+
+        label: {
+          show: true,
+          position: "insideTopLeft",
+          fontSize: 11,
+          fontWeight: 700,
+          color: "#ffffff",
+          fontFamily: "Manrope,sans-serif",
+          textBorderColor: "rgba(15,23,42,0.18)",
+          textBorderWidth: 1.2,
+          overflow: "truncate",
+          ellipsis: "\u2026",
+          formatter: function(p) { return String(p.name || ""); }
+        },
+
+        upperLabel: {
+          show: true,
+          height: 26,
+          fontSize: 11,
+          fontWeight: 600,
+          color: "#334155",
+          fontFamily: "Manrope,sans-serif",
+          backgroundColor: "#f1f5f9",
+          borderColor: "#cbd5e1",
+          borderWidth: 1,
+          overflow: "truncate",
+          ellipsis: "\u2026"
+        },
+
+        itemStyle: {
+          borderColor: "rgba(148,163,184,0.42)",
+          borderWidth: 1,
+          gapWidth: 2,
+          borderRadius: 4
+        },
+
+        emphasis: {
+          itemStyle: {
+            shadowBlur: 16,
+            shadowColor: "rgba(37,99,235,0.16)",
+            borderWidth: 2,
+            borderColor: "#ffffff"
+          },
+          label: { fontSize: 12, color: "#ffffff" }
+        },
+
+        levels: [
+          {
+            itemStyle: { borderColor: "rgba(0,0,0,0)", borderWidth: 0, gapWidth: 10 },
+            upperLabel: { show: false }
+          },
+          {
+            itemStyle: {
+              borderColor: "rgba(148,163,184,0.75)",
+              borderWidth: 4,
+              gapWidth: 7,
+              shadowBlur: 8,
+              shadowColor: "rgba(15,23,42,0.10)"
+            },
+            upperLabel: {
+              show: true,
+              height: 30,
+              fontSize: 13,
+              fontWeight: 800,
+              color: "#1e293b",
+              backgroundColor: "#e2e8f0",
+              borderColor: "#cbd5e1",
+              borderWidth: 1
+            },
+            label: { show: true, fontSize: 13, fontWeight: 800 }
+          },
+          {
+            itemStyle: {
+              borderColor: "rgba(148,163,184,0.50)",
+              borderWidth: 2,
+              gapWidth: 3
+            },
+            upperLabel: {
+              show: true,
+              height: 22,
+              fontSize: 11,
+              fontWeight: 700,
+              color: "#334155",
+              backgroundColor: "rgba(241,245,249,0.92)",
+              borderColor: "#cbd5e1",
+              borderWidth: 1
+            },
+            label: { show: true, fontSize: 11 }
+          },
+          {
+            itemStyle: {
+              borderColor: "rgba(255,255,255,0.42)",
+              borderWidth: 1,
+              gapWidth: 1
+            },
+            upperLabel: { show: false },
+            label: {
+              show: true,
+              fontSize: 10,
+              fontWeight: 600,
+              color: "rgba(255,255,255,0.92)"
+            }
+          }
+        ],
+
+        data: [dataTree]
+      }]
+    };
+
+    chart.setOption(option, true);
+    _apiRenderedTree = deepClone(dataTree);
+    _apiTipFormatter = tipFmt;
+    _apiRefreshTooltipPanel();
+    _updateButtons();
+  }
+
+  /* ─── button states ─── */
+  function _updateButtons() {
+    document.querySelectorAll(".ctrl-btn[data-metric]").forEach(function(b) {
+      b.classList.toggle("active", b.getAttribute("data-metric") === state.metric);
+    });
+    document.querySelectorAll(".ctrl-btn[data-region='all']").forEach(function(b) {
+      b.classList.toggle("active", state.regionFilter === "all");
+    });
+    document.querySelectorAll(".region-legend-item[data-region]").forEach(function(b) {
+      var reg = b.getAttribute("data-region");
+      var active = reg === state.regionFilter;
+      var dimmed = state.regionFilter !== "all" && reg !== state.regionFilter;
+      b.classList.toggle("is-active", active);
+      b.classList.toggle("is-dimmed", dimmed);
+    });
+  }
+
+  /**
+   * Apply show_config.active_controls to toolbar DOM (per show-config-standardize):
+   * exact toggle on [data-metric] / [data-region] for .control-btn; region strip uses is-active in _updateButtons.
+   */
+  function applyShowConfigControlClasses() {
+    if (!showCfg || !showCfg.active_controls) return;
+    var ac = showCfg.active_controls;
+    Object.keys(ac).forEach(function(attr) {
+      var val = ac[attr];
+      if (val == null) return;
+      var sval = String(val);
+      document.querySelectorAll("[data-" + attr + "]").forEach(function(el) {
+        if (!el.classList.contains("control-btn")) return;
+        var match = el.getAttribute("data-" + attr) === sval;
+        if (attr === "metric" || (attr === "region" && el.classList.contains("ctrl-btn"))) {
+          el.classList.toggle("active", match);
+        }
+      });
+    });
+  }
+
+  /* ─── event listeners ─── */
+  document.querySelectorAll(".ctrl-btn[data-metric]").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      state.metric = btn.getAttribute("data-metric");
+      render();
+    });
+  });
+
+  document.querySelectorAll(".ctrl-btn[data-region='all']").forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      state.regionFilter = "all";
+      render();
+    });
+  });
+
+  chart.on("click", function(params) {
+    if (params && params.name != null) {
+      state.selectedNode = String(params.name);
+      _apiHideTooltipPanel();
+    }
+  });
+
+  chart.on("mouseover", function() {
+    _apiHideTooltipPanel();
+  });
+
+  window.addEventListener("resize", function() { chart.resize(); });
+
+  /* ─── global API ─── */
+  function hover(params) {
+    params = params || {};
+    try {
+      if (params.component_type === "legend") {
+        chart.dispatchAction({ type: "legendToggleSelect", name: params.name });
+        return "Toggled legend: " + (params.name || "");
+      }
+      if (params.component_type !== "series") return "hover: unsupported component_type.";
+      var si = params.series_index != null ? params.series_index : 0;
+      var di = params.data_index != null ? params.data_index : 0;
+      chart.dispatchAction({ type: "highlight", seriesIndex: si, dataIndex: di });
+      chart.dispatchAction({ type: "showTip", seriesIndex: si, dataIndex: di });
+      return "Hover dispatched: seriesIndex=" + si + ", dataIndex=" + di + ".";
+    } catch (e) {
+      return "Hover unavailable.";
+    }
+  }
+
+  function click(params) {
+    params = params || {};
+    if (params.component_type === "legend") {
+      // Evaluator may use component_type "legend" while `name` is actually a toolbar label (e.g. metric / filter button). Try DOM controls first via in_context_click.
+      // If no .control-btn matches (message starts with "No matching control"), fall through to the original ECharts legendToggleSelect below.
+
+
+
+
+
+      var ctxLeg = in_context_click({ name: params.name });
+      if (!ctxLeg.startsWith("No matching control")) return ctxLeg;
+      chart.dispatchAction({ type: "legendToggleSelect", name: params.name });
+      return "Toggled legend: " + (params.name || "");
+    }
+    if (params.component_type === "context") return in_context_click({ name: params.name });
+    if (params.component_type !== "series") return "click: unsupported component_type.";
+    try {
+      var name = params.name != null ? String(params.name).trim()
+               : params.series_name != null ? String(params.series_name).trim() : null;
+      var hasExplicitIndex = params.series_index != null || params.data_index != null;
+      if (name) state.selectedNode = name;
+      if (name) _apiHideNativeTooltip();
+      if (name && !hasExplicitIndex) return _apiDrillTo(name);
+
+      var si = params.series_index != null ? params.series_index : 0;
+      var di = params.data_index != null ? params.data_index : 0;
+      chart.dispatchAction({ type: "highlight", seriesIndex: si, dataIndex: di });
+      chart.dispatchAction({ type: "showTip",   seriesIndex: si, dataIndex: di });
+      if (name) _apiShowTooltipPanel(name);
+      if (name) return _apiDrillTo(name);
+      return "Click dispatched: seriesIndex=" + si + ", dataIndex=" + di + ".";
+    } catch (e) {
+      return "Click unavailable.";
+    }
+  }
+
+  function zoom_data() {
+    return "zoom_data not supported for this chart.";
+  }
+
+  function brush_data() {
+    return "brush_data not supported for this chart.";
+  }
+
+  function drag_node() {
+    return "drag_node not supported for this chart.";
+  }
+
+  function activateControlByName(name) {
+    var target = String(name || "").trim().toLowerCase().replace(/[\s_\-]+/g, " ");
+    if (!target) return "No matching control: " + name;
+    var candidates = document.querySelectorAll(".control-btn");
+    for (var i = 0; i < candidates.length; i++) {
+      var c = candidates[i];
+      var text = String(c.textContent || "").trim().toLowerCase().replace(/[\s_\-]+/g, " ");
+      var raw = String(c.dataset.value || c.getAttribute("data-value") || "").trim().toLowerCase();
+      var dm = String(c.getAttribute("data-metric") || "").trim().toLowerCase();
+      var dr = String(c.getAttribute("data-region") || "").trim().toLowerCase();
+      var dc = String(c.getAttribute("data-control") || "").trim().toLowerCase();
+      if (
+        text === target || raw === target || dm === target || dr === target || dc === target ||
+        text.indexOf(target) >= 0 || target.indexOf(text) >= 0 ||
+        (raw && (raw.indexOf(target) >= 0 || target.indexOf(raw) >= 0)) ||
+        (dc && (dc.indexOf(target) >= 0 || target.indexOf(dc) >= 0))
+      ) {
+        c.click();
+        return "Activated control: " + String(c.textContent || "").trim();
+      }
+    }
+    return "No matching control: " + name;
+  }
+
+  function in_context_click(params) {
+    return activateControlByName(params && params.name);
+  }
+
+  function getChartState() {
+    return JSON.stringify({
+      metric:         state.metric,
+      region_filter:  state.regionFilter,
+      selected_node:  state.selectedNode,
+      api_drill_path: _apiDrillPath.slice()
+    });
+  }
+
+  window.hover            = hover;
+  window.click            = click;
+  window.zoom_data        = zoom_data;
+  window.brush_data       = brush_data;
+  window.drag_node        = drag_node;
+  window.in_context_click = in_context_click;
+  window.getChartState    = getChartState;
+
+  (function attachToolsEmbed() {
+    var el = document.getElementById("echarts-tools-embed");
+    if (!el) return;
+    var txt = (el.textContent || "").trim();
+    if (txt && txt !== "__ECHARTS_TOOLS" + "_EMBED__") {
+      try { window.echartsToolsSpec = JSON.parse(txt); } catch (e) { window.echartsToolsSpec = null; }
+    }
+  })();
+
+  applyShowConfigControlClasses();
+  render();
+</script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+[
+  {
+    "id": "box02_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is used to display the biotech announcement distribution risk data? (A) Bar chart (B) Line chart (C) Box plot (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'box')\nif chart_type == 'box':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelif chart_type == 'scatter':\n    answer = 'D'\nelse:\n    answer = 'C'",
+    "solution_note": "The chart type is explicitly defined as 'box' in the package specification."
+  },
+  {
+    "id": "box02_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is encoded on the x-axis of the chart? (A) intraday_return (B) announcement_phase (C) candidate_name (D) volatility_tier. Answer with the option letter only.",
+    "solution_code": "x_field = ds['field_mapping']['x_field']\nif x_field == 'candidate_name':\n    answer = 'C'\nelif x_field == 'intraday_return':\n    answer = 'A'\nelif x_field == 'announcement_phase':\n    answer = 'B'\nelif x_field == 'volatility_tier':\n    answer = 'D'\nelse:\n    answer = 'C'",
+    "solution_note": "The x-axis encodes 'candidate_name' as per the field mapping in derived stats."
+  },
+  {
+    "id": "box02_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "Select the pre_announcement phase. What Median intraday return is displayed in the tooltip for candidate alpha-7? Answer to 2 decimal places.",
+    "solution_code": "import statistics\nvals = [float(r.get('intraday_return') or 0) for r in ds.get('_records', []) if str(r.get('candidate_name') or '') == 'alpha-7' and str(r.get('announcement_phase') or '') == 'pre_announcement']\nanswer = round(float(statistics.median(vals)), 2) if vals else 0.0",
+    "solution_note": "One visible box tooltip: alpha-7 under the pre_announcement phase shows this median directly."
+  },
+  {
+    "id": "box02_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum intraday_return observed in the 'announcement_day' phase? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_val = ds['group_max_y']['announcement_day']\nanswer = round(max_val, 4)",
+    "solution_note": "The group_max_y dictionary provides the maximum value for each announcement phase."
+  },
+  {
+    "id": "box02_q05",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "Select the pre_announcement phase. Among exactly these ten candidate tooltips—alpha-7, alpha-9, alpha-12, beta-3, beta-5, beta-8, beta-11, gamma-1, gamma-4, and gamma-12—what proportion have a positive displayed Median intraday return? Answer as a decimal.",
+    "solution_code": "import statistics\nwant = {'alpha-7', 'alpha-9', 'alpha-12', 'beta-3', 'beta-5', 'beta-8', 'beta-11', 'gamma-1', 'gamma-4', 'gamma-12'}\nmedians = []\nfor name in want:\n    vals = [float(r.get('intraday_return') or 0) for r in ds.get('_records', []) if str(r.get('candidate_name') or '') == name and str(r.get('announcement_phase') or '') == 'pre_announcement']\n    if vals:\n        medians.append(round(float(statistics.median(vals)), 2))\nanswer = round(sum(1 for v in medians if v > 0) / len(medians), 4) if len(medians) == 10 else 0.0",
+    "solution_note": "Exactly ten named candidate boxes in one visible phase; each required value is that box tooltip's displayed median."
+  },
+  {
+    "id": "box02_q06",
+    "level": "L1",
+    "question_type": "count_or_existence",
+    "question": "Select the announcement_day phase. What Min intraday return is displayed in the tooltip for candidate beta-3? Answer to 1 decimal place.",
+    "solution_code": "vals = [float(r.get('intraday_return') or 0) for r in ds.get('_records', []) if str(r.get('candidate_name') or '') == 'beta-3' and str(r.get('announcement_phase') or '') == 'announcement_day']\nanswer = round(min(vals), 1) if vals else 0.0",
+    "solution_note": "One visible beta-3 box tooltip in the announcement_day phase; the Min line is displayed to one decimal place."
+  },
+  {
+    "id": "box02_q07",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "Select the pre_announcement phase. For candidate alpha-7, what is the displayed interquartile range, Q3 minus Q1, from its tooltip? Answer to 2 decimal places.",
+    "solution_code": "import math\nvals = sorted(float(r.get('intraday_return') or 0) for r in ds.get('_records', []) if str(r.get('candidate_name') or '') == 'alpha-7' and str(r.get('announcement_phase') or '') == 'pre_announcement')\ndef pct(p):\n    if not vals:\n        return 0.0\n    i = (len(vals) - 1) * p\n    lo, hi = math.floor(i), math.ceil(i)\n    return vals[lo] if lo == hi else vals[lo] + (vals[hi] - vals[lo]) * (i - lo)\nanswer = round(round(pct(0.75), 2) - round(pct(0.25), 2), 2) if vals else 0.0",
+    "solution_note": "One visible alpha-7 box tooltip exposes Q1 and Q3; the answer uses their displayed two-decimal values."
+  },
+  {
+    "id": "box02_q08",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "Select the post_day_1 phase. What Median intraday return is displayed in the tooltip for candidate gamma-12? Answer to 2 decimal places.",
+    "solution_code": "import statistics\nvals = [float(r.get('intraday_return') or 0) for r in ds.get('_records', []) if str(r.get('candidate_name') or '') == 'gamma-12' and str(r.get('announcement_phase') or '') == 'post_day_1']\nanswer = round(float(statistics.median(vals)), 2) if vals else 0.0",
+    "solution_note": "One visible gamma-12 box tooltip in the post_day_1 phase; the Median line is displayed to two decimal places."
+  },
+  {
+    "id": "box02_q09",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "Select the post_day_2 phase. What Min intraday return is displayed in the tooltip for candidate delta-9? Answer to 1 decimal place.",
+    "solution_code": "vals = [float(r.get('intraday_return') or 0) for r in ds.get('_records', []) if str(r.get('candidate_name') or '') == 'delta-9' and str(r.get('announcement_phase') or '') == 'post_day_2']\nanswer = round(min(vals), 1) if vals else 0.0",
+    "solution_note": "One visible delta-9 box tooltip in the post_day_2 phase; the Min line is displayed to one decimal place."
+  },
+  {
+    "id": "box02_q10",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "Select the pre_announcement phase. For exactly these ten candidate tooltips—alpha-7, alpha-9, alpha-12, beta-3, beta-5, beta-8, beta-11, gamma-1, gamma-4, and gamma-12—what is the population standard deviation of their displayed Median intraday returns? Answer to 2 decimal places.",
+    "solution_code": "import statistics\nwant = ['alpha-7', 'alpha-9', 'alpha-12', 'beta-3', 'beta-5', 'beta-8', 'beta-11', 'gamma-1', 'gamma-4', 'gamma-12']\nmedians = []\nfor name in want:\n    vals = [float(r.get('intraday_return') or 0) for r in ds.get('_records', []) if str(r.get('candidate_name') or '') == name and str(r.get('announcement_phase') or '') == 'pre_announcement']\n    if vals:\n        medians.append(round(float(statistics.median(vals)), 2))\nanswer = round(float(statistics.pstdev(medians)), 2) if len(medians) == 10 else 0.0",
+    "solution_note": "Exactly ten named candidate boxes in one visible phase; the calculation uses their tooltip-displayed medians."
+  },
+  {
+    "id": "box02_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Select the announcement_day phase. Which tooltip shows the higher Median intraday return? (A) alpha-7 (B) beta-3 (C) They are equal. Answer with the option letter only.",
+    "solution_code": "import statistics\ndef med(name):\n    vals = [float(r.get('intraday_return') or 0) for r in ds.get('_records', []) if str(r.get('candidate_name') or '') == name and str(r.get('announcement_phase') or '') == 'announcement_day']\n    return round(float(statistics.median(vals)), 2) if vals else None\na, b = med('alpha-7'), med('beta-3')\nanswer = 'A' if a is not None and b is not None and a > b else ('B' if a is not None and b is not None and a < b else 'C')",
+    "solution_note": "Two explicitly named announcement_day box tooltips; the comparison uses their displayed Median lines."
+  },
+  {
+    "id": "box02_q12",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "For candidate alpha-7, is the displayed Median intraday return in announcement_day higher than in pre_announcement? (A) Yes (B) No (C) They are equal. Answer with the option letter only.",
+    "solution_code": "import statistics\ndef med(phase):\n    vals = [float(r.get('intraday_return') or 0) for r in ds.get('_records', []) if str(r.get('candidate_name') or '') == 'alpha-7' and str(r.get('announcement_phase') or '') == phase]\n    return round(float(statistics.median(vals)), 2) if vals else None\na, b = med('announcement_day'), med('pre_announcement')\nanswer = 'A' if a is not None and b is not None and a > b else ('B' if a is not None and b is not None and a < b else 'C')",
+    "solution_note": "Two visible alpha-7 box tooltips, one for each explicitly named phase; no phase-level mean is used."
+  },
+  {
+    "id": "box02_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Select the pre_announcement phase. Is the displayed Min intraday return for alpha-7 lower than the displayed Min for gamma-12? (A) Yes (B) No (C) They are equal. Answer with the option letter only.",
+    "solution_code": "def mn(name):\n    vals = [float(r.get('intraday_return') or 0) for r in ds.get('_records', []) if str(r.get('candidate_name') or '') == name and str(r.get('announcement_phase') or '') == 'pre_announcement']\n    return round(min(vals), 1) if vals else None\na, b = mn('alpha-7'), mn('gamma-12')\nanswer = 'A' if a is not None and b is not None and a < b else ('B' if a is not None and b is not None and a > b else 'C')",
+    "solution_note": "Two named pre_announcement box tooltips; the Min line is visible for both candidates."
+  },
+  {
+    "id": "box02_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Across all records, is beta-3's interquartile range (IQR) lower than gamma-12's? (A) Yes (B) No (C) Equal (D) Data unavailable. Answer with the option letter only.",
+    "solution_code": "def iqr(v):\n s=sorted(v); n=len(s)\n if not n:return None\n def q(p):\n  z=(n-1)*p; lo=int(z); hi=min(lo+1,n-1); return s[lo]+(z-lo)*(s[hi]-s[lo])\n return q(.75)-q(.25)\nby={}\nfor x in ds.get('_records',[]): by.setdefault(str(x.get('candidate_name') or ''),[]).append(float(x.get('intraday_return') or 0))\na,b=iqr(by.get('beta-3',[])),iqr(by.get('gamma-12',[]))\nif a is None or b is None: answer='D'\nelse: answer='A' if a<b else ('B' if a>b else 'C')",
+    "solution_note": "Recomputed from the fields, scope, aggregation, and option definitions stated in the revised question."
+  },
+  {
+    "id": "box02_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "Select the post_day_1 phase. Which tooltip shows the lowest Min intraday return? (A) alpha-7 (B) gamma-12 (C) delta-9 (D) A tie. Answer with the option letter only.",
+    "solution_code": "names = ['alpha-7', 'gamma-12', 'delta-9']\nvals = {}\nfor name in names:\n    xs = [float(r.get('intraday_return') or 0) for r in ds.get('_records', []) if str(r.get('candidate_name') or '') == name and str(r.get('announcement_phase') or '') == 'post_day_1']\n    if xs:\n        vals[name] = round(min(xs), 1)\nif len(vals) != 3:\n    answer = 'D'\nelse:\n    lo = min(vals.values())\n    winners = [n for n in names if vals[n] == lo]\n    answer = {'alpha-7': 'A', 'gamma-12': 'B', 'delta-9': 'C'}[winners[0]] if len(winners) == 1 else 'D'",
+    "solution_note": "Three explicitly named post_day_1 box tooltips; each supplies a visible Min value."
+  },
+  {
+    "id": "box02_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Select the post_day_2 phase. What Max intraday return is displayed in the tooltip for beta-3? Answer to 1 decimal place.",
+    "solution_code": "vals = [float(r.get('intraday_return') or 0) for r in ds.get('_records', []) if str(r.get('candidate_name') or '') == 'beta-3' and str(r.get('announcement_phase') or '') == 'post_day_2']\nanswer = round(max(vals), 1) if vals else 0.0",
+    "solution_note": "One visible beta-3 box tooltip in the post_day_2 phase; the Max line is displayed to one decimal place."
+  },
+  {
+    "id": "box02_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "Select the pre_announcement phase. What is the absolute difference between the displayed Median intraday returns for alpha-7 and gamma-12? Answer to 2 decimal places.",
+    "solution_code": "import statistics\ndef med(name):\n    vals = [float(r.get('intraday_return') or 0) for r in ds.get('_records', []) if str(r.get('candidate_name') or '') == name and str(r.get('announcement_phase') or '') == 'pre_announcement']\n    return round(float(statistics.median(vals)), 2) if vals else None\na, b = med('alpha-7'), med('gamma-12')\nanswer = round(abs(a - b), 2) if a is not None and b is not None else 0.0",
+    "solution_note": "Two explicitly named pre_announcement box tooltips; the calculation uses their displayed Median values."
+  },
+  {
+    "id": "box02_q18",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "What is the minimum intraday_return observed in the 'post_day_1' phase? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "min_val = ds['group_min_y']['post_day_1']\nanswer = round(min_val, 4)",
+    "solution_note": "Trap: this extreme negative value contributes to tail risk that is not obvious from median position alone."
+  },
+  {
+    "id": "box02_q19",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Do the candidates with the highest median intraday_return and the lowest IQR have the same identity? (A) Yes (B) No (C) Either ranking ties for first (D) Data unavailable. Answer with the option letter only.",
+    "solution_code": "def med(v):\n s=sorted(v); n=len(s); return s[n//2] if n%2 else (s[n//2-1]+s[n//2])/2\ndef iqr(v):\n s=sorted(v); n=len(s)\n def q(p):\n  z=(n-1)*p; lo=int(z); hi=min(lo+1,n-1); return s[lo]+(z-lo)*(s[hi]-s[lo])\n return q(.75)-q(.25)\nby={}\nfor x in ds.get('_records',[]): by.setdefault(str(x.get('candidate_name') or ''),[]).append(float(x.get('intraday_return') or 0))\nif not by: answer='D'\nelse:\n m={k:med(v) for k,v in by.items() if v}; w={k:iqr(v) for k,v in by.items() if v}; hi=max(m.values()); lo=min(w.values()); a={k for k,v in m.items() if abs(v-hi)<1e-12}; b={k for k,v in w.items() if abs(v-lo)<1e-12}; answer='C' if len(a)>1 or len(b)>1 else ('A' if a==b else 'B')",
+    "solution_note": "Recomputed from the fields, scope, aggregation, and option definitions stated in the revised question."
+  },
+  {
+    "id": "box02_q20",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Select the announcement_day phase. Is the displayed Max intraday return for alpha-7 higher than the displayed Max for beta-3? (A) Yes (B) No (C) They are equal. Answer with the option letter only.",
+    "solution_code": "def mx(name):\n    vals = [float(r.get('intraday_return') or 0) for r in ds.get('_records', []) if str(r.get('candidate_name') or '') == name and str(r.get('announcement_phase') or '') == 'announcement_day']\n    return round(max(vals), 1) if vals else None\na, b = mx('alpha-7'), mx('beta-3')\nanswer = 'A' if a is not None and b is not None and a > b else ('B' if a is not None and b is not None and a < b else 'C')",
+    "solution_note": "Two explicitly named announcement_day box tooltips; the visible Max values are compared directly."
+  }
+]

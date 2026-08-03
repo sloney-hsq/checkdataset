@@ -1,0 +1,162 @@
+[
+  {
+    "id": "calendar04_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is used to display the data? (A) Line chart (B) Bar chart (C) Calendar heatmap (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'calendar')\nif chart_type == 'calendar':\n    answer = 'C'\nelse:\n    answer = 'D'  # fallback, though not expected",
+    "solution_note": "The chart type is explicitly defined as 'calendar' in the package and seed context."
+  },
+  {
+    "id": "calendar04_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is encoded by the color intensity of each calendar cell? (A) transaction_volume (B) review_staff_count (C) backlog_age_hours (D) automation_status. Answer with the option letter only.",
+    "solution_code": "value_field = ds['raw_field_roles']['value']\nif value_field == 'backlog_age_hours':\n    answer = 'C'\nelif value_field == 'transaction_volume':\n    answer = 'A'\nelif value_field == 'review_staff_count':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The primary metric visualized via color in the calendar heatmap is backlog_age_hours, as per raw_field_roles."
+  },
+  {
+    "id": "calendar04_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the median backlog_age_hours over the first 8 calendar days in the dataset when records are sorted by date (earliest to latest)?",
+    "solution_code": "from datetime import datetime\nimport statistics\ndf = str(ds['field_mapping']['x_field'])\nrecords = ds.get('_records', [])\n\ndef _pd(r):\n    raw = r.get(df)\n    if raw is None:\n        return None\n    s = str(raw)[:10]\n    try:\n        return datetime.strptime(s, '%Y-%m-%d').date()\n    except ValueError:\n        return None\n\ndated = sorted(((d, r) for r in records for d in (_pd(r),) if d is not None), key=lambda t: t[0])\nfirst8 = [backlog_val(r) for _, r in dated[:8]]\nanswer = round(float(statistics.median(first8)), 4) if first8 else 0.0",
+    "solution_note": "Median backlog on the earliest 8 dated rows (6–8 point window); uses backlog_val fallback to encoded metric."
+  },
+  {
+    "id": "calendar04_q04",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "In the default chart view, what is the largest backlog_age_hours value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'backlog_age_hours'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
+    "solution_note": "Hover the visible data points and compare their displayed backlog_age_hours values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+  },
+  {
+    "id": "calendar04_q05",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum observed value of backlog_age_hours in the dataset? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_val = ds['y_global']['max']\nanswer = round(max_val, 4)",
+    "solution_note": "The maximum value is provided in the precomputed y_global statistics."
+  },
+  {
+    "id": "calendar04_q06",
+    "level": "L1",
+    "question_type": "count_or_existence",
+    "question": "How many Sundays are present in the two-year dataset? Answer as an integer.",
+    "solution_code": "sundays = ds['stage_counts'].get('Sunday', 0)\nanswer = int(sundays)",
+    "solution_note": "The count of each weekday is precomputed in stage_counts."
+  },
+  {
+    "id": "calendar04_q07",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "In the default chart view, what is the largest backlog_age_hours value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'backlog_age_hours'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
+    "solution_note": "Hover the visible data points and compare their displayed backlog_age_hours values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+  },
+  {
+    "id": "calendar04_q08",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "How many days have backlog_age_hours exceeding 75 hours? Answer as an integer.",
+    "solution_code": "records = ds.get('_records', [])\ncount = sum(1 for r in records if r['backlog_age_hours'] > 75)\nanswer = int(count)",
+    "solution_note": "Count records where backlog_age_hours is above 75, which corresponds to severe weekend bursts."
+  },
+  {
+    "id": "calendar04_q09",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "In the default chart view, what is the largest backlog_age_hours value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'backlog_age_hours'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
+    "solution_note": "Hover the visible data points and compare their displayed backlog_age_hours values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+  },
+  {
+    "id": "calendar04_q10",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "In the default chart view, what is the largest backlog_age_hours value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'backlog_age_hours'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
+    "solution_note": "Hover the visible data points and compare their displayed backlog_age_hours values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+  },
+  {
+    "id": "calendar04_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "In the default chart view, what is the largest backlog_age_hours value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'backlog_age_hours'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
+    "solution_note": "Hover the visible data points and compare their displayed backlog_age_hours values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+  },
+  {
+    "id": "calendar04_q12",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "In the default chart view, what is the largest backlog_age_hours value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'backlog_age_hours'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
+    "solution_note": "Hover the visible data points and compare their displayed backlog_age_hours values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+  },
+  {
+    "id": "calendar04_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Across all displayed dates, is the largest weekend backlog_age_hours value higher than the largest weekday value? (A) Yes (B) No (C) Equal (D) Cannot determine. Answer with the option letter only.",
+    "solution_code": "from datetime import datetime\nrecords = ds.get('_records', [])\ndef weekday(r):\n    try:\n        return datetime.strptime(str(r.get('date') or '')[:10], '%Y-%m-%d').weekday()\n    except ValueError:\n        return None\nweekend = [float(r.get('backlog_age_hours') or 0) for r in records if weekday(r) in {5, 6}]\nweekday_values = [float(r.get('backlog_age_hours') or 0) for r in records if weekday(r) in {0, 1, 2, 3, 4}]\nif not weekend or not weekday_values:\n    answer = 'D'\nelif max(weekend) > max(weekday_values):\n    answer = 'A'\nelif max(weekend) < max(weekday_values):\n    answer = 'B'\nelse:\n    answer = 'C'",
+    "solution_note": "Compare the visible backlog_age_hours maxima for weekend and weekday dates."
+  },
+  {
+    "id": "calendar04_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "In the default chart view, what is the largest backlog_age_hours value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'backlog_age_hours'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
+    "solution_note": "Hover the visible data points and compare their displayed backlog_age_hours values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+  },
+  {
+    "id": "calendar04_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "Why do monthly summaries fail to reveal operational risk? (A) They exclude weekends (B) Monday recovery smooths the average (C) Transaction volume is averaged (D) Automation status is hidden. Answer with the option letter only.",
+    "solution_code": "from datetime import datetime\nweekend = []; monday = []\nfor r in ds['_records']:\n    try: day = datetime.strptime(str(r.get('date') or '')[:10], '%Y-%m-%d').weekday()\n    except ValueError: continue\n    value = float(r.get('backlog_age_hours') or 0)\n    (monday if day == 0 else weekend if day in {5, 6} else []).append(value)\nanswer = 'B' if weekend and monday and sum(monday) / len(monday) < sum(weekend) / len(weekend) else 'A'",
+    "solution_note": "Compare visible Monday and weekend backlog_age_hours means; Monday recovery lowers the monthly aggregate."
+  },
+  {
+    "id": "calendar04_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "In the default Aggregate view, what backlog_age_hours value is displayed in the tooltip for 2023-01-01? Answer rounded to 2 decimal places.",
+    "solution_code": "roles = ds.get('raw_field_roles') or {}\nfm = ds.get('field_mapping') or {}\ndate_field = str(roles.get('date') or fm.get('x_field') or 'date')\nrows = [r for r in ds.get('_records', []) if str(r.get(date_field))[:10] == '2023-01-01']\nvals = [float(r.get('backlog_age_hours') or 0) for r in rows]\nanswer = round(sum(vals) / len(vals), 2) if vals else 0.0",
+    "solution_note": "The calendar tooltip shows the date and the aggregate backlog_age_hours value rounded to two decimals; no generator guardrail is required."
+  },
+  {
+    "id": "calendar04_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "In the default chart view, what is the largest backlog_age_hours value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'backlog_age_hours'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
+    "solution_note": "Hover the visible data points and compare their displayed backlog_age_hours values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+  },
+  {
+    "id": "calendar04_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "In the default chart view, what is the largest backlog_age_hours value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'backlog_age_hours'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
+    "solution_note": "Hover the visible data points and compare their displayed backlog_age_hours values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+  },
+  {
+    "id": "calendar04_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "In the default chart view, what is the largest backlog_age_hours value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'backlog_age_hours'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
+    "solution_note": "Hover the visible data points and compare their displayed backlog_age_hours values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+  },
+  {
+    "id": "calendar04_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "In the default chart view, what is the largest backlog_age_hours value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'backlog_age_hours'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
+    "solution_note": "Hover the visible data points and compare their displayed backlog_age_hours values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+  }
+]

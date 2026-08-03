@@ -1,0 +1,162 @@
+[
+  {
+    "id": "scatter07_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed in the visualization? (A) Bar chart (B) Line chart (C) Scatter plot (D) Histogram Answer with the option letter only.",
+    "solution_code": "chart_type = pkg['chart_type']\nif chart_type == 'scatter':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'scatter' in the package specification."
+  },
+  {
+    "id": "scatter07_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is encoded on the x-axis of the scatter plot? (A) output_kg_per_hour (B) resin_grade (C) nozzle_pressure (D) dimensional_deviation_rate Answer with the option letter only.",
+    "solution_code": "x_field = ds['raw_field_roles']['x_field']\nif x_field == 'nozzle_pressure':\n    answer = 'C'\nelif x_field == 'output_kg_per_hour':\n    answer = 'A'\nelif x_field == 'resin_grade':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The x-axis field is specified as 'nozzle_pressure' in the raw_field_roles from derived stats."
+  },
+  {
+    "id": "scatter07_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What nozzle_pressure is shown in the tooltip for record RUN-00001? Answer in bar rounded to 3 decimal places.",
+    "solution_code": "hit = next((r for r in ds.get('_records', []) if str(r.get('record_id') or '') == 'RUN-00001'), None)\nanswer = round(float(hit.get('nozzle_pressure') or 0), 3) if hit else 0.0",
+    "solution_note": "RUN-00001 and nozzle_pressure are both displayed in the point tooltip; this is a one-tooltip lookup."
+  },
+  {
+    "id": "scatter07_q04",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What is the mean output_kg_per_hour for records RUN-00001 through RUN-00005? Answer rounded to 3 decimal places.",
+    "solution_code": "ids = {f'RUN-{i:05d}' for i in range(1, 6)}\nvals = [float(r.get('output_kg_per_hour') or 0) for r in ds.get('_records', []) if str(r.get('record_id')) in ids]\nanswer = round(sum(vals) / len(vals), 3) if vals else 0.0",
+    "solution_note": "Mean of exactly five tooltip-visible RUN IDs; Output is displayed to three decimal places."
+  },
+  {
+    "id": "scatter07_q05",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum value of output_kg_per_hour observed in the dataset? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_output = ds['y_global']['max']\nanswer = round(max_output, 4)",
+    "solution_note": "The global maximum of output_kg_per_hour is precomputed in y_global statistics."
+  },
+  {
+    "id": "scatter07_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "How many distinct resin grades are present in the dataset? Answer as an integer.",
+    "solution_code": "grade_count = len(ds['group_counts'])\nanswer = grade_count",
+    "solution_note": "The number of resin grades equals the number of keys in group_counts, which is 6."
+  },
+  {
+    "id": "scatter07_q07",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "Among polyamide_66 records with nozzle_pressure above 29, sort by record_id and use the first 8 records only. What is their mean output_kg_per_hour?",
+    "solution_code": "records = [r for r in ds.get('_records', []) if str(r.get('resin_grade') or '') == 'polyamide_66' and float(r.get('nozzle_pressure') or 0) > 29]\nrecords.sort(key=lambda r: str(r.get('record_id') or ''))\nrecords = records[:8]\nanswer = round(sum(float(r.get('output_kg_per_hour') or 0) for r in records) / len(records), 4) if records else 0.0",
+    "solution_note": "The visible named grade/pressure filter is explicitly restricted to eight records."
+  },
+  {
+    "id": "scatter07_q08",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "What is the minimum dimensional_deviation_rate observed across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "rates = [float(r.get('dimensional_deviation_rate') or 0) for r in ds['_records']]\nanswer = round(min(rates), 4)",
+    "solution_note": "Minimum dimensional_deviation_rate is computed from all tabular records."
+  },
+  {
+    "id": "scatter07_q09",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "For abs_blend and hdpe_recycled separately, sort records by record_id and take the first 4 of each. What is the mean output_kg_per_hour difference (abs_blend minus hdpe_recycled)?",
+    "solution_code": "records = ds.get('_records', [])\na = sorted([r for r in records if str(r.get('resin_grade') or '') == 'abs_blend'], key=lambda r: str(r.get('record_id') or ''))[:4]\nb = sorted([r for r in records if str(r.get('resin_grade') or '') == 'hdpe_recycled'], key=lambda r: str(r.get('record_id') or ''))[:4]\nma = sum(float(r.get('output_kg_per_hour') or 0) for r in a) / len(a) if a else 0.0\nmb = sum(float(r.get('output_kg_per_hour') or 0) for r in b) / len(b) if b else 0.0\nanswer = round(ma - mb, 4)",
+    "solution_note": "Four records per named grade keep the total tooltip budget at eight."
+  },
+  {
+    "id": "scatter07_q10",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "Is the Pearson correlation coefficient between nozzle_pressure and output_kg_per_hour for the entire dataset? positive, negative, or exactly zero? (A) Positive (B) Negative (C) Zero. Answer with the option letter only.",
+    "solution_code": "r = ds['aggregate_xy_r']\nanswer = round(r, 4)\ncorrelation = float(answer)\nif correlation > 0:\n    answer = 'A'\nelif correlation < 0:\n    answer = 'B'\nelse:\n    answer = 'C'",
+    "solution_note": "Use the visible points in the named series/filter stated in the question, compute its Pearson r, then compare it with zero; no exact coefficient is requested."
+  },
+  {
+    "id": "scatter07_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which resin grade shows the highest variance in output_kg_per_hour according to the standard deviation? (A) polyamide_66 (B) abs_blend (C) polycarbonate_clear (D) pet_g Answer with the option letter only.",
+    "solution_code": "stds = ds['group_std_y']\nmax_std_grade = max(stds, key=stds.get)\nif max_std_grade == 'polyamide_66':\n    answer = 'A'\nelif max_std_grade == 'abs_blend':\n    answer = 'B'\nelif max_std_grade == 'polycarbonate_clear':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Compare precomputed group standard deviations to identify the grade with highest output variance."
+  },
+  {
+    "id": "scatter07_q12",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "In the transition_zone regime, which resin grade has the highest count of records? (A) polyamide_66 (B) polypropylene_std (C) abs_blend (D) Cannot be determined from provided statistics Answer with the option letter only.",
+    "solution_code": "options = ['polyamide_66', 'polypropylene_std', 'abs_blend']\ncounts = {grade: 0 for grade in options}\nfor r in ds.get('_records', []):\n    if str(r.get('regime_label')) == 'transition_zone':\n        grade = str(r.get('resin_grade') or '')\n        if grade in counts:\n            counts[grade] += 1\nif not any(counts.values()):\n    answer = 'D'\nelse:\n    maximum = max(counts.values())\n    leaders = [grade for grade, count in counts.items() if count == maximum]\n    answer = {'polyamide_66': 'A', 'polypropylene_std': 'B', 'abs_blend': 'C'}[leaders[0]] if len(leaders) == 1 else 'D' ",
+    "solution_note": "The derived stats do not provide per-resin counts within each regime, so this cannot be determined."
+  },
+  {
+    "id": "scatter07_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The default view suggests that higher pressure always leads to more reliable operation. Is this claim true when considering dimensional deviation rates beyond the pressure threshold? (A) Yes (B) No (C) Cannot be determined (D) Only for some resin grades Answer with the option letter only.",
+    "solution_code": "high = [r for r in ds.get('_records', []) if float(r.get('nozzle_pressure') or 0) > 29]\nlow = [r for r in ds.get('_records', []) if float(r.get('nozzle_pressure') or 0) <= 29]\nhigh_defect = sum(float(r.get('dimensional_deviation_rate') or 0) for r in high) / len(high) if high else 0.0\nlow_defect = sum(float(r.get('dimensional_deviation_rate') or 0) for r in low) / len(low) if low else 0.0\nanswer = 'B' if high and low and high_defect > low_defect else ('A' if high and low else 'C')",
+    "solution_note": "Trap: The aggregate positive trend masks that high pressure causes high defect rates for unstable resins like polyamide_66, making operations unreliable."
+  },
+  {
+    "id": "scatter07_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Does the resin grade with the highest mean output_kg_per_hour also have the lowest dimensional deviation rate? (A) Yes (B) No (C) Cannot be determined (D) Only before the pressure threshold Answer with the option letter only.",
+    "solution_code": "output_means = ds.get('group_mean_y') or {}\noutput_leader = max(output_means, key=output_means.get) if output_means else ''\ndefects = {}\nfor r in ds.get('_records', []):\n    grade = str(r.get('resin_grade') or '')\n    if grade:\n        defects.setdefault(grade, []).append(float(r.get('dimensional_deviation_rate') or 0))\ndefect_means = {grade: sum(values) / len(values) for grade, values in defects.items() if values}\nsafest = min(defect_means, key=defect_means.get) if defect_means else ''\nanswer = 'A' if output_leader and output_leader == safest else ('B' if output_leader and safest else 'C')",
+    "solution_note": "Trap: abs_blend has highest mean output but is labeled 'high_risk_grade', while polypropylene_std is 'hidden_reliable_grade' with lower output but better stability."
+  },
+  {
+    "id": "scatter07_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "Why might an operator be misled by the default scatter plot into thinking high-pressure operation is optimal? (A) Because all resin grades show consistent improvement (B) Because the upper-right region contains both best and worst performers, masking instability (C) Because defect rates decrease with pressure (D) Because only stable resins appear at high pressure Answer with the option letter only.",
+    "solution_code": "rows=[r for r in ds.get('_records',[]) if float(r.get('nozzle_pressure') or 0)>=30]; out=[float(r.get('output_kg_per_hour') or 0) for r in rows]; defect=[float(r.get('dimensional_deviation_rate') or 0) for r in rows]\nanswer='B' if out and max(out)>min(out) and max(defect)>min(defect) else 'A'",
+    "solution_note": "Trap: The masking effect occurs because high average output in the upper-right hides extreme variance and high defect rates for unstable resins."
+  },
+  {
+    "id": "scatter07_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Which resin grade is described as the 'hidden reliable grade' despite not leading in output? (A) polyamide_66 (B) abs_blend (C) polypropylene_std (D) hdpe_recycled Answer with the option letter only.",
+    "solution_code": "options = ['polyamide_66', 'abs_blend', 'polypropylene_std', 'hdpe_recycled']\nmeans = {}\nfor grade in options:\n    values = [float(r.get('dimensional_deviation_rate') or 0) for r in ds.get('_records', []) if str(r.get('resin_grade')) == grade]\n    if values:\n        means[grade] = sum(values) / len(values)\nbest = min(means, key=means.get) if means else ''\nanswer = {'polyamide_66': 'A', 'abs_blend': 'B', 'polypropylene_std': 'C', 'hdpe_recycled': 'D'}.get(best, 'D')",
+    "solution_note": "Trap: The default view highlights polyamide_66 as the leader, but polypropylene_std is the hidden reliable performer with consistent low defects."
+  },
+  {
+    "id": "scatter07_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "Take the first 4 polyamide_66 records with nozzle_pressure above 29 and first 4 polypropylene_std records after sorting each subset by record_id. What is the ratio of their mean dimensional_deviation_rate (polyamide_66 divided by polypropylene_std)?",
+    "solution_code": "records = ds.get('_records', [])\na = sorted([r for r in records if str(r.get('resin_grade') or '') == 'polyamide_66' and float(r.get('nozzle_pressure') or 0) > 29], key=lambda r: str(r.get('record_id') or ''))[:4]\nb = sorted([r for r in records if str(r.get('resin_grade') or '') == 'polypropylene_std'], key=lambda r: str(r.get('record_id') or ''))[:4]\nma = sum(float(r.get('dimensional_deviation_rate') or 0) for r in a) / len(a) if a else 0.0\nmb = sum(float(r.get('dimensional_deviation_rate') or 0) for r in b) / len(b) if b else 0.0\nanswer = round(ma / mb, 4) if mb else 0.0",
+    "solution_note": "Four records per specified subset keep the total tooltip budget at eight."
+  },
+  {
+    "id": "scatter07_q18",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "How many records fall into the unstable_high_pressure regime? Answer as an integer.",
+    "solution_code": "count = ds['stage_counts']['unstable_high_pressure']\nanswer = count",
+    "solution_note": "The count is directly available in stage_counts; this reveals the scale of the high-risk zone masked in the default view."
+  },
+  {
+    "id": "scatter07_q19",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "If an operator switches the y-axis metric to dimensional_deviation_rate, which resin grade becomes the most desirable based on lowest defect rate? (A) polyamide_66 (B) abs_blend (C) polypropylene_std (D) pet_g Answer with the option letter only.",
+    "solution_code": "options = ['polyamide_66', 'abs_blend', 'polypropylene_std', 'pet_g']\nmeans = {}\nfor grade in options:\n    values = [float(r.get('dimensional_deviation_rate') or 0) for r in ds.get('_records', []) if str(r.get('resin_grade')) == grade]\n    if values:\n        means[grade] = sum(values) / len(values)\nbest = min(means, key=means.get) if means else ''\nanswer = {'polyamide_66': 'A', 'abs_blend': 'B', 'polypropylene_std': 'C', 'pet_g': 'D'}.get(best, 'D')",
+    "solution_note": "Trap: The ranking reverses when switching to defect rate—polypropylene_std emerges as best despite mid-tier output in default view."
+  },
+  {
+    "id": "scatter07_q20",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "In the default chart view, what is the largest output_kg_per_hour value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'output_kg_per_hour'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
+    "solution_note": "Hover the visible data points and compare their displayed output_kg_per_hour values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+  }
+]
