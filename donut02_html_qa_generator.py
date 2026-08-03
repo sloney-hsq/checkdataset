@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generate donut02 HTML (donut02_template.html) + QA JSON from tabular seed data.
+Generate donut_02 HTML (donut02_template.html) + QA JSON from tabular seed data.
 
 Two-layer donut: inner ring = supplier_region (6), outer ring = sub_category (30 per condition).
 Output: outputs/dataset/<stem>_<layout_id>.html + .json
@@ -25,7 +25,7 @@ DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
 TEMPLATE_NAME = "donut02_template.html"
 PACKAGE_NAME = "zzz_donut_02_package_re.json"
 CHART_TYPE = "donut"
-THEME_SLUG = "donut02"
+THEME_SLUG = "donut_02"
 QA_SAMPLE_SIZE = 4
 
 REGIONS = [
@@ -124,7 +124,7 @@ def render_html(
 # QA 题库 — 共 20 道，每份 HTML 随机抽 QA_SAMPLE_SIZE 道
 # solution_code 在运行时由 eval_solution_code() 执行，上下文变量为 ds / pkg
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, str]] = [{'id': 'donut02_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'donut_02_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed? (A) Bar chart (B) Line chart (C) Donut chart (D) Scatter plot. Answer '
@@ -139,7 +139,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'donut02_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'donut' in the package specification."},
- {'id': 'donut02_q02',
+ {'id': 'donut_02_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field determines the size of each slice in the donut chart? (A) supplier_region (B) sub_category '
@@ -157,7 +157,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'donut02_q01',
                    "    answer = 'D'",
   'solution_note': "The value_field in series_configuration specifies 'shipment_volume' as the metric determining "
                    'slice size.'},
- {'id': 'donut02_q03',
+ {'id': 'donut_02_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': "What is the total shipment_volume for the 'North Belt' region? Answer as a decimal rounded to 4 places "
@@ -165,7 +165,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'donut02_q01',
   'solution_code': "total = ds['chart_specific']['category_sums']['North Belt']['shipment_volume']\n"
                    'answer = round(total, 4)',
   'solution_note': 'Directly retrieves the precomputed total shipment_volume for North Belt from category_sums.'},
- {'id': 'donut02_q04',
+ {'id': 'donut_02_q04',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'With Cold chain required active and Shipment Volume selected, what proportion of the current-view '
@@ -180,14 +180,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'donut02_q01',
                    "answer = round(region_totals['North Belt'] / total, 3) if total else 0.0",
   'solution_note': 'The North Belt inner-ring tooltip directly displays its percentage of the current cold-chain '
                    'shipment-volume view; only the six visible inner-ring aggregates are involved.'},
- {'id': 'donut02_q05',
+ {'id': 'donut_02_q05',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the maximum shipment_volume among all records? Answer as a decimal rounded to 4 places (e.g. '
               '0.1234).',
   'solution_code': "max_val = ds['y_global']['max']\nanswer = round(max_val, 4)",
   'solution_note': 'Uses the precomputed global maximum shipment_volume from derived stats.'},
- {'id': 'donut02_q06',
+ {'id': 'donut_02_q06',
   'level': 'L1',
   'question_type': 'rank_query',
   'question': "What is the mean shipment_volume for the sub_category 'north_belt_sub_category_3'? Answer as a decimal "
@@ -195,7 +195,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'donut02_q01',
   'solution_code': "mean_val = ds['multi_y_stats']['shipment_volume']['group_mean']['north_belt_sub_category_3']\n"
                    'answer = round(mean_val, 4)',
   'solution_note': 'Retrieves the precomputed group mean for the specified sub-category.'},
- {'id': 'donut02_q07',
+ {'id': 'donut_02_q07',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'What is the sum of shipment_volume for the top 3 sub_categories by mean shipment_volume? Answer as a '
@@ -205,17 +205,17 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'donut02_q01',
                    "answer = round(sum(float(r.get('shipment_volume') or 0) for r in ds.get('_records', []) if "
                    "str(r.get('sub_category')) in ranked), 4)",
   'solution_note': 'Sums the mean shipment_volume of the top 3 sub_categories based on descending rank.'},
- {'id': 'donut02_q08',
+ {'id': 'donut_02_q08',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
-  'question': "What is the difference in mean shipment_volume between 'delta_farms_sub_category_5' and "
-              "'valley_fresh_sub_category_4'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+  'question': "What is delta_farms_sub_category_5's mean shipment_volume minus valley_fresh_sub_category_4's mean "
+              'shipment_volume? Answer as a decimal rounded to 4 places.',
   'solution_code': "df5 = ds['multi_y_stats']['shipment_volume']['group_mean']['delta_farms_sub_category_5']\n"
                    "vf4 = ds['multi_y_stats']['shipment_volume']['group_mean']['valley_fresh_sub_category_4']\n"
                    'diff = df5 - vf4\n'
                    'answer = round(diff, 4)',
-  'solution_note': 'Computes the difference between the mean shipment_volumes of two specific sub-categories.'},
- {'id': 'donut02_q09',
+  'solution_note': 'Defines the subtraction direction.'},
+ {'id': 'donut_02_q09',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'How many sub_categories have a mean shipment_volume greater than 80000? Answer as a decimal rounded to '
@@ -224,14 +224,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'donut02_q01',
                    'count = sum(1 for v in means.values() if v > 80000)\n'
                    'answer = round(float(count), 4)',
   'solution_note': 'Counts the number of sub_categories whose mean shipment_volume exceeds 80000.'},
- {'id': 'donut02_q10',
+ {'id': 'donut_02_q10',
   'level': 'L2',
   'question_type': 'outlier_identification',
-  'question': "What is the standard deviation of shipment_volume for 'north_belt_sub_category_3'? Answer as a decimal "
-              'rounded to 4 places (e.g. 0.1234).',
+  'question': 'What is the sample standard deviation (using n - 1 in the denominator) of shipment_volume for '
+              "'north_belt_sub_category_3'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
   'solution_code': "std_val = ds['group_std_y']['north_belt_sub_category_3']\nanswer = round(std_val, 4)",
-  'solution_note': 'Retrieves the precomputed standard deviation for the specified sub-category.'},
- {'id': 'donut02_q11',
+  'solution_note': 'Uses the sample-standard-deviation definition explicitly stated in the question.'},
+ {'id': 'donut_02_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'Which region has the highest average spoilage_rate across its sub_categories? (A) North Belt (B) Delta '
@@ -249,24 +249,21 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'donut02_q01',
                    'answer = letter[worst_reg]',
   'solution_note': 'Among the four listed regions, compute mean spoilage_rate from tabular records; the highest '
                    'average determines the option letter.'},
- {'id': 'donut02_q12',
+ {'id': 'donut_02_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
-  'question': 'After switching to the effective_fresh_volume metric, which sub_category ranks first by mean value? (A) '
+  'question': 'Among north_belt_sub_category_3, delta_farms_sub_category_5, north_belt_sub_category_4, and '
+              'delta_farms_sub_category_1, which has the highest mean effective_fresh_volume? (A) '
               'north_belt_sub_category_3 (B) delta_farms_sub_category_5 (C) north_belt_sub_category_4 (D) '
               'delta_farms_sub_category_1. Answer with the option letter only.',
-  'solution_code': "rank_asc = ds['multi_y_stats']['effective_fresh_volume']['group_rank_asc']\n"
-                   'top = rank_asc[-1]\n'
-                   'letter_by_cat = {\n'
-                   "    'north_belt_sub_category_3': 'A',\n"
-                   "    'delta_farms_sub_category_5': 'B',\n"
-                   "    'north_belt_sub_category_4': 'C',\n"
-                   "    'delta_farms_sub_category_1': 'D',\n"
-                   '}\n'
-                   "answer = letter_by_cat.get(top, 'A')",
-  'solution_note': 'Uses the precomputed rank for effective_fresh_volume; north_belt_sub_category_3 remains top due to '
-                   'high base volume despite spoilage.'},
- {'id': 'donut02_q13',
+  'solution_code': "stats = ds.get('multi_y_stats', {}).get('effective_fresh_volume', {}).get('group_mean', {})\n"
+                   'choices = '
+                   "{'north_belt_sub_category_3':'A','delta_farms_sub_category_5':'B','north_belt_sub_category_4':'C','delta_farms_sub_category_1':'D'}\n"
+                   "leader = max(choices, key=lambda category:(stats.get(category,float('-inf')),category))\n"
+                   'answer = choices[leader]',
+  'solution_note': 'Restricts the ranking to the four stated candidates, so each possible winner has an exact option '
+                   'mapping.'},
+ {'id': 'donut_02_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'The chart title suggests that the leading supplier share reverses under cold-chain filtering. Is North '
@@ -285,39 +282,34 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'donut02_q01',
                    "'B')",
   'solution_note': 'Use the visible Cold Chain control and the two visible inner-ring shipment-volume totals; no '
                    'metadata leader is used.'},
- {'id': 'donut02_q14',
+ {'id': 'donut_02_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
-  'question': 'Does the apparent dominance of North Belt in the aggregate view hold when considering only '
-              'cold_chain_required products? (A) Yes (B) No (C) It becomes even stronger (D) It depends on the metric '
-              'used. Answer with the option letter only.',
-  'solution_code': 'cold_sums = {}\n'
-                   "for r in ds.get('_records', []):\n"
-                   "    if str(r.get('product_condition') or '') != 'cold_chain_required':\n"
-                   '        continue\n'
-                   "    region = str(r.get('supplier_region') or '')\n"
-                   '    if region:\n'
-                   "        cold_sums[region] = cold_sums.get(region, 0.0) + float(r.get('shipment_volume') or 0)\n"
-                   "north = cold_sums.get('North Belt')\n"
-                   "other_totals = [total for region, total in cold_sums.items() if region != 'North Belt']\n"
-                   "answer = 'A' if north is not None and north > max(other_totals, default=float('-inf')) else 'B'",
-  'solution_note': 'Compare North Belt and Delta Farms using the visible Ambient and Cold Chain views; no metadata '
-                   'rank labels are used.'},
- {'id': 'donut02_q15',
+  'question': 'Among cold_chain_required products, does North Belt have the largest total shipment_volume? (A) Yes (B) '
+              'No (C) No North Belt data (D) No cold-chain data. Answer with the option letter only.',
+  'solution_code': 's={}\n'
+                   "for x in ds.get('_records',[]):\n"
+                   " if x.get('product_condition')=='cold_chain_required': "
+                   "s[x.get('supplier_region')]=s.get(x.get('supplier_region'),0)+float(x.get('shipment_volume')or 0)\n"
+                   "answer='D' if not s else ('C' if 'North Belt' not in s else ('A' if s['North "
+                   "Belt']>=max(s.values()) else 'B'))",
+  'solution_note': 'Defines dominance as the largest cold-chain shipment total.'},
+ {'id': 'donut_02_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': 'The center total in the aggregate view masks a significant drop in cold-chain capacity. What is the '
               'approximate percentage drop? (A) 15% (B) 25% (C) 30% (D) 40%. Answer with the option letter only.',
   'solution_code': "rows = ds.get('_records', [])\n"
-                   "aggregate_total = sum(float(r.get('shipment_volume') or 0) for r in rows)\n"
-                   "cold_total = sum(float(r.get('shipment_volume') or 0) for r in rows if "
-                   "str(r.get('product_condition')) == 'cold_chain_required')\n"
-                   'drop_pct = 100.0 * (aggregate_total - cold_total) / aggregate_total if aggregate_total else 0.0\n'
-                   "options = [('A', 15.0), ('B', 25.0), ('C', 30.0), ('D', 40.0)]\n"
-                   'answer = min(options, key=lambda item: abs(drop_pct - item[1]))[0]',
-  'solution_note': 'Compare total shipment_volume across all records with the cold_chain_required subset and select '
-                   'the nearest percentage option.'},
- {'id': 'donut02_q16',
+                   "ambient = sum(float(r.get('shipment_volume') or 0) for r in rows if str(r.get('product_condition') "
+                   "or '') == 'ambient')\n"
+                   "cold = sum(float(r.get('shipment_volume') or 0) for r in rows if str(r.get('product_condition') or "
+                   "'') == 'cold_chain_required')\n"
+                   'drop_pct = 100.0 * (ambient - cold) / ambient if ambient else 0.0\n'
+                   "options = [('A',15.0),('B',25.0),('C',30.0),('D',40.0)]\n"
+                   'answer = min(options,key=lambda item:abs(drop_pct-item[1]))[0]',
+  'solution_note': 'Computes the cold-chain drop from ambient total to cold-chain total using ambient as the '
+                   'baseline.'},
+ {'id': 'donut_02_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'With Cold chain required active and Shipment Volume selected, which has the larger visible inner-ring '
@@ -331,7 +323,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'donut02_q01',
                    "answer = 'A' if north > delta else ('B' if north < delta else 'C')",
   'solution_note': 'The visible product-condition control and the two inner-ring totals replace the hidden-winner '
                    'metadata.'},
- {'id': 'donut02_q17',
+ {'id': 'donut_02_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'What is the total effective_fresh_volume for Delta Farms in the cold_chain_required condition? Answer '
@@ -344,7 +336,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'donut02_q01',
                    'answer = round(total_cold, 4)',
   'solution_note': 'Trap: Requires filtering to cold_chain_required and summing effective_fresh_volume for Delta '
                    'Farms, which is not visible in the aggregate view.'},
- {'id': 'donut02_q18',
+ {'id': 'donut_02_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'What is the average spoilage_rate for North Belt in the cold_chain_required condition? Answer as a '
@@ -358,25 +350,22 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'donut02_q01',
                    'answer = round(avg_spoil, 4)',
   'solution_note': "The Cold Chain control, North Belt leaves, and each tooltip's spoilage rate are visible; no hidden "
                    'condition is used.'},
- {'id': 'donut02_q19',
+ {'id': 'donut_02_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
-  'question': "Is the statement 'North Belt is the most reliable supplier for cold-chain products' supported by the "
-              'data? (A) Yes (B) No (C) Only in ambient conditions (D) Reliability cannot be measured. Answer with the '
-              'option letter only.',
+  'question': 'For cold-chain products, does North Belt have the lowest mean spoilage_rate among supplier regions? '
+              "This question defines 'more reliable' as a lower mean spoilage_rate. (A) Yes (B) No (C) Only in ambient "
+              'conditions (D) Reliability cannot be measured. Answer with the option letter only.',
   'solution_code': 'by_region = {}\n'
                    "for r in ds.get('_records', []):\n"
-                   "    if str(r.get('product_condition')) != 'cold_chain_required':\n"
-                   '        continue\n'
-                   "    region = str(r.get('supplier_region') or '')\n"
-                   '    if region:\n'
-                   "        by_region.setdefault(region, []).append(float(r.get('spoilage_rate') or 0))\n"
-                   'means = {region: sum(values) / len(values) for region, values in by_region.items() if values}\n'
-                   "leader = min(means, key=means.get) if means else ''\n"
-                   "answer = 'A' if leader == 'North Belt' else ('B' if leader else 'D')",
-  'solution_note': 'Trap: North Belt has higher spoilage rates in cold-chain conditions than Delta Farms, making it '
-                   'less reliable despite aggregate dominance.'},
- {'id': 'donut02_q20',
+                   "    if str(r.get('product_condition') or '') == 'cold_chain_required':\n"
+                   "        region = str(r.get('supplier_region') or '')\n"
+                   '        if region:\n'
+                   "            by_region.setdefault(region, []).append(float(r.get('spoilage_rate') or 0))\n"
+                   'means = {region:sum(values)/len(values) for region,values in by_region.items() if values}\n'
+                   "answer = 'A' if means and min(means,key=means.get) == 'North Belt' else ('B' if means else 'D')",
+  'solution_note': 'Makes the reliability criterion explicit and computes it from visible cold-chain spoilage rates.'},
+ {'id': 'donut_02_q20',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'When comparing shipment_volume shares, does North Belt maintain its lead over Delta Farms in the '
@@ -660,7 +649,7 @@ def process_one(
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Generate donut02 HTML + QA JSON")
+    ap = argparse.ArgumentParser(description="Generate donut_02 HTML + QA JSON")
     ap.add_argument("data_path", nargs="?", type=Path)
     ap.add_argument("--data-dir", type=Path, default=None)
     ap.add_argument("--output-dir", type=Path, default=DEFAULT_OUT_DIR)

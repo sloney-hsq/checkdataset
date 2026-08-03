@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-scatter09：数据 JSON → scatter09_template.html 注入 → outputs/dataset（HTML + QA JSON）
+scatter_09：数据 JSON → scatter09_template.html 注入 → outputs/dataset（HTML + QA JSON）
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
 TEMPLATE_NAME = "scatter09_template.html"
 THEME_JSON_NAME = "zzz_scatter_09_theme.json"
 CHART_TYPE = "scatter"
-THEME_SLUG = "scatter09"
+THEME_SLUG = "scatter_09"
 
 # === show_config 随机化常量 ===
 GROUP_FIELD = "mineral_source_type"
@@ -46,7 +46,7 @@ except ImportError:
 # ---------------------------------------------------------------------------
 # QA 题库 — 共 20 道，每份 HTML 随机抽 QA_SAMPLE_SIZE 道
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, str]] = [{'id': 'scatter09_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'scatter_09_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed? (A) Bar chart (B) Line chart (C) Scatter plot (D) Histogram. Answer '
@@ -61,7 +61,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter09_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'scatter' in the package specification."},
- {'id': 'scatter09_q02',
+ {'id': 'scatter_09_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is encoded by the size of the points? (A) delivered_tonnage (B) accepted_cells_per_ton (C) '
@@ -76,7 +76,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter09_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The point size encodes 'contract_share' as per the raw_field_roles in derived stats."},
- {'id': 'scatter09_q03',
+ {'id': 'scatter_09_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'Take the up to 8 records with the smallest x-axis values (use all records if there are fewer than 8). '
@@ -87,21 +87,21 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter09_q01',
                    'ys = [float(r.get(yf) or 0) for r in recs]\n'
                    'answer = round(float(statistics.median(ys)), 4) if ys else 0.0',
   'solution_note': 'Audit trail only; not an answer key.'},
- {'id': 'scatter09_q04',
+ {'id': 'scatter_09_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the maximum value of delivered_tonnage observed in the dataset? Answer as a decimal rounded to '
               '4 places (e.g. 0.1234).',
   'solution_code': "max_x = ds['x_global']['max']\nanswer = round(max_x, 4)",
   'solution_note': 'The global maximum of the x-field (delivered_tonnage) is provided in derived stats.'},
- {'id': 'scatter09_q05',
+ {'id': 'scatter_09_q05',
  'level': 'L1',
  'question_type': 'proportion_calculation',
  'question': 'Are any visible records in the pegmatite_hardrock subgroup? (A) Yes (B) No. Answer with the option '
              'letter only.',
  'solution_code': "answer = 'A' if int(ds.get('group_counts', {}).get('pegmatite_hardrock', 0)) > 0 else 'B'",
  'solution_note': 'Check whether the named pegmatite_hardrock subgroup is present.'},
- {'id': 'scatter09_q06',
+ {'id': 'scatter_09_q06',
   'level': 'L1',
   'question_type': 'rank_query',
   'question': "What is the rank of 'recycled_cathode' when mineral source types are ordered by mean "
@@ -110,7 +110,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter09_q01',
                    "rank = rank_list.index('recycled_cathode') + 1\n"
                    'answer = round(rank, 4)',
   'solution_note': 'The rank is derived from the precomputed descending rank list of group means for y-field.'},
- {'id': 'scatter09_q07',
+ {'id': 'scatter_09_q07',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'Take the first four pegmatite_hardrock and first four brine_salar records ordered by record_id. What is '
@@ -127,14 +127,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter09_q01',
                    'answer = round(pegmatite_mean - brine_mean, 4)',
   'solution_note': 'Uses at most eight raw tooltip values: the first four pegmatite_hardrock and first four '
                    'brine_salar accepted_cells_per_ton records by record_id.'},
- {'id': 'scatter09_q08',
+ {'id': 'scatter_09_q08',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'How many records have delivered_tonnage greater than 5711.5 (the high band cutoff)? Answer as an '
               'integer.',
   'solution_code': "answer = int(ds.get('x_band_high_count') or 0)",
   'solution_note': 'The count of records above the high band cutoff is precomputed in derived stats.'},
- {'id': 'scatter09_q09',
+ {'id': 'scatter_09_q09',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': "What is the minimum value of month_to_month_yield_variation for the 'recycled_cathode' group? Answer as "
@@ -143,7 +143,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter09_q01',
                    "r['mineral_source_type'] == 'recycled_cathode')\n"
                    'answer = round(min_var, 4)',
   'solution_note': 'Scan records to find the minimum variation value within the recycled_cathode subgroup.'},
- {'id': 'scatter09_q10',
+ {'id': 'scatter_09_q10',
  'level': 'L2',
  'question_type': 'trend_direction',
  'question': 'Is the Pearson correlation coefficient between delivered_tonnage and accepted_cells_per_ton for the '
@@ -160,7 +160,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter09_q01',
                   "    answer = 'C'",
  'solution_note': 'Use the visible points in the named series/filter stated in the question, compute its Pearson r, '
                   'then compare it with zero; no exact coefficient is requested.'},
- {'id': 'scatter09_q11',
+ {'id': 'scatter_09_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'Which mineral source type shows a negative relationship between delivered_tonnage and '
@@ -177,7 +177,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter09_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': 'Check the precomputed slope directions for the two specified subgroups to determine negativity.'},
- {'id': 'scatter09_q12',
+ {'id': 'scatter_09_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'In the default chart view, what is the largest month_to_month_yield_variation value shown in a '
@@ -187,7 +187,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter09_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed month_to_month_yield_variation values; '
                    'no metadata, hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'scatter09_q13',
+ {'id': 'scatter_09_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'The title states that the supplier frontier collapses when reliability replaces volume. Does switching '
@@ -213,7 +213,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter09_q01',
                    "    answer = 'B'",
   'solution_note': 'Trap: pegmatite_hardrock leads on efficiency but has high variation, so it loses top status when '
                    'y-axis switches to reliability (lower variation is better).'},
- {'id': 'scatter09_q14',
+ {'id': 'scatter_09_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'The aggregate view suggests higher delivered_tonnage correlates with higher accepted_cells_per_ton. '
@@ -228,7 +228,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter09_q01',
                    "    answer = 'C'",
   'solution_note': 'Trap: the global correlation is positive, but the clay_ion_exchange subgroup has a negative slope '
                    'direction, reversing the trend.'},
- {'id': 'scatter09_q15',
+ {'id': 'scatter_09_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': 'In the default chart view, what is the largest month_to_month_yield_variation value shown in a '
@@ -238,13 +238,10 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter09_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed month_to_month_yield_variation values; '
                    'no metadata, hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'scatter09_q16',
+ {'id': 'scatter_09_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
-  'question': "Based on the default view, one might conclude that 'spodumene_concentrate' is a mid-tier performer. "
-              'When considering reliability (month_to_month_yield_variation), does it become a top-tier stable '
-              'supplier? (A) Yes (B) No (C) It becomes the most stable (D) Stability cannot be assessed. Answer with '
-              'the option letter only.',
+  'question': 'When considering month_to_month_yield_variation, does spodumene_concentrate rank in the most stable third of suppliers? (A) Yes (B) No (C) It becomes the single most stable supplier (D) Stability cannot be assessed. Answer with the option letter only.',
   'solution_code': 'medians = {}\n'
                    "for r in ds.get('_records', []):\n"
                    "    source = str(r.get('mineral_source_type') or '')\n"
@@ -261,21 +258,21 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter09_q01',
                    "else 'D'))",
   'solution_note': 'Trap: spodumene_concentrate appears mid-tier on efficiency but is not among the most stable '
                    '(recycled/brine have lower variation).'},
- {'id': 'scatter09_q17',
+ {'id': 'scatter_09_q17',
  'level': 'L3',
  'question_type': 'multi_step_derivation',
  'question': 'What is the maximum visible plotted y-value for the pegmatite_hardrock subgroup? Answer as a decimal '
              'rounded to 4 places (e.g. 0.1234).',
  'solution_code': "answer = round(float(ds.get('group_max_y', {}).get('pegmatite_hardrock', 0.0)), 4)",
  'solution_note': "Use the named pegmatite_hardrock subgroup's visible extreme."},
- {'id': 'scatter09_q18',
+ {'id': 'scatter_09_q18',
  'level': 'L3',
  'question_type': 'multi_step_derivation',
  'question': 'Are any visible records in the pegmatite_hardrock subgroup? (A) Yes (B) No. Answer with the option '
              'letter only.',
  'solution_code': "answer = 'A' if int(ds.get('group_counts', {}).get('pegmatite_hardrock', 0)) > 0 else 'B'",
  'solution_note': 'Check whether the named pegmatite_hardrock subgroup is present.'},
- {'id': 'scatter09_q19',
+ {'id': 'scatter_09_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': "The narrative states that 'brine_salar' forms a tight low-variation cluster. Is the standard deviation "
@@ -292,7 +289,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter09_q01',
                    'variation cluster tightness, which is confirmed by lower variation std (not efficiency std). '
                    "However, the question asks about accepted_cells_per_ton std, and brine's is higher, so the answer "
                    'is B, revealing a nuance in the trap.'},
- {'id': 'scatter09_q20',
+ {'id': 'scatter_09_q20',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': "Does the 'recycled_cathode' group have a higher mean accepted_cells_per_ton than the 'deep_sea_nodule' "
@@ -561,7 +558,7 @@ def build_qa_bundle_from_template(
     )
 
     return {
-        "id": data.get("instance_id") or "scatter09_instance",
+        "id": data.get("instance_id") or "scatter_09_instance",
         "title": title,
         "description": desc,
         "chart_type": CHART_TYPE,
@@ -713,7 +710,7 @@ def find_data_files(data_path: Optional[Path]) -> List[Path]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(
-        description="scatter09：inject scatter09_template → outputs/dataset",
+        description="scatter_09：inject scatter09_template → outputs/dataset",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     ap.add_argument("data_path", nargs="?", type=Path, help="Single data JSON or directory")

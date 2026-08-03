@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-heatmap04：数据 JSON -> heatmap04_template.html 注入 -> outputs/dataset（HTML + QA JSON）
+heatmap_04：数据 JSON -> heatmap04_template.html 注入 -> outputs/dataset（HTML + QA JSON）
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ TEMPLATE_NAME = "heatmap04_template.html"
 PACKAGE_NAME = "zzz_heatmap_04_package_re.json"
 THEME_JSON_NAME = "zzz_heatmap_04_theme.json"
 CHART_TYPE = "heatmap"
-THEME_SLUG = "heatmap04"
+THEME_SLUG = "heatmap_04"
 QA_SAMPLE_SIZE = 4
 
 sys.path.insert(0, str(REPO_ROOT))
@@ -35,7 +35,267 @@ except ImportError:
     get_layouts_for_chart = lambda ct: [{"id": "L01"}]  # type: ignore
 
 
-QA_POOL: List[Dict[str, Any]] = [{"id":"heatmap04_q01","level":"L0","question_type":"chart_type_identification","question":"What type of chart is displayed? (A) Bar chart (B) Line chart (C) Heatmap (D) Scatter plot. Answer with the option letter only.","solution_code":"chart_type = pkg.get('chart_type', 'heatmap')\nif chart_type == 'heatmap':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'","solution_note":"The chart type is explicitly defined as 'heatmap' in the package specification."},{"id":"heatmap04_q02","level":"L0","question_type":"encoding_channel_lookup","question":"Which field determines the color intensity of each cell in the default view? (A) view_count (B) escalations_per_10k_views (C) escalation_count (D) content_topic. Answer with the option letter only.","solution_code":"value_field = (ds.get('raw_field_roles') or {}).get('value')\nif value_field == 'escalation_count':\n    answer = 'C'\nelif value_field == 'view_count':\n    answer = 'A'\nelif value_field == 'escalations_per_10k_views':\n    answer = 'B'\nelse:\n    answer = 'D'","solution_note":"The default color encoding uses 'escalation_count' as specified in raw_field_roles."},{"id":"heatmap04_q03","level":"L1","question_type":"value_retrieval","question":"What is the escalation_count for the 'youth_gaming' content topic and 'campus_loop' audience segment? Answer as an integer.","solution_code":"records = ds.get('_records', [])\nfor r in records:\n    if r.get('content_topic') == 'youth_gaming' and r.get('audience_segment') == 'campus_loop':\n        answer = int(r.get('escalation_count') or 0)\n        break\nelse:\n    answer = 0","solution_note":"Direct lookup of the raw escalation count for the visually dominant cell."},{"id":"heatmap04_q04","level":"L1","question_type":"proportion_calculation","question":"Among the two cells youth_gaming x campus_loop and wellness_misinfo x late_night_commuter, what proportion show recommendation model 'Post Bundle' in their tooltips? Answer as a decimal rounded to 4 places.","solution_code":"cells = {('youth_gaming', 'campus_loop'), ('wellness_misinfo', 'late_night_commuter')}\nrows = [r for r in ds.get('_records', []) if (str(r.get('content_topic') or ''), str(r.get('audience_segment') or '')) in cells]\nanswer = round(sum(1 for r in rows if str(r.get('recommendation_model') or '') == 'post_bundle') / len(rows), 4) if rows else 0.0","solution_note":"The two named cells and recommendation_model are all shown in the current tooltip; only two tooltip records are required."},{"id":"heatmap04_q05","level":"L1","question_type":"extremum_identification","question":"What is the maximum value of escalations_per_10k_views across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).","solution_code":"vals = [float(r.get('escalations_per_10k_views') or 0) for r in ds.get('_records', [])]\nanswer = round(max(vals), 4) if vals else 0.0","solution_note":"Find the highest normalized risk rate in the dataset."},{"id":"heatmap04_q06","level":"L1","question_type":"count_or_existence","question":"How many distinct content topics are present in the dataset? Answer as an integer.","solution_code":"topics = {str(r.get('content_topic')) for r in ds.get('_records', []) if r.get('content_topic')}\nanswer = len(topics)","solution_note":"Count unique content topics from the record list."},{"id":"heatmap04_q07","level":"L2","question_type":"window_analysis","question":"After switching to the escalations_per_10k_views metric, what is the value for the 'wellness_misinfo' topic and 'late_night_commuter' segment? Answer as a decimal rounded to 4 places (e.g. 0.1234).","solution_code":"records = ds.get('_records', [])\nfor r in records:\n    if r.get('content_topic') == 'wellness_misinfo' and r.get('audience_segment') == 'late_night_commuter':\n        answer = round(float(r.get('escalations_per_10k_views') or 0), 4)\n        break\nelse:\n    answer = 0","solution_note":"Retrieve the normalized risk rate for the hidden hotspot after metric switch."},{"id":"heatmap04_q08","level":"L2","question_type":"cross_entity_comparison","question":"What is the difference between the escalation_count of 'youth_gaming x campus_loop' and 'wellness_misinfo x late_night_commuter'? Answer as an integer.","solution_code":"records = ds.get('_records', [])\nyg_cl = 0\nwm_lnc = 0\nfor r in records:\n    if r.get('content_topic') == 'youth_gaming' and r.get('audience_segment') == 'campus_loop':\n        yg_cl = int(r.get('escalation_count') or 0)\n    elif r.get('content_topic') == 'wellness_misinfo' and r.get('audience_segment') == 'late_night_commuter':\n        wm_lnc = int(r.get('escalation_count') or 0)\nanswer = yg_cl - wm_lnc","solution_note":"Compute raw count difference between the apparent leader and hidden risk block."},{"id":"heatmap04_q09","level":"L2","question_type":"trend_direction","question":"What is the maximum visible escalations_per_10k_views value for the finance_scams topic? Answer as a decimal rounded to 4 places (e.g. 0.1234).","solution_code":"records = ds.get('_records', [])\nvalues = [float(r.get('escalations_per_10k_views') or 0) for r in records if str(r.get('content_topic') or '') == 'finance_scams']\nanswer = round(max(values), 4) if values else 0.0","solution_note":"Use the visible extreme for the named finance_scams topic."},{"id":"heatmap04_q10","level":"L2","question_type":"outlier_identification","question":"How many records have escalations_per_10k_views greater than 35? Answer as an integer.","solution_code":"count = sum(1 for r in ds.get('_records', []) if float(r.get('escalations_per_10k_views') or 0) > 35)\nanswer = count","solution_note":"Count cells exceeding the actionable risk threshold of 35 per 10k views."},{"id":"heatmap04_q11","level":"L2","question_type":"pattern_synthesis","question":"In the default chart view, what is the largest escalation_count value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).","solution_code":"metric = 'escalation_count'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0","solution_note":"Hover the visible data points and compare their displayed escalation_count values; no metadata, hidden flag, internal ID, or implicit ordering is used."},{"id":"heatmap04_q12","level":"L2","question_type":"window_analysis","question":"When viewing the 'after_bundle' stage, which content topic has the highest escalation_count? (A) youth_gaming (B) wellness_misinfo (C) finance_scams (D) political_content. Answer with the option letter only.","solution_code":"records = [r for r in ds.get('_records', []) if r.get('stage_code') == 'after_bundle']\nif not records:\n    answer = 'A'  # fallback\nelse:\n    max_record = max(records, key=lambda x: int(x.get('escalation_count') or 0))\n    topic = max_record.get('content_topic')\n    if topic == 'youth_gaming':\n        answer = 'A'\n    elif topic == 'wellness_misinfo':\n        answer = 'B'\n    elif topic == 'finance_scams':\n        answer = 'C'\n    else:\n        answer = 'D'","solution_note":"Filter to 'after_bundle' stage and find the topic with max raw escalations; youth_gaming remains dominant due to view inflation."},{"id":"heatmap04_q13","level":"L3","question_type":"claim_verification","question":"In the default chart view, what is the largest escalation_count value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).","solution_code":"metric = 'escalation_count'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0","solution_note":"Hover the visible data points and compare their displayed escalation_count values; no metadata, hidden flag, internal ID, or implicit ordering is used."},{"id":"heatmap04_q14","level":"L3","question_type":"reversal_detection","question":"Is the ranking of 'youth_gaming x campus_loop' higher than 'wellness_misinfo x late_night_commuter' when sorted by escalations_per_10k_views? (A) Yes (B) No (C) They are equal (D) Cannot compare. Answer with the option letter only.","solution_code":"yg_rate = 0.0\nwm_rate = 0.0\nfor r in ds.get('_records', []):\n    if r.get('content_topic') == 'youth_gaming' and r.get('audience_segment') == 'campus_loop':\n        yg_rate = float(r.get('escalations_per_10k_views') or 0)\n    elif r.get('content_topic') == 'wellness_misinfo' and r.get('audience_segment') == 'late_night_commuter':\n        wm_rate = float(r.get('escalations_per_10k_views') or 0)\nif yg_rate > wm_rate:\n    answer = 'A'\nelif yg_rate < wm_rate:\n    answer = 'B'\nelse:\n    answer = 'C'","solution_note":"Trap: Raw counts suggest youth_gaming is worse, but its normalized rate (6-8) is far lower than wellness_misinfo (35-47)."},{"id":"heatmap04_q15","level":"L3","question_type":"masking_effect_discovery","question":"What causes the 'youth_gaming x campus_loop' block to appear as the highest risk in the default view? (A) High conditional risk per view (B) Massive view volume inflating raw counts (C) Low view count amplifying severity (D) Recommendation model bias. Answer with the option letter only.","solution_code":"rows = ds['_records']\ncell = next((r for r in rows if str(r.get('content_topic') or '') == 'youth_gaming' and str(r.get('audience_segment') or '') == 'campus_loop'), None)\nif cell is None:\n    answer = 'D'\nelse:\n    count = float(cell.get('escalation_count') or 0); views = float(cell.get('view_count') or 0); rate = float(cell.get('escalations_per_10k_views') or 0)\n    answer = 'B' if views and count and rate < count else 'A'","solution_note":"Compare the named cell's visible escalation count, view count, and normalized per-10k rate."},{"id":"heatmap04_q16","level":"L3","question_type":"structural_trap","question":"At the wellness_misinfo x late_night_commuter cell, which additional rate is shown in the tooltip besides the main heatmap value? (A) Escalations per 10k views (B) Subscription conversion rate (C) Moderator salary rate (D) Creator retention rate. Answer with the option letter only.","solution_code":"cell = next((r for r in ds['_records'] if str(r.get('content_topic') or '') == 'wellness_misinfo' and str(r.get('audience_segment') or '') == 'late_night_commuter'), None)\nanswer = 'A' if cell is not None and cell.get('escalations_per_10k_views') is not None else 'D'","solution_note":"The named visible cell exposes escalations_per_10k_views in its record and tooltip."},{"id":"heatmap04_q17","level":"L3","question_type":"multi_step_derivation","question":"What is the view_count for the 'youth_gaming' topic and 'campus_loop' segment? Answer as an integer.","solution_code":"records = ds.get('_records', [])\nfor r in records:\n    if r.get('content_topic') == 'youth_gaming' and r.get('audience_segment') == 'campus_loop':\n        answer = int(r.get('view_count') or 0)\n        break\nelse:\n    answer = 0","solution_note":"Trap: This high view count explains why raw escalations are inflated despite low per-view risk."},{"id":"heatmap04_q18","level":"L3","question_type":"multi_step_derivation","question":"What is the ratio of escalation_count to view_count (per view) for 'wellness_misinfo x late_night_commuter', scaled to per 10k views? Answer as a decimal rounded to 4 places (e.g. 0.1234).","solution_code":"records = ds.get('_records', [])\nfor r in records:\n    if r.get('content_topic') == 'wellness_misinfo' and r.get('audience_segment') == 'late_night_commuter':\n        # Already provided as escalations_per_10k_views\n        answer = round(float(r.get('escalations_per_10k_views') or 0), 4)\n        break\nelse:\n    answer = 0","solution_note":"Trap: This value is high (35-47), revealing true risk masked in raw counts; the field is precomputed."},{"id":"heatmap04_q19","level":"L3","question_type":"claim_verification","question":"For the youth_gaming x campus_loop cell, is escalations_per_10k_views greater than 100? (A) Yes (B) No (C) Equal to 100 (D) Cannot determine. Answer with the option letter only.","solution_code":"rows = [r for r in ds.get('_records', []) if str(r.get('content_topic') or '') == 'youth_gaming' and str(r.get('audience_segment') or '') == 'campus_loop']\nif not rows:\n    answer = 'D'\nelse:\n    value = float(rows[0].get('escalations_per_10k_views') or 0)\n    answer = 'A' if value > 100 else ('B' if value < 100 else 'C')","solution_note":"Read the visible normalized-risk value for the named heatmap cell."},{"id":"heatmap04_q20","level":"L3","question_type":"reversal_detection","question":"Which interaction is necessary to discover that wellness_misinfo x late_night_commuter is the true risk hotspot? (A) Zoom into youth_gaming rows (B) Switch metric to escalations_per_10k_views (C) Filter to before_bundle stage (D) Reorder columns alphabetically. Answer with the option letter only.","solution_code":"rows = ds['_records']\nraw = max(rows, key=lambda r: float(r.get('escalation_count') or 0)) if rows else {}\nnormalized = max(rows, key=lambda r: float(r.get('escalations_per_10k_views') or 0)) if rows else {}\nanswer = 'B' if raw and normalized and (str(raw.get('content_topic') or ''), str(raw.get('audience_segment') or '')) != (str(normalized.get('content_topic') or ''), str(normalized.get('audience_segment') or '')) else 'A'","solution_note":"Compare the raw-count and normalized-rate leaders; the different leaders require the visible metric switch."}]
+QA_POOL: List[Dict[str, Any]] = [{'id': 'heatmap_04_q01',
+  'level': 'L0',
+  'question_type': 'chart_type_identification',
+  'question': 'What type of chart is displayed? (A) Bar chart (B) Line chart (C) Heatmap (D) Scatter plot. Answer with '
+              'the option letter only.',
+  'solution_code': "chart_type = pkg.get('chart_type', 'heatmap')\n"
+                   "if chart_type == 'heatmap':\n"
+                   "    answer = 'C'\n"
+                   "elif chart_type == 'bar':\n"
+                   "    answer = 'A'\n"
+                   "elif chart_type == 'line':\n"
+                   "    answer = 'B'\n"
+                   'else:\n'
+                   "    answer = 'D'",
+  'solution_note': "The chart type is explicitly defined as 'heatmap' in the package specification."},
+ {'id': 'heatmap_04_q02',
+  'level': 'L0',
+  'question_type': 'encoding_channel_lookup',
+  'question': 'Which field determines the color intensity of each cell in the default view? (A) view_count (B) '
+              'escalations_per_10k_views (C) escalation_count (D) content_topic. Answer with the option letter only.',
+  'solution_code': "value_field = (ds.get('raw_field_roles') or {}).get('value')\n"
+                   "if value_field == 'escalation_count':\n"
+                   "    answer = 'C'\n"
+                   "elif value_field == 'view_count':\n"
+                   "    answer = 'A'\n"
+                   "elif value_field == 'escalations_per_10k_views':\n"
+                   "    answer = 'B'\n"
+                   'else:\n'
+                   "    answer = 'D'",
+  'solution_note': "The default color encoding uses 'escalation_count' as specified in raw_field_roles."},
+ {'id': 'heatmap_04_q03',
+  'level': 'L1',
+  'question_type': 'value_retrieval',
+  'question': "What is the escalation_count for the 'youth_gaming' content topic and 'campus_loop' audience segment? "
+              'Answer as an integer.',
+  'solution_code': "records = ds.get('_records', [])\n"
+                   'for r in records:\n'
+                   "    if r.get('content_topic') == 'youth_gaming' and r.get('audience_segment') == 'campus_loop':\n"
+                   "        answer = int(r.get('escalation_count') or 0)\n"
+                   '        break\n'
+                   'else:\n'
+                   '    answer = 0',
+  'solution_note': 'Direct lookup of the raw escalation count for the visually dominant cell.'},
+ {'id': 'heatmap_04_q04',
+  'level': 'L1',
+  'question_type': 'proportion_calculation',
+  'question': 'Among the two cells youth_gaming x campus_loop and wellness_misinfo x late_night_commuter, what '
+              "proportion show recommendation model 'Post Bundle' in their tooltips? Answer as a decimal rounded to 4 "
+              'places.',
+  'solution_code': "cells = {('youth_gaming', 'campus_loop'), ('wellness_misinfo', 'late_night_commuter')}\n"
+                   "rows = [r for r in ds.get('_records', []) if (str(r.get('content_topic') or ''), "
+                   "str(r.get('audience_segment') or '')) in cells]\n"
+                   "answer = round(sum(1 for r in rows if str(r.get('recommendation_model') or '') == 'post_bundle') / "
+                   'len(rows), 4) if rows else 0.0',
+  'solution_note': 'The two named cells and recommendation_model are all shown in the current tooltip; only two '
+                   'tooltip records are required.'},
+ {'id': 'heatmap_04_q05',
+  'level': 'L1',
+  'question_type': 'extremum_identification',
+  'question': 'What is the maximum value of escalations_per_10k_views across all records? Answer as a decimal rounded '
+              'to 4 places (e.g. 0.1234).',
+  'solution_code': "vals = [float(r.get('escalations_per_10k_views') or 0) for r in ds.get('_records', [])]\n"
+                   'answer = round(max(vals), 4) if vals else 0.0',
+  'solution_note': 'Find the highest normalized risk rate in the dataset.'},
+ {'id': 'heatmap_04_q06',
+  'level': 'L1',
+  'question_type': 'count_or_existence',
+  'question': 'How many distinct content topics are present in the dataset? Answer as an integer.',
+  'solution_code': "topics = {str(r.get('content_topic')) for r in ds.get('_records', []) if r.get('content_topic')}\n"
+                   'answer = len(topics)',
+  'solution_note': 'Count unique content topics from the record list.'},
+ {'id': 'heatmap_04_q07',
+  'level': 'L2',
+  'question_type': 'window_analysis',
+  'question': "After switching to the escalations_per_10k_views metric, what is the value for the 'wellness_misinfo' "
+              "topic and 'late_night_commuter' segment? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+  'solution_code': "records = ds.get('_records', [])\n"
+                   'for r in records:\n'
+                   "    if r.get('content_topic') == 'wellness_misinfo' and r.get('audience_segment') == "
+                   "'late_night_commuter':\n"
+                   "        answer = round(float(r.get('escalations_per_10k_views') or 0), 4)\n"
+                   '        break\n'
+                   'else:\n'
+                   '    answer = 0',
+  'solution_note': 'Retrieve the normalized risk rate for the hidden hotspot after metric switch.'},
+ {'id': 'heatmap_04_q08',
+  'level': 'L2',
+  'question_type': 'cross_entity_comparison',
+  'question': 'What is youth_gaming x campus_loop escalation_count minus wellness_misinfo x late_night_commuter '
+              'escalation_count? Answer as an integer.',
+  'solution_code': "records = ds.get('_records', [])\n"
+                   'yg_cl = 0\n'
+                   'wm_lnc = 0\n'
+                   'for r in records:\n'
+                   "    if r.get('content_topic') == 'youth_gaming' and r.get('audience_segment') == 'campus_loop':\n"
+                   "        yg_cl = int(r.get('escalation_count') or 0)\n"
+                   "    elif r.get('content_topic') == 'wellness_misinfo' and r.get('audience_segment') == "
+                   "'late_night_commuter':\n"
+                   "        wm_lnc = int(r.get('escalation_count') or 0)\n"
+                   'answer = yg_cl - wm_lnc',
+  'solution_note': 'Defines the subtraction direction.'},
+ {'id': 'heatmap_04_q09',
+  'level': 'L2',
+  'question_type': 'trend_direction',
+  'question': 'What is the maximum visible escalations_per_10k_views value for the finance_scams topic? Answer as a '
+              'decimal rounded to 4 places (e.g. 0.1234).',
+  'solution_code': "records = ds.get('_records', [])\n"
+                   "values = [float(r.get('escalations_per_10k_views') or 0) for r in records if "
+                   "str(r.get('content_topic') or '') == 'finance_scams']\n"
+                   'answer = round(max(values), 4) if values else 0.0',
+  'solution_note': 'Use the visible extreme for the named finance_scams topic.'},
+ {'id': 'heatmap_04_q10',
+  'level': 'L2',
+  'question_type': 'outlier_identification',
+  'question': 'How many records have escalations_per_10k_views greater than 35? Answer as an integer.',
+  'solution_code': "count = sum(1 for r in ds.get('_records', []) if float(r.get('escalations_per_10k_views') or 0) > "
+                   '35)\n'
+                   'answer = count',
+  'solution_note': 'Count cells exceeding the actionable risk threshold of 35 per 10k views.'},
+ {'id': 'heatmap_04_q11',
+  'level': 'L2',
+  'question_type': 'pattern_synthesis',
+  'question': 'In the default chart view, what is the largest escalation_count value shown in a data-point tooltip? '
+              'Answer as a decimal rounded to 4 places (e.g. 0.1234).',
+  'solution_code': "metric = 'escalation_count'\n"
+                   "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
+                   'answer = round(max(values), 4) if values else 0.0',
+  'solution_note': 'Hover the visible data points and compare their displayed escalation_count values; no metadata, '
+                   'hidden flag, internal ID, or implicit ordering is used.'},
+ {'id': 'heatmap_04_q12',
+  'level': 'L2',
+  'question_type': 'window_analysis',
+  'question': 'When viewing after_bundle, which topic has the largest individual-cell escalation_count? (A) '
+              'youth_gaming (B) wellness_misinfo (C) finance_scams (D) political_content. Answer with the option '
+              'letter only.',
+  'solution_code': "records = [r for r in ds.get('_records', []) if r.get('stage_code') == 'after_bundle']\n"
+                   'if not records:\n'
+                   "    answer = 'A'  # fallback\n"
+                   'else:\n'
+                   "    max_record = max(records, key=lambda x: int(x.get('escalation_count') or 0))\n"
+                   "    topic = max_record.get('content_topic')\n"
+                   "    if topic == 'youth_gaming':\n"
+                   "        answer = 'A'\n"
+                   "    elif topic == 'wellness_misinfo':\n"
+                   "        answer = 'B'\n"
+                   "    elif topic == 'finance_scams':\n"
+                   "        answer = 'C'\n"
+                   '    else:\n'
+                   "        answer = 'D'",
+  'solution_note': 'Defines the aggregation as an individual-cell maximum.'},
+ {'id': 'heatmap_04_q13',
+  'level': 'L3',
+  'question_type': 'claim_verification',
+  'question': 'In the default chart view, what is the largest escalation_count value shown in a data-point tooltip? '
+              'Answer as a decimal rounded to 4 places (e.g. 0.1234).',
+  'solution_code': "metric = 'escalation_count'\n"
+                   "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
+                   'answer = round(max(values), 4) if values else 0.0',
+  'solution_note': 'Hover the visible data points and compare their displayed escalation_count values; no metadata, '
+                   'hidden flag, internal ID, or implicit ordering is used.'},
+ {'id': 'heatmap_04_q14',
+  'level': 'L3',
+  'question_type': 'reversal_detection',
+  'question': "Is the ranking of 'youth_gaming x campus_loop' higher than 'wellness_misinfo x late_night_commuter' "
+              'when sorted by escalations_per_10k_views? (A) Yes (B) No (C) They are equal (D) Cannot compare. Answer '
+              'with the option letter only.',
+  'solution_code': 'yg_rate = 0.0\n'
+                   'wm_rate = 0.0\n'
+                   "for r in ds.get('_records', []):\n"
+                   "    if r.get('content_topic') == 'youth_gaming' and r.get('audience_segment') == 'campus_loop':\n"
+                   "        yg_rate = float(r.get('escalations_per_10k_views') or 0)\n"
+                   "    elif r.get('content_topic') == 'wellness_misinfo' and r.get('audience_segment') == "
+                   "'late_night_commuter':\n"
+                   "        wm_rate = float(r.get('escalations_per_10k_views') or 0)\n"
+                   'if yg_rate > wm_rate:\n'
+                   "    answer = 'A'\n"
+                   'elif yg_rate < wm_rate:\n'
+                   "    answer = 'B'\n"
+                   'else:\n'
+                   "    answer = 'C'",
+  'solution_note': 'Trap: Raw counts suggest youth_gaming is worse, but its normalized rate (6-8) is far lower than '
+                   'wellness_misinfo (35-47).'},
+ {'id': 'heatmap_04_q15',
+  'level': 'L3',
+  'question_type': 'masking_effect_discovery',
+  'question': "What causes the 'youth_gaming x campus_loop' block to appear as the highest risk in the default view? "
+              '(A) High conditional risk per view (B) Massive view volume inflating raw counts (C) Low view count '
+              'amplifying severity (D) Recommendation model bias. Answer with the option letter only.',
+  'solution_code': "a=ds.get('_records',[]); c=next((x for x in a if x.get('content_topic')=='youth_gaming' and "
+                   "x.get('audience_segment')=='campus_loop'),None); raw=max(a,key=lambda "
+                   "x:float(x.get('escalation_count')or 0)) if a else None; norm=max(a,key=lambda "
+                   "x:float(x.get('escalations_per_10k_views')or 0)) if a else None; answer='B' if c is raw and "
+                   "float(c.get('escalations_per_10k_views')or 0)<float(norm.get('escalations_per_10k_views')or 0) "
+                   "else 'A'",
+  'solution_note': 'Confirms raw-count leadership but lower normalized risk than the normalized hotspot.'},
+ {'id': 'heatmap_04_q16',
+  'level': 'L3',
+  'question_type': 'structural_trap',
+  'question': 'At the wellness_misinfo x late_night_commuter cell, which additional rate is shown in the tooltip '
+              'besides the main heatmap value? (A) Escalations per 10k views (B) Subscription conversion rate (C) '
+              'Moderator salary rate (D) Creator retention rate. Answer with the option letter only.',
+  'solution_code': "cell = next((r for r in ds['_records'] if str(r.get('content_topic') or '') == 'wellness_misinfo' "
+                   "and str(r.get('audience_segment') or '') == 'late_night_commuter'), None)\n"
+                   "answer = 'A' if cell is not None and cell.get('escalations_per_10k_views') is not None else 'D'",
+  'solution_note': 'The named visible cell exposes escalations_per_10k_views in its record and tooltip.'},
+ {'id': 'heatmap_04_q17',
+  'level': 'L3',
+  'question_type': 'multi_step_derivation',
+  'question': "What is the view_count for the 'youth_gaming' topic and 'campus_loop' segment? Answer as an integer.",
+  'solution_code': "records = ds.get('_records', [])\n"
+                   'for r in records:\n'
+                   "    if r.get('content_topic') == 'youth_gaming' and r.get('audience_segment') == 'campus_loop':\n"
+                   "        answer = int(r.get('view_count') or 0)\n"
+                   '        break\n'
+                   'else:\n'
+                   '    answer = 0',
+  'solution_note': 'Trap: This high view count explains why raw escalations are inflated despite low per-view risk.'},
+ {'id': 'heatmap_04_q18',
+  'level': 'L3',
+  'question_type': 'multi_step_derivation',
+  'question': "What is the ratio of escalation_count to view_count (per view) for 'wellness_misinfo x "
+              "late_night_commuter', scaled to per 10k views? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+  'solution_code': "records = ds.get('_records', [])\n"
+                   'for r in records:\n'
+                   "    if r.get('content_topic') == 'wellness_misinfo' and r.get('audience_segment') == "
+                   "'late_night_commuter':\n"
+                   '        # Already provided as escalations_per_10k_views\n'
+                   "        answer = round(float(r.get('escalations_per_10k_views') or 0), 4)\n"
+                   '        break\n'
+                   'else:\n'
+                   '    answer = 0',
+  'solution_note': 'Trap: This value is high (35-47), revealing true risk masked in raw counts; the field is '
+                   'precomputed.'},
+ {'id': 'heatmap_04_q19',
+  'level': 'L3',
+  'question_type': 'claim_verification',
+  'question': 'For the youth_gaming x campus_loop cell, is escalations_per_10k_views greater than 100? (A) Yes (B) No '
+              '(C) Equal to 100 (D) Cannot determine. Answer with the option letter only.',
+  'solution_code': "rows = [r for r in ds.get('_records', []) if str(r.get('content_topic') or '') == 'youth_gaming' "
+                   "and str(r.get('audience_segment') or '') == 'campus_loop']\n"
+                   'if not rows:\n'
+                   "    answer = 'D'\n"
+                   'else:\n'
+                   "    value = float(rows[0].get('escalations_per_10k_views') or 0)\n"
+                   "    answer = 'A' if value > 100 else ('B' if value < 100 else 'C')",
+  'solution_note': 'Read the visible normalized-risk value for the named heatmap cell.'},
+ {'id': 'heatmap_04_q20',
+  'level': 'L3',
+  'question_type': 'reversal_detection',
+  'question': 'Which interaction is necessary to discover that wellness_misinfo x late_night_commuter is the true risk '
+              'hotspot? (A) Zoom into youth_gaming rows (B) Switch metric to escalations_per_10k_views (C) Filter to '
+              'before_bundle stage (D) Reorder columns alphabetically. Answer with the option letter only.',
+  'solution_code': "rows = ds['_records']\n"
+                   "raw = max(rows, key=lambda r: float(r.get('escalation_count') or 0)) if rows else {}\n"
+                   "normalized = max(rows, key=lambda r: float(r.get('escalations_per_10k_views') or 0)) if rows else "
+                   '{}\n'
+                   "answer = 'B' if raw and normalized and (str(raw.get('content_topic') or ''), "
+                   "str(raw.get('audience_segment') or '')) != (str(normalized.get('content_topic') or ''), "
+                   "str(normalized.get('audience_segment') or '')) else 'A'",
+  'solution_note': 'Compare the raw-count and normalized-rate leaders; the different leaders require the visible '
+                   'metric switch.'}]
 def _is_instance_data_json(p: Path) -> bool:
     return p.suffix.lower() == ".json" and p.name.lower() != "bundle_summary.json"
 
@@ -470,7 +730,7 @@ def find_data_files(data_path: Path | None) -> List[Path]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(
-        description="heatmap01: data JSON -> template -> outputs/dataset",
+        description="heatmap_01: data JSON -> template -> outputs/dataset",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     ap.add_argument("data_path", nargs="?", type=Path, help="single data JSON (default: scan outputs/data_json)")

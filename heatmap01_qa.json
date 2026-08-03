@@ -1,6 +1,6 @@
 [
   {
-    "id": "heatmap01_q01",
+    "id": "heatmap_01_q01",
     "level": "L0",
     "question_type": "chart_type_identification",
     "question": "What type of chart is displayed? (A) Bar chart  (B) Line chart  (C) Heatmap  (D) Scatter plot. Answer with the option letter only.",
@@ -8,7 +8,7 @@
     "solution_note": "The chart type is explicitly defined as 'heatmap' in the package specification."
   },
   {
-    "id": "heatmap01_q02",
+    "id": "heatmap_01_q02",
     "level": "L0",
     "question_type": "encoding_channel_lookup",
     "question": "Which field is encoded on the x-axis? (A) tutor_team  (B) session_slot  (C) average_wait_minutes  (D) season_phase. Answer with the option letter only.",
@@ -16,7 +16,7 @@
     "solution_note": "The x-axis encodes 'session_slot' as per the raw_field_roles in derived stats."
   },
   {
-    "id": "heatmap01_q03",
+    "id": "heatmap_01_q03",
     "level": "L1",
     "question_type": "value_retrieval",
     "question": "What is the average_wait_minutes for the juniper team in slot_fri_19_30? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -24,7 +24,7 @@
     "solution_note": "Direct lookup of the specific cell value from the dataset."
   },
   {
-    "id": "heatmap01_q04",
+    "id": "heatmap_01_q04",
     "level": "L1",
     "question_type": "extremum_identification",
     "question": "What is the highest average_wait_minutes value among all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -32,7 +32,7 @@
     "solution_note": "Compute the maximum value of average_wait_minutes across all records."
   },
   {
-    "id": "heatmap01_q05",
+    "id": "heatmap_01_q05",
     "level": "L1",
     "question_type": "proportion_calculation",
     "question": "Are any heatmap records labeled senior_weekday_priority? (A) Yes (B) No. Answer with the option letter only.",
@@ -40,7 +40,7 @@
     "solution_note": "Check whether the named visible staffing-policy label occurs."
   },
   {
-    "id": "heatmap01_q06",
+    "id": "heatmap_01_q06",
     "level": "L1",
     "question_type": "count_or_existence",
     "question": "In the default chart view, what is the largest average wait time shown in a heatmap tooltip? Answer as displayed.",
@@ -48,7 +48,7 @@
     "solution_note": "Compare visible average-wait values in heatmap tooltips; no hotspot flag is required."
   },
   {
-    "id": "heatmap01_q07",
+    "id": "heatmap_01_q07",
     "level": "L2",
     "question_type": "window_analysis",
     "question": "What is the average_wait_minutes for the oak team in the weekend slots (slot_index 1 to 12)? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -56,7 +56,7 @@
     "solution_note": "Filter oak team records in weekend slots (1-12) and compute their average wait time."
   },
   {
-    "id": "heatmap01_q08",
+    "id": "heatmap_01_q08",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "In slot_fri_20_00, what is the gap_to_oak value for the juniper team? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -64,7 +64,7 @@
     "solution_note": "Retrieve the precomputed gap_to_oak value for juniper in the specified slot."
   },
   {
-    "id": "heatmap01_q09",
+    "id": "heatmap_01_q09",
     "level": "L2",
     "question_type": "trend_direction",
     "question": "What is the session_volume for the juniper team in slot_fri_18_30? Answer as an integer.",
@@ -72,7 +72,7 @@
     "solution_note": "Direct lookup of session_volume for juniper in the specified slot."
   },
   {
-    "id": "heatmap01_q10",
+    "id": "heatmap_01_q10",
     "level": "L2",
     "question_type": "outlier_identification",
     "question": "How many consecutive weekend slots (slot_index 1 to 12) does juniper have average_wait_minutes above 25? Answer as an integer.",
@@ -80,7 +80,7 @@
     "solution_note": "Count the longest streak of consecutive weekend slots where juniper's wait time exceeds 25 minutes."
   },
   {
-    "id": "heatmap01_q11",
+    "id": "heatmap_01_q11",
     "level": "L2",
     "question_type": "pattern_synthesis",
     "question": "Which team has the lowest variance in average_wait_minutes across all slots? (A) juniper  (B) oak  (C) pine  (D) cedar. Answer with the option letter only.",
@@ -88,15 +88,15 @@
     "solution_note": "Compute variance for each candidate team and identify the one with the lowest variance."
   },
   {
-    "id": "heatmap01_q12",
+    "id": "heatmap_01_q12",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "In the exam_peak season_phase, which team has the highest average_wait_minutes in slot_fri_19_30? (A) juniper  (B) oak  (C) pine  (D) cedar. Answer with the option letter only.",
-    "solution_code": "records = ds.get('_records', [])\nslot_records = [r for r in records if r.get('session_slot') == 'slot_fri_19_30' and r.get('season_phase') == 'exam_peak']\nif not slot_records:\n    slot_records = [r for r in records if r.get('session_slot') == 'slot_fri_19_30']\nbest = max(slot_records, key=lambda r: float(r.get('average_wait_minutes', 0)))\nteam = best.get('tutor_team', '')\nif team == 'juniper':\n    answer = 'A'\nelif team == 'oak':\n    answer = 'B'\nelif team == 'pine':\n    answer = 'C'\nelse:\n    answer = 'D'",
-    "solution_note": "Find the team with the highest wait time in the specified slot during exam_peak phase."
+    "solution_code": "a=[x for x in ds.get('_records',[]) if x.get('session_slot')=='slot_fri_19_30' and x.get('season_phase')=='exam_peak']\nif not a:answer='D'\nelse:\n t=max(a,key=lambda x:float(x.get('average_wait_minutes')or 0)).get('tutor_team'); answer={'juniper':'A','oak':'B','pine':'C','cedar':'D'}.get(t,'D')",
+    "solution_note": "Uses only exam_peak records; no all-phase fallback."
   },
   {
-    "id": "heatmap01_q13",
+    "id": "heatmap_01_q13",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "The chart title suggests Team Juniper is hiding a failure pocket. Does Team Juniper have the lowest global average wait time? (A) Yes  (B) No  (C) Cannot be determined  (D) Depends on metric. Answer with the option letter only.",
@@ -104,7 +104,7 @@
     "solution_note": "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping stated in the formal question."
   },
   {
-    "id": "heatmap01_q14",
+    "id": "heatmap_01_q14",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "Team Juniper ranks first globally by average wait time. Does it also rank first in the weekend evening submatrix (slots 1-12)? (A) Yes  (B) No  (C) Cannot be determined  (D) Only in exam_peak. Answer with the option letter only.",
@@ -112,7 +112,7 @@
     "solution_note": "Trap: Juniper ranks first globally but last (or near last) in the weekend submatrix due to high wait times — a classic local-global reversal."
   },
   {
-    "id": "heatmap01_q15",
+    "id": "heatmap_01_q15",
     "level": "L3",
     "question_type": "masking_effect_discovery",
     "question": "Switching to the long_wait_share metric would most likely reveal which team as having the highest risk in weekend slots? (A) oak  (B) pine  (C) juniper  (D) cedar. Answer with the option letter only.",
@@ -120,7 +120,7 @@
     "solution_note": "Trap: The average_wait_minutes metric masks juniper's risk; switching to long_wait_share exposes juniper as the highest-risk team in weekends."
   },
   {
-    "id": "heatmap01_q16",
+    "id": "heatmap_01_q16",
     "level": "L3",
     "question_type": "structural_trap",
     "question": "The staffing_policy 'senior_weekday_priority' is applied to which team in weekend slots with high wait times? (A) oak  (B) pine  (C) juniper  (D) all teams. Answer with the option letter only.",
@@ -128,7 +128,7 @@
     "solution_note": "Trap: The policy is selectively applied only to juniper in high-wait weekend slots, causing the failure pocket — other teams use 'standard'."
   },
   {
-    "id": "heatmap01_q17",
+    "id": "heatmap_01_q17",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "When hovering a heatmap cell, which additional percentage is displayed below the main metric? (A) Long Wait Share (B) Satisfaction Index (C) Attendance Rate (D) Cancellation Rate. Answer with the option letter only.",
@@ -136,7 +136,7 @@
     "solution_note": "Every current cell tooltip visibly shows Long Wait Share below the main metric; no metadata is used."
   },
   {
-    "id": "heatmap01_q18",
+    "id": "heatmap_01_q18",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "When hovering a heatmap cell, which quantity is shown alongside Long Wait Share to describe the amount of activity? (A) Session volume (B) Teacher salary (C) Classroom capacity (D) Course price. Answer with the option letter only.",
@@ -144,7 +144,7 @@
     "solution_note": "The current tooltip visibly lists Volume together with the metric and Long Wait Share; no metadata is used."
   },
   {
-    "id": "heatmap01_q19",
+    "id": "heatmap_01_q19",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "Is Team Oak's maximum average_wait_minutes across all slots below 12 minutes? (A) Yes  (B) No  (C) Cannot be determined  (D) Only on weekdays. Answer with the option letter only.",
@@ -152,7 +152,7 @@
     "solution_note": "Trap: Oak is the hidden consistent winner with all values capped below 12 minutes, contradicting any visual impression of variability."
   },
   {
-    "id": "heatmap01_q20",
+    "id": "heatmap_01_q20",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "Does the team with the lowest global average wait time also have the highest weekend long-wait share? (A) Yes  (B) No  (C) Cannot be determined  (D) Only for pine. Answer with the option letter only.",

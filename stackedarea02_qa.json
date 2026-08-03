@@ -1,6 +1,6 @@
 [
   {
-    "id": "stacked_area02_q01",
+    "id": "stacked_area_02_q01",
     "level": "L0",
     "question_type": "chart_type_identification",
     "question": "What type of chart is displayed? (A) Line chart (B) Stacked area chart (C) Bar chart (D) Scatter plot. Answer with the option letter only.",
@@ -8,7 +8,7 @@
     "solution_note": "The chart type is explicitly defined as 'stacked_area' in the package specification."
   },
   {
-    "id": "stacked_area02_q02",
+    "id": "stacked_area_02_q02",
     "level": "L0",
     "question_type": "encoding_channel_lookup",
     "question": "Which field is encoded on the x-axis? (A) referral_channel (B) visit_count (C) week_index (D) program_phase. Answer with the option letter only.",
@@ -16,7 +16,7 @@
     "solution_note": "The x-axis field is specified as 'week_index' in the raw_field_roles from the seed data."
   },
   {
-    "id": "stacked_area02_q03",
+    "id": "stacked_area_02_q03",
     "level": "L1",
     "question_type": "value_retrieval",
     "question": "What is the maximum visit_count observed for the mobile_clinic channel across all weeks? Answer as an integer rounded to the nearest whole number (e.g. 449).",
@@ -24,7 +24,7 @@
     "solution_note": "The group_max_y statistic provides the maximum visit_count per channel; for mobile_clinic it is 449.28, rounded to 449."
   },
   {
-    "id": "stacked_area02_q04",
+    "id": "stacked_area_02_q04",
     "level": "L1",
     "question_type": "proportion_calculation",
     "question": "For employer_screening and school_outreach in weeks 49 through 53 inclusive (ten visible observations), what proportion are in the policy_transition program phase?",
@@ -32,7 +32,7 @@
     "solution_note": "Two visible series across five labelled weeks yield exactly ten observations; each axis tooltip shows program_phase."
   },
   {
-    "id": "stacked_area02_q05",
+    "id": "stacked_area_02_q05",
     "level": "L1",
     "question_type": "extremum_identification",
     "question": "What is the minimum visit_count observed for the crisis_walkin channel across all weeks? Answer as an integer rounded to the nearest whole number (e.g. 1498).",
@@ -40,7 +40,7 @@
     "solution_note": "The group_min_y statistic gives the minimum visit_count for crisis_walkin as 1497.63, rounded to 1498."
   },
   {
-    "id": "stacked_area02_q06",
+    "id": "stacked_area_02_q06",
     "level": "L1",
     "question_type": "count_or_existence",
     "question": "From weeks 60 through 80, how many distinct weeks are labelled during_policy_change in the axis tooltip? Answer as an integer.",
@@ -48,7 +48,7 @@
     "solution_note": "The visible axis tooltip shows week_index and benefit_policy_stage_label; this no longer relies on hidden event_flag."
   },
   {
-    "id": "stacked_area02_q07",
+    "id": "stacked_area_02_q07",
     "level": "L2",
     "question_type": "window_analysis",
     "question": "For the self_booked series in weeks 1 through 9, what is the median visit_count? Answer rounded to 2 decimal places.",
@@ -56,7 +56,7 @@
     "solution_note": "The nine labelled weeks provide an odd-sized, tooltip-visible median window."
   },
   {
-    "id": "stacked_area02_q08",
+    "id": "stacked_area_02_q08",
     "level": "L2",
     "question_type": "trend_direction",
     "question": "For the school_outreach series in weeks 1 through 5, what is the Pearson correlation between week_index and visit_count? Answer rounded to 4 decimal places.",
@@ -64,7 +64,7 @@
     "solution_note": "Five visible week/value pairs supply exactly ten numerical inputs."
   },
   {
-    "id": "stacked_area02_q09",
+    "id": "stacked_area_02_q09",
     "level": "L2",
     "question_type": "outlier_identification",
     "question": "For the teletriage series in weeks 1 through 10, what is the population standard deviation of visit_count? Answer rounded to 2 decimal places.",
@@ -72,7 +72,7 @@
     "solution_note": "The ten named week values are all shown by the axis tooltip; population SD is stated explicitly."
   },
   {
-    "id": "stacked_area02_q10",
+    "id": "stacked_area_02_q10",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "What is the maximum visible primary plotted value in this stacked-area chart? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -80,7 +80,7 @@
     "solution_note": "Read the visible primary-metric extreme; this is an extremum question."
   },
   {
-    "id": "stacked_area02_q11",
+    "id": "stacked_area_02_q11",
     "level": "L2",
     "question_type": "pattern_synthesis",
     "question": "Which channel shows the most consistent upward trend in visit_count over time based on its Pearson correlation with week_index? (A) employer_screening (B) school_outreach (C) self_booked (D) crisis_walkin. Answer with the option letter only.",
@@ -88,7 +88,7 @@
     "solution_note": "Among the listed channels with positive trend, school_outreach has the highest Pearson correlation."
   },
   {
-    "id": "stacked_area02_q12",
+    "id": "stacked_area_02_q12",
     "level": "L2",
     "question_type": "window_analysis",
     "question": "In the default chart view, what is the largest visit_count value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -96,7 +96,7 @@
     "solution_note": "Hover the visible data points and compare their displayed visit_count values; no metadata, hidden flag, internal ID, or implicit ordering is used."
   },
   {
-    "id": "stacked_area02_q13",
+    "id": "stacked_area_02_q13",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "The title states 'Rising Clinic Visits Driven by the Least Durable Program'. Is the 'Least Durable Program' crisis_walkin, given its followup_rate is the lowest among major channels? (A) Yes (B) No (C) Cannot be determined (D) Depends on definition. Answer with the option letter only.",
@@ -104,7 +104,7 @@
     "solution_note": "Trap: The rising total visits are driven by crisis_walkin, which has the lowest followup_rate (least durable), contradicting the surface impression of healthy growth."
   },
   {
-    "id": "stacked_area02_q14",
+    "id": "stacked_area_02_q14",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "In the baseline period (weeks 1-50), employer_screening is the dominant channel. Does it remain dominant in the post_policy period (weeks 101-156)? (A) Yes (B) No (C) Cannot be determined (D) Only in share_value. Answer with the option letter only.",
@@ -112,7 +112,7 @@
     "solution_note": "Trap: Employer_screening leads initially, but crisis_walkin overtakes it after week 100, reversing dominance despite the aggregate growth suggesting stability."
   },
   {
-    "id": "stacked_area02_q15",
+    "id": "stacked_area_02_q15",
     "level": "L3",
     "question_type": "masking_effect_discovery",
     "question": "Does school_outreach have a lower visit_count at week 156 than at week 1? (A) Yes (B) No (C) Equal (D) Cannot determine. Answer with the option letter only.",
@@ -120,7 +120,7 @@
     "solution_note": "Compare the two visible school_outreach visit_count values at weeks 1 and 156."
   },
   {
-    "id": "stacked_area02_q16",
+    "id": "stacked_area_02_q16",
     "level": "L3",
     "question_type": "structural_trap",
     "question": "Switching to a normalized share view would reveal that the combined share of employer_screening and school_outreach decreases over time. Is this statement true? (A) True (B) False (C) Only during policy change (D) Increases then decreases. Answer with the option letter only.",
@@ -128,7 +128,7 @@
     "solution_note": "Trap: The absolute view suggests balanced growth, but normalized shares show preventive channels losing ground to crisis_walkin, revealing compositional deterioration."
   },
   {
-    "id": "stacked_area02_q17",
+    "id": "stacked_area_02_q17",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "In the default chart view, what is the largest visit_count value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -136,7 +136,7 @@
     "solution_note": "Hover the visible data points and compare their displayed visit_count values; no metadata, hidden flag, internal ID, or implicit ordering is used."
   },
   {
-    "id": "stacked_area02_q18",
+    "id": "stacked_area_02_q18",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "For the crisis_walkin series in weeks 1 through 5, what is the Pearson correlation between week_index and visit_count? Answer rounded to 4 decimal places.",
@@ -144,7 +144,7 @@
     "solution_note": "This replaces the full-dataset aggregate with five visible week/value pairs."
   },
   {
-    "id": "stacked_area02_q19",
+    "id": "stacked_area_02_q19",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "The policy change during weeks 65-78 improved access uniformly across all channels, as total visits peaked then. Is this accurate? (A) Yes (B) No (C) Only for crisis channels (D) Temporary improvement. Answer with the option letter only.",
@@ -152,7 +152,7 @@
     "solution_note": "Trap: The peak in total visits during the policy window is misleading; it reflects a surge in crisis_walkin offsetting declines in scheduled channels, not uniform improvement."
   },
   {
-    "id": "stacked_area02_q20",
+    "id": "stacked_area_02_q20",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "From week 1 to week 5, is school_outreach's absolute change in followup_rate smaller than crisis_walkin's? (A) Yes (B) No (C) Equal (D) Cannot determine. Answer with the option letter only.",

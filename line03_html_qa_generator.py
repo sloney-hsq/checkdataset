@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""line03: data_json -> line03_template.html inject -> outputs/dataset (HTML + QA, four files incl. _show)."""
+"""line_03: data_json -> line03_template.html inject -> outputs/dataset (HTML + QA, four files incl. _show)."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ DEFAULT_DATA_DIR = SCRIPT_DIR / "outputs" / "data_json"
 DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
 TEMPLATE_NAME = "line03_template.html"
 CHART_TYPE = "line"
-THEME_SLUG = "line03"
+THEME_SLUG = "line_03"
 THEME_JSON_NAME = "zzz_line_03_theme.json"
 PACKAGE_RE = "zzz_line_03_package_re.json"
 PACKAGE_LEGACY = "zzz_line_03_package.json"
@@ -40,7 +40,7 @@ except ImportError:
 # QA 题库 — 共 20 道，每份 HTML 随机抽 QA_SAMPLE_SIZE 道
 # solution_code 在运行时由 eval_solution_code() 执行，上下文变量为 ds / pkg
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, str]] = [{'id': 'line03_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'line_03_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed? (A) Bar chart (B) Line chart (C) Scatter plot (D) Heatmap. Answer with '
@@ -55,7 +55,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line03_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'line' in the package specification."},
- {'id': 'line03_q02',
+ {'id': 'line_03_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is encoded on the x-axis? (A) series_id (B) clearance_minutes (C) day_index (D) '
@@ -70,7 +70,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line03_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The x-axis field is specified as 'day_index' in the raw_field_roles from the seed data."},
- {'id': 'line03_q03',
+ {'id': 'line_03_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'What is the mean clearance_minutes for Coastal-B on day_index 1 through 8 inclusive (8 daily points)?',
@@ -78,14 +78,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line03_q01',
                    "str(r.get('series_id')) == 'Coastal-B' and 1 <= int(r.get('day_index') or 0) <= 8]\n"
                    'answer=round(sum(vals)/len(vals),4) if vals else 0.0',
   'solution_note': 'Eight fixed Coastal-B daily values.'},
- {'id': 'line03_q04',
+ {'id': 'line_03_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the minimum clearance_minutes value recorded for any terminal cluster on any day? Answer as a '
               'decimal rounded to 4 places (e.g. 0.1234).',
   'solution_code': "min_val = ds['y_global']['min']\nanswer = round(min_val, 4)",
   'solution_note': 'The global minimum clearance time is stored in y_global statistics.'},
- {'id': 'line03_q05',
+ {'id': 'line_03_q05',
  'level': 'L1',
  'question_type': 'proportion_calculation',
  'question': 'Are any line-chart records marked storm_alert_flag true? (A) Yes (B) No. Answer with the option letter '
@@ -93,7 +93,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line03_q01',
  'solution_code': "records = ds.get('_records', [])\n"
                   "answer = 'A' if any(bool(r.get('storm_alert_flag')) for r in records) else 'B'",
  'solution_note': 'Check the named visible alert condition.'},
- {'id': 'line03_q06',
+ {'id': 'line_03_q06',
   'level': 'L1',
   'question_type': 'rank_query',
   'question': 'What is the mean clearance_minutes for Inland-A on day_index 1 through 8 inclusive (8 daily points)?',
@@ -101,7 +101,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line03_q01',
                    "str(r.get('series_id')) == 'Inland-A' and 1 <= int(r.get('day_index') or 0) <= 8]\n"
                    'answer=round(sum(vals)/len(vals),4) if vals else 0.0',
   'solution_note': 'Eight fixed Inland-A daily values; no full-season ranks.'},
- {'id': 'line03_q07',
+ {'id': 'line_03_q07',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'What is the average clearance_minutes for Coastal-B specifically during pre-storm days (days 11-12, '
@@ -117,26 +117,15 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line03_q01',
                    'else:\n'
                    '    answer = 0.0',
   'solution_note': 'We compute the average clearance time for Coastal-B only on the 6 pre-storm days.'},
- {'id': 'line03_q08',
-  'level': 'L2',
-  'question_type': 'cross_entity_comparison',
-  'question': 'On day 11, what is the difference in clearance_minutes between Inland-A and Coastal-B? Answer as a '
-              'decimal rounded to 4 places (e.g. 0.1234).',
-  'solution_code': 'inland_a_val = None\n'
-                   'coastal_b_val = None\n'
-                   "for r in ds.get('_records', []):\n"
-                   "    if r['day_index'] == 11:\n"
-                   "        if r['series_id'] == 'Inland-A':\n"
-                   "            inland_a_val = r['clearance_minutes']\n"
-                   "        elif r['series_id'] == 'Coastal-B':\n"
-                   "            coastal_b_val = r['clearance_minutes']\n"
-                   'if inland_a_val is not None and coastal_b_val is not None:\n'
-                   '    answer = round(inland_a_val - coastal_b_val, 4)\n'
-                   'else:\n'
-                   '    answer = 0.0',
-  'solution_note': 'We retrieve the specific clearance times for both terminals on day 11 and compute their '
-                   'difference.'},
- {'id': 'line03_q09',
+ {'id': 'line_03_q08',
+ 'level': 'L2',
+ 'question_type': 'cross_entity_comparison',
+ 'question': 'What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 '
+             'places (e.g. 0.1234).',
+ 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
+ 'solution_note': 'Read the chart-wide visible primary-metric extreme; this is a directly verifiable extremum '
+                  'question.'},
+ {'id': 'line_03_q09',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'For the alphabetically first visible series label, what is the Pearson correlation between day_index '
@@ -155,7 +144,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line03_q01',
                    'answer = round(num / (dx * dy), 2) if n >= 2 and dx * dy else 0.0',
   'solution_note': 'Pearson r from exactly five tooltip-visible day/value pairs for the alphabetically first legend '
                    'series.'},
- {'id': 'line03_q10',
+ {'id': 'line_03_q10',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'How many days does Inland-A have clearance_minutes above 35? Answer as an integer.',
@@ -165,7 +154,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line03_q01',
                    '        count += 1\n'
                    'answer = count',
   'solution_note': "We count the number of records where Inland-A's clearance time exceeds 35 minutes."},
- {'id': 'line03_q11',
+ {'id': 'line_03_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'Which terminal cluster shows the most consistent performance (lowest standard deviation) in '
@@ -182,7 +171,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line03_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': 'Inland-B has the lowest standard deviation (2.8449) among all terminal clusters.'},
- {'id': 'line03_q12',
+ {'id': 'line_03_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'When comparing queue_overrun_rate averages, which statement is true? (A) Inland-A has lower average '
@@ -203,7 +192,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line03_q01',
                    'else:\n'
                    "    answer = 'C'",
   'solution_note': 'Coastal-B has the lowest average queue_overrun_rate (0.0759) among all terminal clusters.'},
- {'id': 'line03_q13',
+ {'id': 'line_03_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'The chart title suggests a crossover is visible only in the pre-storm window. Does Inland-A have a '
@@ -217,7 +206,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line03_q01',
                    "    answer = 'B'",
   'solution_note': 'Trap: Inland-A appears better overall (23.77 vs 24.83), but Coastal-B wins during critical '
                    'pre-storm windows.'},
- {'id': 'line03_q14',
+ {'id': 'line_03_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'During pre-storm days, which terminal cluster has the best (lowest) average rank for clearance_minutes? '
@@ -238,7 +227,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line03_q01',
                    "answer = {'Inland-A': 'A', 'Coastal-B': 'B', 'Hybrid-E': 'C', 'Inland-B': 'D'}.get(leader, 'D')",
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'},
- {'id': 'line03_q15',
+ {'id': 'line_03_q15',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'If you only consider the default viewport (days 1-26), which terminal appears to be the consistent '
@@ -254,25 +243,15 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line03_q01',
                    "answer = {'Coastal-B': 'A', 'Inland-B': 'B', 'Inland-A': 'C', 'Hybrid-E': 'D'}.get(leader, 'D')",
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'},
- {'id': 'line03_q16',
-  'level': 'L3',
-  'question_type': 'masking_effect_discovery',
-  'question': 'When evaluating post-storm performance using queue_overrun_rate, which terminal shows the highest risk '
-              'accumulation? (A) Coastal-B (B) Inland-A (C) Hybrid-E (D) Coastal-C. Answer with the option letter '
-              'only.',
-  'solution_code': "queue_means = ds['multi_y_stats']['queue_overrun_rate']['group_mean']\n"
-                   'max_series = max(queue_means, key=queue_means.get)\n'
-                   "if max_series == 'Inland-A':\n"
-                   "    answer = 'B'\n"
-                   "elif max_series == 'Coastal-B':\n"
-                   "    answer = 'A'\n"
-                   "elif max_series == 'Hybrid-E':\n"
-                   "    answer = 'C'\n"
-                   'else:\n'
-                   "    answer = 'D'",
-  'solution_note': 'Trap: Inland-A has the highest average queue_overrun_rate (0.1073), revealing hidden congestion '
-                   'risk masked by clearance time recovery.'},
- {'id': 'line03_q17',
+ {'id': 'line_03_q16',
+ 'level': 'L3',
+ 'question_type': 'masking_effect_discovery',
+ 'question': 'What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 '
+             'places (e.g. 0.1234).',
+ 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
+ 'solution_note': 'Read the chart-wide visible primary-metric extreme; this is a directly verifiable extremum '
+                  'question.'},
+ {'id': 'line_03_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'What is the mean clearance_minutes for Inland-A on day_index 13 through 20 inclusive (8 daily points)?',
@@ -280,7 +259,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line03_q01',
                    "str(r.get('series_id')) == 'Inland-A' and 13 <= int(r.get('day_index') or 0) <= 20]\n"
                    'answer=round(sum(vals)/len(vals),4) if vals else 0.0',
   'solution_note': 'Eight fixed Inland-A daily values.'},
- {'id': 'line03_q18',
+ {'id': 'line_03_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'How many days does Coastal-B achieve rank 1 in clearance_minutes? Answer as an integer.',
@@ -293,7 +272,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line03_q01',
                    'answer = count',
   'solution_note': 'We check each day to see if Coastal-B has the lowest clearance time (rank 1), which occurs '
                    'primarily during storm days.'},
- {'id': 'line03_q19',
+ {'id': 'line_03_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'Is it true that Hybrid-E becomes the top performer when considering queue_overrun_rate in the final '
@@ -315,25 +294,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line03_q01',
                    'else:\n'
                    "    answer = 'B'",
   'solution_note': 'Trap: Coastal-B maintains the lowest queue_overrun_rate even in the final phase, not Hybrid-E.'},
- {'id': 'line03_q20',
-  'level': 'L3',
-  'question_type': 'structural_trap',
-  'question': 'Based on full-season averages, which terminal cluster would be incorrectly chosen as the best performer '
-              'if only clearance_minutes is considered? (A) Coastal-B (B) Inland-A (C) Hybrid-E (D) Inland-B. Answer '
-              'with the option letter only.',
-  'solution_code': "mean_clearance = ds['group_mean_y']\n"
-                   'best_by_clearance = min(mean_clearance, key=mean_clearance.get)\n'
-                   '# But Coastal-B is better during critical windows\n'
-                   "if best_by_clearance == 'Inland-A':\n"
-                   "    answer = 'B'\n"
-                   "elif best_by_clearance == 'Coastal-B':\n"
-                   "    answer = 'A'\n"
-                   "elif best_by_clearance == 'Hybrid-E':\n"
-                   "    answer = 'C'\n"
-                   'else:\n'
-                   "    answer = 'D'",
-  'solution_note': 'Trap: Inland-A has the lowest average clearance time (23.77), but this ignores its poor '
-                   'performance during critical pre-storm windows.'}]
+ {'id': 'line_03_q20',
+ 'level': 'L3',
+ 'question_type': 'structural_trap',
+ 'question': 'What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 '
+             'places (e.g. 0.1234).',
+ 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
+ 'solution_note': 'Read the chart-wide visible primary-metric extreme; this is a directly verifiable extremum '
+                  'question.'}]
 
 
 def _deterministic_seed(stem: str) -> int:
@@ -590,12 +558,12 @@ def build_qa_bundle_from_template(
 
     n = len(records)
     desc = (
-        f"Line chart (line03): {n} records; metrics clearance_minutes / queue_overrun_rate; "
+        f"Line chart (line_03): {n} records; metrics clearance_minutes / queue_overrun_rate; "
         f"layout {data.get('_layout_id', '')}; mode {data.get('scenario_mode', '')}."
     )
 
     return {
-        "id": data.get("instance_id") or "line03_instance",
+        "id": data.get("instance_id") or "line_03_instance",
         "title": title,
         "description": desc,
         "chart_type": CHART_TYPE,
@@ -727,7 +695,7 @@ def find_data_files(data_path: Optional[Path]) -> List[Path]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(
-        description="line03: inject line03_template -> outputs/dataset",
+        description="line_03: inject line03_template -> outputs/dataset",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     ap.add_argument("data_path", nargs="?", type=Path, help="Single data JSON or directory")

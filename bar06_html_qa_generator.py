@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
 从 bar 数据 JSON 生成可交互 HTML（bar06_template.html）与配套 QA JSON。
-输出命名对齐 AAA_Demo_Large/scatter：bar06_seed01_L01.html / bar06_seed01_L01.json
+输出命名对齐 AAA_Demo_Large/scatter：bar_06_seed01_L01.html / bar_06_seed01_L01.json
 默认输出目录：本文件同级的 outputs/dataset
-数据条数与 bar06_data_generator / package（默认 zzz_bar_06_package_re.json）的 default_seed_count（10 条 seed）一致。
+数据条数与 bar_06_data_generator / package（默认 zzz_bar_06_package_re.json）的 default_seed_count（10 条 seed）一致。
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ TEMPLATE_NAME = "bar06_template.html"
 PACKAGE_RE = "zzz_bar_06_package_re.json"
 PACKAGE_LEGACY = "zzz_bar_06_package.json"
 CHART_TYPE = "bar"
-THEME_SLUG = "bar06"
+THEME_SLUG = "bar_06"
 QA_SAMPLE_SIZE = 4
 
 sys.path.insert(0, str(REPO_ROOT))
@@ -42,7 +42,7 @@ except ImportError:
 # QA 题库 — 共 20 道，每份 HTML 随机抽 QA_SAMPLE_SIZE 道
 # solution_code 在运行时由 eval_solution_code() 执行，上下文变量为 ds / pkg
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, str]] = [{'id': 'bar06_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'bar_06_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed? (A) Line chart (B) Scatter plot (C) Bar chart (D) Pie chart. Answer '
@@ -57,7 +57,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar06_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'bar' in the package specification."},
- {'id': 'bar06_q02',
+ {'id': 'bar_06_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is encoded on the y-axis? (A) meal_plan_id (B) residence_cluster (C) active_subscriptions '
@@ -72,7 +72,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar06_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The y-axis encodes 'active_subscriptions' as per the field mapping derived from the seed data."},
- {'id': 'bar06_q03',
+ {'id': 'bar_06_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'For the legend series **north tower a** (cluster key north_tower_a), with **Active subscriptions** '
@@ -93,13 +93,13 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar06_q01',
                    'answer = round(sum(vals) / len(vals), 4) if vals else round(0.0, 4)',
   'solution_note': 'Mean of value_field over six named meal plans in north_tower_a only; matches one legend series and '
                    'a fixed 6-point window.'},
- {'id': 'bar06_q04',
+ {'id': 'bar_06_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the maximum value of active_subscriptions observed in any record? Answer as an integer.',
   'solution_code': "max_val = ds['y_global']['max']\nanswer = int(round(max_val))",
   'solution_note': 'The global maximum is precomputed in y_global and corresponds to the tallest bar in the chart.'},
- {'id': 'bar06_q05',
+ {'id': 'bar_06_q05',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'Among the 6 north_tower_a bars at FlexMax, SmartPlate, BudgetBasic, PremiumPlus, EcoChoice, '
@@ -112,13 +112,13 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar06_q01',
                    "answer = round(sum(1 for r in rows if str(r.get('relaunch_phase') or '') == 'mid_relaunch') / "
                    'len(rows), 4) if rows else 0.0',
   'solution_note': 'Use exactly the 6 named north_tower_a tooltip records and their relaunch_phase labels.'},
- {'id': 'bar06_q06',
+ {'id': 'bar_06_q06',
   'level': 'L1',
   'question_type': 'count_or_existence',
   'question': 'How many distinct residence clusters are present in the dataset? Answer as an integer.',
   'solution_code': "cluster_count = len(ds['group_counts'])\nanswer = cluster_count",
   'solution_note': 'The group_counts dictionary keys represent all distinct residence clusters.'},
- {'id': 'bar06_q07',
+ {'id': 'bar_06_q07',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'In **central quad east** (cluster key central_quad_east), with **Active subscriptions** selected, what '
@@ -137,7 +137,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar06_q01',
                    "answer = round(vals.get('FlexMax', 0.0) - vals.get('SmartPlate', 0.0), 4)",
   'solution_note': 'Single-cluster pairwise difference on the default value_field; one legend series and two named '
                    'categories.'},
- {'id': 'bar06_q08',
+ {'id': 'bar_06_q08',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': "What is the range (max minus min) of active_subscriptions within the 'west_complex_beta' cluster? "
@@ -147,13 +147,13 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar06_q01',
                    'range_val = max_val - min_val\n'
                    'answer = int(round(range_val))',
   'solution_note': 'The range is computed from precomputed group-wise min and max values.'},
- {'id': 'bar06_q09',
+ {'id': 'bar_06_q09',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': "In the 'north_tower_a' cluster, what is the minimum active_subscriptions value? Answer as an integer.",
   'solution_code': "min_val = ds['group_min_y']['north_tower_a']\nanswer = int(round(min_val))",
   'solution_note': 'The group_min_y statistic provides the smallest subscription count in the specified cluster.'},
- {'id': 'bar06_q10',
+ {'id': 'bar_06_q10',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'What is the active_subscriptions value for FlexMax in the south_hall_2 legend series? Answer as an '
@@ -164,7 +164,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar06_q01',
                    "'FlexMax'), 0.0)\n"
                    'answer = int(round(value))',
   'solution_note': 'One tooltip value: FlexMax in south_hall_2.'},
- {'id': 'bar06_q11',
+ {'id': 'bar_06_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'Among central_quad_east, north_tower_b, west_complex_beta, and south_hall_1, which residence cluster '
@@ -179,7 +179,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar06_q01',
                    'means={k:sum(v)/len(v) for k,v in values.items() if v}\n'
                    'answer=choices[max(means,key=means.get)]',
   'solution_note': 'Compare only the four named residence clusters; each option has an explicit mapping.'},
- {'id': 'bar06_q12',
+ {'id': 'bar_06_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'Across all residence clusters, how often does FlexMax have higher active_subscriptions than SmartPlate? '
@@ -200,7 +200,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar06_q01',
                    "elif not any(wins): answer='B'\n"
                    "else: answer='D'",
   'solution_note': 'The four outcomes are now mutually exclusive: all, none, missing data, or a proper subset.'},
- {'id': 'bar06_q13',
+ {'id': 'bar_06_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'Across all residence clusters, does FlexMax have the lowest mean waste_cost_per_subscriber? (A) Yes (B) '
@@ -214,7 +214,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar06_q01',
                    '    low=min(means.values()); leaders={k for k,v in means.items() if abs(v-low)<1e-12}\n'
                    "    answer='A' if leaders=={'FlexMax'} else ('D' if 'FlexMax' in leaders else 'B')",
   'solution_note': 'The question now defines the cross-cluster aggregation and gives ties their own option.'},
- {'id': 'bar06_q14',
+ {'id': 'bar_06_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'In how many residence clusters does SmartPlate have a higher renewal_rate than FlexMax? Answer as an '
@@ -229,7 +229,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar06_q01',
                    'count+=1\n'
                    'answer=count',
   'solution_note': 'Return the direct count instead of overlapping yes/no/some/never options.'},
- {'id': 'bar06_q15',
+ {'id': 'bar_06_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': 'Does FlexMax have the highest total active_subscriptions, a higher mean waste_cost_per_subscriber, and '
@@ -252,7 +252,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar06_q01',
                    "answer='A'\n"
                    "    else: answer='B'",
   'solution_note': 'Both named poor-performance metrics and their comparison baselines are now explicit.'},
- {'id': 'bar06_q16',
+ {'id': 'bar_06_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'In the north_tower_a legend series, which meal plan has the lower waste_cost_per_subscriber: FlexMax or '
@@ -276,7 +276,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar06_q01',
                    "    answer = 'C'",
   'solution_note': 'Compare two tooltip-visible waste_cost_per_subscriber values in the named north_tower_a series; no '
                    'hidden winner metadata is used.'},
- {'id': 'bar06_q17',
+ {'id': 'bar_06_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': "In the 'north_tower_a' cluster, what is the waste_cost_per_subscriber for 'FlexMax'? Answer as a "
@@ -292,7 +292,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar06_q01',
                    '    answer = 0.0',
   'solution_note': 'Trap: Although not directly in ds stats, this value is fixed by generator rules (>14.0); the '
                    'record must be retrieved from _records.'},
- {'id': 'bar06_q18',
+ {'id': 'bar_06_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': "What is the renewal_rate for 'SmartPlate' in the 'north_tower_b' cluster? Answer as a decimal rounded "
@@ -308,7 +308,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar06_q01',
                    '    answer = 0.0',
   'solution_note': 'Trap: SmartPlate’s renewal rate is consistently above 0.78; this specific value must be extracted '
                    'from the raw records.'},
- {'id': 'bar06_q19',
+ {'id': 'bar_06_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': "In south_hall_1, how does FlexMax's churn_rate rank among meal plans? (A) Highest, including a tie for "
@@ -321,7 +321,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar06_q01',
                    "elif abs(rates['FlexMax']-min(rates.values()))<1e-12: answer='D'\n"
                    "else: answer='B'",
   'solution_note': 'The answer classes no longer overlap between not-highest and lowest.'},
- {'id': 'bar06_q20',
+ {'id': 'bar_06_q20',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'After switching to waste_cost_per_subscriber, does SmartPlate rank better than FlexMax in '
@@ -343,7 +343,7 @@ def load_json(path: Path) -> Dict[str, Any]:
 
 
 def resolve_default_bar_package_path() -> Path:
-    """与 bar06_data_generator 一致：优先 *_package_re.json，否则旧文件名。"""
+    """与 bar_06_data_generator 一致：优先 *_package_re.json，否则旧文件名。"""
     re_p = SCRIPT_DIR / PACKAGE_RE
     if re_p.is_file():
         return re_p
@@ -388,7 +388,7 @@ def pick_title(data: Dict[str, Any]) -> str:
 
 
 def parse_seed_layout_stem(source_path: Path, layout_id: str) -> str:
-    """bar06_seed01.json + L01 -> bar06_seed01_L01（与 scatter_seed01_L01 同构）。"""
+    """bar_06_seed01.json + L01 -> bar_06_seed01_L01（与 scatter_seed01_L01 同构）。"""
     return f"{source_path.stem}_{layout_id}"
 
 
@@ -716,7 +716,7 @@ def process_one(
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Generate bar06 HTML + QA JSON into outputs/dataset")
+    ap = argparse.ArgumentParser(description="Generate bar_06 HTML + QA JSON into outputs/dataset")
     ap.add_argument("data_path", nargs="?", type=Path, help="单个数据 JSON（默认扫描 --data-dir）")
     ap.add_argument("--data-dir", type=Path, default=None, help=f"数据目录（默认 {DEFAULT_DATA_DIR}）")
     ap.add_argument("--output-dir", type=Path, default=DEFAULT_OUT_DIR, help="输出目录")

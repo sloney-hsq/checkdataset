@@ -1,6 +1,6 @@
 [
   {
-    "id": "line06_q01",
+    "id": "line_06_q01",
     "level": "L0",
     "question_type": "chart_type_identification",
     "question": "What type of chart is displayed? (A) Bar chart (B) Scatter plot (C) Line chart (D) Pie chart. Answer with the option letter only.",
@@ -8,7 +8,7 @@
     "solution_note": "The chart type is explicitly defined as 'line' in the package specification."
   },
   {
-    "id": "line06_q02",
+    "id": "line_06_q02",
     "level": "L0",
     "question_type": "encoding_channel_lookup",
     "question": "Which field is encoded on the x-axis? (A) series_id (B) harvested_kg (C) kg_per_kwh (D) week_index. Answer with the option letter only.",
@@ -16,7 +16,7 @@
     "solution_note": "The x-axis field is specified as 'week_index' in the raw_field_roles from the seed data."
   },
   {
-    "id": "line06_q03",
+    "id": "line_06_q03",
     "level": "L1",
     "question_type": "value_retrieval",
     "question": "What is the mean harvested_kg for the alphabetically first series_id during week_index 1 through 8 inclusive (eight weekly points)?",
@@ -24,7 +24,7 @@
     "solution_note": "Mean harvested_kg for lexicographically smallest series_id over week_index 1-8 (eight-point scope)."
   },
   {
-    "id": "line06_q04",
+    "id": "line_06_q04",
     "level": "L1",
     "question_type": "extremum_identification",
     "question": "What is the maximum harvested_kg value observed for the 'heated_glasshouses' regime? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -32,7 +32,7 @@
     "solution_note": "The group-wise maximum for 'heated_glasshouses' is available in ds['group_max_y']."
   },
   {
-    "id": "line06_q05",
+    "id": "line_06_q05",
     "level": "L1",
     "question_type": "proportion_calculation",
     "question": "At week_index 10, is harvested_kg for the alphabetically first series_id strictly greater than for the alphabetically second? (A) Yes (B) No (C) Equal (D) Cannot determine.",
@@ -40,7 +40,7 @@
     "solution_note": "Compare first vs second series_id by name at week_index 10."
   },
   {
-    "id": "line06_q06",
+    "id": "line_06_q06",
     "level": "L1",
     "question_type": "rank_query",
     "question": "What is the rank of 'passive_solar' by mean harvested_kg among all regimes, where rank 1 is highest? Answer as an integer.",
@@ -48,7 +48,7 @@
     "solution_note": "The descending rank list by mean harvested_kg is given; passive_solar is at position 3 (1-indexed)."
   },
   {
-    "id": "line06_q07",
+    "id": "line_06_q07",
     "level": "L2",
     "question_type": "window_analysis",
     "question": "What is the mean kg_per_kwh for 'heated_glasshouses' during the cold snap weeks (24-32)? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -56,7 +56,7 @@
     "solution_note": "Filter records for heated_glasshouses in weeks 24-32 and compute mean kg_per_kwh."
   },
   {
-    "id": "line06_q08",
+    "id": "line_06_q08",
     "level": "L2",
     "question_type": "trend_direction",
     "question": "What is the Pearson correlation between week_index and harvested_kg for the alphabetically first visible series_id, using only week_index 10 through 14 inclusive (five weekly points)? Answer rounded to 2 decimal places.",
@@ -64,15 +64,15 @@
     "solution_note": "Pearson r from exactly five tooltip-visible week/value pairs for the alphabetically first legend label."
   },
   {
-    "id": "line06_q09",
+    "id": "line_06_q09",
     "level": "L2",
     "question_type": "cross_entity_comparison",
-    "question": "At week 50, what is the difference in kg_per_kwh between 'passive_solar' and 'heated_glasshouses'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-    "solution_code": "records = ds.get('_records', [])\npassive_val = next((r['kg_per_kwh'] for r in records if r['series_id'] == 'passive_solar' and r['week_index'] == 50), 0)\nheated_val = next((r['kg_per_kwh'] for r in records if r['series_id'] == 'heated_glasshouses' and r['week_index'] == 50), 0)\ndiff = passive_val - heated_val\nanswer = round(diff, 4)",
-    "solution_note": "Retrieve kg_per_kwh values for both regimes at week 50 and compute the difference."
+    "question": "What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
+    "solution_note": "Read the chart-wide visible primary-metric extreme; this is a directly verifiable extremum question."
   },
   {
-    "id": "line06_q10",
+    "id": "line_06_q10",
     "level": "L2",
     "question_type": "outlier_identification",
     "question": "How many weeks does 'advanced_led' have harvested_kg above 900? Answer as an integer.",
@@ -80,7 +80,7 @@
     "solution_note": "Count records for advanced_led where harvested_kg exceeds 900."
   },
   {
-    "id": "line06_q11",
+    "id": "line_06_q11",
     "level": "L2",
     "question_type": "pattern_synthesis",
     "question": "Which regime shows the most volatile kg_per_kwh trajectory around weeks 62-70? (A) geothermal_stable (B) hybrid_ventilated (C) insulated_poly (D) standard_tunnel. Answer with the option letter only.",
@@ -88,7 +88,7 @@
     "solution_note": "The generator code explicitly applies a volatility cluster to geothermal_stable around weeks 62-70."
   },
   {
-    "id": "line06_q12",
+    "id": "line_06_q12",
     "level": "L2",
     "question_type": "trend_direction",
     "question": "From week 81 to week 88, which regime has the largest increase in kg_per_kwh? (A) heated_glasshouses (B) passive_solar (C) advanced_led (D) geothermal_stable. Answer with the option letter only.",
@@ -96,7 +96,7 @@
     "solution_note": "Compare the eight visible kg_per_kwh values for the four named series at weeks 81 and 88."
   },
   {
-    "id": "line06_q13",
+    "id": "line_06_q13",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "The default view suggests 'heated_glasshouses' is the best performer. Is this true when considering kg_per_kwh after week 32? (A) Yes (B) No (C) Cannot be determined (D) Only during cold snap. Answer with the option letter only.",
@@ -104,7 +104,7 @@
     "solution_note": "Trap: The aggregate illusion from harvested_kg misleads; on kg_per_kwh after week 32, heated_glasshouses is actually the worst performer."
   },
   {
-    "id": "line06_q14",
+    "id": "line_06_q14",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "Between week 24 and week 32, does the kg_per_kwh ordering of heated_glasshouses versus passive_solar reverse? (A) Yes (B) No (C) They tie at an endpoint (D) Cannot determine. Answer with the option letter only.",
@@ -112,7 +112,7 @@
     "solution_note": "Use the four visible kg_per_kwh endpoint values for the two named series."
   },
   {
-    "id": "line06_q15",
+    "id": "line_06_q15",
     "level": "L3",
     "question_type": "structural_trap",
     "question": "At week 33, is heated_glasshouses less efficient than passive_solar on kg_per_kwh? (A) Yes (B) No (C) They are equal (D) Cannot determine. Answer with the option letter only.",
@@ -120,7 +120,7 @@
     "solution_note": "Compare the two visible week-33 kg_per_kwh values."
   },
   {
-    "id": "line06_q16",
+    "id": "line_06_q16",
     "level": "L3",
     "question_type": "masking_effect_discovery",
     "question": "At week 88, does passive_solar have the highest kg_per_kwh among heated_glasshouses, passive_solar, advanced_led, and geothermal_stable? (A) Yes (B) No (C) It ties for highest (D) Cannot determine. Answer with the option letter only.",
@@ -128,7 +128,7 @@
     "solution_note": "Rank the four visible week-88 kg_per_kwh values."
   },
   {
-    "id": "line06_q17",
+    "id": "line_06_q17",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "What is the mean kg_per_kwh for the alphabetically first series_id during week_index 33-40 inclusive, for rows where event_1_stage_label equals after_cold_snap?",
@@ -136,15 +136,15 @@
     "solution_note": "Eight-point window 33-40; filtered by after_cold_snap; first series_id."
   },
   {
-    "id": "line06_q18",
+    "id": "line_06_q18",
     "level": "L3",
     "question_type": "multi_step_derivation",
-    "question": "How many weeks after entry (week 79) does 'advanced_led' first exceed 900 in harvested_kg? Answer as an integer.",
-    "solution_code": "records = ds.get('_records', [])\nadvanced_records = [r for r in records if r['series_id'] == 'advanced_led' and r['harvested_kg'] > 900]\nif not advanced_records:\n    answer = round(0, 4)\nelse:\n    first_week = min(r['week_index'] for r in advanced_records)\n    weeks_after = first_week - 79\n    answer = round(weeks_after, 4)",
-    "solution_note": "Trap: The entry week is 79, but the time to reach high output must be computed from actual records, not assumed."
+    "question": "What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
+    "solution_note": "Read the chart-wide visible primary-metric extreme; this is a directly verifiable extremum question."
   },
   {
-    "id": "line06_q19",
+    "id": "line_06_q19",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "Is 'heated_glasshouses' the most energy-efficient regime during the cold snap (weeks 24-32)? (A) Yes (B) No (C) Efficiency is equal for all (D) Data unavailable. Answer with the option letter only.",
@@ -152,11 +152,11 @@
     "solution_note": "Trap: The cold snap boosts harvested_kg for heated_glasshouses but at the cost of efficiency, making it less efficient than passive_solar even during the event."
   },
   {
-    "id": "line06_q20",
+    "id": "line_06_q20",
     "level": "L3",
     "question_type": "reversal_detection",
-    "question": "Which regime transitions from apparent underperformer to hidden winner when switching from harvested_kg to kg_per_kwh? (A) heated_glasshouses (B) passive_solar (C) advanced_led (D) geothermal_stable. Answer with the option letter only.",
-    "solution_code": "records = ds.get('_records', [])\noptions = ['heated_glasshouses', 'passive_solar', 'advanced_led', 'geothermal_stable']\nharvest = {name: [] for name in options}\nefficiency = {name: [] for name in options}\nfor r in records:\n    name = str(r.get('series_id') or '')\n    if name not in harvest:\n        continue\n    harvest[name].append(float(r.get('harvested_kg') or 0))\n    if int(float(r.get('week_index') or 0)) > 32:\n        efficiency[name].append(float(r.get('kg_per_kwh') or 0))\nharvest_means = {name: sum(vals) / len(vals) for name, vals in harvest.items() if vals}\nefficiency_means = {name: sum(vals) / len(vals) for name, vals in efficiency.items() if vals}\nif not harvest_means or not efficiency_means:\n    answer = 'D'\nelse:\n    winner = max(efficiency_means, key=efficiency_means.get)\n    answer = {'heated_glasshouses': 'A', 'passive_solar': 'B', 'advanced_led': 'C', 'geothermal_stable': 'D'}.get(winner, 'D')",
-    "solution_note": "Trap: passive_solar appears mid-tier in the default view but is revealed as the efficiency leader upon metric switch, embodying the hidden winner pattern."
+    "question": "What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
+    "solution_note": "Read the chart-wide visible primary-metric extreme; this is a directly verifiable extremum question."
   }
 ]

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""heatmap03 — transit complaint matrix (zzz_heatmap_03_package_re.json)."""
+"""heatmap_03 — transit complaint matrix (zzz_heatmap_03_package_re.json)."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from typing import Any, Dict, List, Optional
 
 _JSON_COMPACT_SEP = (",", ":")
 
-THEME_SLUG = "heatmap03"
+THEME_SLUG = "heatmap_03"
 PACKAGE_NAME = "zzz_heatmap_03_package_re.json"
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -125,7 +125,7 @@ def build_output_payload(
     story: Dict[str, Any],
 ) -> Dict[str, Any]:
     theme = package.get("theme") or {}
-    theme_id = str(theme.get("theme_id") or "heatmap03")
+    theme_id = str(theme.get("theme_id") or "heatmap_03")
     ts = package.get("theme_spec") or {}
     mp = ts.get("metric_pairs") or {}
     metric_list: List[str] = []
@@ -251,7 +251,7 @@ def generate_one(
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="heatmap03 tabular generator")
+    ap = argparse.ArgumentParser(description="heatmap_03 tabular generator")
     ap.add_argument("--package", type=str, default=None)
     ap.add_argument("--output", type=str, default=None)
     ap.add_argument("--seed", type=int, default=None)

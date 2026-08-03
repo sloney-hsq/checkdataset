@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""parallel03 — package-driven parallel coordinates data (stdlib only)."""
+"""parallel_03 — package-driven parallel coordinates data (stdlib only)."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 _JSON_COMPACT_SEP = (",", ":")
 
-THEME_SLUG = "parallel03"
+THEME_SLUG = "parallel_03"
 CHART_TYPE = "parallel"
 
 # Total machine configs (each config produces one row per stage in STAGES → ×3 records; ~180–210 rows per seed, ~60–70 configs × 3).

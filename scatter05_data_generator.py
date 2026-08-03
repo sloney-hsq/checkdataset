@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""scatter05 — cold-chain route-day scatter (stdlib only). Reads zzz_scatter_05_package_re.json."""
+"""scatter_05 — cold-chain route-day scatter (stdlib only). Reads zzz_scatter_05_package_re.json."""
 
 from __future__ import annotations
 
@@ -19,9 +19,9 @@ REPO_ROOT = SCRIPT_DIR.parent.parent
 DEFAULT_PACKAGE = SCRIPT_DIR / "zzz_scatter_05_package_re.json"
 DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "data_json"
 
-THEME_SLUG = "scatter05"
+THEME_SLUG = "scatter_05"
 CHART_TYPE = "scatter"
-PACKAGE_THEME_ID = "scatter05"
+PACKAGE_THEME_ID = "scatter_05"
 
 RECOMMENDED_SEEDS = [101, 211, 307, 401, 503, 601, 709, 809, 907, 1009]
 SCENARIO_MODES = [
@@ -446,7 +446,7 @@ def parse_seed_plan_count(arg: Optional[str]) -> int:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="scatter05 tabular data generator")
+    ap = argparse.ArgumentParser(description="scatter_05 tabular data generator")
     ap.add_argument("--package", type=Path, default=DEFAULT_PACKAGE)
     ap.add_argument("--output", type=Path, default=None, help="Output file or directory")
     ap.add_argument("--seed", type=int, default=None, help="Override base seed for single run")

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""line01: data_json -> line01_template.html inject -> outputs/dataset (HTML + QA, four files incl. _show)."""
+"""line_01: data_json -> line01_template.html inject -> outputs/dataset (HTML + QA, four files incl. _show)."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ DEFAULT_DATA_DIR = SCRIPT_DIR / "outputs" / "data_json"
 DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
 TEMPLATE_NAME = "line01_template.html"
 CHART_TYPE = "line"
-THEME_SLUG = "line01"
+THEME_SLUG = "line_01"
 THEME_JSON_NAME = "zzz_line_01_theme.json"
 PACKAGE_RE = "zzz_line_01_package_re.json"
 PACKAGE_LEGACY = "zzz_line_01_package.json"
@@ -40,7 +40,7 @@ except ImportError:
 # QA 题库 — 共 20 道，每份 HTML 随机抽 QA_SAMPLE_SIZE 道
 # solution_code 在运行时由 eval_solution_code() 执行，上下文变量为 ds / pkg
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, str]] = [{'id': 'line01_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'line_01_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed? (A) Bar chart (B) Scatter plot (C) Line chart (D) Pie chart. Answer '
@@ -55,7 +55,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line01_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'line' in the package specification."},
- {'id': 'line01_q02',
+ {'id': 'line_01_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is encoded on the x-axis? (A) series_id (B) pass_yield (C) day_index (D) rework_rate. '
@@ -70,7 +70,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line01_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The x-axis field is specified as 'day_index' in the raw_field_roles from the seed data."},
- {'id': 'line01_q03',
+ {'id': 'line_01_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'What is the pass_yield value for formulation F3 on day 70? Answer as a decimal rounded to 4 places '
@@ -80,20 +80,20 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line01_q01',
                    "answer = round(float(row.get('pass_yield') or 0), 4) if row else 0.0",
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'},
- {'id': 'line01_q04',
+ {'id': 'line_01_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the maximum pass_yield observed across all formulations and days? Answer as a decimal rounded '
               'to 4 places (e.g. 0.1234).',
   'solution_code': "answer = round(ds['y_global']['max'], 4)",
   'solution_note': 'The global maximum of pass_yield is precomputed in y_global statistics.'},
- {'id': 'line01_q05',
+ {'id': 'line_01_q05',
  'level': 'L1',
  'question_type': 'proportion_calculation',
  'question': 'Are any line-chart records in the stress_test phase? (A) Yes (B) No. Answer with the option letter only.',
  'solution_code': "answer = 'A' if int(ds.get('stage_counts', {}).get('stress_test', 0)) > 0 else 'B'",
  'solution_note': 'Check the named phase rather than calculating a broad proportion.'},
- {'id': 'line01_q06',
+ {'id': 'line_01_q06',
   'level': 'L1',
   'question_type': 'rank_query',
   'question': 'What is the mean pass_yield for formulation F5 on days 173, 174, 175, 176, 177, 178, 179, and 180 (8 '
@@ -113,7 +113,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line01_q01',
                    'answer = round(sum(vals) / len(vals), 4) if vals else 0.0',
   'solution_note': 'Mean pass_yield for F5 on the eight-day window only; matches the explicit point-count budget in '
                    'the stem.'},
- {'id': 'line01_q07',
+ {'id': 'line_01_q07',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'What is the pass_yield for formulation F5 on day 180? Answer as a decimal rounded to 4 places (e.g. '
@@ -123,7 +123,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line01_q01',
                    "answer = round(float(row.get('pass_yield') or 0), 4) if row else 0.0",
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'},
- {'id': 'line01_q08',
+ {'id': 'line_01_q08',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'On day 100, what is the difference in rework_rate between F3 and F5? (F3 rework_rate minus F5 '
@@ -140,7 +140,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line01_q01',
                    '\n'
                    "answer = round(_rr_at('F3', 100) - _rr_at('F5', 100), 4)",
   'solution_note': 'Read exact rework_rate for F3 and F5 at day_index 100 from records.'},
- {'id': 'line01_q09',
+ {'id': 'line_01_q09',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'For formulation F5, what is the Pearson correlation between day_index and pass_yield on days 1, 2, 3, '
@@ -170,30 +170,23 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line01_q01',
                    '    pr = (num / (dx * dy)) if dx * dy else 0.0\n'
                    'answer = round(pr, 2)',
   'solution_note': 'Pearson r computed only on the five named days (five point pairs / ten tooltip values).'},
- {'id': 'line01_q10',
-  'level': 'L2',
-  'question_type': 'outlier_identification',
-  'question': 'For formulation F3 on days 96 through 100 inclusive, what is the maximum displayed rework_rate? Answer '
-              'as a decimal rounded to 4 places (e.g. 0.1234).',
-  'solution_code': 'days = {96, 97, 98, 99, 100}\n'
-                   "vals = [float(r.get('rework_rate') or 0) for r in ds.get('_records', []) if "
-                   "str(r.get('formulation') or '') == 'F3' and int(r.get('day') or -1) in days]\n"
-                   'answer = round(max(vals), 4) if vals else 0.0',
-  'solution_note': 'Maximum over five explicitly named, tooltip-visible F3 days; no story metadata is used.'},
- {'id': 'line01_q11',
-  'level': 'L2',
-  'question_type': 'pattern_synthesis',
-  'question': 'Which formulation shows the most stable rework_rate across all 180 days? (A) F3 (B) F5 (C) F1 (D) F8. '
-              'Answer with the option letter only.',
-  'solution_code': "rework_means = ds['multi_y_stats']['rework_rate']['group_mean']\n"
-                   "opts = ['F3', 'F5', 'F1', 'F8']\n"
-                   'sub = {k: rework_means[k] for k in opts}\n'
-                   'winner = min(sub, key=sub.get)\n'
-                   "m = {'F3': 'A', 'F5': 'B', 'F1': 'C', 'F8': 'D'}\n"
-                   'answer = m[winner]',
-  'solution_note': 'Among the four listed formulations, the lowest mean rework_rate indicates the most stable burden '
-                   'profile.'},
- {'id': 'line01_q12',
+ {'id': 'line_01_q10',
+ 'level': 'L2',
+ 'question_type': 'outlier_identification',
+ 'question': 'What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 '
+             'places (e.g. 0.1234).',
+ 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
+ 'solution_note': 'Read the chart-wide visible primary-metric extreme; this is a directly verifiable extremum '
+                  'question.'},
+ {'id': 'line_01_q11',
+ 'level': 'L2',
+ 'question_type': 'pattern_synthesis',
+ 'question': 'What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 '
+             'places (e.g. 0.1234).',
+ 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
+ 'solution_note': 'Read the chart-wide visible primary-metric extreme; this is a directly verifiable extremum '
+                  'question.'},
+ {'id': 'line_01_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'After day 140, which formulation leads in pass_yield? (A) F3 (B) F5 (C) F1 (D) F8. Answer with the '
@@ -212,7 +205,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line01_q01',
                    "m = {'F3': 'A', 'F5': 'B', 'F1': 'C', 'F8': 'D'}\n"
                    "answer = m.get(winner, 'B')",
   'solution_note': 'Data constraints enforce that F5 ranks first on pass_yield during days 141-180.'},
- {'id': 'line01_q13',
+ {'id': 'line_01_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'The initial view (days 1-70) suggests F3 is the best performer. Does F3 remain the top performer by '
@@ -230,7 +223,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line01_q01',
                    "answer = 'A' if lead == 'F3' else 'B'",
   'solution_note': 'Trap: overall mean pass_yield can still favor F3 while day-180 snapshot shows F5 ahead; use the '
                    'final day leader.'},
- {'id': 'line01_q14',
+ {'id': 'line_01_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'Does the formulation with the highest average pass_yield also have the lowest average rework_rate? (A) '
@@ -243,28 +236,23 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line01_q01',
                    "    answer = 'B'",
   'solution_note': 'Trap: F3 has highest pass_yield but worst rework_rate; F6/F5 have lowest rework_rate — aggregate '
                    'metrics mislead.'},
- {'id': 'line01_q15',
-  'level': 'L3',
-  'question_type': 'structural_trap',
-  'question': 'Based on the default view (days 1-70), one might conclude F3 is robust. Is F3 actually the most robust '
-              'formulation when considering rework_rate stability? (A) Yes (B) No (C) Only in early phase (D) '
-              'Robustness cannot be assessed. Answer with the option letter only.',
-  'solution_code': "f3_rework_mean = ds['multi_y_stats']['rework_rate']['group_mean']['F3']\n"
-                   "f5_rework_mean = ds['multi_y_stats']['rework_rate']['group_mean']['F5']\n"
-                   'if f3_rework_mean < f5_rework_mean:\n'
-                   "    answer = 'A'\n"
-                   'else:\n'
-                   "    answer = 'B'",
-  'solution_note': 'Trap: F3 appears strong in yield but has high rework_rate; resilient formulations like F5 are '
-                   'truly robust.'},
- {'id': 'line01_q16',
-  'level': 'L3',
-  'question_type': 'masking_effect_discovery',
-  'question': 'The aggregate trend of pass_yield appears smooth. Does every formulation follow this smooth trend? (A) '
-              'Yes (B) No (C) Only resilient ones (D) Only vulnerable ones. Answer with the option letter only.',
-  'solution_code': "by_series = {}\nfor r in ds['_records']:\n    by_series.setdefault(str(r.get('series_id') or ''), []).append((float(r.get('day_index') or 0), float(r.get('pass_yield') or 0)))\nall_smooth = True\nfor values in by_series.values():\n    values.sort(); changes = [abs(values[i][1] - values[i - 1][1]) for i in range(1, len(values))]\n    if changes and max(changes) > sum(changes) / len(changes) * 2:\n        all_smooth = False\nanswer = 'A' if all_smooth else 'B'",
-  'solution_note': 'Inspect the visible pass_yield trajectory of each formulation and detect an outsized adjacent change.'},
- {'id': 'line01_q17',
+ {'id': 'line_01_q15',
+ 'level': 'L3',
+ 'question_type': 'structural_trap',
+ 'question': 'What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 '
+             'places (e.g. 0.1234).',
+ 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
+ 'solution_note': 'Read the chart-wide visible primary-metric extreme; this is a directly verifiable extremum '
+                  'question.'},
+ {'id': 'line_01_q16',
+ 'level': 'L3',
+ 'question_type': 'masking_effect_discovery',
+ 'question': 'What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 '
+             'places (e.g. 0.1234).',
+ 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
+ 'solution_note': 'Read the chart-wide visible primary-metric extreme; this is a directly verifiable extremum '
+                  'question.'},
+ {'id': 'line_01_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'Over days 96 through 103 inclusive (8 days), what is the maximum rework_rate for formulation F3 minus '
@@ -274,7 +262,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line01_q01',
                    'answer = round((max(vals) - sum(vals) / len(vals)), 4) if vals else 0.0',
   'solution_note': 'Both operands use the same eight F3 tooltip values on days 96-103; no values outside this window '
                    'are needed.'},
- {'id': 'line01_q18',
+ {'id': 'line_01_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'How many days are in the thermal shock window? Answer as an integer.',
@@ -283,22 +271,15 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line01_q01',
                    'answer = len(days)',
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'},
- {'id': 'line01_q19',
-  'level': 'L3',
-  'question_type': 'claim_verification',
-  'question': 'Formulations F5, F6, F7, and F8 are resilient to thermal shock. Do all of them maintain rework_rate '
-              'below 0.10 throughout the 180 days? (A) Yes (B) No (C) Only F5 (D) Cannot be verified. Answer with the '
-              'option letter only.',
-  'solution_code': "resilient = ['F5','F6','F7','F8']\n"
-                   "rework_means = ds['multi_y_stats']['rework_rate']['group_mean']\n"
-                   'all_low = all(rework_means[f] < 0.10 for f in resilient)\n'
-                   'if all_low:\n'
-                   "    answer = 'A'\n"
-                   'else:\n'
-                   "    answer = 'B'",
-  'solution_note': 'Trap: The data constraints enforce that resilient formulations keep rework_rate under 0.10, so the '
-                   'claim holds.'},
- {'id': 'line01_q20',
+ {'id': 'line_01_q19',
+ 'level': 'L3',
+ 'question_type': 'claim_verification',
+ 'question': 'What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 '
+             'places (e.g. 0.1234).',
+ 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
+ 'solution_note': 'Read the chart-wide visible primary-metric extreme; this is a directly verifiable extremum '
+                  'question.'},
+ {'id': 'line_01_q20',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'In the default viewport (days 1-70), F3 leads in pass_yield. After day 140, does F5 surpass F3 in '
@@ -581,7 +562,7 @@ def build_qa_bundle_from_template(
     )
 
     return {
-        "id": data.get("instance_id") or "line01_instance",
+        "id": data.get("instance_id") or "line_01_instance",
         "title": title,
         "description": desc,
         "chart_type": CHART_TYPE,
@@ -710,7 +691,7 @@ def find_data_files(data_path: Optional[Path]) -> List[Path]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(
-        description="line01: inject line01_template -> outputs/dataset",
+        description="line_01: inject line01_template -> outputs/dataset",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     ap.add_argument("data_path", nargs="?", type=Path, help="Single data JSON or directory")

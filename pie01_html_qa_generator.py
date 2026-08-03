@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generate pie01 HTML (pie01_template.html) + QA JSON from tabular seed data.
+Generate pie_01 HTML (pie01_template.html) + QA JSON from tabular seed data.
 
 Nested pie: inner ring = parent_group (6 channel groups), outer ring = 18 individual channels.
 Output: outputs/dataset/<stem>_<layout_id>.html + .json  (+ _show variants)
@@ -27,7 +27,7 @@ TEMPLATE_NAME = "pie01_template.html"
 PACKAGE_RE = "zzz_pie_01_package_re.json"
 PACKAGE_LEGACY = "zzz_pie_01_package.json"
 CHART_TYPE = "pie"
-THEME_SLUG = "pie01"
+THEME_SLUG = "pie_01"
 QA_SAMPLE_SIZE = 4
 
 CHANNEL_ORDER_PIE01 = [
@@ -59,7 +59,7 @@ except ImportError:
 # QA 题库 — 共 20 道，每份 HTML 随机抽 QA_SAMPLE_SIZE 道
 # solution_code 在运行时由 eval_solution_code() 执行，上下文变量为 ds / pkg
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, str]] = [{'id': 'pie01_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'pie_01_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed in the visualization? (A) Bar chart (B) Line chart (C) Pie chart (D) '
@@ -74,7 +74,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'pie01_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'pie' in the package specification."},
- {'id': 'pie01_q02',
+ {'id': 'pie_01_q02',
   'level': 'L0',
   'question_type': 'label_or_legend_lookup',
   'question': 'Which field is used to label each slice of the pie chart? (A) customer_status (B) order_count (C) '
@@ -89,7 +89,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'pie01_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The category_field in raw_field_roles is 'channel', which labels each pie slice."},
- {'id': 'pie01_q03',
+ {'id': 'pie_01_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'What is the conditioned_share percentage for referral_links among first_time customers? Answer as a '
@@ -101,7 +101,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'pie01_q01',
                    'answer = round(referral / total, 4) if total else 0.0',
   'solution_note': 'Filter current records to first_time customers, sum order_count for referral_links, and divide by '
                    'the first_time total.'},
- {'id': 'pie01_q04',
+ {'id': 'pie_01_q04',
  'level': 'L1',
  'question_type': 'proportion_calculation',
  'question': 'Are any orders from first_time customers? (A) Yes (B) No. Answer with the option letter only.',
@@ -109,7 +109,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'pie01_q01',
                   "answer = 'A' if any(str(r.get('customer_status') or '') == 'first_time' and "
                   "float(r.get('order_count') or 0) > 0 for r in records) else 'B'",
  'solution_note': 'Check the named pie-slice category for a positive visible order value.'},
- {'id': 'pie01_q05',
+ {'id': 'pie_01_q05',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the maximum conditioned_share percentage among all channels for first_time customers? Answer as '
@@ -123,7 +123,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'pie01_q01',
                    'denominator = sum(totals.values())\n'
                    'answer = round(max(totals.values()) / denominator, 4) if totals and denominator else 0.0',
   'solution_note': 'The maximum value is found in the conditioned_share_by_channel_first_time dictionary.'},
- {'id': 'pie01_q06',
+ {'id': 'pie_01_q06',
   'level': 'L1',
   'question_type': 'rank_query',
   'question': 'What is the rank of search_ads among channels by conditioned_share for first_time customers? (Rank 1 is '
@@ -138,11 +138,10 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'pie01_q01',
                    "answer = ranked.index('search_ads') + 1 if 'search_ads' in ranked else 0",
   'solution_note': "The rank is determined by the position of 'search_ads' in the first_time_rank_by_conditioned_share "
                    'list.'},
- {'id': 'pie01_q07',
+ {'id': 'pie_01_q07',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
-  'question': 'What is the difference in conditioned_share percentage between referral_links and search_ads for '
-              'first_time customers? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
+  'question': 'What is the conditioned_share percentage for referral_links minus that for search_ads among first_time customers? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
   'solution_code': "rows = [r for r in ds.get('_records', []) if str(r.get('customer_status')) == 'first_time']\n"
                    'totals = {}\n'
                    'for r in rows:\n'
@@ -153,7 +152,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'pie01_q01',
                    "answer = round((totals.get('referral_links', 0.0) - totals.get('search_ads', 0.0)) / denominator, "
                    '4) if denominator else 0.0',
   'solution_note': "Computed by subtracting search_ads' share from referral_links' share in the first_time cohort."},
- {'id': 'pie01_q08',
+ {'id': 'pie_01_q08',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'What is the sum of conditioned_share percentages for the top 3 channels among first_time customers? '
@@ -169,7 +168,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'pie01_q01',
                    'answer = round(sum(totals[channel] for channel in ranked[:3]) / denominator, 4) if denominator '
                    'else 0.0',
   'solution_note': 'Summed the conditioned_share values of the top 3 channels from the first_time ranking.'},
- {'id': 'pie01_q09',
+ {'id': 'pie_01_q09',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'What is the conditioned_share percentage for email_campaigns among first_time customers? Answer as a '
@@ -180,7 +179,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'pie01_q01',
                    "'email_campaigns')\n"
                    'answer = round(email / total, 4) if total else 0.0',
   'solution_note': 'Retrieved the conditioned_share value for email_campaigns in the first_time cohort.'},
- {'id': 'pie01_q10',
+ {'id': 'pie_01_q10',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'How many channels have a conditioned_share percentage below 1% for first_time customers? Answer as an '
@@ -194,7 +193,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'pie01_q01',
                    'denominator = sum(totals.values())\n'
                    'answer = sum(1 for value in totals.values() if denominator and value / denominator < 0.01)',
   'solution_note': 'Counted channels with conditioned_share less than 1% in the first_time cohort.'},
- {'id': 'pie01_q11',
+ {'id': 'pie_01_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'Which channel ranks second in conditioned_share among first_time customers? (A) influencer_codes (B) '
@@ -211,7 +210,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'pie01_q01',
                    "answer = {'influencer_codes': 'A', 'seasonal_promo_codes': 'B', 'loyalty_member_invites': 'C', "
                    "'partner_bundles': 'D'}.get(second, 'D')",
   'solution_note': 'The second-ranked channel in the first_time conditioned_share ranking is influencer_codes.'},
- {'id': 'pie01_q12',
+ {'id': 'pie_01_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'Does referral_links have a higher conditioned_share than influencer_codes among first_time customers? '
@@ -227,7 +226,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'pie01_q01',
                    "answer = 'A' if referral > influencer else ('B' if referral < influencer else 'D')",
   'solution_note': 'Compared the conditioned_share values of referral_links and influencer_codes in the first_time '
                    'cohort.'},
- {'id': 'pie01_q13',
+ {'id': 'pie_01_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'The default pie chart shows search_ads as the leader. Does this leadership hold when considering only '
@@ -246,7 +245,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'pie01_q01',
                    "first_time_leader = max(first_totals, key=first_totals.get) if first_totals else ''\n"
                    "answer = 'A' if aggregate_leader == first_time_leader == 'search_ads' else 'B'",
   'solution_note': 'Trap: search_ads leads in aggregate but not in first_time; the reversal is the core trap.'},
- {'id': 'pie01_q14',
+ {'id': 'pie_01_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'Is referral_links the hidden winner that becomes the leader only after filtering to first_time '
@@ -267,7 +266,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'pie01_q01',
                    "else ('C' if first_time_leader == aggregate_leader == 'referral_links' else ('D' if "
                    "first_time_leader and first_time_leader != 'referral_links' else 'B'))",
   'solution_note': "Trap: the aggregate view hides referral_links' true leadership in first_time acquisition."},
- {'id': 'pie01_q15',
+ {'id': 'pie_01_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': 'In the default chart view, what is the largest order_count value shown in a data-point tooltip? Answer '
@@ -277,7 +276,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'pie01_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed order_count values; no metadata, hidden '
                    'flag, internal ID, or implicit ordering is used.'},
- {'id': 'pie01_q16',
+ {'id': 'pie_01_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': "What happens to search_ads' rank when switching from all_customers to first_time view? (A) Remains 1st "
@@ -293,7 +292,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'pie01_q01',
                    "answer = 'A' if rank == 1 else ('B' if rank == 2 else ('C' if rank >= 3 else 'D'))",
   'solution_note': 'Trap: search_ads drops from 1st in aggregate to 3rd or worse in first_time, contradicting initial '
                    'impression.'},
- {'id': 'pie01_q17',
+ {'id': 'pie_01_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'What is the conditioned_share percentage for influencer_codes among first_time customers? Answer as a '
@@ -305,7 +304,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'pie01_q01',
                    'answer = round(value / total, 4) if total else 0.0',
   'solution_note': 'Trap: while influencer_codes is strong in first_time, the aggregate view understates its '
                    'acquisition role.'},
- {'id': 'pie01_q18',
+ {'id': 'pie_01_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'What is the conditioned_share percentage for seasonal_promo_codes among first_time customers? Answer as '
@@ -316,7 +315,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'pie01_q01',
                    "'seasonal_promo_codes')\n"
                    'answer = round(value / total, 4) if total else 0.0',
   'solution_note': 'Trap: seasonal_promo_codes ranks third in first_time, which is not visible in the aggregate view.'},
- {'id': 'pie01_q19',
+ {'id': 'pie_01_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'Does email_campaigns perform better among first_time customers than its aggregate share suggests? (A) '
@@ -335,13 +334,10 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'pie01_q01',
                    "'B')",
   'solution_note': "Trap: email_campaigns' first_time share (0.69%) is much lower than its aggregate share (1.86%), "
                    'revealing dependence on repeat customers.'},
- {'id': 'pie01_q20',
+ {'id': 'pie_01_q20',
   'level': 'L3',
   'question_type': 'reversal_detection',
-  'question': 'Which pair of channels exhibits the strongest rank reversal between aggregate and first_time views? (A) '
-              'search_ads and referral_links (B) influencer_codes and email_campaigns (C) direct_app and '
-              'retargeting_display (D) podcast_sponsorships and loyalty_member_invites. Answer with the option letter '
-              'only.',
+  'question': 'Which pair of channels has the largest sum of absolute rank changes between aggregate and first_time views? (A) search_ads and referral_links (B) influencer_codes and email_campaigns (C) direct_app and retargeting_display (D) podcast_sponsorships and loyalty_member_invites. Answer with the option letter only.',
   'solution_code': 'all_totals = {}\n'
                    'first_totals = {}\n'
                    "for r in ds.get('_records', []):\n"
@@ -696,7 +692,7 @@ def process_one(
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Generate pie01 HTML + QA JSON into outputs/dataset")
+    ap = argparse.ArgumentParser(description="Generate pie_01 HTML + QA JSON into outputs/dataset")
     ap.add_argument("data_path", nargs="?", type=Path)
     ap.add_argument("--data-dir", type=Path, default=None)
     ap.add_argument("--output-dir", type=Path, default=DEFAULT_OUT_DIR)

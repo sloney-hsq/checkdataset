@@ -1,6 +1,6 @@
 [
   {
-    "id": "bar10_q01",
+    "id": "bar_10_q01",
     "level": "L0",
     "question_type": "chart_type_identification",
     "question": "What type of chart is displayed? (A) Line chart (B) Bar chart (C) Scatter plot (D) Pie chart. Answer with the option letter only.",
@@ -8,7 +8,7 @@
     "solution_note": "The chart type is explicitly defined as 'bar' in the package specification."
   },
   {
-    "id": "bar10_q02",
+    "id": "bar_10_q02",
     "level": "L0",
     "question_type": "encoding_channel_lookup",
     "question": "Which field is encoded on the y-axis? (A) student_pathway (B) placement_channel (C) offer_count (D) ninety_day_retention_rate. Answer with the option letter only.",
@@ -16,7 +16,7 @@
     "solution_note": "The y-axis encodes 'offer_count' as per the field mapping derived from the seed data."
   },
   {
-    "id": "bar10_q03",
+    "id": "bar_10_q03",
     "level": "L1",
     "question_type": "value_retrieval",
     "question": "What is the total number of records in the dataset? Answer as an integer.",
@@ -24,7 +24,7 @@
     "solution_note": "The total record count is directly provided in the derived stats."
   },
   {
-    "id": "bar10_q04",
+    "id": "bar_10_q04",
     "level": "L1",
     "question_type": "proportion_calculation",
     "question": "Among the 6 conv_devops bars at Channel_A, Channel_B, Channel_C, Channel_D, Channel_E, Channel_F, what proportion are in post_migration according to platform_phase? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -32,7 +32,7 @@
     "solution_note": "Use the actual platform_phase field displayed by the template."
   },
   {
-    "id": "bar10_q05",
+    "id": "bar_10_q05",
     "level": "L1",
     "question_type": "extremum_identification",
     "question": "What is the maximum offer_count value across all records? Answer as an integer.",
@@ -40,7 +40,7 @@
     "solution_note": "The global maximum of offer_count is precomputed in y_global stats."
   },
   {
-    "id": "bar10_q06",
+    "id": "bar_10_q06",
     "level": "L1",
     "question_type": "count_or_existence",
     "question": "How many distinct student pathways are present in the data? Answer as an integer.",
@@ -48,7 +48,7 @@
     "solution_note": "The number of distinct student pathways equals the number of keys in group_counts."
   },
   {
-    "id": "bar10_q07",
+    "id": "bar_10_q07",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "In the conv_devops pathway, what is Channel_A's ninety_day_retention_rate? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -56,7 +56,7 @@
     "solution_note": "Retrieve the retention rate for Channel_A in the conv_devops subgroup."
   },
   {
-    "id": "bar10_q08",
+    "id": "bar_10_q08",
     "level": "L2",
     "question_type": "window_analysis",
     "question": "For the **cert frontend** legend series only, what is the mean **Offer count** at these categories: **Channel_A**, **Channel_B**, **Channel_C**, **Channel_D**, **Channel_E**, **Channel_F**?",
@@ -64,7 +64,7 @@
     "solution_note": "Mean offer_count for cert_frontend over exactly six named channels (bounded reads)."
   },
   {
-    "id": "bar10_q09",
+    "id": "bar_10_q09",
     "level": "L2",
     "question_type": "outlier_identification",
     "question": "What is the minimum offer_count in the cert_data pathway? Answer as an integer.",
@@ -72,7 +72,7 @@
     "solution_note": "The minimum offer_count for cert_data is stored in group_min_y."
   },
   {
-    "id": "bar10_q10",
+    "id": "bar_10_q10",
     "level": "L2",
     "question_type": "trend_direction",
     "question": "What is the offer_count value for Channel_A in the conv_security legend series? Answer as an integer.",
@@ -80,7 +80,7 @@
     "solution_note": "One tooltip value: Channel_A in conv_security."
   },
   {
-    "id": "bar10_q11",
+    "id": "bar_10_q11",
     "level": "L2",
     "question_type": "pattern_synthesis",
     "question": "Among cert_frontend, conv_ux, conv_security, and conv_devops, which student pathway has the highest mean offer_count? (A) cert_frontend (B) conv_ux (C) conv_security (D) conv_devops. Answer with the option letter only.",
@@ -88,7 +88,7 @@
     "solution_note": "Compare only the four named pathways."
   },
   {
-    "id": "bar10_q12",
+    "id": "bar_10_q12",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "Does Channel_B have a higher ninety_day_retention_rate than Channel_A in the conv_devops pathway? (A) Yes (B) No (C) Cannot be determined (D) Only in pre_migration. Answer with the option letter only.",
@@ -96,7 +96,7 @@
     "solution_note": "Compare retention rates of Channel_A and Channel_B within the conv_devops subgroup."
   },
   {
-    "id": "bar10_q13",
+    "id": "bar_10_q13",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "In the default offer_count view, does Channel_A have the highest total offer_count across pathways? (A) Yes (B) No (C) It ties for first (D) Data is insufficient. Answer with the option letter only.",
@@ -104,7 +104,7 @@
     "solution_note": "The undefined overall-performance concept is replaced by the default metric's exact total."
   },
   {
-    "id": "bar10_q14",
+    "id": "bar_10_q14",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "When switching to ninety_day_retention_rate, does Channel_A remain the top channel in the cert_data pathway? (A) Yes (B) No (C) Cannot be determined (D) Only in post_migration. Answer with the option letter only.",
@@ -112,7 +112,7 @@
     "solution_note": "Compare the visible ninety_day_retention_rate values for the cert_data pathway."
   },
   {
-    "id": "bar10_q15",
+    "id": "bar_10_q15",
     "level": "L3",
     "question_type": "masking_effect_discovery",
     "question": "At Channel_A, do certificate pathways have a greater total offer_count than conversion pathways and do conversion pathways have a lower mean ninety_day_retention_rate than conversion records at all other channels combined? (A) Yes (B) No (C) Data is insufficient (D) The two conversion retention means are equal. Answer with the option letter only.",
@@ -120,7 +120,7 @@
     "solution_note": "Both stated dimensions and their comparison baselines are now defined."
   },
   {
-    "id": "bar10_q16",
+    "id": "bar_10_q16",
     "level": "L3",
     "question_type": "structural_trap",
     "question": "In the conv_security legend series, which placement channel has the higher ninety_day_retention_rate: Channel_A or Channel_B? (A) Channel_A (B) Channel_B (C) They are equal (D) Data unavailable. Answer with the option letter only.",
@@ -128,7 +128,7 @@
     "solution_note": "Compare the two retention values shown by the named conv_security bars after selecting ninety_day_retention_rate; no hidden winner metadata is used."
   },
   {
-    "id": "bar10_q17",
+    "id": "bar_10_q17",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "What is Channel_B's ninety_day_retention_rate in the conv_devops pathway? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -136,7 +136,7 @@
     "solution_note": "Trap: Requires isolating Channel_B in conv_devops to reveal its superior retention over Channel_A, contradicting the volume-based ranking."
   },
   {
-    "id": "bar10_q18",
+    "id": "bar_10_q18",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "What is the difference in ninety_day_retention_rate between Channel_B and Channel_A in the conv_ux pathway? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -144,7 +144,7 @@
     "solution_note": "Trap: The aggregate view hides that Channel_B outperforms Channel_A in retention for conv_ux, requiring subgroup inspection."
   },
   {
-    "id": "bar10_q19",
+    "id": "bar_10_q19",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "For Channel_A conversion pathways, is mean ninety_day_retention_rate higher in post_migration than pre_migration? (A) Yes (B) No (C) They are equal (D) Data is insufficient. Answer with the option letter only.",
@@ -152,7 +152,7 @@
     "solution_note": "The phase comparison and aggregation are explicit and the answer classes are mutually exclusive."
   },
   {
-    "id": "bar10_q20",
+    "id": "bar_10_q20",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "In how many student pathways does Channel_B outperform Channel_A on ninety_day_retention_rate? Answer as an integer.",

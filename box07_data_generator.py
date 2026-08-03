@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-box07 — retrofit packages × energy_savings_pct (zzz_box_07_package_re.json).
+box_07 — retrofit packages × energy_savings_pct (zzz_box_07_package_re.json).
 
 输出：
-  - 数据 JSON → Box/box07/outputs/data_json/
+  - 数据 JSON → Box/box_07/outputs/data_json/
 
 Guardrails（与 package narrative 对齐）：
   - 聚合视图下 Package_E 中位数 > Package_C
@@ -30,7 +30,7 @@ try:
 except ImportError:
     _LAYOUT = False
 
-THEME_ID = "box07"
+THEME_ID = "box_07"
 RECOMMENDED_SEEDS = [101, 211, 307, 401, 503, 601, 709, 809, 907, 1009]
 
 GREEK = [
@@ -447,7 +447,7 @@ def emit(
         "scenario_mode": scenario_mode,
         "seed_id": seed_label,
         "derived_seed": int(derived_seed),
-        "variation_profile": {"seed_id": seed_label, "generator": "box07"},
+        "variation_profile": {"seed_id": seed_label, "generator": "box_07"},
         "applied_mechanisms": mechanisms_for_mode(scenario_mode, spec),
         "applied_events": applied_events_for_mode(scenario_mode),
         "field_roles": {
@@ -496,7 +496,7 @@ def _build_seed_batches(
 
 def main() -> None:
     here = Path(__file__).resolve().parent
-    ap = argparse.ArgumentParser(description="box07 data generator")
+    ap = argparse.ArgumentParser(description="box_07 data generator")
     ap.add_argument("--package", type=str, default=str(here / "zzz_box_07_package_re.json"))
     ap.add_argument("--output", type=str, default=None)
     ap.add_argument("--seed", type=int, default=101)

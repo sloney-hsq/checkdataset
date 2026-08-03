@@ -1,6 +1,6 @@
 [
   {
-    "id": "stacked_area09_q01",
+    "id": "stacked_area_09_q01",
     "level": "L0",
     "question_type": "chart_type_identification",
     "question": "What type of chart is displayed? (A) Line chart (B) Stacked area chart (C) Scatter plot (D) Bar chart. Answer with the option letter only.",
@@ -8,7 +8,7 @@
     "solution_note": "The chart type is explicitly defined as 'stacked_area' in the package specification."
   },
   {
-    "id": "stacked_area09_q02",
+    "id": "stacked_area_09_q02",
     "level": "L0",
     "question_type": "encoding_channel_lookup",
     "question": "Which field is encoded on the x-axis? (A) crop_block (B) productive_output (C) week_index (D) share_value. Answer with the option letter only.",
@@ -16,7 +16,7 @@
     "solution_note": "The x-axis field is specified as 'week_index' in the raw_field_roles from the seed data."
   },
   {
-    "id": "stacked_area09_q03",
+    "id": "stacked_area_09_q03",
     "level": "L1",
     "question_type": "value_retrieval",
     "question": "For the 'greenhouse_vines' crop block, what is the mean productive_output over week_index 1 through 8 inclusive? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -24,7 +24,7 @@
     "solution_note": "Use the eight greenhouse_vines records for weeks 1-8 and average productive_output."
   },
   {
-    "id": "stacked_area09_q04",
+    "id": "stacked_area_09_q04",
     "level": "L1",
     "question_type": "extremum_identification",
     "question": "What is the maximum productive_output value recorded for the 'greenhouse_vines' crop block? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -32,7 +32,7 @@
     "solution_note": "The group_max_y dictionary contains the maximum productive_output per crop block."
   },
   {
-    "id": "stacked_area09_q05",
+    "id": "stacked_area_09_q05",
     "level": "L1",
     "question_type": "proportion_calculation",
     "question": "Which field is the primary stacked y-axis metric (first entry in the y-axis field list)? (A) productive_output (B) share_value (C) water_use_efficiency (D) week_index.",
@@ -40,7 +40,7 @@
     "solution_note": "Primary stacked metric is the first y_axis_fields entry in raw_field_roles (matches field_mapping y_field)."
   },
   {
-    "id": "stacked_area09_q06",
+    "id": "stacked_area_09_q06",
     "level": "L1",
     "question_type": "rank_query",
     "question": "What is the rank of 'reseeded_fields' when crop blocks are ordered by mean productive_output in ascending order? (Rank 1 is lowest.) Answer as an integer.",
@@ -48,7 +48,7 @@
     "solution_note": "The group_rank_by_mean_y_asc list orders crop blocks from lowest to highest mean productive_output."
   },
   {
-    "id": "stacked_area09_q07",
+    "id": "stacked_area_09_q07",
     "level": "L2",
     "question_type": "window_analysis",
     "question": "For the 'pulses' crop block, what is the mean water_use_efficiency over week_index 101 through 108 inclusive? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -56,7 +56,7 @@
     "solution_note": "Use the eight pulses records for weeks 101-108 and average water_use_efficiency."
   },
   {
-    "id": "stacked_area09_q08",
+    "id": "stacked_area_09_q08",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "Over week_index 1 through 4 inclusive, what is the mean productive_output for 'greenhouse_vines' minus the mean productive_output for 'orchard'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -64,7 +64,7 @@
     "solution_note": "Average productive_output for each named crop block in weeks 1-4, then subtract orchard from greenhouse_vines."
   },
   {
-    "id": "stacked_area09_q09",
+    "id": "stacked_area_09_q09",
     "level": "L2",
     "question_type": "trend_direction",
     "question": "For the pulses series at week_index values 1 through 5 inclusive, what is the Pearson correlation coefficient between week_index and productive_output? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -72,7 +72,7 @@
     "solution_note": "Use exactly the five named week_index points 1?5 in the pulses series."
   },
   {
-    "id": "stacked_area09_q10",
+    "id": "stacked_area_09_q10",
     "level": "L2",
     "question_type": "outlier_identification",
     "question": "How many crop blocks have a standard deviation of productive_output greater than 3000? Answer as an integer.",
@@ -80,7 +80,7 @@
     "solution_note": "Iterating through group_std_y counts how many crop blocks exceed the 3000 std threshold."
   },
   {
-    "id": "stacked_area09_q11",
+    "id": "stacked_area_09_q11",
     "level": "L2",
     "question_type": "pattern_synthesis",
     "question": "Which crop block shows a negative trend in productive_output over time? (A) pulses (B) greenhouse_vines (C) orchard (D) leafy_greens. Answer with the option letter only.",
@@ -88,7 +88,7 @@
     "solution_note": "The subgroup_slope_direction indicates 'orchard' has a negative trend, while others are positive or high_variance."
   },
   {
-    "id": "stacked_area09_q12",
+    "id": "stacked_area_09_q12",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "When comparing water_use_efficiency means, which crop block ranks lowest? (A) fallow_rotation (B) cover_crops (C) reseeded_fields (D) leafy_greens. Answer with the option letter only.",
@@ -96,15 +96,15 @@
     "solution_note": "The group_rank_asc for water_use_efficiency lists crop blocks from lowest to highest mean efficiency."
   },
   {
-    "id": "stacked_area09_q13",
+    "id": "stacked_area_09_q13",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "The title states 'Farm Water Use Efficiency Improving in Total While One Crop Regime Stays Weak'. Is 'reseeded_fields' the crop regime that stays weak? (A) Yes (B) No (C) Cannot be determined (D) Depends on the metric. Answer with the option letter only.",
-    "solution_code": "weak_crop = 'reseeded_fields'\n# Check if it has lowest share and mean output\nshare_rank = ds['multi_y_stats']['share_value']['group_rank_asc'][0]\noutput_rank = ds['group_rank_by_mean_y_asc'][0]\nif share_rank == weak_crop and output_rank == weak_crop:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_code": "rows=ds.get('_records',[]); crops={str(r.get('crop_block') or '') for r in rows}\ndef avg(c):\n g=[r for r in rows if str(r.get('crop_block') or '')==c]; return sum(float(r.get('water_use_efficiency') or 0) for r in g)/len(g) if g else float('inf')\nanswer='A' if crops and min(crops,key=avg)=='reseeded_fields' else ('B' if crops else 'C')",
     "solution_note": "Trap: The aggregate improvement masks that reseeded_fields is indeed the weakest in both share and output, confirming the claim."
   },
   {
-    "id": "stacked_area09_q14",
+    "id": "stacked_area_09_q14",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "In the absolute view, 'orchard' appears dominant throughout. Does 'greenhouse_vines' surpass 'orchard' in normalized share_value by week 100? (A) Yes (B) No (C) Cannot be determined (D) Only in some weeks. Answer with the option letter only.",
@@ -112,7 +112,7 @@
     "solution_note": "Trap: The absolute view suggests orchard dominance, but normalized share shows greenhouse_vines exceeds orchard (0.2281 > 0.2165), revealing a reversal."
   },
   {
-    "id": "stacked_area09_q15",
+    "id": "stacked_area_09_q15",
     "level": "L3",
     "question_type": "structural_trap",
     "question": "Is reseeded_fields productive_output at week_index 156 higher than at week_index 1? (A) Yes (B) No (C) Equal (D) Cannot determine. Answer with the option letter only.",
@@ -120,15 +120,15 @@
     "solution_note": "Only the two reseeded_fields tooltip values at the explicitly visible endpoints are compared."
   },
   {
-    "id": "stacked_area09_q16",
+    "id": "stacked_area_09_q16",
     "level": "L3",
     "question_type": "masking_effect_discovery",
-    "question": "Is the improving total efficiency driven uniformly across all crop blocks? (A) Yes (B) No (C) Cannot be determined (D) Only during recovery phases. Answer with the option letter only.",
+    "question": "Do crop blocks differ by more than 0.1 in mean water_use_efficiency change from weeks 1-51 to weeks 90-156? (A) Yes (B) No (C) Cannot be determined (D) Only during recovery phases. Answer with the option letter only.",
     "solution_code": "rows=ds.get('_records',[]); crops={r.get('crop_block') for r in rows}\ndef avg(c,lo,hi):\n g=[r for r in rows if r.get('crop_block')==c and lo<=int(float(r.get('week_index') or 0))<=hi]; return sum(float(r.get('water_use_efficiency') or 0) for r in g)/len(g) if g else 0\nd=[avg(c,90,156)-avg(c,1,51) for c in crops]\nanswer='B' if d and max(d)-min(d)>.1 else 'A'",
     "solution_note": "Trap: The aggregate efficiency gain is masked by internal redistribution; only resilient crops improve while reseeded_fields stays weak."
   },
   {
-    "id": "stacked_area09_q17",
+    "id": "stacked_area_09_q17",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "Over week_index 1 through 4 inclusive, what is the mean share_value for 'greenhouse_vines' divided by the mean share_value for 'reseeded_fields'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -136,7 +136,7 @@
     "solution_note": "Average share_value for each named crop block in weeks 1-4, then divide greenhouse_vines by reseeded_fields."
   },
   {
-    "id": "stacked_area09_q18",
+    "id": "stacked_area_09_q18",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "Over week_index 1 through 4 inclusive, by how many percentage points does the mean share_value for 'pulses' exceed the mean share_value for 'leafy_greens'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -144,7 +144,7 @@
     "solution_note": "Average share_value for each named crop block in weeks 1-4, subtract leafy_greens from pulses, and convert the proportion difference to percentage points."
   },
   {
-    "id": "stacked_area09_q19",
+    "id": "stacked_area_09_q19",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "After the salinity event (week 52+), does 'reseeded_fields' recover to at least 10% mean share_value? (A) Yes (B) No (C) Cannot be determined (D) Only temporarily. Answer with the option letter only.",
@@ -152,7 +152,7 @@
     "solution_note": "Trap: The mean share_value for reseeded_fields is 0.0747 (<10%), confirming it never recovers despite total system growth."
   },
   {
-    "id": "stacked_area09_q20",
+    "id": "stacked_area_09_q20",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "At week_index 156 in the share_value view, what is the rank of reseeded_fields? (A) 1st (B) 2nd (C) 3rd (D) 4th or lower. Answer with the option letter only.",

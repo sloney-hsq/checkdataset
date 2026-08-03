@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-从 box08 数据 JSON 生成可交互 HTML（box08_template.html）与配套 QA JSON。
+从 box_08 数据 JSON 生成可交互 HTML（box08_template.html）与配套 QA JSON。
 
-目录约定（与 Calendar/calendar01、Bar/bar01 对齐）：
-  - 输入数据：Box/box08/outputs/data_json/*.json
-  - 输出：Box/box08/outputs/dataset/*.html、*.json（每实例 QA bundle）
+目录约定（与 Calendar/calendar_01、Bar/bar_01 对齐）：
+  - 输入数据：Box/box_08/outputs/data_json/*.json
+  - 输出：Box/box_08/outputs/dataset/*.html、*.json（每实例 QA bundle）
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
 TEMPLATE_NAME = "box08_template.html"
 PACKAGE_NAME = "zzz_box_08_package_re.json"
 CHART_TYPE = "box"
-THEME_SLUG = "box08"
+THEME_SLUG = "box_08"
 QA_SAMPLE_SIZE = 4
 
 sys.path.insert(0, str(REPO_ROOT))
@@ -49,7 +49,7 @@ DEFAULT_SERIES_FIELD = "pickup_zone_type"
 # QA 题库 — 共 20 道，每份 HTML 随机抽 QA_SAMPLE_SIZE 道
 # solution_code 在运行时由 eval_solution_code() 执行，上下文变量为 ds / pkg
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, Any]] = [{'id': 'box08_q01',
+QA_POOL: List[Dict[str, Any]] = [{'id': 'box_08_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed? (A) Bar chart (B) Line chart (C) Box plot (D) Scatter plot. Answer '
@@ -64,7 +64,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'box08_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'box' in the package specification."},
- {'id': 'box08_q02',
+ {'id': 'box_08_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is encoded on the category (x) axis? (A) pickup_zone_type (B) wait_minutes (C) '
@@ -79,20 +79,20 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'box08_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The category axis encodes 'dispatch_policy' as per raw_field_roles."},
- {'id': 'box08_q03',
- 'level': 'L1',
- 'question_type': 'value_retrieval',
- 'question': 'What is the maximum visible wait time for Zone_Urban? Give one number.',
- 'solution_code': "answer = round(float(ds.get('group_max_y', {}).get('Zone_Urban', 0.0)), 4)",
- 'solution_note': "Use the named zone's visible extreme."},
- {'id': 'box08_q04',
+ {'id': 'box_08_q03',
+  'level': 'L1',
+  'question_type': 'value_retrieval',
+  'question': 'What is the maximum visible wait time for Zone_Urban? Give one number.',
+  'solution_code': "answer = round(float(ds.get('group_max_y', {}).get('Zone_Urban', 0.0)), 4)",
+  'solution_note': "Use the named zone's visible extreme."},
+ {'id': 'box_08_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the maximum wait time observed in Zone_Urban? Answer as a decimal rounded to 4 places (e.g. '
               '0.1234).',
   'solution_code': "answer = round(ds['group_max_y']['Zone_Urban'], 4)",
   'solution_note': 'The maximum wait time for Zone_Urban is precomputed in group_max_y.'},
- {'id': 'box08_q05',
+ {'id': 'box_08_q05',
   'level': 'L1',
   'question_type': 'count_or_existence',
   'question': 'In the default chart view, what is the largest wait time shown in a boxplot tooltip? Answer as '
@@ -100,7 +100,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'box08_q01',
   'solution_code': "values = [float(r.get('wait_minutes') or 0) for r in ds.get('_records', [])]\n"
                    'answer = round(max(values), 2) if values else 0.0',
   'solution_note': 'Compare the visible Max values in the boxplot tooltips; no missed-window flag is required.'},
- {'id': 'box08_q06',
+ {'id': 'box_08_q06',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'In the default chart view, what Median is shown in the tooltip for Policy_Bravo in the Zone_Urban '
@@ -113,17 +113,17 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'box08_q01',
                    'answer = round(median, 2)',
   'solution_note': 'The default boxplot tooltip identifies Policy_Bravo and Zone_Urban and displays their Median to '
                    'two decimal places.'},
- {'id': 'box08_q07',
+ {'id': 'box_08_q07',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
-  'question': 'In the default chart view, what is the largest wait_minutes value shown in a data-point tooltip? Answer '
-              'as a decimal rounded to 4 places (e.g. 0.1234).',
+  'question': 'In the default chart view, what is the largest wait_minutes value shown in a data-point tooltip? '
+              'Answer as a decimal rounded to 4 places (e.g. 0.1234).',
   'solution_code': "metric = 'wait_minutes'\n"
                    "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
                    'answer = round(max(values), 4) if values else 0.0',
-  'solution_note': 'Hover the visible data points and compare their displayed wait_minutes values; no metadata, hidden '
-                   'flag, internal ID, or implicit ordering is used.'},
- {'id': 'box08_q08',
+  'solution_note': 'Hover the visible data points and compare their displayed wait_minutes values; no metadata, '
+                   'hidden flag, internal ID, or implicit ordering is used.'},
+ {'id': 'box_08_q08',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'Look at the pickup zone with the fewest records. What is the range of wait times there (maximum minus '
@@ -136,24 +136,24 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'box08_q01',
                    "    gmx, gmn = ds.get('group_max_y') or {}, ds.get('group_min_y') or {}\n"
                    '    answer = round(float(gmx.get(few, 0.0)) - float(gmn.get(few, 0.0)), 4)',
   'solution_note': 'Argmin group_counts; max/min per zone (same dimension); empty → 0.0.'},
- {'id': 'box08_q09',
+ {'id': 'box_08_q09',
   'level': 'L2',
   'question_type': 'outlier_identification',
-  'question': 'In the default chart view, what Max is shown in the tooltip for Policy_Bravo in the Zone_Urban series? '
-              'Answer as displayed.',
+  'question': 'In the default chart view, what Max is shown in the tooltip for Policy_Bravo in the Zone_Urban '
+              'series? Answer as displayed.',
   'solution_code': "vals = [float(r.get('wait_minutes') or 0) for r in ds.get('_records', []) if "
                    "str(r.get('dispatch_policy')) == 'Policy_Bravo' and str(r.get('pickup_zone_type')) == "
                    "'Zone_Urban']\n"
                    'answer = round(max(vals), 2) if vals else 0.0',
   'solution_note': 'The default boxplot tooltip identifies Policy_Bravo and Zone_Urban and displays their Max to two '
                    'decimal places.'},
- {'id': 'box08_q10',
+ {'id': 'box_08_q10',
   'level': 'L2',
   'question_type': 'rank_query',
   'question': 'What is the rank of Zone_Urban by mean wait time (1 = highest)? Answer as an integer.',
   'solution_code': "rank_list = ds['group_rank_by_mean_y_desc']\nanswer = rank_list.index('Zone_Urban') + 1",
   'solution_note': 'Find the position of Zone_Urban in the descending mean wait time ranking.'},
- {'id': 'box08_q11',
+ {'id': 'box_08_q11',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'Which zone has the highest standard deviation in wait times? (A) Zone_Suburb (B) Zone_Airport (C) '
@@ -169,7 +169,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'box08_q01',
                    'else:\n'
                    "    answer = 'B'",
   'solution_note': 'Compare precomputed standard deviations across zones to find the highest.'},
- {'id': 'box08_q12',
+ {'id': 'box_08_q12',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'Which zone contributes the most records to the dataset? (A) Zone_Suburb (B) Zone_Airport (C) '
@@ -185,46 +185,65 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'box08_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': 'Identify the zone with the highest record count from group_counts.'},
- {'id': 'box08_q13',
+ {'id': 'box_08_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
-  'question': "The title states the policy 'looks balanced until peak-load spread is isolated.' Does the aggregate "
-              "view hide Policy_Bravo's instability under peak load? (A) Yes (B) No (C) Cannot be determined (D) Only "
-              'during off-peak. Answer with the option letter only.',
-  'solution_code': "mode = ds['scenario_mode']\n"
-                   "if mode == 'optional_event_perturbation':\n"
+  'question': 'Does Policy_Bravo have a larger IQR of wait_minutes in peak_load than in off_peak? (A) Yes (B) No (C) '
+              'They are equal (D) Data unavailable. Answer with the option letter only.',
+  'solution_code': "rows = ds.get('_records', [])\n"
+                   'def _iqr_for(load):\n'
+                   "    vals = [float(r.get('wait_minutes') or 0) for r in rows if str(r.get('dispatch_policy') or "
+                   "'') == 'Policy_Bravo' and str(r.get('load_regime') or '') == load]\n"
+                   'def _iqr(vals):\n'
+                   '    vals = sorted(vals)\n'
+                   '    if not vals:\n'
+                   '        return None\n'
+                   '    def _pct(p):\n'
+                   '        k = (len(vals) - 1) * p\n'
+                   '        lo, hi = int(k), min(int(k) + 1, len(vals) - 1)\n'
+                   '        return vals[lo] + (k - lo) * (vals[hi] - vals[lo])\n'
+                   '    return _pct(0.75) - _pct(0.25)\n'
+                   "peak, off_peak = _iqr_for('peak_load'), _iqr_for('off_peak')\n"
+                   'if peak is None or off_peak is None:\n'
+                   "    answer = 'D'\n"
+                   'elif peak > off_peak:\n'
+                   "    answer = 'A'\n"
+                   'elif peak < off_peak:\n'
+                   "    answer = 'B'\n"
+                   'else:\n'
+                   "    answer = 'C'",
+  'solution_note': 'Compares the visible peak_load and off_peak box IQRs from records, not scenario metadata.'},
+ {'id': 'box_08_q14',
+  'level': 'L3',
+  'question_type': 'reversal_detection',
+  'question': 'In Zone_Urban, are the median wait_minutes of Policy_Bravo and Policy_Delta equal? (A) Yes (B) No (C) '
+              'They are equal (D) Data unavailable. Answer with the option letter only.',
+  'solution_code': 'import statistics\n'
+                   "rows = ds.get('_records', [])\n"
+                   'def _median(policy):\n'
+                   "    vals = [float(r.get('wait_minutes') or 0) for r in rows if str(r.get('pickup_zone_type') or "
+                   "'') == 'Zone_Urban' and str(r.get('dispatch_policy') or '') == policy]\n"
+                   '    return statistics.median(vals) if vals else None\n'
+                   "bravo, delta = _median('Policy_Bravo'), _median('Policy_Delta')\n"
+                   'if bravo is None or delta is None:\n'
+                   "    answer = 'D'\n"
+                   'elif abs(bravo - delta) < 1e-12:\n'
                    "    answer = 'A'\n"
                    'else:\n'
                    "    answer = 'B'",
-  'solution_note': "Trap: The scenario mode includes peak corridor surge events that inflate Bravo's spread only under "
-                   'peak load, hidden in aggregate.'},
- {'id': 'box08_q14',
-  'level': 'L3',
-  'question_type': 'reversal_detection',
-  'question': 'Policy_Bravo and Policy_Delta have nearly identical medians overall. Does this similarity hold within '
-              'Zone_Urban? (A) Yes (B) No (C) Cannot be determined (D) Only for off-peak. Answer with the option '
-              'letter only.',
-  'solution_code': "rows = [r for r in ds['_records'] if str(r.get('pickup_zone_type') or '') == 'Zone_Urban']\n"
-                   'def median(v):\n'
-                   '    v = sorted(v); n = len(v); return v[n // 2] if n % 2 else (v[n // 2 - 1] + v[n // 2]) / 2\n'
-                   "bravo = [float(r.get('wait_minutes') or 0) for r in rows if str(r.get('dispatch_policy') or '') == "
-                   "'Policy_Bravo']\n"
-                   "delta = [float(r.get('wait_minutes') or 0) for r in rows if str(r.get('dispatch_policy') or '') == "
-                   "'Policy_Delta']\n"
-                   "answer = 'A' if bravo and delta and median(bravo) == median(delta) else 'B'",
-  'solution_note': 'Compute the Zone_Urban median wait_minutes for the two visible policies.'},
- {'id': 'box08_q15',
+  'solution_note': 'Replaces undefined similarity with the exact equality of the two visible Zone_Urban medians.'},
+ {'id': 'box_08_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': 'For Policy_Bravo, is the wait_minutes range larger in records labelled peak (not off-peak) than in '
-              'records labelled off-peak? (A) Yes (B) No (C) Equal (D) Cannot determine. Answer with the option letter '
-              'only.',
+              'records labelled off-peak? (A) Yes (B) No (C) Equal (D) Cannot determine. Answer with the option '
+              'letter only.',
   'solution_code': "records = ds.get('_records', [])\n"
-                   "peak = [float(r.get('wait_minutes') or 0) for r in records if str(r.get('dispatch_policy') or '') "
-                   "== 'Policy_Bravo' and 'peak' in str(r.get('load_regime') or '').lower() and 'off' not in "
+                   "peak = [float(r.get('wait_minutes') or 0) for r in records if str(r.get('dispatch_policy') or "
+                   "'') == 'Policy_Bravo' and 'peak' in str(r.get('load_regime') or '').lower() and 'off' not in "
                    "str(r.get('load_regime') or '').lower()]\n"
-                   "off_peak = [float(r.get('wait_minutes') or 0) for r in records if str(r.get('dispatch_policy') or "
-                   "'') == 'Policy_Bravo' and 'off' in str(r.get('load_regime') or '').lower()]\n"
+                   "off_peak = [float(r.get('wait_minutes') or 0) for r in records if str(r.get('dispatch_policy') "
+                   "or '') == 'Policy_Bravo' and 'off' in str(r.get('load_regime') or '').lower()]\n"
                    'peak_range = max(peak) - min(peak) if peak else None\n'
                    'off_range = max(off_peak) - min(off_peak) if off_peak else None\n'
                    'if peak_range is None or off_range is None:\n'
@@ -237,7 +256,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'box08_q01',
                    "    answer = 'C'",
   'solution_note': 'Compare the visible wait_minutes distributions for Policy_Bravo in the peak and off-peak '
                    'load_regime records.'},
- {'id': 'box08_q16',
+ {'id': 'box_08_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'Based on the title and applied events, what happens to Policy_Bravo under peak load? (A) Wait times '
@@ -250,60 +269,69 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'box08_q01',
                    "    answer = 'B'",
   'solution_note': 'Trap: The peak_corridor_surge event specifically inflates spread for certain policies like Bravo '
                    'under peak load, contradicting the balanced aggregate appearance.'},
- {'id': 'box08_q17',
+ {'id': 'box_08_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'In the default chart view, what is the smallest wait time shown in a boxplot tooltip? Answer as '
               'displayed.',
   'solution_code': "values = [float(r.get('wait_minutes') or 0) for r in ds.get('_records', [])]\n"
                    'answer = round(min(values), 1) if values else 0.0',
-  'solution_note': 'Compare the visible Min values in the boxplot tooltips; no missed-window flag or hidden zone count '
-                   'is required.'},
- {'id': 'box08_q18',
+  'solution_note': 'Compare the visible Min values in the boxplot tooltips; no missed-window flag or hidden zone '
+                   'count is required.'},
+ {'id': 'box_08_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'What is the minimum wait time observed in any zone? Answer as a decimal rounded to 4 places (e.g. '
               '0.1234).',
   'solution_code': "answer = round(ds['y_global']['min'], 4)",
   'solution_note': 'All zones share the same global minimum of 0.0, which is consistent across groups.'},
- {'id': 'box08_q19',
+ {'id': 'box_08_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'Across all visible records, do Policy_Bravo and Policy_Delta have identical median wait_minutes? (A) '
-              'Yes (B) No (C) They tie only within one pickup zone (D) Cannot determine. Answer with the option letter '
-              'only.',
+              'Yes (B) No (C) They tie only within one pickup zone (D) Cannot determine. Answer with the option '
+              'letter only.',
   'solution_code': "records = ds.get('_records', [])\n"
                    'def median(values):\n'
                    '    values = sorted(values)\n'
                    '    n = len(values)\n'
-                   '    return values[n // 2] if n % 2 else (values[n // 2 - 1] + values[n // 2]) / 2 if n else None\n'
-                   "bravo = [float(r.get('wait_minutes') or 0) for r in records if str(r.get('dispatch_policy') or '') "
-                   "== 'Policy_Bravo']\n"
-                   "delta = [float(r.get('wait_minutes') or 0) for r in records if str(r.get('dispatch_policy') or '') "
-                   "== 'Policy_Delta']\n"
+                   '    return values[n // 2] if n % 2 else (values[n // 2 - 1] + values[n // 2]) / 2 if n else '
+                   'None\n'
+                   "bravo = [float(r.get('wait_minutes') or 0) for r in records if str(r.get('dispatch_policy') or "
+                   "'') == 'Policy_Bravo']\n"
+                   "delta = [float(r.get('wait_minutes') or 0) for r in records if str(r.get('dispatch_policy') or "
+                   "'') == 'Policy_Delta']\n"
                    'mb, md = median(bravo), median(delta)\n'
                    "answer = 'D' if mb is None or md is None else ('A' if mb == md else 'B')",
   'solution_note': 'Compute the two visible-policy medians directly from wait_minutes records.'},
- {'id': 'box08_q20',
+ {'id': 'box_08_q20',
   'level': 'L3',
   'question_type': 'reversal_detection',
-  'question': 'The aggregate IQR for Policy_Bravo is much larger than Policy_Delta. Is this difference driven by '
-              'Zone_Urban? (A) Yes (B) No (C) Cannot be determined (D) Driven by Zone_Airport. Answer with the option '
-              'letter only.',
-  'solution_code': "rows = ds['_records']\n"
-                   "zones = {str(r.get('pickup_zone_type') or '') for r in rows}\n"
-                   'def iqr(v):\n'
-                   '    v = sorted(v); n = len(v); return v[(3 * (n - 1)) // 4] - v[(n - 1) // 4] if n else 0\n'
-                   'diffs = {}\n'
-                   'for zone in zones:\n'
-                   "    b = [float(r.get('wait_minutes') or 0) for r in rows if str(r.get('pickup_zone_type') or '') "
-                   "== zone and str(r.get('dispatch_policy') or '') == 'Policy_Bravo']\n"
-                   "    d = [float(r.get('wait_minutes') or 0) for r in rows if str(r.get('pickup_zone_type') or '') "
-                   "== zone and str(r.get('dispatch_policy') or '') == 'Policy_Delta']\n"
-                   '    if b and d: diffs[zone] = iqr(b) - iqr(d)\n'
-                   "leader = max(diffs, key=diffs.get) if diffs else ''\n"
-                   "answer = 'A' if leader == 'Zone_Urban' else ('D' if leader == 'Zone_Airport' else 'B')",
-  'solution_note': 'Compare the Policy_Bravo minus Policy_Delta IQR difference within each visible pickup zone.'}]
+  'question': 'Within Zone_Urban, is the IQR of Policy_Bravo wait_minutes larger than the IQR of Policy_Delta? (A) '
+              'Yes (B) No (C) They are equal (D) Data unavailable. Answer with the option letter only.',
+  'solution_code': "rows = ds.get('_records', [])\n"
+                   'def _iqr_for(policy):\n'
+                   "    vals = [float(r.get('wait_minutes') or 0) for r in rows if str(r.get('pickup_zone_type') or "
+                   "'') == 'Zone_Urban' and str(r.get('dispatch_policy') or '') == policy]\n"
+                   'def _iqr(vals):\n'
+                   '    vals = sorted(vals)\n'
+                   '    if not vals:\n'
+                   '        return None\n'
+                   '    def _pct(p):\n'
+                   '        k = (len(vals) - 1) * p\n'
+                   '        lo, hi = int(k), min(int(k) + 1, len(vals) - 1)\n'
+                   '        return vals[lo] + (k - lo) * (vals[hi] - vals[lo])\n'
+                   '    return _pct(0.75) - _pct(0.25)\n'
+                   "bravo, delta = _iqr_for('Policy_Bravo'), _iqr_for('Policy_Delta')\n"
+                   'if bravo is None or delta is None:\n'
+                   "    answer = 'D'\n"
+                   'elif bravo > delta:\n'
+                   "    answer = 'A'\n"
+                   'elif bravo < delta:\n'
+                   "    answer = 'B'\n"
+                   'else:\n'
+                   "    answer = 'C'",
+  'solution_note': 'Replaces the undefined attribution claim with a direct, visible Zone_Urban IQR comparison.'}]
 
 
 def _deterministic_seed(stem: str) -> int:
@@ -450,7 +478,7 @@ def render_html(
 
 
 def build_ds_context(data: Dict[str, Any], records: List[Dict[str, Any]]) -> Dict[str, Any]:
-    """构建 QA_POOL solution_code 所需的 ds 执行上下文（box08：zone 有序字典、flag_counts、p90、group_share、scenario_mode）。"""
+    """构建 QA_POOL solution_code 所需的 ds 执行上下文（box_08：zone 有序字典、flag_counts、p90、group_share、scenario_mode）。"""
     fr = data.get("field_roles") or {}
     group_field = str(fr.get("series") or fr.get("group_by_field") or DEFAULT_SERIES_FIELD)
     value_field = str(fr.get("value") or fr.get("value_field") or "wait_minutes")
@@ -671,7 +699,7 @@ def process_one(
 def main() -> int:
     ap = argparse.ArgumentParser(
         description=(
-            "Generate box08 HTML + QA JSON (box08_template.html). "
+            "Generate box_08 HTML + QA JSON (box08_template.html). "
             "Template implements echarts_tools: hover, click, zoom_data, brush_data, in_context_click; "
             "drag_node returns not-supported in-page."
         )

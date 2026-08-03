@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""stacked_area05: data_json -> stackedarea05_template.html inject -> outputs/dataset (HTML + QA, four files per stem)."""
+"""stacked_area_05: data_json -> stackedarea05_template.html inject -> outputs/dataset (HTML + QA, four files per stem)."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ DEFAULT_DATA_DIR = SCRIPT_DIR / "outputs" / "data_json"
 DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
 TEMPLATE_NAME = "stackedarea05_template.html"
 CHART_TYPE = "stacked_area"
-THEME_SLUG = "stacked_area05"
+THEME_SLUG = "stacked_area_05"
 THEME_JSON_NAME = "zzz_stacked_area_05_theme.json"
 PACKAGE_RE = "zzz_stacked_area_05_package_re.json"
 QA_SAMPLE_SIZE = 4
@@ -40,7 +40,7 @@ except ImportError:
 # QA 题库 — 共 20 道，每份 HTML 随机抽 QA_SAMPLE_SIZE 道
 # solution_code 在运行时由 eval_solution_code() 执行，上下文变量为 ds / pkg
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area05_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area_05_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed? (A) Line chart (B) Stacked area chart (C) Scatter plot (D) Bar chart. '
@@ -55,7 +55,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area05_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'stacked_area' in the package specification."},
- {'id': 'stacked_area05_q02',
+ {'id': 'stacked_area_05_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is encoded on the x-axis? (A) activity_type (B) study_hours (C) week_index (D) '
@@ -70,7 +70,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area05_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The x-axis field is specified as 'week_index' in the raw_field_roles from the seed data."},
- {'id': 'stacked_area05_q03',
+ {'id': 'stacked_area_05_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'For live_class on week_index 1 through 8, what is the mean study_hours?',
@@ -78,7 +78,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area05_q01',
                    "r.get('activity_type') == 'live_class' and 1 <= int(float(r.get('week_index') or 0)) <= 8]\n"
                    'answer = round(sum(values) / len(values) if values else 0.0, 4)',
   'solution_note': 'Mean study_hours from the eight live_class raw tooltip records for week_index 1 through 8.'},
- {'id': 'stacked_area05_q04',
+ {'id': 'stacked_area_05_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': "What is the maximum study_hours value recorded for the 'peer_group' activity? Answer as a decimal "
@@ -86,7 +86,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area05_q01',
   'solution_code': "max_peer = ds['group_max_y']['peer_group']\nanswer = round(max_peer, 4)",
   'solution_note': 'The group_max_y dictionary contains the maximum study_hours for each activity type, including '
                    'peer_group.'},
- {'id': 'stacked_area05_q05',
+ {'id': 'stacked_area_05_q05',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'At week_index 52, which activity has the larger study_hours value: revision_drill or live_class? (A) '
@@ -103,7 +103,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area05_q01',
                    'else:\n'
                    "    answer = 'C'",
   'solution_note': 'The week_index 52 tooltip shows both named activity series and their study_hours values.'},
- {'id': 'stacked_area05_q06',
+ {'id': 'stacked_area_05_q06',
   'level': 'L1',
   'question_type': 'rank_query',
   'question': "What is the rank of 'last_minute_cram' by mean study_hours among all activities, where rank 1 is "
@@ -113,7 +113,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area05_q01',
                    'answer = rank',
   'solution_note': 'The group_rank_by_mean_y_desc list orders activities from highest to lowest mean study_hours, so '
                    'indexing gives the rank.'},
- {'id': 'stacked_area05_q07',
+ {'id': 'stacked_area_05_q07',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'For week_index 131 through 134, what is the mean study_hours for live_class minus the mean for '
@@ -128,7 +128,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area05_q01',
                    'answer = round(live_mean - cram_mean, 4)',
   'solution_note': 'Uses eight raw tooltip values: live_class and last_minute_cram study_hours for week_index 131 '
                    'through 134.'},
- {'id': 'stacked_area05_q08',
+ {'id': 'stacked_area_05_q08',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'In the default chart view, what is the largest study_hours value shown in a data-point tooltip? Answer '
@@ -138,7 +138,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area05_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed study_hours values; no metadata, hidden '
                    'flag, internal ID, or implicit ordering is used.'},
- {'id': 'stacked_area05_q09',
+ {'id': 'stacked_area_05_q09',
  'level': 'L2',
  'question_type': 'trend_direction',
  'question': 'For the revision_drill series at week_index values 1 through 5 inclusive, what is the Pearson '
@@ -156,7 +156,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area05_q01',
                   'den = (sum((a - mx) ** 2 for a in xs) * sum((b - my) ** 2 for b in ys)) ** 0.5\n'
                   'answer = round(sum((a - mx) * (b - my) for a, b in zip(xs, ys)) / den, 4) if den else 0.0',
  'solution_note': 'Use exactly the five named week_index points 1?5 in the revision_drill series.'},
- {'id': 'stacked_area05_q10',
+ {'id': 'stacked_area_05_q10',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'For guided_practice on week_index 1 through 8, what is the population z-score of its maximum '
@@ -169,7 +169,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area05_q01',
                    'answer = round((max(values) - mean) / std if std > 0 else 0.0, 4)',
   'solution_note': 'Uses exactly the eight guided_practice study_hours values for week_index 1 through 8 and '
                    'population standard deviation.'},
- {'id': 'stacked_area05_q11',
+ {'id': 'stacked_area_05_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'Which activity shows a positive trend in study_hours over time? (A) live_class (B) guided_practice (C) '
@@ -187,7 +187,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area05_q01',
                    "    answer = 'C'",
   'solution_note': 'The subgroup_slope_direction indicates revision_drill has a positive trend, while others like '
                    'live_class are negative.'},
- {'id': 'stacked_area05_q12',
+ {'id': 'stacked_area_05_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'Which activity has the highest readiness_score on average? (A) live_class (B) guided_practice (C) '
@@ -203,7 +203,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area05_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': 'The readiness_score group means show live_class has the highest average readiness.'},
- {'id': 'stacked_area05_q13',
+ {'id': 'stacked_area_05_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'In the default chart view, what is the largest study_hours value shown in a data-point tooltip? Answer '
@@ -213,7 +213,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area05_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed study_hours values; no metadata, hidden '
                    'flag, internal ID, or implicit ordering is used.'},
- {'id': 'stacked_area05_q14',
+ {'id': 'stacked_area_05_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'At week_index 156, is live_class the top contributor by study_hours? (A) Yes (B) No (C) It ties for '
@@ -228,12 +228,10 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area05_q01',
                    "    answer = 'C' if 'live_class' in leaders and len(leaders) > 1 else ('A' if leaders == "
                    "['live_class'] else 'B')",
   'solution_note': 'All activity values required for the ranking are shown together in the week_index 156 tooltip.'},
- {'id': 'stacked_area05_q15',
+ {'id': 'stacked_area_05_q15',
   'level': 'L3',
   'question_type': 'structural_trap',
-  'question': 'Based on the initial stacked area view, which activity seems most important in the final weeks? (A) '
-              'live_class (B) guided_practice (C) revision_drill (D) last_minute_cram. Answer with the option letter '
-              'only.',
+  'question': 'In weeks 130-156, which activity has the largest total study_hours? (A) live_class (B) guided_practice (C) revision_drill (D) last_minute_cram. Answer with the option letter only.',
   'solution_code': "final_weeks = [r for r in ds.get('_records', []) if r.get('week_index', 0) >= 130]\n"
                    'if not final_weeks:\n'
                    "    answer = 'C'  # default\n"
@@ -254,7 +252,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area05_q01',
                    "        answer = 'D'",
   'solution_note': 'Trap: The initial view shows last_minute_cram as largest in final weeks by area (study_hours), '
                    'making it seem most important, but readiness_score tells a different story.'},
- {'id': 'stacked_area05_q16',
+ {'id': 'stacked_area_05_q16',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': 'The stable total study_hours masks a decline in high-quality activities. Which pair of activities loses '
@@ -274,7 +272,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area05_q01',
                    "answer = 'ABCD'[max(range(len(losses)), key=lambda index: losses[index])]",
   'solution_note': 'Compare each listed pair?s combined normalized share before and after week 52 and select the '
                    'largest loss.'},
- {'id': 'stacked_area05_q17',
+ {'id': 'stacked_area_05_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'For week_index 1 through 4, what is the mean readiness_score for live_class minus the mean for '
@@ -289,18 +287,17 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area05_q01',
                    'answer = round(live_mean - cram_mean, 4)',
   'solution_note': 'Uses eight raw tooltip values: live_class and last_minute_cram readiness_score for week_index 1 '
                    'through 4.'},
- {'id': 'stacked_area05_q18',
+ {'id': 'stacked_area_05_q18',
   'level': 'L3',
   'question_type': 'claim_verification',
-  'question': "Is the median study_hours for 'assessment_prep' higher than for 'peer_group'? Answer as a decimal "
-              'rounded to 4 places (e.g. 0.1234).',
+  'question': 'What is the median study_hours for assessment_prep minus the median study_hours for peer_group? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
   'solution_code': "median_assess = ds['group_median_y']['assessment_prep']\n"
                    "median_peer = ds['group_median_y']['peer_group']\n"
                    'diff = median_assess - median_peer\n'
                    'answer = round(diff, 4)',
   'solution_note': 'This numeric comparison shows assessment_prep has higher median hours than peer_group, which might '
                    'be counterintuitive given their positions in the stack.'},
- {'id': 'stacked_area05_q19',
+ {'id': 'stacked_area_05_q19',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'Switching to readiness_score metric would reverse the ranking of which two activities? (A) live_class '
@@ -330,7 +327,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area05_q01',
                    "    answer = 'A'",
   'solution_note': 'Compare mean study_hours order vs mean readiness_score order; the pair whose relative order flips '
                    'is the answer (computed from ds, not hardcoded).'},
- {'id': 'stacked_area05_q20',
+ {'id': 'stacked_area_05_q20',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'The initial view suggests consistent effort. After toggling to normalized share, which activity shows '
@@ -674,7 +671,7 @@ def build_qa_bundle_from_template(
     )
 
     return {
-        "id": data.get("instance_id") or "stacked_area05_instance",
+        "id": data.get("instance_id") or "stacked_area_05_instance",
         "title": title,
         "description": desc,
         "chart_type": CHART_TYPE,
@@ -800,7 +797,7 @@ def find_data_files(data_path: Optional[Path]) -> List[Path]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="stacked_area05: inject stackedarea05_template -> outputs/dataset")
+    ap = argparse.ArgumentParser(description="stacked_area_05: inject stackedarea05_template -> outputs/dataset")
     ap.add_argument("data_path", nargs="?", type=Path, help="single data JSON or directory")
     ap.add_argument("--data-dir", type=Path, default=None)
     ap.add_argument("--output-dir", type=Path, default=DEFAULT_OUT_DIR)

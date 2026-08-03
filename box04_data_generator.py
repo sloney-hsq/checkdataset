@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-box04 — session intraday price distributions (zzz_box_04_package_re.json).
+box_04 — session intraday price distributions (zzz_box_04_package_re.json).
 
 Output: ``outputs/data_json/{theme_id}_seedNN.json``
 """
@@ -24,7 +24,7 @@ try:
 except ImportError:
     _LAYOUT = False
 
-THEME_ID = "box04"
+THEME_ID = "box_04"
 RECOMMENDED_SEEDS = [101, 211, 307, 401, 503, 601, 709, 809, 907, 1009]
 
 SESSION_IDS = [f"session_{i:02d}" for i in range(1, 26)]
@@ -295,7 +295,7 @@ def emit(
         "scenario_mode": scenario_mode,
         "seed_id": seed_label,
         "derived_seed": int(derived_seed),
-        "variation_profile": {"seed_id": seed_label, "generator": "box04"},
+        "variation_profile": {"seed_id": seed_label, "generator": "box_04"},
         "applied_mechanisms": mechanisms_for_mode(scenario_mode, spec),
         "applied_events": applied_events_for_mode(scenario_mode),
         "series_order": series_order,
@@ -347,7 +347,7 @@ def _build_seed_batches(seed_plan: bool, count: int, base_seed: int, instance_in
 
 def main() -> None:
     here = Path(__file__).resolve().parent
-    ap = argparse.ArgumentParser(description="box04 data generator")
+    ap = argparse.ArgumentParser(description="box_04 data generator")
     ap.add_argument("--package", type=str, default=str(here / "zzz_box_04_package_re.json"))
     ap.add_argument("--output", type=str, default=None)
     ap.add_argument("--seed", type=int, default=101)

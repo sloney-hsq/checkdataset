@@ -1,6 +1,6 @@
 [
   {
-    "id": "sankey02_q01",
+    "id": "sankey_02_q01",
     "level": "L0",
     "question_type": "chart_type_identification",
     "question": "What type of chart is displayed? (A) Bar chart  (B) Line chart  (C) Sankey diagram  (D) Scatter plot. Answer with the option letter only.",
@@ -8,7 +8,7 @@
     "solution_note": "The chart type is explicitly defined as 'sankey' in the package specification."
   },
   {
-    "id": "sankey02_q02",
+    "id": "sankey_02_q02",
     "level": "L0",
     "question_type": "label_or_legend_lookup",
     "question": "Which of the following is a valid transport lane label shown in the chart legend? (A) international_freight  (B) export_air  (C) local_delivery  (D) ocean_bulk. Answer with the option letter only.",
@@ -16,7 +16,7 @@
     "solution_note": "The valid transport lanes are defined in the data constraints; 'export_air' is one of them."
   },
   {
-    "id": "sankey02_q03",
+    "id": "sankey_02_q03",
     "level": "L1",
     "question_type": "value_retrieval",
     "question": "What is the total number of flow records in the dataset? Answer as an integer.",
@@ -24,7 +24,7 @@
     "solution_note": "The total record count is directly provided in the derived stats."
   },
   {
-    "id": "sankey02_q04",
+    "id": "sankey_02_q04",
     "level": "L1",
     "question_type": "proportion_calculation",
     "question": "Among the ten visible calibration links from crossdock_central to hub_qa_export_01 through hub_qa_export_05 and hub_qa_domestic_01 through hub_qa_domestic_05, what proportion use padded_crate?",
@@ -32,7 +32,7 @@
     "solution_note": "The ten named calibration links are visible in the Sankey and each tooltip shows packaging_method; this uses ten tooltip reads."
   },
   {
-    "id": "sankey02_q05",
+    "id": "sankey_02_q05",
     "level": "L1",
     "question_type": "extremum_identification",
     "question": "What is the maximum flow_volume value among all records? Answer as a number rounded to 2 decimal places.",
@@ -40,7 +40,7 @@
     "solution_note": "The global maximum flow_volume is precomputed in y_global statistics."
   },
   {
-    "id": "sankey02_q06",
+    "id": "sankey_02_q06",
     "level": "L1",
     "question_type": "count_or_existence",
     "question": "How many distinct transport lanes are present in the data? Answer as an integer.",
@@ -48,7 +48,7 @@
     "solution_note": "Count unique values in the 'transport_lane' field across all records."
   },
   {
-    "id": "sankey02_q07",
+    "id": "sankey_02_q07",
     "level": "L2",
     "question_type": "window_analysis",
     "question": "For the five visible calibration links from crossdock_central to hub_qa_export_01 through hub_qa_export_05, what is their total spoilage_tons? Answer rounded to 2 decimal places.",
@@ -56,7 +56,7 @@
     "solution_note": "The five named outbound calibration links each expose spoilage_tons in the tooltip."
   },
   {
-    "id": "sankey02_q08",
+    "id": "sankey_02_q08",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "Using calibration links hub_qa_export_03 and hub_qa_export_04 versus hub_qa_domestic_03 and hub_qa_domestic_04 (all from crossdock_central), compute each pair's spoilage rate as sum(spoilage_tons)/sum(flow_volume). What is export minus domestic?",
@@ -64,7 +64,7 @@
     "solution_note": "Four named links expose flow_volume and spoilage_tons: eight tooltip numbers in total."
   },
   {
-    "id": "sankey02_q09",
+    "id": "sankey_02_q09",
     "level": "L2",
     "question_type": "outlier_identification",
     "question": "How many records have a temperature_breach_rate greater than 0.30? Answer as an integer.",
@@ -72,7 +72,7 @@
     "solution_note": "Count records where temperature_breach_rate exceeds the high-risk threshold of 0.30."
   },
   {
-    "id": "sankey02_q10",
+    "id": "sankey_02_q10",
     "level": "L2",
     "question_type": "pattern_synthesis",
     "question": "What is the total flow_volume on the ten visible calibration links from crossdock_central to hub_qa_export_01 through hub_qa_export_05 and hub_qa_domestic_01 through hub_qa_domestic_05? Answer rounded to 2 decimal places.",
@@ -80,7 +80,7 @@
     "solution_note": "Exactly ten named links, each with one visible flow_volume value."
   },
   {
-    "id": "sankey02_q11",
+    "id": "sankey_02_q11",
     "level": "L2",
     "question_type": "trend_direction",
     "question": "When comparing spoilage rates by packaging method within the 'export_air' lane, which method shows the lowest average spoilage rate? (A) standard_box  (B) padded_crate  (C) vacuum_seal  (D) refrigerated_container. Answer with the option letter only.",
@@ -88,7 +88,7 @@
     "solution_note": "Among packaging methods in export_air, padded_crate is designed to minimize spoilage."
   },
   {
-    "id": "sankey02_q12",
+    "id": "sankey_02_q12",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "Which node has the highest total outflow volume? (A) farm_13  (B) crossdock_central  (C) hub_north  (D) tran_12. Answer with the option letter only.",
@@ -96,7 +96,7 @@
     "solution_note": "The node_outflow dictionary shows crossdock_central has the highest outflow."
   },
   {
-    "id": "sankey02_q13",
+    "id": "sankey_02_q13",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "In the default chart view, what is the largest spoilage_tons value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -104,7 +104,7 @@
     "solution_note": "Hover the visible data points and compare their displayed spoilage_tons values; no metadata, hidden flag, internal ID, or implicit ordering is used."
   },
   {
-    "id": "sankey02_q14",
+    "id": "sankey_02_q14",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "In the default chart view, what is the largest spoilage_tons value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -112,7 +112,7 @@
     "solution_note": "Hover the visible data points and compare their displayed spoilage_tons values; no metadata, hidden flag, internal ID, or implicit ordering is used."
   },
   {
-    "id": "sankey02_q15",
+    "id": "sankey_02_q15",
     "level": "L3",
     "question_type": "masking_effect_discovery",
     "question": "Using the visible links crossdock_central → hub_qa_export_01 and crossdock_central → hub_qa_domestic_01, which link has the higher spoilage rate (spoilage_tons divided by flow_volume)? (A) hub_qa_export_01  (B) hub_qa_domestic_01  (C) They are equal. Answer with the option letter only.",
@@ -120,7 +120,7 @@
     "solution_note": "The two source/target labels and both tooltip values are visible; no isolate control or hidden lane statistic is used."
   },
   {
-    "id": "sankey02_q16",
+    "id": "sankey_02_q16",
     "level": "L3",
     "question_type": "structural_trap",
     "question": "In the default chart view, what is the largest spoilage_tons value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -128,7 +128,7 @@
     "solution_note": "Hover the visible data points and compare their displayed spoilage_tons values; no metadata, hidden flag, internal ID, or implicit ordering is used."
   },
   {
-    "id": "sankey02_q17",
+    "id": "sankey_02_q17",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "Among the ten visible calibration links from crossdock_central to hub_qa_export_01 through hub_qa_export_05 and hub_qa_domestic_01 through hub_qa_domestic_05, what proportion of total spoilage_tons is on the five hub_qa_export links?",
@@ -136,7 +136,7 @@
     "solution_note": "The numerator and denominator use the visible spoilage_tons values of exactly ten named links."
   },
   {
-    "id": "sankey02_q18",
+    "id": "sankey_02_q18",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "Using calibration links hub_qa_export_01 and hub_qa_export_02 versus hub_qa_domestic_01 and hub_qa_domestic_02 (all from crossdock_central), what is the ratio of the export pair's spoilage rate to the domestic pair's spoilage rate?",
@@ -144,7 +144,7 @@
     "solution_note": "Four named links expose two values each, so this rate ratio uses eight tooltip numbers."
   },
   {
-    "id": "sankey02_q19",
+    "id": "sankey_02_q19",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "In the default chart view, what is the largest spoilage_tons value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -152,7 +152,7 @@
     "solution_note": "Hover the visible data points and compare their displayed spoilage_tons values; no metadata, hidden flag, internal ID, or implicit ordering is used."
   },
   {
-    "id": "sankey02_q20",
+    "id": "sankey_02_q20",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "In the default chart view, what is the largest spoilage_tons value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",

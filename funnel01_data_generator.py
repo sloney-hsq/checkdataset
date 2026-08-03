@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""funnel01 — package-driven funnel tabular data (stdlib only). 18 stages × payment_method cohorts.
+"""funnel_01 — package-driven funnel tabular data (stdlib only). 18 stages × payment_method cohorts.
 
 _show 变体的随机初显（data_zoom、legend_selected、cohort_series_selected、metric 等）由
-``funnel01_html_qa_generator.build_show_config`` 写入 demo/QA JSON，与 Box/box10 一样不由本数据脚本下发。
+``funnel_01_html_qa_generator.build_show_config`` 写入 demo/QA JSON，与 Box/box_10 一样不由本数据脚本下发。
 """
 
 from __future__ import annotations
@@ -13,7 +13,7 @@ import random
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-THEME_SLUG = "funnel01"
+THEME_SLUG = "funnel_01"
 CHART_TYPE = "funnel"
 DEFAULT_SEED_COUNT = 10
 PACKAGE_NAME = "zzz_funnel_01_package_re.json"
@@ -238,7 +238,7 @@ def build_payload(
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Generate funnel01 tabular JSON seeds")
+    ap = argparse.ArgumentParser(description="Generate funnel_01 tabular JSON seeds")
     ap.add_argument("--package", type=str, default=None)
     ap.add_argument("--output", type=str, default=None)
     ap.add_argument("--seed", type=int, default=None)

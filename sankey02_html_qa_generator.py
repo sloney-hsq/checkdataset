@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
-THEME_ID = "sankey02"
+THEME_ID = "sankey_02"
 CHART_TYPE = "sankey"
 TEMPLATE_NAME = "sankey02_template.html"
 PACKAGE_RE = "zzz_sankey_02_package_re.json"
@@ -29,7 +29,7 @@ except ImportError:
     get_layout_payload = lambda layout_id, chart_type: {}  # type: ignore
     get_layouts_for_chart = lambda chart_type: [{"id": "L01"}]  # type: ignore
 
-QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey02_q01',
+QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey_02_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed? (A) Bar chart  (B) Line chart  (C) Sankey diagram  (D) Scatter plot. '
@@ -46,7 +46,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey02_q01',
                    'else:\n'
                    "    answer = 'C'",
   'solution_note': "The chart type is explicitly defined as 'sankey' in the package specification."},
- {'id': 'sankey02_q02',
+ {'id': 'sankey_02_q02',
   'level': 'L0',
   'question_type': 'label_or_legend_lookup',
   'question': 'Which of the following is a valid transport lane label shown in the chart legend? (A) '
@@ -65,13 +65,13 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey02_q01',
                    'else:\n'
                    "    answer = 'B'",
   'solution_note': "The valid transport lanes are defined in the data constraints; 'export_air' is one of them."},
- {'id': 'sankey02_q03',
+ {'id': 'sankey_02_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'What is the total number of flow records in the dataset? Answer as an integer.',
   'solution_code': "answer = ds['total_records']",
   'solution_note': 'The total record count is directly provided in the derived stats.'},
- {'id': 'sankey02_q04',
+ {'id': 'sankey_02_q04',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'Among the ten visible calibration links from crossdock_central to hub_qa_export_01 through '
@@ -84,14 +84,14 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey02_q01',
                    'len(subset), 4) if subset else 0.0',
   'solution_note': 'The ten named calibration links are visible in the Sankey and each tooltip shows packaging_method; '
                    'this uses ten tooltip reads.'},
- {'id': 'sankey02_q05',
+ {'id': 'sankey_02_q05',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the maximum flow_volume value among all records? Answer as a number rounded to 2 decimal '
               'places.',
   'solution_code': "answer = round(float(ds['y_global']['max']), 2)",
   'solution_note': 'The global maximum flow_volume is precomputed in y_global statistics.'},
- {'id': 'sankey02_q06',
+ {'id': 'sankey_02_q06',
   'level': 'L1',
   'question_type': 'count_or_existence',
   'question': 'How many distinct transport lanes are present in the data? Answer as an integer.',
@@ -99,7 +99,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey02_q01',
                    "lanes = {str(r.get(lane_field)) for r in ds.get('_records', []) if r.get(lane_field)}\n"
                    'answer = len(lanes)',
   'solution_note': "Count unique values in the 'transport_lane' field across all records."},
- {'id': 'sankey02_q07',
+ {'id': 'sankey_02_q07',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'For the five visible calibration links from crossdock_central to hub_qa_export_01 through '
@@ -109,7 +109,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey02_q01',
                    "'crossdock_central' and str(r.get('target_node') or '') in targets]\n"
                    "answer = round(sum(float(r.get('spoilage_tons') or 0) for r in subset), 2)",
   'solution_note': 'The five named outbound calibration links each expose spoilage_tons in the tooltip.'},
- {'id': 'sankey02_q08',
+ {'id': 'sankey_02_q08',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'Using calibration links hub_qa_export_03 and hub_qa_export_04 versus hub_qa_domestic_03 and '
@@ -126,7 +126,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey02_q01',
                    "domestic_rate = rate({'hub_qa_domestic_03', 'hub_qa_domestic_04'})\n"
                    'answer = round(export_rate - domestic_rate, 6)',
   'solution_note': 'Four named links expose flow_volume and spoilage_tons: eight tooltip numbers in total.'},
- {'id': 'sankey02_q09',
+ {'id': 'sankey_02_q09',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'How many records have a temperature_breach_rate greater than 0.30? Answer as an integer.',
@@ -136,7 +136,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey02_q01',
                    '        count += 1\n'
                    'answer = count',
   'solution_note': 'Count records where temperature_breach_rate exceeds the high-risk threshold of 0.30.'},
- {'id': 'sankey02_q10',
+ {'id': 'sankey_02_q10',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'What is the total flow_volume on the ten visible calibration links from crossdock_central to '
@@ -148,7 +148,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey02_q01',
                    "'crossdock_central' and str(r.get('target_node') or '') in targets]\n"
                    "answer = round(sum(float(r.get('flow_volume') or 0) for r in subset), 2)",
   'solution_note': 'Exactly ten named links, each with one visible flow_volume value.'},
- {'id': 'sankey02_q11',
+ {'id': 'sankey_02_q11',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': "When comparing spoilage rates by packaging method within the 'export_air' lane, which method shows the "
@@ -180,7 +180,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey02_q01',
                    'else:\n'
                    "    answer = 'B'",
   'solution_note': 'Among packaging methods in export_air, padded_crate is designed to minimize spoilage.'},
- {'id': 'sankey02_q12',
+ {'id': 'sankey_02_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'Which node has the highest total outflow volume? (A) farm_13  (B) crossdock_central  (C) hub_north  (D) '
@@ -198,7 +198,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey02_q01',
                    'else:\n'
                    "    answer = 'B'",
   'solution_note': 'The node_outflow dictionary shows crossdock_central has the highest outflow.'},
- {'id': 'sankey02_q13',
+ {'id': 'sankey_02_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'In the default chart view, what is the largest spoilage_tons value shown in a data-point tooltip? '
@@ -208,7 +208,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey02_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed spoilage_tons values; no metadata, '
                    'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'sankey02_q14',
+ {'id': 'sankey_02_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'In the default chart view, what is the largest spoilage_tons value shown in a data-point tooltip? '
@@ -218,7 +218,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey02_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed spoilage_tons values; no metadata, '
                    'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'sankey02_q15',
+ {'id': 'sankey_02_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': 'Using the visible links crossdock_central → hub_qa_export_01 and crossdock_central → '
@@ -237,7 +237,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey02_q01',
                    "answer = 'A' if export_rate > domestic_rate else 'B' if domestic_rate > export_rate else 'C'",
   'solution_note': 'The two source/target labels and both tooltip values are visible; no isolate control or hidden '
                    'lane statistic is used.'},
- {'id': 'sankey02_q16',
+ {'id': 'sankey_02_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'In the default chart view, what is the largest spoilage_tons value shown in a data-point tooltip? '
@@ -247,7 +247,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey02_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed spoilage_tons values; no metadata, '
                    'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'sankey02_q17',
+ {'id': 'sankey_02_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'Among the ten visible calibration links from crossdock_central to hub_qa_export_01 through '
@@ -262,7 +262,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey02_q01',
                    "total_spoilage = sum(float(r.get('spoilage_tons') or 0) for r in subset)\n"
                    'answer = round(export_spoilage / total_spoilage, 4) if total_spoilage else 0.0',
   'solution_note': 'The numerator and denominator use the visible spoilage_tons values of exactly ten named links.'},
- {'id': 'sankey02_q18',
+ {'id': 'sankey_02_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'Using calibration links hub_qa_export_01 and hub_qa_export_02 versus hub_qa_domestic_01 and '
@@ -279,7 +279,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey02_q01',
                    "domestic_rate = rate({'hub_qa_domestic_01', 'hub_qa_domestic_02'})\n"
                    'answer = round(export_rate / domestic_rate, 4) if domestic_rate else 0.0',
   'solution_note': 'Four named links expose two values each, so this rate ratio uses eight tooltip numbers.'},
- {'id': 'sankey02_q19',
+ {'id': 'sankey_02_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'In the default chart view, what is the largest spoilage_tons value shown in a data-point tooltip? '
@@ -289,7 +289,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey02_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed spoilage_tons values; no metadata, '
                    'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'sankey02_q20',
+ {'id': 'sankey_02_q20',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'In the default chart view, what is the largest spoilage_tons value shown in a data-point tooltip? '
@@ -680,7 +680,7 @@ def scan_data_files(data_path: Path | None, data_dir: Path) -> List[Path]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate sankey02 dataset artifacts from template.")
+    parser = argparse.ArgumentParser(description="Generate sankey_02 dataset artifacts from template.")
     parser.add_argument("data_path", nargs="?", type=Path, help="single data JSON or directory")
     parser.add_argument("--data-dir", type=Path, default=DEFAULT_DATA_DIR, help="data json directory")
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUT_DIR, help="output dataset directory")

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-从 bar04 数据 JSON 生成可交互 HTML（bar04_template.html）与配套 QA JSON。
-输出命名：bar04_seed01_L01.html / bar04_seed01_L01.json
+从 bar_04 数据 JSON 生成可交互 HTML（bar04_template.html）与配套 QA JSON。
+输出命名：bar_04_seed01_L01.html / bar_04_seed01_L01.json
 默认输出目录：本文件同级的 outputs/dataset
 """
 
@@ -26,7 +26,7 @@ TEMPLATE_NAME = "bar04_template.html"
 PACKAGE_RE = "zzz_bar_04_package_re.json"
 PACKAGE_LEGACY = "zzz_bar_04_package.json"
 CHART_TYPE = "bar"
-THEME_SLUG = "bar04"
+THEME_SLUG = "bar_04"
 QA_SAMPLE_SIZE = 4
 
 sys.path.insert(0, str(REPO_ROOT))
@@ -40,7 +40,7 @@ except ImportError:
 # QA 题库 — 共 20 道，每份 HTML 随机抽 QA_SAMPLE_SIZE 道
 # solution_code 在运行时由 eval_solution_code() 执行，上下文变量为 ds / pkg
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, str]] = [{'id': 'bar04_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'bar_04_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed? (A) Bar chart (B) Line chart (C) Scatter plot (D) Pie chart. Answer '
@@ -55,11 +55,11 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar04_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'bar' in the package specification."},
- {'id': 'bar04_q02',
+ {'id': 'bar_04_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
-  'question': 'Which field is encoded on the y-axis of the default view? (A) hub_id (B) claim_type (C) completed_jobs '
-              '(D) first_visit_fix_rate. Answer with the option letter only.',
+  'question': 'Which field is encoded on the y-axis of the default view? (A) hub_id (B) claim_type (C) '
+              'completed_jobs (D) first_visit_fix_rate. Answer with the option letter only.',
   'solution_code': "y_field = ds['field_mapping']['y_field']\n"
                    "if y_field == 'hub_id':\n"
                    "    answer = 'A'\n"
@@ -70,12 +70,12 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar04_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The y-axis encodes 'completed_jobs' as per the field mapping derived from the seed data."},
- {'id': 'bar04_q03',
+ {'id': 'bar_04_q03',
   'level': 'L1',
   'question_type': 'proportion_calculation',
-  'question': 'In the warranty_expedited legend series, which hub has the highest completed_jobs bar? If tied, choose '
-              'the option whose hub name is alphabetically first among ties. (A) Harbor_Hub (B) Pine_Yard (C) Hub_C '
-              '(D) Hub_D. Answer with the option letter only.',
+  'question': 'In the warranty_expedited legend series, which hub has the highest completed_jobs bar? If tied, '
+              'choose the option whose hub name is alphabetically first among ties. (A) Harbor_Hub (B) Pine_Yard (C) '
+              'Hub_C (D) Hub_D. Answer with the option letter only.',
   'solution_code': "records = ds.get('_records', [])\n"
                    "ct = 'warranty_expedited'\n"
                    "opts = ['Harbor_Hub', 'Pine_Yard', 'Hub_C', 'Hub_D']\n"
@@ -92,10 +92,11 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar04_q01',
                    "letter = {'Harbor_Hub': 'A', 'Pine_Yard': 'B', 'Hub_C': 'C', 'Hub_D': 'D'}\n"
                    'answer = letter[winner]',
   'solution_note': 'Single value per hub in that claim type; tie-break by alphabetical hub id among options.'},
- {'id': 'bar04_q04',
+ {'id': 'bar_04_q04',
   'level': 'L1',
   'question_type': 'value_retrieval',
-  'question': 'What is the completed_jobs value for Harbor_Hub in the paid_repair legend series? Answer as an integer.',
+  'question': 'What is the completed_jobs value for Harbor_Hub in the paid_repair legend series? Answer as an '
+              'integer.',
   'solution_code': "records = ds.get('_records', [])\n"
                    'v = 0.0\n'
                    'for r in records:\n'
@@ -105,13 +106,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar04_q01',
                    '        break\n'
                    'answer = int(round(v))',
   'solution_note': 'One row per hub x claim_type; lookup completed_jobs for that pair.'},
- {'id': 'bar04_q05',
+ {'id': 'bar_04_q05',
   'level': 'L1',
   'question_type': 'extremum_identification',
-  'question': 'What is the maximum completed_jobs value observed in the paid_repair claim type? Answer as an integer.',
+  'question': 'What is the maximum completed_jobs value observed in the paid_repair claim type? Answer as an '
+              'integer.',
   'solution_code': "max_val = ds['group_max_y']['paid_repair']\nanswer = int(round(max_val))",
   'solution_note': 'The maximum completed_jobs for paid_repair is precomputed in group_max_y.'},
- {'id': 'bar04_q06',
+ {'id': 'bar_04_q06',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'Is the maximum completed_jobs (across all hubs) larger in the paid_repair legend series than in the '
@@ -128,22 +130,20 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar04_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': 'Compare group_max_y peaks for two legend series (no full-network summation).'},
- {'id': 'bar04_q07',
+ {'id': 'bar_04_q07',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
-  'question': "After filtering to warranty claim types only, what is the difference between Pine_Yard's and "
+  'question': "After filtering to warranty claim types only, what is Pine_Yard's mean first_visit_fix_rate minus "
               "Harbor_Hub's mean first_visit_fix_rate? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-  'solution_code': "records = ds.get('_records', [])\n"
-                   "warranty_records = [r for r in records if r['claim_type'].startswith('warranty')]\n"
-                   "pine_rates = [r['first_visit_fix_rate'] for r in warranty_records if r['hub_id'] == 'Pine_Yard']\n"
-                   "harbor_rates = [r['first_visit_fix_rate'] for r in warranty_records if r['hub_id'] == "
-                   "'Harbor_Hub']\n"
-                   'pine_mean = sum(pine_rates) / len(pine_rates) if pine_rates else 0\n'
-                   'harbor_mean = sum(harbor_rates) / len(harbor_rates) if harbor_rates else 0\n'
-                   'answer = round(pine_mean - harbor_mean, 4)',
-  'solution_note': 'Compute mean first_visit_fix_rate for each hub within warranty claim types and find the '
-                   'difference.'},
- {'id': 'bar04_q08',
+  'solution_code': "records=ds.get('_records',[])\n"
+                   'def _mean(hub):\n'
+                   "    values=[float(r.get('first_visit_fix_rate') or 0) for r in records if str(r.get('hub_id') or "
+                   "'') == hub and str(r.get('claim_type') or '').startswith('warranty')]\n"
+                   '    return sum(values)/len(values) if values else 0.0\n'
+                   "answer=round(_mean('Pine_Yard')-_mean('Harbor_Hub'),4)",
+  'solution_note': 'The question explicitly states Pine_Yard mean minus Harbor_Hub mean after the warranty-only '
+                   'filter.'},
+ {'id': 'bar_04_q08',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'What is the sum of completed_jobs for Harbor_Hub across all paid claim types (paid_repair, '
@@ -155,14 +155,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar04_q01',
                    "total = sum(r['completed_jobs'] for r in harbor_paid)\n"
                    'answer = int(round(total))',
   'solution_note': 'Sum completed_jobs for Harbor_Hub in all paid claim types.'},
- {'id': 'bar04_q09',
+ {'id': 'bar_04_q09',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'In the warranty_expedited claim type, what is the minimum completed_jobs value among all hubs? Answer '
               'as an integer.',
   'solution_code': "min_val = ds['group_min_y']['warranty_expedited']\nanswer = int(round(min_val))",
   'solution_note': 'The minimum completed_jobs for warranty_expedited is precomputed in group_min_y.'},
- {'id': 'bar04_q10',
+ {'id': 'bar_04_q10',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'What is the completed_jobs value for Harbor_Hub in the paid_upgrade legend series? Answer as an '
@@ -172,7 +172,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar04_q01',
                    "'') == 'paid_upgrade' and str(r.get('hub_id') or '') == 'Harbor_Hub'), 0.0)\n"
                    'answer = int(round(value))',
   'solution_note': 'One tooltip value: Harbor_Hub in paid_upgrade.'},
- {'id': 'bar04_q11',
+ {'id': 'bar_04_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'Among warranty_expedited, warranty_bulk, paid_maintenance, and paid_upgrade, which claim type has the '
@@ -192,7 +192,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar04_q01',
                    'answer = choices[leader]',
   'solution_note': 'Compare only the four named claim types; a specific option is never used as an otherwise '
                    'fallback.'},
- {'id': 'bar04_q12',
+ {'id': 'bar_04_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'When comparing only warranty claim types, which hub has a higher first_visit_fix_rate: Harbor_Hub or '
@@ -200,7 +200,8 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar04_q01',
               'option letter only.',
   'solution_code': "records = ds.get('_records', [])\n"
                    "warranty_records = [r for r in records if r['claim_type'].startswith('warranty')]\n"
-                   "pine_rates = [r['first_visit_fix_rate'] for r in warranty_records if r['hub_id'] == 'Pine_Yard']\n"
+                   "pine_rates = [r['first_visit_fix_rate'] for r in warranty_records if r['hub_id'] == "
+                   "'Pine_Yard']\n"
                    "harbor_rates = [r['first_visit_fix_rate'] for r in warranty_records if r['hub_id'] == "
                    "'Harbor_Hub']\n"
                    'pine_mean = sum(pine_rates) / len(pine_rates) if pine_rates else 0\n'
@@ -214,14 +215,16 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar04_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': 'Compare average first_visit_fix_rate between the two hubs within warranty claim types.'},
- {'id': 'bar04_q13',
+ {'id': 'bar_04_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'For Harbor_Hub, is the mean first_visit_fix_rate across the four warranty claim types below 60%? (A) '
               'Yes (B) No (C) Data is insufficient (D) It is exactly 60%. Answer with the option letter only.',
-  'solution_code': "warranty_types = {'warranty_standard', 'warranty_expedited', 'warranty_premium', 'warranty_bulk'}\n"
+  'solution_code': "warranty_types = {'warranty_standard', 'warranty_expedited', 'warranty_premium', "
+                   "'warranty_bulk'}\n"
                    "values = [float(r.get('first_visit_fix_rate') or 0) for r in ds.get('_records', []) if "
-                   "str(r.get('hub_id') or '') == 'Harbor_Hub' and str(r.get('claim_type') or '') in warranty_types]\n"
+                   "str(r.get('hub_id') or '') == 'Harbor_Hub' and str(r.get('claim_type') or '') in "
+                   'warranty_types]\n'
                    'if len(values) != 4:\n'
                    "    answer = 'C'\n"
                    'else:\n'
@@ -232,16 +235,17 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar04_q01',
                    "        answer = 'A'\n"
                    '    else:\n'
                    "        answer = 'B'",
-  'solution_note': 'The threshold is stated directly in the question and the calculation uses exactly the four visible '
-                   'warranty claim-type values.'},
- {'id': 'bar04_q14',
+  'solution_note': 'The threshold is stated directly in the question and the calculation uses exactly the four '
+                   'visible warranty claim-type values.'},
+ {'id': 'bar_04_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'Does Harbor_Hub rank higher than Pine_Yard in completed_jobs when considering only warranty claim '
               'types? (A) Yes (B) No (C) They tie (D) Cannot be determined. Answer with the option letter only.',
   'solution_code': "records = ds.get('_records', [])\n"
                    "warranty_records = [r for r in records if r['claim_type'].startswith('warranty')]\n"
-                   "harbor_total = sum(r['completed_jobs'] for r in warranty_records if r['hub_id'] == 'Harbor_Hub')\n"
+                   "harbor_total = sum(r['completed_jobs'] for r in warranty_records if r['hub_id'] == "
+                   "'Harbor_Hub')\n"
                    "pine_total = sum(r['completed_jobs'] for r in warranty_records if r['hub_id'] == 'Pine_Yard')\n"
                    'if harbor_total > pine_total:\n'
                    "    answer = 'A'\n"
@@ -253,7 +257,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar04_q01',
                    "    answer = 'D'",
   'solution_note': 'Trap: Harbor_Hub may still have higher volume in warranty types, but the key reversal is in '
                    'quality metrics, not volume.'},
- {'id': 'bar04_q15',
+ {'id': 'bar_04_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': 'For Harbor_Hub, which of these claim types has the greatest completed_jobs total? If there is a tie, '
@@ -271,12 +275,12 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar04_q01',
                    'answer = choices[leader]',
   'solution_note': 'The code compares the four claim-type options themselves rather than treating every paid claim '
                    'type as paid_repair.'},
- {'id': 'bar04_q16',
+ {'id': 'bar_04_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'In the default completed_jobs view, among Pine_Yard, Harbor_Hub, Hub_C, and Hub_D, which hub has the '
-              'highest total across all claim types? (A) Pine_Yard (B) Harbor_Hub (C) Hub_C (D) Hub_D. Answer with the '
-              'option letter only.',
+              'highest total across all claim types? (A) Pine_Yard (B) Harbor_Hub (C) Hub_C (D) Hub_D. Answer with '
+              'the option letter only.',
   'solution_code': "choices = {'Pine_Yard': 'A', 'Harbor_Hub': 'B', 'Hub_C': 'C', 'Hub_D': 'D'}\n"
                    'totals = {hub: 0.0 for hub in choices}\n'
                    "for r in ds.get('_records', []):\n"
@@ -285,14 +289,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar04_q01',
                    "        totals[hub] += float(r.get('completed_jobs') or 0)\n"
                    'leader = max(totals, key=totals.get)\n'
                    'answer = choices[leader]',
-  'solution_note': 'The ranking scope is restricted to the four named hubs, so an unlisted hub is never mislabelled as '
-                   'Hub_D.'},
- {'id': 'bar04_q17',
+  'solution_note': 'The ranking scope is restricted to the four named hubs, so an unlisted hub is never mislabelled '
+                   'as Hub_D.'},
+ {'id': 'bar_04_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'For Harbor_Hub in post_policy, what is the mean first_visit_fix_rate across exactly these 4 series: '
-              'warranty_standard, warranty_expedited, warranty_premium, warranty_bulk? Answer as a decimal rounded to '
-              '4 places (e.g. 0.1234).',
+              'warranty_standard, warranty_expedited, warranty_premium, warranty_bulk? Answer as a decimal rounded '
+              'to 4 places (e.g. 0.1234).',
   'solution_code': "items = {'warranty_standard', 'warranty_expedited', 'warranty_premium', 'warranty_bulk'}\n"
                    'by_type = {claim_type: [] for claim_type in items}\n'
                    "for r in ds.get('_records', []):\n"
@@ -305,29 +309,31 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar04_q01',
                    "warranty claim type.')\n"
                    'answer = round(sum(values[0] for values in by_type.values()) / len(by_type), 4)',
   'solution_note': 'The code verifies the stated exactly-four-series precondition before taking their mean.'},
- {'id': 'bar04_q18',
+ {'id': 'bar_04_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'How many warranty claim type records exist for Pine_Yard in the post_policy phase? Answer as an '
               'integer.',
   'solution_code': "records = ds.get('_records', [])\n"
-                   "warranty_types = ['warranty_standard', 'warranty_expedited', 'warranty_premium', 'warranty_bulk']\n"
-                   "count = sum(1 for r in records if r['hub_id'] == 'Pine_Yard' and r['claim_type'] in warranty_types "
-                   "and r['policy_phase'] == 'post_policy')\n"
+                   "warranty_types = ['warranty_standard', 'warranty_expedited', 'warranty_premium', "
+                   "'warranty_bulk']\n"
+                   "count = sum(1 for r in records if r['hub_id'] == 'Pine_Yard' and r['claim_type'] in "
+                   "warranty_types and r['policy_phase'] == 'post_policy')\n"
                    'answer = count',
   'solution_note': 'Count requires filtering to Pine_Yard, warranty types, and post_policy phase.'},
- {'id': 'bar04_q19',
+ {'id': 'bar_04_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
-  'question': 'For each warranty claim type, does Pine_Yard have the highest first_visit_fix_rate among hubs? (A) Yes, '
-              'for all warranty claim types (B) No, for none (C) Only for some (D) Data is insufficient. Answer with '
-              'the option letter only.',
-  'solution_code': "warranty_types = ['warranty_standard', 'warranty_expedited', 'warranty_premium', 'warranty_bulk']\n"
+  'question': 'For each warranty claim type, does Pine_Yard have the highest first_visit_fix_rate among hubs? (A) '
+              'Yes, for all warranty claim types (B) No, for none (C) Only for some (D) Data is insufficient. Answer '
+              'with the option letter only.',
+  'solution_code': "warranty_types = ['warranty_standard', 'warranty_expedited', 'warranty_premium', "
+                   "'warranty_bulk']\n"
                    'results = []\n'
                    'for claim_type in warranty_types:\n'
                    "    rows = [r for r in ds.get('_records', []) if str(r.get('claim_type') or '') == claim_type]\n"
-                   "    pine = next((float(r.get('first_visit_fix_rate') or 0) for r in rows if str(r.get('hub_id') or "
-                   "'') == 'Pine_Yard'), None)\n"
+                   "    pine = next((float(r.get('first_visit_fix_rate') or 0) for r in rows if str(r.get('hub_id') "
+                   "or '') == 'Pine_Yard'), None)\n"
                    '    if pine is None or not rows:\n'
                    '        results = []\n'
                    '        break\n'
@@ -341,14 +347,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar04_q01',
                    "    answer = 'B'\n"
                    'else:\n'
                    "    answer = 'C'",
-  'solution_note': "'Top performer' is now defined as the highest visible first_visit_fix_rate in each named warranty "
-                   'claim type; the all/none/some options are exhaustive.'},
- {'id': 'bar04_q20',
+  'solution_note': "'Top performer' is now defined as the highest visible first_visit_fix_rate in each named "
+                   'warranty claim type; the all/none/some options are exhaustive.'},
+ {'id': 'bar_04_q20',
   'level': 'L3',
   'question_type': 'reversal_detection',
-  'question': 'When switching from completed_jobs to first_visit_fix_rate and filtering to warranty claim types, does '
-              'the ranking of Harbor_Hub improve or decline relative to its aggregate position? (A) Improves (B) '
-              'Declines (C) Stays same (D) Cannot tell. Answer with the option letter only.',
+  'question': 'When switching from completed_jobs to first_visit_fix_rate and filtering to warranty claim types, '
+              'does the ranking of Harbor_Hub improve or decline relative to its aggregate position? (A) Improves '
+              '(B) Declines (C) Stays same (D) Cannot tell. Answer with the option letter only.',
   'solution_code': "records = ds.get('_records', [])\n"
                    'hub_jobs = {}\n'
                    'for r in records:\n'
@@ -481,7 +487,7 @@ def render_html(template: str, title: str, demo_payload: Dict[str, Any], tools_e
 
 
 def build_ds_context(data: Dict[str, Any], records: List[Dict[str, Any]]) -> Dict[str, Any]:
-    """QA_POOL solution_code context for bar04 (claim_type × hub_id, completed_jobs)."""
+    """QA_POOL solution_code context for bar_04 (claim_type × hub_id, completed_jobs)."""
     fr = data.get("field_roles") or {}
     gb = str(fr.get("group_by_field") or "claim_type")
     y_key = str(fr.get("value_field") or "completed_jobs")
@@ -741,7 +747,7 @@ def process_one(
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Generate bar04 HTML + QA JSON into outputs/dataset")
+    ap = argparse.ArgumentParser(description="Generate bar_04 HTML + QA JSON into outputs/dataset")
     ap.add_argument("data_path", nargs="?", type=Path, help="单个数据 JSON（默认扫描 --data-dir）")
     ap.add_argument("--data-dir", type=Path, default=None, help=f"数据目录（默认 {DEFAULT_DATA_DIR}）")
     ap.add_argument("--output-dir", type=Path, default=DEFAULT_OUT_DIR, help="输出目录")

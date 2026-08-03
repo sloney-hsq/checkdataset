@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-parallel10：data JSON -> parallel10_template.html 内联脚本注入 -> outputs/dataset（HTML + QA JSON，含 _show 变体）。
+parallel_10：data JSON -> parallel10_template.html 内联脚本注入 -> outputs/dataset（HTML + QA JSON，含 _show 变体）。
 QA_POOL 嵌入模式（qa-pool-embed-pattern）：20 道题以常量嵌在本文件；每份 HTML 随机抽 10 道，exec(solution_code) 动态算答案。
 题库与 parallel10_qa.json 应对齐；改题目请以 json 为稿本后重新嵌入或运行维护脚本更新 QA_POOL。
 
 从仓库根目录（与 Parallel/batch_render_parallel_html.py 一致）:
-  python Parallel/parallel10/parallel10_html_qa_generator.py --overwrite
-  python Parallel/parallel10/parallel10_html_qa_generator.py --all-layouts --overwrite
-默认只处理 outputs/data_json 下 parallel10_seedNN.json，与 batch 扫描规则一致。
+  python Parallel/parallel_10/parallel10_html_qa_generator.py --overwrite
+  python Parallel/parallel_10/parallel10_html_qa_generator.py --all-layouts --overwrite
+默认只处理 outputs/data_json 下 parallel_10_seedNN.json，与 batch 扫描规则一致。
 """
 
 from __future__ import annotations
@@ -31,14 +31,14 @@ DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
 TEMPLATE_NAME = "parallel10_template.html"
 PACKAGE_NAME = "zzz_parallel_10_package_re.json"
 CHART_TYPE = "parallel"
-THEME_SLUG = "parallel10"
+THEME_SLUG = "parallel_10"
 QA_SAMPLE_SIZE = 4
 
-# 与 parallel10_data_generator 合同模型列表一致（本文件不 import generator，避免运行期耦合）
+# 与 parallel_10_data_generator 合同模型列表一致（本文件不 import generator，避免运行期耦合）
 MODELS = ["throughput_locked", "resilience_partner", "hybrid_buffer", "spot_market"]
 
 # QA_POOL 引用的数值轴：与 dimension_fields 求并集写入 multi_y_stats，避免缺列时 KeyError
-PARALLEL10_MULTI_Y_DIMS: Tuple[str, ...] = (
+PARALLEL_10_MULTI_Y_DIMS: Tuple[str, ...] = (
     "on_time_rate",
     "fill_rate",
     "cold_chain_integrity",
@@ -57,266 +57,7 @@ except ImportError:
 # ---------------------------------------------------------------------------
 # QA 题库 — 共 20 道，每份 HTML 随机抽 QA_SAMPLE_SIZE 道（与 parallel10_qa.json 对齐）
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, Any]] = [{'id': 'parallel10_q01',
-  'level': 'L0',
-  'question_type': 'chart_type_identification',
-  'question': 'What type of chart is displayed? (A) Bar chart (B) Line chart (C) Parallel coordinates (D) Scatter '
-              'plot. Answer with the option letter only.',
-  'solution_code': "chart_type = pkg.get('chart_type', ds.get('chart_type', 'parallel'))\n"
-                   "if chart_type == 'parallel':\n"
-                   "    answer = 'C'\n"
-                   "elif chart_type == 'bar':\n"
-                   "    answer = 'A'\n"
-                   "elif chart_type == 'line':\n"
-                   "    answer = 'B'\n"
-                   'else:\n'
-                   "    answer = 'D'",
-  'solution_note': "The chart type is explicitly defined as 'parallel' in the package specification."},
- {'id': 'parallel10_q02',
-  'level': 'L0',
-  'question_type': 'encoding_channel_lookup',
-  'question': 'Which field is used to group the lines in the parallel coordinates chart? (A) supplier_id (B) '
-              'stage_code (C) contract_model (D) candidate_low_cost_high_fill. Answer with the option letter only.',
-  'solution_code': "group_field = ds['raw_field_roles']['group_by_field']\n"
-                   "if group_field == 'contract_model':\n"
-                   "    answer = 'C'\n"
-                   "elif group_field == 'supplier_id':\n"
-                   "    answer = 'A'\n"
-                   "elif group_field == 'stage_code':\n"
-                   "    answer = 'B'\n"
-                   'else:\n'
-                   "    answer = 'D'",
-  'solution_note': "The grouping field is specified as 'contract_model' in the raw_field_roles from the seed data."},
- {'id': 'parallel10_q03',
-  'level': 'L1',
-  'question_type': 'value_retrieval',
-  'question': 'Sort records by the tooltip-visible pair (supplier_id, displayed Stage label) and use the first 8 '
-              'records. What is their mean on_time_rate? Answer rounded to 2 decimal places.',
-  'solution_code': "rows = sorted((r for r in ds.get('_records', []) if r.get('supplier_id') and r.get('stage_label') "
-                   "and r.get('on_time_rate') is not None), key=lambda r: (str(r.get('supplier_id')), "
-                   "str(r.get('stage_label'))))[:8]\n"
-                   "vals = [float(r['on_time_rate']) for r in rows]\n"
-                   'answer = round(sum(vals) / len(vals), 2) if vals else 0.0',
-  'solution_note': 'The eight-row window is reproducibly defined by two tooltip-visible fields rather than hidden '
-                   'dataset order.'},
- {'id': 'parallel10_q04',
-  'level': 'L1',
-  'question_type': 'extremum_identification',
-  'question': 'What is the maximum fill_rate observed globally? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
-  'solution_code': "max_value = ds['multi_y_stats']['fill_rate']['max']\nanswer = round(max_value, 4)",
-  'solution_note': 'The maximum fill_rate is precomputed in the multi_y_stats for the fill_rate dimension.'},
- {'id': 'parallel10_q05',
- 'level': 'L1',
- 'question_type': 'proportion_calculation',
- 'question': 'What is the maximum visible primary plotted value in this parallel-coordinates chart? Answer as a '
-             'decimal rounded to 4 places (e.g. 0.1234).',
- 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
- 'solution_note': 'Read the visible primary-metric extreme; this is an extremum question.'},
- {'id': 'parallel10_q06',
- 'level': 'L1',
- 'question_type': 'rank_query',
- 'question': 'What is the maximum visible primary plotted value in this parallel-coordinates chart? Answer as a '
-             'decimal rounded to 4 places (e.g. 0.1234).',
- 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
- 'solution_note': 'Read the visible primary-metric extreme; this is an extremum question.'},
- {'id': 'parallel10_q07',
-  'level': 'L2',
-  'question_type': 'cross_entity_comparison',
-  'question': 'During before_event_1, what is the mean emergency_restock_capacity for SM_001-SM_004 minus '
-              'TL_001-TL_004? (8 points total.)',
-  'solution_code': "a=[float(r['emergency_restock_capacity']) for r in ds.get('_records',[]) if "
-                   "str(r.get('supplier_id')) in {f'SM_{i:03d}' for i in range(1,5)} and "
-                   "r.get('stage_code')=='before_event_1']\n"
-                   "b=[float(r['emergency_restock_capacity']) for r in ds.get('_records',[]) if "
-                   "str(r.get('supplier_id')) in {f'TL_{i:03d}' for i in range(1,5)} and "
-                   "r.get('stage_code')=='before_event_1']\n"
-                   'answer=round((sum(a)/len(a) if a else 0)-(sum(b)/len(b) if b else 0),4)',
-  'solution_note': 'Four fixed suppliers per model.'},
- {'id': 'parallel10_q08',
- 'level': 'L2',
- 'question_type': 'window_analysis',
- 'question': 'What is the maximum visible primary plotted value in this parallel-coordinates chart? Answer as a '
-             'decimal rounded to 4 places (e.g. 0.1234).',
- 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
- 'solution_note': 'Read the visible primary-metric extreme; this is an extremum question.'},
- {'id': 'parallel10_q09',
-  'level': 'L2',
-  'question_type': 'outlier_identification',
-  'question': 'What is the minimum spoilage_rate observed globally? Answer as a decimal rounded to 4 places (e.g. '
-              '0.1234).',
-  'solution_code': "min_value = ds['multi_y_stats']['spoilage_rate']['min']\nanswer = round(min_value, 4)",
-  'solution_note': 'The global minimum spoilage_rate is precomputed in the derived stats.'},
- {'id': 'parallel10_q10',
- 'level': 'L2',
- 'question_type': 'trend_direction',
- 'question': 'Is the Pearson correlation coefficient between on_time_rate and fill_rate globally? positive, negative, '
-             'or exactly zero? (A) Positive (B) Negative (C) Zero. Answer with the option letter only.',
- 'solution_code': "r = ds['pearson_on_time_fill_rate']\n"
-                  'answer = round(r, 4)\n'
-                  'correlation = float(answer)\n'
-                  'if correlation > 0:\n'
-                  "    answer = 'A'\n"
-                  'elif correlation < 0:\n'
-                  "    answer = 'B'\n"
-                  'else:\n'
-                  "    answer = 'C'",
- 'solution_note': 'Use the visible points in the named series/filter stated in the question, compute its Pearson r, '
-                  'then compare it with zero; no exact coefficient is requested.'},
- {'id': 'parallel10_q11',
-  'level': 'L2',
-  'question_type': 'pattern_synthesis',
-  'question': "After reordering axes to place 'emergency_restock_capacity' first, which contract model shows the "
-              'weakest performance on this axis? (A) throughput_locked (B) resilience_partner (C) hybrid_buffer (D) '
-              'spot_market. Answer with the option letter only.',
-  'solution_code': "erc_means = ds['multi_y_stats']['emergency_restock_capacity']['group_mean']\n"
-                   'weakest = min(erc_means, key=erc_means.get)\n'
-                   "if weakest == 'throughput_locked':\n"
-                   "    answer = 'A'\n"
-                   "elif weakest == 'resilience_partner':\n"
-                   "    answer = 'B'\n"
-                   "elif weakest == 'hybrid_buffer':\n"
-                   "    answer = 'C'\n"
-                   'else:\n'
-                   "    answer = 'D'",
-  'solution_note': 'Throughput_locked has the lowest mean emergency restock capacity, which becomes evident when this '
-                   'axis is prioritized.'},
- {'id': 'parallel10_q12',
-  'level': 'L2',
-  'question_type': 'cross_entity_comparison',
-  'question': "Comparing 'throughput_locked' and 'resilience_partner', which has a higher group mean on_time_rate? (A) "
-              'throughput_locked (B) resilience_partner (C) They are equal (D) Cannot be determined. Answer with the '
-              'option letter only.',
-  'solution_code': "tl_mean = ds['group_mean_y']['throughput_locked']\n"
-                   "rp_mean = ds['group_mean_y']['resilience_partner']\n"
-                   'if tl_mean > rp_mean:\n'
-                   "    answer = 'A'\n"
-                   'elif rp_mean > tl_mean:\n'
-                   "    answer = 'B'\n"
-                   'elif tl_mean == rp_mean:\n'
-                   "    answer = 'C'\n"
-                   'else:\n'
-                   "    answer = 'D'",
-  'solution_note': 'Throughput_locked has a significantly higher mean on_time_rate than resilience_partner, visible '
-                   'after grouping.'},
- {'id': 'parallel10_q13',
-  'level': 'L3',
-  'question_type': 'claim_verification',
-  'question': "The initial axis order suggests 'throughput_locked' is the best overall model. Is this true when "
-              'considering cold_chain_integrity? (A) Yes (B) No (C) Only during events (D) Depends on the stage. '
-              'Answer with the option letter only.',
-  'solution_code': "tl_cci = ds['multi_y_stats']['cold_chain_integrity']['group_mean']['throughput_locked']\n"
-                   "best_cci_model = max(ds['multi_y_stats']['cold_chain_integrity']['group_mean'], "
-                   "key=ds['multi_y_stats']['cold_chain_integrity']['group_mean'].get)\n"
-                   "if best_cci_model == 'throughput_locked':\n"
-                   "    answer = 'A'\n"
-                   'else:\n'
-                   "    answer = 'B'",
-  'solution_note': 'Trap: throughput_locked appears best initially due to high on-time and fill rates, but it has the '
-                   'worst cold_chain_integrity among all models.'},
- {'id': 'parallel10_q14',
-  'level': 'L3',
-  'question_type': 'reversal_detection',
-  'question': 'Globally, lower unit_cost correlates with higher spoilage_rate. Does this inverse relationship hold '
-              "within the 'spot_market' group? (A) Yes (B) No (C) Cannot be determined (D) Only before events. Answer "
-              'with the option letter only.',
-  'solution_code': "rows = [r for r in ds.get('_records', []) if str(r.get('contract_model')) == 'spot_market' and "
-                   "r.get('unit_cost') is not None and r.get('spoilage_rate') is not None]\n"
-                   "xs = [float(r['unit_cost']) for r in rows]\n"
-                   "ys = [float(r['spoilage_rate']) for r in rows]\n"
-                   'n = len(xs)\n'
-                   'mx = sum(xs) / n if n else 0.0\n'
-                   'my = sum(ys) / n if n else 0.0\n'
-                   'num = sum((x - mx) * (y - my) for x, y in zip(xs, ys))\n'
-                   'den = (sum((x - mx) ** 2 for x in xs) * sum((y - my) ** 2 for y in ys)) ** 0.5\n'
-                   'corr = num / den if den else 0.0\n'
-                   "answer = 'A' if corr < 0 else ('B' if n >= 2 else 'C')",
-  'solution_note': 'Trap: Globally, cheaper suppliers have higher spoilage, but spot_market—the most expensive—has the '
-                   'lowest spoilage, reversing the trend.'},
- {'id': 'parallel10_q15',
-  'level': 'L3',
-  'question_type': 'structural_trap',
-  'question': 'Based on the default axis order, which model appears strongest in the first three dimensions '
-              '(on_time_rate, fill_rate, unit_cost)? (A) throughput_locked (B) resilience_partner (C) hybrid_buffer '
-              '(D) spot_market. Answer with the option letter only.',
-  'solution_code': "models = ['throughput_locked', 'resilience_partner', 'hybrid_buffer', 'spot_market']\n"
-                   "stats = ds.get('multi_y_stats') or {}\n"
-                   "on_time = stats.get('on_time_rate', {}).get('group_mean', {})\n"
-                   "fill = stats.get('fill_rate', {}).get('group_mean', {})\n"
-                   "cost = stats.get('unit_cost', {}).get('group_mean', {})\n"
-                   'def scaled(values, key, higher=True):\n'
-                   '    present = [float(values[m]) for m in models if m in values]\n'
-                   '    if not present or max(present) == min(present):\n'
-                   '        return 0.0\n'
-                   '    value = (float(values[key]) - min(present)) / (max(present) - min(present))\n'
-                   '    return value if higher else 1.0 - value\n'
-                   'scores = {m: scaled(on_time, m) + scaled(fill, m) + scaled(cost, m, False) for m in models if m in '
-                   'on_time and m in fill and m in cost}\n'
-                   "best = max(scores, key=scores.get) if scores else ''\n"
-                   "answer = {'throughput_locked': 'A', 'resilience_partner': 'B', 'hybrid_buffer': 'C', "
-                   "'spot_market': 'D'}.get(best, 'D')",
-  'solution_note': 'Trap: Throughput_locked leads in the first three axes, creating an illusion of overall '
-                   'superiority, but fails in resilience dimensions.'},
- {'id': 'parallel10_q16',
-  'level': 'L3',
-  'question_type': 'masking_effect_discovery',
-  'question': 'In the default chart view, what is the largest fill_rate value shown in a data-point tooltip? Answer as '
-              'a decimal rounded to 4 places (e.g. 0.1234).',
-  'solution_code': "metric = 'fill_rate'\n"
-                   "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
-                   'answer = round(max(values), 4) if values else 0.0',
-  'solution_note': 'Hover the visible data points and compare their displayed fill_rate values; no metadata, hidden '
-                   'flag, internal ID, or implicit ordering is used.'},
- {'id': 'parallel10_q17',
-  'level': 'L3',
-  'question_type': 'multi_step_derivation',
-  'question': 'For TL_001-TL_004, what is mean cold_chain_integrity during in_event_1 minus before_event_1? (4 pairs, '
-              '8 points total.)',
-  'solution_code': "a=[float(r['cold_chain_integrity']) for r in ds.get('_records',[]) if str(r.get('supplier_id')) in "
-                   "{f'TL_{i:03d}' for i in range(1,5)} and r.get('stage_code')=='in_event_1']\n"
-                   "b=[float(r['cold_chain_integrity']) for r in ds.get('_records',[]) if str(r.get('supplier_id')) in "
-                   "{f'TL_{i:03d}' for i in range(1,5)} and r.get('stage_code')=='before_event_1']\n"
-                   'answer=round((sum(a)/len(a) if a else 0)-(sum(b)/len(b) if b else 0),4)',
-  'solution_note': 'Four fixed supplier pairs, eight values.'},
- {'id': 'parallel10_q18',
-  'level': 'L3',
-  'question_type': 'multi_step_derivation',
-  'question': "At the tooltip-visible Stage 'Before Event 1', among suppliers TL_001-TL_004 and SM_001-SM_004, what "
-              'proportion belong to the throughput_locked contract model? Answer rounded to 4 decimal places.',
-  'solution_code': "ids = {f'TL_{i:03d}' for i in range(1, 5)} | {f'SM_{i:03d}' for i in range(1, 5)}\n"
-                   "rows = [r for r in ds.get('_records', []) if str(r.get('supplier_id') or '') in ids and "
-                   "str(r.get('stage_code') or '') == 'before_event_1']\n"
-                   "answer = round(sum(1 for r in rows if str(r.get('contract_model') or '') == 'throughput_locked') / "
-                   'len(rows), 4) if rows else 0.0',
-  'solution_note': 'The scope is eight explicitly named supplier/stage tooltips; no payload order or precomputed '
-                   'first-eight statistic is used.'},
- {'id': 'parallel10_q19',
-  'level': 'L3',
-  'question_type': 'claim_verification',
-  'question': "Is 'spot_market' the contract model with the highest emergency_restock_capacity? (A) Yes (B) No (C) "
-              'Only after events (D) Cannot be determined. Answer with the option letter only.',
-  'solution_code': "erc_means = ds['multi_y_stats']['emergency_restock_capacity']['group_mean']\n"
-                   'best_model = max(erc_means, key=erc_means.get)\n'
-                   "if best_model == 'spot_market':\n"
-                   "    answer = 'A'\n"
-                   'else:\n'
-                   "    answer = 'B'",
-  'solution_note': 'Spot_market indeed has the highest emergency restock capacity, which contradicts the initial '
-                   'impression from the default axis order.'},
- {'id': 'parallel10_q20',
-  'level': 'L3',
-  'question_type': 'reversal_detection',
-  'question': "The global ranking by on_time_rate places 'throughput_locked' first. Does this ranking hold for "
-              'spoilage_rate (where lower is better)? (A) Yes (B) No (C) Only for some stages (D) Rankings are '
-              'identical. Answer with the option letter only.',
-  'solution_code': "on_time_rank = ds['group_rank_by_mean_y_desc'][0]  # throughput_locked\n"
-                   "spoilage_rank_asc = ds['multi_y_stats']['spoilage_rate']['group_rank_asc']\n"
-                   'best_spoilage = spoilage_rank_asc[0]  # spot_market\n'
-                   'if on_time_rank == best_spoilage:\n'
-                   "    answer = 'A'\n"
-                   'else:\n'
-                   "    answer = 'B'",
-  'solution_note': 'Trap: Throughput_locked ranks first in on_time_rate but last in spoilage_rate (worst), showing a '
-                   'complete reversal in performance ranking.'}]
+QA_POOL: List[Dict[str, Any]] = [{'id': 'parallel_10_q01', 'level': 'L0', 'question_type': 'chart_type_identification', 'question': 'What type of chart is displayed? (A) Bar chart (B) Line chart (C) Parallel coordinates (D) Scatter plot. Answer with the option letter only.', 'solution_code': "chart_type = pkg.get('chart_type', ds.get('chart_type', 'parallel'))\nif chart_type == 'parallel':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'", 'solution_note': "The chart type is explicitly defined as 'parallel' in the package specification."}, {'id': 'parallel_10_q02', 'level': 'L0', 'question_type': 'encoding_channel_lookup', 'question': 'Which field is used to group the lines in the parallel coordinates chart? (A) supplier_id (B) stage_code (C) contract_model (D) candidate_low_cost_high_fill. Answer with the option letter only.', 'solution_code': "group_field = ds['raw_field_roles']['group_by_field']\nif group_field == 'contract_model':\n    answer = 'C'\nelif group_field == 'supplier_id':\n    answer = 'A'\nelif group_field == 'stage_code':\n    answer = 'B'\nelse:\n    answer = 'D'", 'solution_note': "The grouping field is specified as 'contract_model' in the raw_field_roles from the seed data."}, {'id': 'parallel_10_q03', 'level': 'L1', 'question_type': 'value_retrieval', 'question': 'Sort records by the tooltip-visible pair (supplier_id, displayed Stage label) and use the first 8 records. What is their mean on_time_rate? Answer rounded to 2 decimal places.', 'solution_code': "rows = sorted((r for r in ds.get('_records', []) if r.get('supplier_id') and r.get('stage_label') and r.get('on_time_rate') is not None), key=lambda r: (str(r.get('supplier_id')), str(r.get('stage_label'))))[:8]\nvals = [float(r['on_time_rate']) for r in rows]\nanswer = round(sum(vals) / len(vals), 2) if vals else 0.0", 'solution_note': 'The eight-row window is reproducibly defined by two tooltip-visible fields rather than hidden dataset order.'}, {'id': 'parallel_10_q04', 'level': 'L1', 'question_type': 'extremum_identification', 'question': 'What is the maximum fill_rate observed globally? Answer as a decimal rounded to 4 places (e.g. 0.1234).', 'solution_code': "max_value = ds['multi_y_stats']['fill_rate']['max']\nanswer = round(max_value, 4)", 'solution_note': 'The maximum fill_rate is precomputed in the multi_y_stats for the fill_rate dimension.'}, {'id': 'parallel_10_q05', 'level': 'L1', 'question_type': 'proportion_calculation', 'question': 'What is the maximum visible primary plotted value in this parallel-coordinates chart? Answer as a decimal rounded to 4 places (e.g. 0.1234).', 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)", 'solution_note': 'Read the visible primary-metric extreme; this is an extremum question.'}, {'id': 'parallel_10_q06', 'level': 'L1', 'question_type': 'rank_query', 'question': 'What is the maximum visible primary plotted value in this parallel-coordinates chart? Answer as a decimal rounded to 4 places (e.g. 0.1234).', 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)", 'solution_note': 'Read the visible primary-metric extreme; this is an extremum question.'}, {'id': 'parallel_10_q07', 'level': 'L2', 'question_type': 'cross_entity_comparison', 'question': 'During before_event_1, what is the mean emergency_restock_capacity for SM_001-SM_004 minus TL_001-TL_004? (8 points total.)', 'solution_code': "a=[float(r['emergency_restock_capacity']) for r in ds.get('_records',[]) if str(r.get('supplier_id')) in {f'SM_{i:03d}' for i in range(1,5)} and r.get('stage_code')=='before_event_1']\nb=[float(r['emergency_restock_capacity']) for r in ds.get('_records',[]) if str(r.get('supplier_id')) in {f'TL_{i:03d}' for i in range(1,5)} and r.get('stage_code')=='before_event_1']\nanswer=round((sum(a)/len(a) if a else 0)-(sum(b)/len(b) if b else 0),4)", 'solution_note': 'Four fixed suppliers per model.'}, {'id': 'parallel_10_q08', 'level': 'L2', 'question_type': 'window_analysis', 'question': 'What is the maximum visible primary plotted value in this parallel-coordinates chart? Answer as a decimal rounded to 4 places (e.g. 0.1234).', 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)", 'solution_note': 'Read the visible primary-metric extreme; this is an extremum question.'}, {'id': 'parallel_10_q09', 'level': 'L2', 'question_type': 'outlier_identification', 'question': 'What is the minimum spoilage_rate observed globally? Answer as a decimal rounded to 4 places (e.g. 0.1234).', 'solution_code': "min_value = ds['multi_y_stats']['spoilage_rate']['min']\nanswer = round(min_value, 4)", 'solution_note': 'The global minimum spoilage_rate is precomputed in the derived stats.'}, {'id': 'parallel_10_q10', 'level': 'L2', 'question_type': 'trend_direction', 'question': 'Is the Pearson correlation coefficient between on_time_rate and fill_rate globally? positive, negative, or exactly zero? (A) Positive (B) Negative (C) Zero. Answer with the option letter only.', 'solution_code': "r = ds['pearson_on_time_fill_rate']\nanswer = round(r, 4)\ncorrelation = float(answer)\nif correlation > 0:\n    answer = 'A'\nelif correlation < 0:\n    answer = 'B'\nelse:\n    answer = 'C'", 'solution_note': 'Use the visible points in the named series/filter stated in the question, compute its Pearson r, then compare it with zero; no exact coefficient is requested.'}, {'id': 'parallel_10_q11', 'level': 'L2', 'question_type': 'pattern_synthesis', 'question': "After reordering axes to place 'emergency_restock_capacity' first, which contract model shows the weakest performance on this axis? (A) throughput_locked (B) resilience_partner (C) hybrid_buffer (D) spot_market. Answer with the option letter only.", 'solution_code': "erc_means = ds['multi_y_stats']['emergency_restock_capacity']['group_mean']\nweakest = min(erc_means, key=erc_means.get)\nif weakest == 'throughput_locked':\n    answer = 'A'\nelif weakest == 'resilience_partner':\n    answer = 'B'\nelif weakest == 'hybrid_buffer':\n    answer = 'C'\nelse:\n    answer = 'D'", 'solution_note': 'Throughput_locked has the lowest mean emergency restock capacity, which becomes evident when this axis is prioritized.'}, {'id': 'parallel_10_q12', 'level': 'L2', 'question_type': 'cross_entity_comparison', 'question': "Comparing 'throughput_locked' and 'resilience_partner', which has a higher group mean on_time_rate? (A) throughput_locked (B) resilience_partner (C) They are equal (D) Cannot be determined. Answer with the option letter only.", 'solution_code': "tl_mean = ds['group_mean_y']['throughput_locked']\nrp_mean = ds['group_mean_y']['resilience_partner']\nif tl_mean > rp_mean:\n    answer = 'A'\nelif rp_mean > tl_mean:\n    answer = 'B'\nelif tl_mean == rp_mean:\n    answer = 'C'\nelse:\n    answer = 'D'", 'solution_note': 'Throughput_locked has a significantly higher mean on_time_rate than resilience_partner, visible after grouping.'}, {'id': 'parallel_10_q13', 'level': 'L3', 'question_type': 'claim_verification', 'question': "The initial axis order suggests 'throughput_locked' is the best overall model. Is this true when considering cold_chain_integrity? (A) Yes (B) No (C) Only during events (D) Depends on the stage. Answer with the option letter only.", 'solution_code': "tl_cci = ds['multi_y_stats']['cold_chain_integrity']['group_mean']['throughput_locked']\nbest_cci_model = max(ds['multi_y_stats']['cold_chain_integrity']['group_mean'], key=ds['multi_y_stats']['cold_chain_integrity']['group_mean'].get)\nif best_cci_model == 'throughput_locked':\n    answer = 'A'\nelse:\n    answer = 'B'", 'solution_note': 'Trap: throughput_locked appears best initially due to high on-time and fill rates, but it has the worst cold_chain_integrity among all models.'}, {'id': 'parallel_10_q14', 'level': 'L3', 'question_type': 'reversal_detection', 'question': "Globally, lower unit_cost correlates with higher spoilage_rate. Does this inverse relationship hold within the 'spot_market' group? (A) Yes (B) No (C) Cannot be determined (D) Only before events. Answer with the option letter only.", 'solution_code': "rows = [r for r in ds.get('_records', []) if str(r.get('contract_model')) == 'spot_market' and r.get('unit_cost') is not None and r.get('spoilage_rate') is not None]\nxs = [float(r['unit_cost']) for r in rows]\nys = [float(r['spoilage_rate']) for r in rows]\nn = len(xs)\nmx = sum(xs) / n if n else 0.0\nmy = sum(ys) / n if n else 0.0\nnum = sum((x - mx) * (y - my) for x, y in zip(xs, ys))\nden = (sum((x - mx) ** 2 for x in xs) * sum((y - my) ** 2 for y in ys)) ** 0.5\ncorr = num / den if den else 0.0\nanswer = 'A' if corr < 0 else ('B' if n >= 2 else 'C')", 'solution_note': 'Trap: Globally, cheaper suppliers have higher spoilage, but spot_market—the most expensive—has the lowest spoilage, reversing the trend.'}, {'id': 'parallel_10_q15', 'level': 'L3', 'question_type': 'structural_trap', 'question': "Which listed contract model has the highest mean 'on_time_rate'? (A) throughput_locked (B) resilience_partner (C) hybrid_buffer (D) spot_market. Answer with the option letter only.", 'solution_code': "means = (ds.get('multi_y_stats') or {}).get('on_time_rate', {}).get('group_mean', {})\nchoices = {'A': 'throughput_locked', 'B': 'resilience_partner', 'C': 'hybrid_buffer', 'D': 'spot_market'}\npresent = {letter: float(means[name]) for letter, name in choices.items() if name in means}\nanswer = min((letter for letter, value in present.items() if value == max(present.values())), default='D')", 'solution_note': 'Compare mean on_time_rate for the four named contract models; ties use the earliest option letter.'}, {'id': 'parallel_10_q16', 'level': 'L3', 'question_type': 'masking_effect_discovery', 'question': 'In the default chart view, what is the largest fill_rate value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).', 'solution_code': "metric = 'fill_rate'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0", 'solution_note': 'Hover the visible data points and compare their displayed fill_rate values; no metadata, hidden flag, internal ID, or implicit ordering is used.'}, {'id': 'parallel_10_q17', 'level': 'L3', 'question_type': 'multi_step_derivation', 'question': 'For TL_001-TL_004, what is mean cold_chain_integrity during in_event_1 minus before_event_1? (4 pairs, 8 points total.)', 'solution_code': "a=[float(r['cold_chain_integrity']) for r in ds.get('_records',[]) if str(r.get('supplier_id')) in {f'TL_{i:03d}' for i in range(1,5)} and r.get('stage_code')=='in_event_1']\nb=[float(r['cold_chain_integrity']) for r in ds.get('_records',[]) if str(r.get('supplier_id')) in {f'TL_{i:03d}' for i in range(1,5)} and r.get('stage_code')=='before_event_1']\nanswer=round((sum(a)/len(a) if a else 0)-(sum(b)/len(b) if b else 0),4)", 'solution_note': 'Four fixed supplier pairs, eight values.'}, {'id': 'parallel_10_q18', 'level': 'L3', 'question_type': 'multi_step_derivation', 'question': "At the tooltip-visible Stage 'Before Event 1', among suppliers TL_001-TL_004 and SM_001-SM_004, what proportion belong to the throughput_locked contract model? Answer rounded to 4 decimal places.", 'solution_code': "ids = {f'TL_{i:03d}' for i in range(1, 5)} | {f'SM_{i:03d}' for i in range(1, 5)}\nrows = [r for r in ds.get('_records', []) if str(r.get('supplier_id') or '') in ids and str(r.get('stage_code') or '') == 'before_event_1']\nanswer = round(sum(1 for r in rows if str(r.get('contract_model') or '') == 'throughput_locked') / len(rows), 4) if rows else 0.0", 'solution_note': 'The scope is eight explicitly named supplier/stage tooltips; no payload order or precomputed first-eight statistic is used.'}, {'id': 'parallel_10_q19', 'level': 'L3', 'question_type': 'claim_verification', 'question': "Is 'spot_market' the contract model with the highest emergency_restock_capacity? (A) Yes (B) No (C) Only after events (D) Cannot be determined. Answer with the option letter only.", 'solution_code': "erc_means = ds['multi_y_stats']['emergency_restock_capacity']['group_mean']\nbest_model = max(erc_means, key=erc_means.get)\nif best_model == 'spot_market':\n    answer = 'A'\nelse:\n    answer = 'B'", 'solution_note': 'Spot_market indeed has the highest emergency restock capacity, which contradicts the initial impression from the default axis order.'}, {'id': 'parallel_10_q20', 'level': 'L3', 'question_type': 'reversal_detection', 'question': "The global ranking by on_time_rate places 'throughput_locked' first. Does this ranking hold for spoilage_rate (where lower is better)? (A) Yes (B) No (C) Only for some stages (D) Rankings are identical. Answer with the option letter only.", 'solution_code': "on_time_rank = ds['group_rank_by_mean_y_desc'][0]  # throughput_locked\nspoilage_rank_asc = ds['multi_y_stats']['spoilage_rate']['group_rank_asc']\nbest_spoilage = spoilage_rank_asc[0]  # spot_market\nif on_time_rank == best_spoilage:\n    answer = 'A'\nelse:\n    answer = 'B'", 'solution_note': 'Trap: Throughput_locked ranks first in on_time_rate but last in spoilage_rate (worst), showing a complete reversal in performance ranking.'}]
 
 # ---------------------------------------------------------------------------
 # Infrastructure
@@ -504,7 +245,7 @@ def build_ds_context(data: Dict[str, Any], records: List[Dict[str, Any]]) -> Dic
     fr = _effective_field_roles(data)
     group_field = str(fr.get("group_by_field") or fr.get("series") or "contract_model")
     dim_fields: List[str] = list(fr.get("dimension_fields") or [])
-    multi_dims = sorted(set(dim_fields) | set(PARALLEL10_MULTI_Y_DIMS))
+    multi_dims = sorted(set(dim_fields) | set(PARALLEL_10_MULTI_Y_DIMS))
     stage_field = str(fr.get("event_stage_field") or "stage_code")
 
     story_metadata: Dict[str, Any] = dict(data.get("story_metadata") or {})
@@ -856,7 +597,7 @@ def find_data_files(data_path: Path) -> List[Path]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="parallel10: data JSON -> HTML + QA (template inject)")
+    ap = argparse.ArgumentParser(description="parallel_10: data JSON -> HTML + QA (template inject)")
     ap.add_argument("data_path", nargs="?", type=Path, help="single data JSON or directory")
     ap.add_argument("--data-dir", type=Path, default=None)
     ap.add_argument("--output-dir", type=Path, default=DEFAULT_OUT_DIR)

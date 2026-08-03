@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-parallel02：data JSON -> parallel02_template.html 内联脚本注入 -> outputs/dataset（HTML + QA JSON，含 _show 变体）。
+parallel_02：data JSON -> parallel02_template.html 内联脚本注入 -> outputs/dataset（HTML + QA JSON，含 _show 变体）。
 QA_POOL 嵌入模式：20 道题库，每份 HTML 随机抽 10 道，exec(solution_code) 动态算答案。
 """
 
@@ -25,7 +25,7 @@ DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
 TEMPLATE_NAME = "parallel02_template.html"
 PACKAGE_NAME = "zzz_parallel_02_package_re.json"
 CHART_TYPE = "parallel"
-THEME_SLUG = "parallel02"
+THEME_SLUG = "parallel_02"
 QA_SAMPLE_SIZE = 4
 
 sys.path.insert(0, str(REPO_ROOT))
@@ -39,7 +39,7 @@ except ImportError:
 # QA 题库 — 共 20 道，每份 HTML 随机抽 QA_SAMPLE_SIZE 道
 # solution_code 在运行时由 eval_solution_code() 执行，上下文变量为 ds / pkg
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, str]] = [{'id': 'parallel02_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'parallel_02_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed? (A) Bar chart (B) Line chart (C) Parallel coordinates plot (D) Scatter '
@@ -54,7 +54,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'parallel02_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'parallel' in the package specification."},
- {'id': 'parallel02_q02',
+ {'id': 'parallel_02_q02',
   'level': 'L0',
   'question_type': 'axis_or_scale_lookup',
   'question': "Which axis has the label 'Marginal Cost ($/MWh)'? (A) stability_score (B) renewable_share (C) "
@@ -75,7 +75,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'parallel02_q01',
                    "    answer = 'C'",
   'solution_note': "The axis labeled 'Marginal Cost ($/MWh)' corresponds to the field 'marginal_cost_mwh' as per the "
                    'axis metadata.'},
- {'id': 'parallel02_q03',
+ {'id': 'parallel_02_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'For BG_0001, BG_0002, and BG_0003 in Baseline Window, what is the mean stability_score? Answer rounded '
@@ -85,14 +85,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'parallel02_q01',
                    "str(r.get('supplier_id')) in ids and str(r.get('stage_code')) == 'before_event_1']\n"
                    'answer = round(sum(values) / len(values), 2) if values else 0.0',
   'solution_note': 'Three explicit supplier IDs and the visible Baseline stage replace inaccessible file order.'},
- {'id': 'parallel02_q04',
+ {'id': 'parallel_02_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': "What is the maximum value of 'outage_minutes' across all records? Answer as a decimal rounded to 4 "
               'places (e.g. 0.1234).',
   'solution_code': "answer = round(ds['multi_y_stats']['outage_minutes']['max'], 4)",
   'solution_note': 'The maximum outage_minutes value is precomputed in the multi_y_stats section of derived stats.'},
- {'id': 'parallel02_q05',
+ {'id': 'parallel_02_q05',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'Among RH_0001, RH_0002, and RH_0003 across Baseline Window, Contingency Window, and Recovery Window, '
@@ -106,7 +106,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'parallel02_q01',
                    'rows else 0.0',
   'solution_note': 'Three named suppliers across the three visible stage labels yield nine tooltip records; the '
                    'tooltip shows supplier ID, stage, and Green cheap bundle.'},
- {'id': 'parallel02_q06',
+ {'id': 'parallel_02_q06',
   'level': 'L1',
   'question_type': 'rank_query',
   'question': 'What is the median storage_utilization for DR_0001, DR_0002, and DR_0003 across Baseline Window, '
@@ -120,14 +120,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'parallel02_q01',
                    '// 2]) / 2, 2) if n else 0.0)',
   'solution_note': 'Nine named supplier-stage records are used; each tooltip displays storage utilization, supplier '
                    'ID, and stage.'},
- {'id': 'parallel02_q07',
+ {'id': 'parallel_02_q07',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'How many records fall within the mid-density band of stability_score (between 85.3701 and 92.1599)? '
               'Answer as an integer.',
   'solution_code': "answer = ds['x_band_mid_count']",
   'solution_note': 'The count of records in the mid-density band is precomputed in derived stats.'},
- {'id': 'parallel02_q08',
+ {'id': 'parallel_02_q08',
  'level': 'L2',
  'question_type': 'trend_direction',
  'question': "Is the Pearson correlation coefficient between stability_score and itself for the 'base_load_gas' group? "
@@ -143,7 +143,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'parallel02_q01',
                   "    answer = 'C'",
  'solution_note': 'Use the visible points in the named series/filter stated in the question, compute its Pearson r, '
                   'then compare it with zero; no exact coefficient is requested.'},
- {'id': 'parallel02_q09',
+ {'id': 'parallel_02_q09',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'Using only rows before the first event stage, take at most four congestion index values in file order '
@@ -170,7 +170,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'parallel02_q01',
                    "    m4 = _gmean_stage('congestion_index', g4)\n"
                    '    answer = round(float(m3) - float(m4), 4) if m3 is not None and m4 is not None else 0.0',
   'solution_note': 'Third alphabetically minus fourth portfolio label; up to four before-stage rows each.'},
- {'id': 'parallel02_q10',
+ {'id': 'parallel_02_q10',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'In the default chart view, what is the largest stability_score value shown in a data-point tooltip? '
@@ -180,7 +180,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'parallel02_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed stability_score values; no metadata, '
                    'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'parallel02_q11',
+ {'id': 'parallel_02_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': "Which portfolio model shows the highest mean 'renewable_share'? (A) base_load_gas (B) renewable_hybrid "
@@ -197,7 +197,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'parallel02_q01',
                    "    answer = 'D'",
   'solution_note': 'The renewable_hybrid model has the highest renewable_share by design, as confirmed by group '
                    'means.'},
- {'id': 'parallel02_q12',
+ {'id': 'parallel_02_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': "Does the 'storage_first' model have lower mean 'outage_minutes' than the 'renewable_hybrid' model? (A) "
@@ -214,7 +214,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'parallel02_q01',
                    "    answer = 'C'",
   'solution_note': 'Comparing group means shows storage_first has slightly lower outage_minutes than '
                    'renewable_hybrid.'},
- {'id': 'parallel02_q13',
+ {'id': 'parallel_02_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'The initial view suggests that higher renewable share correlates with higher marginal cost. Is this '
@@ -232,7 +232,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'parallel02_q01',
                    "    answer = 'C'",
   'solution_note': 'Trap: While the aggregate may show a pattern, the subgroup analysis confirms the same positive '
                    'relationship within renewable_hybrid.'},
- {'id': 'parallel02_q14',
+ {'id': 'parallel_02_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': "Overall, 'base_load_gas' ranks highest in stability_score. Does it also rank highest in "
@@ -247,7 +247,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'parallel02_q01',
                    "    answer = 'B'",
   'solution_note': 'Trap: base_load_gas leads in stability but ranks lowest in storage_utilization, creating a '
                    'reversal illusion.'},
- {'id': 'parallel02_q15',
+ {'id': 'parallel_02_q15',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'Based on the default axis order, which portfolio appears most efficient (high renewable, low cost)? (A) '
@@ -269,7 +269,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'parallel02_q01',
                    "'D'}.get(leader, 'D')",
   'solution_note': 'Trap: renewable_hybrid has high renewable but also high cost; demand_response has low cost but '
                    'moderate renewable, possibly appearing efficient in default view.'},
- {'id': 'parallel02_q16',
+ {'id': 'parallel_02_q16',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': 'In the default chart view, what is the largest stability_score value shown in a data-point tooltip? '
@@ -279,7 +279,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'parallel02_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed stability_score values; no metadata, '
                    'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'parallel02_q17',
+ {'id': 'parallel_02_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'For BG_0001, what is the change in stability_score from Baseline Window to Contingency Window '
@@ -289,7 +289,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'parallel02_q01',
                    "answer = round(by_stage['in_event_1'] - by_stage['before_event_1'], 2) if 'in_event_1' in by_stage "
                    "and 'before_event_1' in by_stage else 0.0",
   'solution_note': 'A two-tooltip paired comparison: BG_0001 in the visible Baseline and Contingency stages.'},
- {'id': 'parallel02_q18',
+ {'id': 'parallel_02_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'What is the mean congestion_index for RH_0001 through RH_0005 in Baseline Window? Answer rounded to 2 '
@@ -300,7 +300,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'parallel02_q01',
                    'answer = round(sum(values) / len(values), 2) if values else 0.0',
   'solution_note': 'Five named supplier IDs and the visible Baseline Window stage are directly identifiable in the '
                    'tooltip.'},
- {'id': 'parallel02_q19',
+ {'id': 'parallel_02_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'In the default chart view, what is the largest stability_score value shown in a data-point tooltip? '
@@ -310,7 +310,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'parallel02_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed stability_score values; no metadata, '
                    'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'parallel02_q20',
+ {'id': 'parallel_02_q20',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'In the default chart view, what is the largest stability_score value shown in a data-point tooltip? '
@@ -528,7 +528,7 @@ def build_ds_context(data: Dict[str, Any], records: List[Dict[str, Any]]) -> Dic
 
     theme_id = str(data.get("theme_id", ""))
     x_band_mid_count = 0
-    if theme_id == "parallel02" and x_key:
+    if theme_id == "parallel_02" and x_key:
         lo, hi = 85.3701, 92.1599
         x_band_mid_count = sum(1 for r in records if lo <= float(r.get(x_key, 0)) <= hi)
 
@@ -742,7 +742,7 @@ def find_data_files(data_path: Path) -> List[Path]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="parallel02: data JSON -> HTML + QA (template inject)")
+    ap = argparse.ArgumentParser(description="parallel_02: data JSON -> HTML + QA (template inject)")
     ap.add_argument("data_path", nargs="?", type=Path, help="single data JSON or directory")
     ap.add_argument("--data-dir", type=Path, default=None)
     ap.add_argument("--output-dir", type=Path, default=DEFAULT_OUT_DIR)

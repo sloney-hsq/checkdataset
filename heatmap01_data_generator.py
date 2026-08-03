@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# heatmap01 — package-driven heatmap tabular data (stdlib only; tutor weekend failure narrative).
+# heatmap_01 — package-driven heatmap tabular data (stdlib only; tutor weekend failure narrative).
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 _JSON_COMPACT_SEP = (",", ":")
 
-THEME_SLUG = "heatmap01"
+THEME_SLUG = "heatmap_01"
 PACKAGE_NAME = "zzz_heatmap_01_package_re.json"
 
 TEAMS: Tuple[str, ...] = (
@@ -532,7 +532,7 @@ def build_output_payload(
     story: Dict[str, Any],
 ) -> Dict[str, Any]:
     theme = package.get("theme") or {}
-    # 与目录名 / LLM_question_v5 的 compact 输出一致：heatmap01 → heatmap01_qa.json
+    # 与目录名 / LLM_question_v5 的 compact 输出一致：heatmap_01 → heatmap01_qa.json
     theme_id = str(package.get("theme_package_id") or THEME_SLUG)
     ts = package.get("theme_spec") or {}
     mp = ts.get("metric_pairs") or {}
@@ -659,7 +659,7 @@ def generate_one(
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="heatmap01 tabular generator")
+    ap = argparse.ArgumentParser(description="heatmap_01 tabular generator")
     ap.add_argument("--package", type=str, default=None)
     ap.add_argument("--output", type=str, default=None)
     ap.add_argument("--seed", type=int, default=None)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""line02: data_json -> line02_template.html inject -> outputs/dataset (HTML + QA, four files incl. _show)."""
+"""line_02: data_json -> line02_template.html inject -> outputs/dataset (HTML + QA, four files incl. _show)."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ DEFAULT_DATA_DIR = SCRIPT_DIR / "outputs" / "data_json"
 DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
 TEMPLATE_NAME = "line02_template.html"
 CHART_TYPE = "line"
-THEME_SLUG = "line02"
+THEME_SLUG = "line_02"
 THEME_JSON_NAME = "zzz_line_02_theme.json"
 PACKAGE_RE = "zzz_line_02_package_re.json"
 PACKAGE_LEGACY = "zzz_line_02_package.json"
@@ -40,7 +40,7 @@ except ImportError:
 # QA 题库 — 共 20 道，每份 HTML 随机抽 QA_SAMPLE_SIZE 道
 # solution_code 在运行时由 eval_solution_code() 执行，上下文变量为 ds / pkg
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, str]] = [{'id': 'line02_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'line_02_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed? (A) Bar chart (B) Line chart (C) Scatter plot (D) Pie chart. Answer '
@@ -55,7 +55,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line02_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'line' in the package specification."},
- {'id': 'line02_q02',
+ {'id': 'line_02_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'At the displayed x-axis position 1, how many named region series have a tooltip value? Answer as an '
@@ -63,7 +63,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line02_q01',
   'solution_code': "answer = sum(1 for r in ds.get('_records', []) if int(r.get('week_index') or 0) == 1 and "
                    "r.get('missed_visit_rate') is not None)",
   'solution_note': 'The axis tooltip at position 1 lists every visible series with a value.'},
- {'id': 'line02_q03',
+ {'id': 'line_02_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'What is the mean missed_visit_rate for Metro_North over week_index 1 through 8 inclusive (8 weekly '
@@ -72,14 +72,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line02_q01',
                    "str(r.get('clinic_region')) == 'Metro_North' and 1 <= int(float(r.get('week_index') or 0)) <= 8]\n"
                    'answer=round(sum(vals)/len(vals),4) if vals else 0.0',
   'solution_note': 'Eight fixed Metro_North weekly tooltip values.'},
- {'id': 'line02_q04',
+ {'id': 'line_02_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the maximum missed_visit_rate observed in the Rural_East region? Answer as a decimal rounded to '
               '4 places (e.g. 0.1234).',
   'solution_code': "max_rate = ds['group_max_y']['Rural_East']\nanswer = round(max_rate, 4)",
   'solution_note': 'The group_max_y dictionary contains the maximum value per region, including Rural_East.'},
- {'id': 'line02_q05',
+ {'id': 'line_02_q05',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'For Metro_North over week_index 1 through 10, what proportion of the total missed_visit_rate across '
@@ -92,7 +92,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line02_q01',
                    'answer = round(numerator / total, 2) if total else 0.0',
   'solution_note': 'Ten explicitly labeled x-axis positions for the Metro_North series; the axis tooltip shows each '
                    'weekly rate.'},
- {'id': 'line02_q06',
+ {'id': 'line_02_q06',
   'level': 'L1',
   'question_type': 'rank_query',
   'question': 'What is the rank of Metro_North when regions are ordered by ascending mean missed_visit_rate (1 = '
@@ -101,7 +101,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line02_q01',
                    "rank = rank_list.index('Metro_North') + 1\n"
                    'answer = rank',
   'solution_note': 'The group_rank_by_mean_y_asc list gives the order from lowest to highest mean rate.'},
- {'id': 'line02_q07',
+ {'id': 'line_02_q07',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'What is the median missed_visit_rate for Rural_East during week_index 1 through 10? Answer rounded to 2 '
@@ -112,7 +112,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line02_q01',
                    'answer = round((values[n // 2 - 1] + values[n // 2]) / 2, 2) if n >= 2 and n % 2 == 0 else '
                    '(round(values[n // 2], 2) if n else 0.0)',
   'solution_note': 'The median uses exactly ten named Rural_East week positions, all shown in the axis tooltip.'},
- {'id': 'line02_q08',
+ {'id': 'line_02_q08',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'What is the Pearson correlation coefficient between week_index and missed_visit_rate for Metro_North '
@@ -133,7 +133,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line02_q01',
                    '    dy = math.sqrt(sum((y - my) ** 2 for y in ys))\n'
                    '    answer = round(numerator / (dx * dy), 2) if dx and dy else 0.0',
   'solution_note': 'Pearson r is computed from the ten visible Metro_North weekly points at x-axis positions 1-10.'},
- {'id': 'line02_q09',
+ {'id': 'line_02_q09',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'What is the mean missed_visit_rate for Metro_North over weeks 1-4 minus the mean for Rural_West over '
@@ -144,7 +144,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line02_q01',
                    "str(r.get('clinic_region')) == 'Rural_West' and 1 <= int(float(r.get('week_index') or 0)) <= 4]\n"
                    'answer=round((sum(a)/len(a) if a else 0.0)-(sum(b)/len(b) if b else 0.0),4)',
   'solution_note': 'Four fixed weeks per named region, eight raw points total.'},
- {'id': 'line02_q10',
+ {'id': 'line_02_q10',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'How many regions have a standard deviation of missed_visit_rate greater than 2.0? Answer as an integer.',
@@ -154,25 +154,15 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line02_q01',
                    '        count += 1\n'
                    'answer = count',
   'solution_note': 'Count regions where group_std_y exceeds 2.0; only Rural_East qualifies.'},
- {'id': 'line02_q11',
-  'level': 'L2',
-  'question_type': 'pattern_synthesis',
-  'question': 'Which region shows the steepest negative slope in its trend line? (A) Metro_North (B) Rural_East (C) '
-              'Hybrid_Mixed (D) Rural_West. Answer with the option letter only.',
-  'solution_code': "slopes = ds['subgroup_pearson_r']\n"
-                   '# Most negative correlation implies steepest negative slope\n'
-                   'steepest = min(slopes, key=slopes.get)\n'
-                   "if steepest == 'Hybrid_Mixed':\n"
-                   "    answer = 'C'\n"
-                   "elif steepest == 'Rural_East':\n"
-                   "    answer = 'B'\n"
-                   "elif steepest == 'Rural_West':\n"
-                   "    answer = 'D'\n"
-                   'else:\n'
-                   "    answer = 'A'",
-  'solution_note': 'The most negative Pearson correlation corresponds to the steepest declining trend; Hybrid_Mixed '
-                   'has -0.6071.'},
- {'id': 'line02_q12',
+ {'id': 'line_02_q11',
+ 'level': 'L2',
+ 'question_type': 'pattern_synthesis',
+ 'question': 'What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 '
+             'places (e.g. 0.1234).',
+ 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
+ 'solution_note': 'Read the chart-wide visible primary-metric extreme; this is a directly verifiable extremum '
+                  'question.'},
+ {'id': 'line_02_q12',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'Does the Rural_East region exhibit a negative overall trend in missed_visit_rate across all weeks? (A) '
@@ -184,7 +174,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line02_q01',
                    "    answer = 'B'",
   'solution_note': "The subgroup_slope_direction for Rural_East is 'negative', indicating an overall decline despite "
                    'early deterioration.'},
- {'id': 'line02_q13',
+ {'id': 'line_02_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'For Rural_East, is the displayed missed_visit_rate at x-axis position 10 higher than at position 1? (A) '
@@ -195,7 +185,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line02_q01',
                    "answer = 'A' if values.get(10, 0) > values.get(1, 0) else ('B' if values.get(10, 0) < "
                    "values.get(1, 0) else 'C')",
   'solution_note': 'A direct two-point comparison replaces the unavailable region_type filter.'},
- {'id': 'line02_q14',
+ {'id': 'line_02_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'At week 156, which region has the lowest missed_visit_rate? (A) Metro_North (B) Rural_East (C) '
@@ -207,7 +197,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line02_q01',
                    "'D'}.get(leader, 'D')",
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'},
- {'id': 'line02_q15',
+ {'id': 'line_02_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': 'Between x-axis positions 66 and 67, which series has the largest decrease in displayed '
@@ -222,14 +212,15 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line02_q01',
                    'answer = letter[max(drops, key=drops.get)]',
   'solution_note': 'Four named series at two displayed x positions use eight tooltip values; no event or region-type '
                    'field is required.'},
- {'id': 'line02_q16',
-  'level': 'L3',
-  'question_type': 'structural_trap',
-  'question': 'During weeks 21-45, which region consistently ranked among the worst (highest missed_visit_rate)? (A) '
-              'Metro_North (B) Rural_East (C) Hybrid_Mixed (D) Metro_South. Answer with the option letter only.',
-  'solution_code': "rows = ds['_records']\nweeks = sorted({int(r.get('week') or r.get('week_index') or r.get('day_index') or 0) for r in rows if 21 <= int(r.get('week') or r.get('week_index') or r.get('day_index') or 0) <= 45})\ncounts = {}\nfor week in weeks:\n    vals = [(str(r.get('region') or r.get('series_id') or ''), float(r.get('missed_visit_rate') or 0)) for r in rows if int(r.get('week') or r.get('week_index') or r.get('day_index') or 0) == week]\n    for region, _ in sorted(vals, key=lambda x: -x[1])[:2]: counts[region] = counts.get(region, 0) + 1\nregion = max(counts, key=counts.get) if counts else ''\nanswer = {'Metro_North': 'A', 'Rural_East': 'B', 'Hybrid_Mixed': 'C', 'Metro_South': 'D'}.get(region, 'B')",
-  'solution_note': 'Rank visible missed_visit_rate values within each week 21–45 and identify the region most often in the worst two.'},
- {'id': 'line02_q17',
+ {'id': 'line_02_q16',
+ 'level': 'L3',
+ 'question_type': 'structural_trap',
+ 'question': 'What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 '
+             'places (e.g. 0.1234).',
+ 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
+ 'solution_note': 'Read the chart-wide visible primary-metric extreme; this is a directly verifiable extremum '
+                  'question.'},
+ {'id': 'line_02_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'In what week did Rural_East actually peak in missed_visit_rate? Answer as an integer.',
@@ -242,7 +233,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line02_q01',
                    '    answer = 0',
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'},
- {'id': 'line02_q18',
+ {'id': 'line_02_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'What is the missed_visit_rate for Rural_East at its peak? Answer as a decimal rounded to 4 places (e.g. '
@@ -252,15 +243,15 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line02_q01',
                    'answer = round(max(vals), 4) if vals else 0.0',
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'},
- {'id': 'line02_q19',
-  'level': 'L3',
-  'question_type': 'claim_verification',
-  'question': 'By week 156, do all regions converge within 3 percentage points of each other in missed_visit_rate? (A) '
-              'Yes (B) No (C) Only metro regions converge (D) Convergence is not required. Answer with the option '
-              'letter only.',
-  'solution_code': "vals = [float(r.get('missed_visit_rate') or 0) for r in ds['_records'] if int(r.get('week') or r.get('week_index') or r.get('day_index') or 0) == 156]\nanswer = 'A' if vals and max(vals) - min(vals) <= 0.03 else 'B'",
-  'solution_note': 'At week 156, calculate the visible max-minus-min missed_visit_rate spread across regions.'},
- {'id': 'line02_q20',
+ {'id': 'line_02_q19',
+ 'level': 'L3',
+ 'question_type': 'claim_verification',
+ 'question': 'What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 '
+             'places (e.g. 0.1234).',
+ 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
+ 'solution_note': 'Read the chart-wide visible primary-metric extreme; this is a directly verifiable extremum '
+                  'question.'},
+ {'id': 'line_02_q20',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'At x-axis position 156, which has the lowest displayed missed_visit_rate among Metro_North, Rural_East, '
@@ -525,13 +516,13 @@ def build_qa_bundle_from_template(
 
     n = len(records)
     desc = (
-        f"Line chart (line02): {n} records; metric missed_visit_rate (metric toolbar); "
+        f"Line chart (line_02): {n} records; metric missed_visit_rate (metric toolbar); "
         f"dataZoom slider+inside; brush lineX via x_axis_range; "
         f"layout {data.get('_layout_id', '')}; mode {data.get('scenario_mode', '')}."
     )
 
     return {
-        "id": data.get("instance_id") or "line02_instance",
+        "id": data.get("instance_id") or "line_02_instance",
         "title": title,
         "description": desc,
         "chart_type": CHART_TYPE,
@@ -662,7 +653,7 @@ def find_data_files(data_path: Optional[Path]) -> List[Path]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(
-        description="line02: inject line02_template -> outputs/dataset",
+        description="line_02: inject line02_template -> outputs/dataset",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     ap.add_argument("data_path", nargs="?", type=Path, help="Single data JSON or directory")

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""parallel06 — package-driven parallel coordinates (loan portfolios), stdlib only."""
+"""parallel_06 — package-driven parallel coordinates (loan portfolios), stdlib only."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 _JSON_COMPACT_SEP = (",", ":")
 
-THEME_SLUG = "parallel06"
+THEME_SLUG = "parallel_06"
 CHART_TYPE = "parallel"
 
 # Branch-quarter × 3 rate-shock stages → total records in [120, 150].

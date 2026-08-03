@@ -1,6 +1,6 @@
 [
   {
-    "id": "stacked_area06_q01",
+    "id": "stacked_area_06_q01",
     "level": "L0",
     "question_type": "chart_type_identification",
     "question": "What type of chart is displayed? (A) Line chart (B) Stacked area chart (C) Bar chart (D) Scatter plot. Answer with the option letter only.",
@@ -8,7 +8,7 @@
     "solution_note": "The chart type is explicitly defined as 'stacked_area' in the package specification."
   },
   {
-    "id": "stacked_area06_q02",
+    "id": "stacked_area_06_q02",
     "level": "L0",
     "question_type": "encoding_channel_lookup",
     "question": "Which field is encoded on the x-axis? (A) donor_segment (B) donation_amount (C) month_index (D) share_value. Answer with the option letter only.",
@@ -16,7 +16,7 @@
     "solution_note": "The x-axis field is specified as 'month_index' in the raw_field_roles from the seed data."
   },
   {
-    "id": "stacked_area06_q03",
+    "id": "stacked_area_06_q03",
     "level": "L1",
     "question_type": "value_retrieval",
     "question": "For the 'small_recurring' donor segment, what is the mean donation_amount over month_index 1 through 8 inclusive? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -24,7 +24,7 @@
     "solution_note": "Use the eight small_recurring records for months 1-8 and average donation_amount."
   },
   {
-    "id": "stacked_area06_q04",
+    "id": "stacked_area_06_q04",
     "level": "L1",
     "question_type": "extremum_identification",
     "question": "What is the maximum donation amount recorded for the 'emergency_appeals' segment? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -32,7 +32,7 @@
     "solution_note": "The group_max_y dictionary contains the maximum donation_amount per donor_segment."
   },
   {
-    "id": "stacked_area06_q05",
+    "id": "stacked_area_06_q05",
     "level": "L1",
     "question_type": "proportion_calculation",
     "question": "With Donation Amount selected, what is the mean donation_amount for the emergency_appeals series at month_index 13 through 18 inclusive? Answer rounded to 2 decimal places.",
@@ -40,7 +40,7 @@
     "solution_note": "Mean of six visible emergency_appeals values at months 13–18; the selected metric is Donation Amount."
   },
   {
-    "id": "stacked_area06_q06",
+    "id": "stacked_area_06_q06",
     "level": "L1",
     "question_type": "rank_query",
     "question": "What is the rank of 'corporate_match' when segments are ordered by mean donation amount descending? Answer as an integer (e.g. 1).",
@@ -48,7 +48,7 @@
     "solution_note": "The group_rank_by_mean_y_desc list orders segments by mean donation_amount from highest to lowest."
   },
   {
-    "id": "stacked_area06_q07",
+    "id": "stacked_area_06_q07",
     "level": "L2",
     "question_type": "window_analysis",
     "question": "For the 'emergency_appeals' donor segment, what is the mean donation_amount over month_index 147 through 154 inclusive? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -56,7 +56,7 @@
     "solution_note": "Use the eight emergency_appeals records for months 147-154 and average donation_amount."
   },
   {
-    "id": "stacked_area06_q08",
+    "id": "stacked_area_06_q08",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "Over month_index 1 through 4 inclusive, what is the mean donation_amount for 'small_recurring' minus the mean donation_amount for 'emergency_appeals'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -64,7 +64,7 @@
     "solution_note": "Average donation_amount for each named segment in months 1-4, then subtract emergency_appeals from small_recurring."
   },
   {
-    "id": "stacked_area06_q09",
+    "id": "stacked_area_06_q09",
     "level": "L2",
     "question_type": "trend_direction",
     "question": "For the major_gifts series at month_index values 1 through 5 inclusive, what is the Pearson correlation coefficient between month_index and donation_amount? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -72,7 +72,7 @@
     "solution_note": "Use exactly the five named month_index points 1?5 in the major_gifts series."
   },
   {
-    "id": "stacked_area06_q10",
+    "id": "stacked_area_06_q10",
     "level": "L2",
     "question_type": "outlier_identification",
     "question": "How many records have a donation_amount above the 90th percentile of all donation amounts? Answer as an integer (e.g. 123).",
@@ -80,7 +80,7 @@
     "solution_note": "Count records where donation_amount exceeds the global 90th percentile value."
   },
   {
-    "id": "stacked_area06_q11",
+    "id": "stacked_area_06_q11",
     "level": "L2",
     "question_type": "pattern_synthesis",
     "question": "Which donor segment shows the highest standard deviation in donation_amount? (A) small_recurring (B) emergency_appeals (C) major_gifts (D) corporate_match. Answer with the option letter only.",
@@ -88,7 +88,7 @@
     "solution_note": "Compare group_std_y values to find the segment with the highest variability in donation_amount."
   },
   {
-    "id": "stacked_area06_q12",
+    "id": "stacked_area_06_q12",
     "level": "L2",
     "question_type": "window_analysis",
     "question": "At month_index 13 in the donation_amount view, is emergency_appeals the top contributor? (A) Yes (B) No (C) It ties for first (D) Cannot determine. Answer with the option letter only.",
@@ -96,7 +96,7 @@
     "solution_note": "The month_index 13 tooltip shows every donor segment and its donation_amount, so the leader is directly comparable."
   },
   {
-    "id": "stacked_area06_q13",
+    "id": "stacked_area_06_q13",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "The title states 'Donation Growth Built on a Narrow and Shock-Sensitive Source Base.' Does the default view support this claim without interaction? (A) Yes (B) No (C) Cannot be determined (D) Only partially. Answer with the option letter only.",
@@ -104,7 +104,7 @@
     "solution_note": "Trap: The default absolute stacked view shows steady growth and masks the narrow/shock-sensitive base; interaction (e.g., normalized view) is needed to reveal the truth."
   },
   {
-    "id": "stacked_area06_q14",
+    "id": "stacked_area_06_q14",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "In the default view, 'small_recurring' appears dominant overall. Does it maintain the highest mean share_value across all segments? (A) Yes (B) No (C) Only in early months (D) Cannot be determined. Answer with the option letter only.",
@@ -112,7 +112,7 @@
     "solution_note": "Trap: Although small_recurring has the highest mean donation_amount, its mean share_value is also highest, so no reversal here—but the question tests if the model confuses absolute vs. share dominance."
   },
   {
-    "id": "stacked_area06_q15",
+    "id": "stacked_area_06_q15",
     "level": "L3",
     "question_type": "masking_effect_discovery",
     "question": "In the default chart view, what is the largest donation_amount value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -120,7 +120,7 @@
     "solution_note": "Hover the visible data points and compare their displayed donation_amount values; no metadata, hidden flag, internal ID, or implicit ordering is used."
   },
   {
-    "id": "stacked_area06_q16",
+    "id": "stacked_area_06_q16",
     "level": "L3",
     "question_type": "structural_trap",
     "question": "At month_index 43 in the share_value view, is small_recurring the top contributor? (A) Yes (B) No (C) It ties for first (D) Cannot determine. Answer with the option letter only.",
@@ -128,7 +128,7 @@
     "solution_note": "The share_value tooltip at the explicit month_index 43 shows all donor-segment shares; no event-phase label is required."
   },
   {
-    "id": "stacked_area06_q17",
+    "id": "stacked_area_06_q17",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "For the 'small_recurring' donor segment, what is the mean share_value over month_index 1 through 8 inclusive? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -136,7 +136,7 @@
     "solution_note": "Use the eight small_recurring records for months 1-8 and average share_value."
   },
   {
-    "id": "stacked_area06_q18",
+    "id": "stacked_area_06_q18",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "In the default chart view, what is the largest donation_amount value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -144,7 +144,7 @@
     "solution_note": "Hover the visible data points and compare their displayed donation_amount values; no metadata, hidden flag, internal ID, or implicit ordering is used."
   },
   {
-    "id": "stacked_area06_q19",
+    "id": "stacked_area_06_q19",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "At month_index 43 in the share_value view, do the four smallest segment values sum to less than 8%? (A) Yes (B) No (C) Exactly 8% (D) Cannot determine. Answer with the option letter only.",
@@ -152,7 +152,7 @@
     "solution_note": "Only the four smallest share_value entries, rounded to the two decimals displayed in the month_index 43 tooltip, are summed."
   },
   {
-    "id": "stacked_area06_q20",
+    "id": "stacked_area_06_q20",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "Does 'emergency_appeals' surpass 'small_recurring' in mean donation_amount? (A) Yes (B) No (C) Only during events (D) They are equal. Answer with the option letter only.",

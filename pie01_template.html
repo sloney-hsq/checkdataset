@@ -272,7 +272,7 @@
       var records = raw.records || (raw.payload && raw.payload.records) || [];
       var fr = raw.field_roles || {};
       var cfg = raw.chart_config || {};
-      /* 与 pie02 一致：优先 chart_config.metric_fields，否则用 field_roles.metrics */
+      /* 与 pie_02 一致：优先 chart_config.metric_fields，否则用 field_roles.metrics */
       var metricsFromCfg = (cfg.metric_fields && cfg.metric_fields.length) ? cfg.metric_fields.slice() : null;
       var metricsFromFr = (fr.metrics && fr.metrics.length) ? fr.metrics.slice() : ["order_count", "conditioned_share"];
       var metrics = metricsFromCfg || metricsFromFr;
@@ -510,7 +510,7 @@
           delete option.legend.width;
         }
       }
-      /* Do not set option.color: nested pie uses per-slice itemStyle.color; global palette breaks rendering (pie02 omits this). */
+      /* Do not set option.color: nested pie uses per-slice itemStyle.color; global palette breaks rendering (pie_02 omits this). */
     }
 
     function makeMetricButtons() {
@@ -574,7 +574,7 @@
       useDirtyRect: false
     });
 
-    /* Inner ring: no slice labels (pie02 outer style); outer ring: no labels */
+    /* Inner ring: no slice labels (pie_02 outer style); outer ring: no labels */
     function innerPieSeriesBase() {
       return {
         type: "pie",
@@ -690,7 +690,7 @@
     chart.on("legendselectchanged", function(e) {
       groupLegendSelected = e.selected || groupLegendSelected;
       updateSummaryLine();
-      /* Merge like donut01 — do not full replace option; legend.data length stays fixed */
+      /* Merge like donut_01 — do not full replace option; legend.data length stays fixed */
       chart.setOption({
         series: [
           { data: buildInnerData(cohortFocus) },

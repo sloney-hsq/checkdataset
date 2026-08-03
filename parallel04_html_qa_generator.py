@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-parallel04：data JSON -> parallel04_template.html 内联脚本注入 -> outputs/dataset（HTML + QA JSON，含 _show 变体）。
+parallel_04：data JSON -> parallel04_template.html 内联脚本注入 -> outputs/dataset（HTML + QA JSON，含 _show 变体）。
 QA_POOL 嵌入模式：20 道题库，每份 HTML 随机抽 10 道，exec(solution_code) 动态算答案。
 """
 
@@ -25,7 +25,7 @@ DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
 TEMPLATE_NAME = "parallel04_template.html"
 PACKAGE_NAME = "zzz_parallel_04_package_re.json"
 CHART_TYPE = "parallel"
-THEME_SLUG = "parallel04"
+THEME_SLUG = "parallel_04"
 QA_SAMPLE_SIZE = 4
 
 sys.path.insert(0, str(REPO_ROOT))
@@ -39,18 +39,18 @@ except ImportError:
 # QA 题库 — 共 20 道，每份 HTML 随机抽 QA_SAMPLE_SIZE 道
 # solution_code 在运行时由 eval_solution_code() 执行，上下文变量为 ds / pkg
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, str]] = [{'id': 'parallel04_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'parallel_04_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
-  'question': 'What type of chart is used to display the patient recovery profiles? (A) Bar chart (B) Scatter plot (C) '
-              'Parallel coordinates (D) Line chart. Answer with the option letter only.',
+  'question': 'What type of chart is used to display the patient recovery profiles? (A) Bar chart (B) Scatter plot '
+              '(C) Parallel coordinates (D) Line chart. Answer with the option letter only.',
   'solution_code': "chart_type = pkg.get('chart_type', ds.get('chart_type', 'parallel'))\n"
                    "if chart_type == 'parallel':\n"
                    "    answer = 'C'\n"
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'parallel' in the package specification."},
- {'id': 'parallel04_q02',
+ {'id': 'parallel_04_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is used to color or group the lines in the parallel coordinates chart? (A) age_band (B) '
@@ -66,70 +66,70 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'parallel04_q01',
                    "    answer = 'D'",
   'solution_note': "The raw_field_roles specifies 'discharge_pathway' as the group_by_field, which determines line "
                    'coloring.'},
- {'id': 'parallel04_q03',
+ {'id': 'parallel_04_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'What is the mean mobility_gain for AD_0001-AD_0008 during before_policy_change (8 points)?',
   'solution_code': "vals=[float(r.get('mobility_gain') or 0) for r in ds.get('_records', []) if "
-                   "str(r.get('patient_id','')) in {f'AD_{i:04d}' for i in range(1,9)} and str(r.get('stage_code')) == "
-                   "'before_policy_change']\n"
+                   "str(r.get('patient_id','')) in {f'AD_{i:04d}' for i in range(1,9)} and str(r.get('stage_code')) "
+                   "== 'before_policy_change']\n"
                    'answer=round(sum(vals)/len(vals),4) if vals else 0.0',
   'solution_note': 'Eight fixed patient-stage tooltip values.'},
- {'id': 'parallel04_q04',
+ {'id': 'parallel_04_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the maximum readmission_risk observed across all patients? Answer as a decimal rounded to 4 '
               'places (e.g. 0.1234).',
   'solution_code': "max_risk = ds['multi_y_stats']['readmission_risk']['max']\nanswer = round(max_risk, 4)",
   'solution_note': 'The global maximum of readmission_risk is provided in the multi_y_stats derived statistics.'},
- {'id': 'parallel04_q05',
+ {'id': 'parallel_04_q05',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'How many visible records have discharge_pathway standard_recovery? Answer as an integer.',
   'solution_code': "answer = sum(1 for r in ds.get('_records', []) if str(r.get('discharge_pathway') or '') == "
                    "'standard_recovery')",
   'solution_note': 'Count over the tooltip-visible discharge-pathway label; no dataset order.'},
- {'id': 'parallel04_q06',
+ {'id': 'parallel_04_q06',
   'level': 'L1',
   'question_type': 'rank_query',
   'question': 'What is the mean therapy_adherence for ER_0001-ER_0008 during before_policy_change (8 points)?',
   'solution_code': "vals=[float(r.get('therapy_adherence') or 0) for r in ds.get('_records', []) if "
-                   "str(r.get('patient_id','')) in {f'ER_{i:04d}' for i in range(1,9)} and str(r.get('stage_code')) == "
-                   "'before_policy_change']\n"
+                   "str(r.get('patient_id','')) in {f'ER_{i:04d}' for i in range(1,9)} and str(r.get('stage_code')) "
+                   "== 'before_policy_change']\n"
                    'answer=round(sum(vals)/len(vals),4) if vals else 0.0',
   'solution_note': 'Eight fixed patient-stage values.'},
- {'id': 'parallel04_q07',
+ {'id': 'parallel_04_q07',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'What is the mean home_support_score for SR_0001-SR_0004 minus AD_0001-AD_0004 during '
               'before_policy_change? (8 points total.)',
   'solution_code': "a=[float(r.get('home_support_score') or 0) for r in ds.get('_records', []) if "
-                   "str(r.get('patient_id','')) in {f'SR_{i:04d}' for i in range(1,5)} and str(r.get('stage_code')) == "
-                   "'before_policy_change']\n"
+                   "str(r.get('patient_id','')) in {f'SR_{i:04d}' for i in range(1,5)} and str(r.get('stage_code')) "
+                   "== 'before_policy_change']\n"
                    "b=[float(r.get('home_support_score') or 0) for r in ds.get('_records', []) if "
-                   "str(r.get('patient_id','')) in {f'AD_{i:04d}' for i in range(1,5)} and str(r.get('stage_code')) == "
-                   "'before_policy_change']\n"
+                   "str(r.get('patient_id','')) in {f'AD_{i:04d}' for i in range(1,5)} and str(r.get('stage_code')) "
+                   "== 'before_policy_change']\n"
                    'answer=round((sum(a)/len(a) if a else 0)-(sum(b)/len(b) if b else 0),4)',
   'solution_note': 'Four fixed values per pathway.'},
- {'id': 'parallel04_q08',
+ {'id': 'parallel_04_q08',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'What is the mean medication_burden for AD_0001-AD_0008 during before_policy_change (8 points)?',
   'solution_code': "vals=[float(r.get('medication_burden') or 0) for r in ds.get('_records', []) if "
-                   "str(r.get('patient_id','')) in {f'AD_{i:04d}' for i in range(1,9)} and str(r.get('stage_code')) == "
-                   "'before_policy_change']\n"
+                   "str(r.get('patient_id','')) in {f'AD_{i:04d}' for i in range(1,9)} and str(r.get('stage_code')) "
+                   "== 'before_policy_change']\n"
                    'answer=round(sum(vals)/len(vals),4) if vals else 0.0',
   'solution_note': 'Eight fixed patient-stage tooltip values.'},
- {'id': 'parallel04_q09',
+ {'id': 'parallel_04_q09',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'What is the mean readmission_risk for AD_0001-AD_0008 during before_policy_change (8 points)?',
   'solution_code': "vals=[float(r.get('readmission_risk') or 0) for r in ds.get('_records', []) if "
-                   "str(r.get('patient_id','')) in {f'AD_{i:04d}' for i in range(1,9)} and str(r.get('stage_code')) == "
-                   "'before_policy_change']\n"
+                   "str(r.get('patient_id','')) in {f'AD_{i:04d}' for i in range(1,9)} and str(r.get('stage_code')) "
+                   "== 'before_policy_change']\n"
                    'answer=round(sum(vals)/len(vals),4) if vals else 0.0',
   'solution_note': 'Eight fixed patient-stage tooltip values.'},
- {'id': 'parallel04_q10',
+ {'id': 'parallel_04_q10',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'What is the minimum sleep_recovery value observed in the extended_rehab pathway? Answer as a decimal '
@@ -137,7 +137,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'parallel04_q01',
   'solution_code': "min_sleep = ds['multi_y_stats']['sleep_recovery']['group_min']['extended_rehab']\n"
                    'answer = round(min_sleep, 4)',
   'solution_note': 'Per-pathway minimum sleep_recovery is taken from multi_y_stats.group_min for extended_rehab.'},
- {'id': 'parallel04_q11',
+ {'id': 'parallel_04_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'In the default chart view, what is the largest readmission_risk value shown in a data-point tooltip? '
@@ -147,7 +147,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'parallel04_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed readmission_risk values; no metadata, '
                    'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'parallel04_q12',
+ {'id': 'parallel_04_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'Using the Therapy Adherence values and Pathway labels shown in record tooltips, which pathway has the '
@@ -166,28 +166,28 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'parallel04_q01',
                    '    best_pathway = max(means, key=means.get)\n'
                    "    answer = {'standard_recovery': 'A', 'accelerated_discharge': 'B', 'extended_rehab': "
                    "'C'}.get(best_pathway, 'D')",
-  'solution_note': 'Each tooltip shows Pathway and Therapy Adherence. Group those visible record values by pathway and '
-                   'compare the three means; no metadata or precomputed aggregate is used.'},
- {'id': 'parallel04_q13',
+  'solution_note': 'Each tooltip shows Pathway and Therapy Adherence. Group those visible record values by pathway '
+                   'and compare the three means; no metadata or precomputed aggregate is used.'},
+ {'id': 'parallel_04_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
-  'question': 'The default view suggests that higher mobility_gain correlates with better overall recovery. Does this '
-              'hold true for readmission_risk within the accelerated_discharge pathway? (A) Yes (B) No (C) Cannot be '
-              'determined (D) Only during policy change. Answer with the option letter only.',
-  'solution_code': '# In accelerated_discharge, higher mobility_gain is associated with higher readmission_risk '
-                   '(fragile fast-improvers).\n'
-                   '# The data generator enforces: if accelerated_discharge and mob>80, then risk>0.25.\n'
-                   '# Also, the negative correlation is built-in.\n'
-                   '# ds shows mean_readmission_risk for accelerated_discharge is high (0.4144).\n'
-                   "# The subgroup_slope_direction for accelerated_discharge is 'positive' for mobility_gain vs "
-                   "itself, but for mobility_gain vs readmission_risk, it's positive (higher mob -> higher risk).\n"
-                   '# The question is whether higher mobility_gain correlates with better (lower) readmission_risk. It '
-                   "does not; it's worse.\n"
-                   "answer = 'B'",
-  'solution_note': 'Trap: While higher mobility_gain generally suggests better recovery, in accelerated_discharge it '
-                   'correlates with higher (worse) readmission_risk due to the fragile fast-improver profile, '
-                   'contradicting the initial impression.'},
- {'id': 'parallel04_q14',
+  'question': 'Within accelerated_discharge records, is the Pearson correlation between mobility_gain and '
+              'readmission_risk negative? (A) Yes (B) No (C) Data insufficient (D) Exactly zero. Answer with the '
+              'option letter only.',
+  'solution_code': "rows=[r for r in ds.get('_records',[]) if str(r.get('discharge_pathway') or "
+                   "'')=='accelerated_discharge' and r.get('mobility_gain') is not None and "
+                   "r.get('readmission_risk') is not None]\n"
+                   "xs=[float(r['mobility_gain']) for r in rows]; ys=[float(r['readmission_risk']) for r in rows]\n"
+                   'def _corr(xs, ys):\n'
+                   '    n=len(xs)\n'
+                   '    if n<2: return None\n'
+                   '    mx,my=sum(xs)/n,sum(ys)/n\n'
+                   '    den=(sum((x-mx)**2 for x in xs)*sum((y-my)**2 for y in ys))**0.5\n'
+                   '    return sum((x-mx)*(y-my) for x,y in zip(xs,ys))/den if den else None\n'
+                   'r=_corr(xs,ys)\n'
+                   "answer='C' if r is None else ('A' if r<0 else ('B' if r>0 else 'D'))",
+  'solution_note': 'Directly computes the named association within the specified pathway.'},
+ {'id': 'parallel_04_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'In the default chart view, what is the largest readmission_risk value shown in a data-point tooltip? '
@@ -197,39 +197,42 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'parallel04_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed readmission_risk values; no metadata, '
                    'hidden flag, internal ID, or implicit ordering is used.'},
-{'id': 'parallel04_q15',
- 'level': 'L3',
- 'question_type': 'masking_effect_discovery',
- 'question': 'Which axis, when examined after brushing high mobility_gain, reveals the starkest contrast between '
-             'standard_recovery and accelerated_discharge pathways? (A) pain_reduction (B) medication_burden (C) '
-             'sleep_recovery (D) therapy_adherence. Answer with the option letter only.',
- 'solution_code': "rows=[r for r in ds.get('_records',[]) if float(r.get('mobility_gain') or 0)>80]; "
-                  "axes={'A':'pain_reduction','B':'medication_burden','C':'sleep_recovery','D':'therapy_adherence'}\n"
-                  'def gap(k):\n'
-                  " a=[float(r.get(k) or 0) for r in rows if r.get('discharge_pathway')=='accelerated_discharge']; "
-                  "b=[float(r.get(k) or 0) for r in rows if r.get('discharge_pathway')=='standard_recovery']; return "
-                  'abs((sum(a)/len(a) if a else 0)-(sum(b)/len(b) if b else 0))/max(abs(sum(a)/len(a) if a else '
-                  '0),abs(sum(b)/len(b) if b else 0),1)\n'
-                  'answer=max(axes,key=lambda x:gap(axes[x]))',
- 'solution_note': 'Trap: Medication_burden is the axis where accelerated_discharge shows extremely high values (9.21) '
-                  'compared to standard_recovery (2.95) in the high mobility subset, revealing the hidden cost of fast '
-                  'improvement that is masked in the default view.'},
-{'id': 'parallel04_q16',
- 'level': 'L3',
- 'question_type': 'structural_trap',
- 'question': 'Based on the initial unbrushed view, one might conclude that age_band drives recovery differences. Is '
-             'discharge_pathway a stronger predictor of readmission_risk than age_band? (A) Yes (B) No (C) They are '
-             'equally predictive (D) Neither is predictive. Answer with the option letter only.',
- 'solution_code': "rows=ds.get('_records',[])\n"
-                  'def spread(k):\n'
-                  " g={}; [g.setdefault(str(r.get(k) or ''),[]).append(float(r.get('readmission_risk') or 0)) for r in "
-                  'rows]; m=[sum(v)/len(v) for v in g.values() if v]; return max(m)-min(m) if m else 0\n'
-                  "a,b=spread('discharge_pathway'),spread('age_band')\n"
-                  "answer='A' if a>b else ('C' if a==b else 'B')",
- 'solution_note': 'Trap: The initial view may suggest age-related patterns, but discharge_pathway is the actual '
-                  'determinant of readmission_risk, with all high-risk cases belonging to accelerated_discharge '
-                  'regardless of age_band.'},
- {'id': 'parallel04_q17',
+ {'id': 'parallel_04_q15',
+  'level': 'L3',
+  'question_type': 'masking_effect_discovery',
+  'question': 'After filtering to mobility_gain above 80, which listed axis has the largest absolute difference in '
+              'mean value between standard_recovery and accelerated_discharge? (A) pain_reduction (B) '
+              'medication_burden (C) sleep_recovery (D) therapy_adherence. Answer with the option letter only.',
+  'solution_code': "rows=[r for r in ds.get('_records',[]) if float(r.get('mobility_gain') or 0)>80]\n"
+                   "axes={'A':'pain_reduction','B':'medication_burden','C':'sleep_recovery','D':'therapy_adherence'}\n"
+                   'def gap(axis):\n'
+                   "    a=[float(r.get(axis) or 0) for r in rows if str(r.get('discharge_pathway') or "
+                   "'')=='accelerated_discharge']; b=[float(r.get(axis) or 0) for r in rows if "
+                   "str(r.get('discharge_pathway') or '')=='standard_recovery']\n"
+                   "    return abs(sum(a)/len(a)-sum(b)/len(b)) if a and b else float('-inf')\n"
+                   'answer=max(axes,key=lambda letter:(gap(axes[letter]),letter))',
+  'solution_note': 'Defines starkest contrast as the largest absolute difference in group means.'},
+ {'id': 'parallel_04_q16',
+  'level': 'L3',
+  'question_type': 'structural_trap',
+  'question': 'Which field has the larger range of readmission_risk group means: discharge_pathway or age_band? (A) '
+              'discharge_pathway (B) age_band (C) Equal ranges (D) Data unavailable. Answer with the option letter '
+              'only.',
+  'solution_code': "rows=ds.get('_records',[])\n"
+                   'def spread(field):\n'
+                   '    groups={}\n'
+                   '    for r in rows:\n'
+                   "        key=str(r.get(field) or '')\n"
+                   "        if key: groups.setdefault(key,[]).append(float(r.get('readmission_risk') or 0))\n"
+                   '    means=[sum(values)/len(values) for values in groups.values() if values]\n'
+                   '    return max(means)-min(means) if len(means)>=2 else None\n'
+                   "pathway,age=spread('discharge_pathway'),spread('age_band')\n"
+                   "if pathway is None or age is None: answer='D'\n"
+                   "elif pathway>age: answer='A'\n"
+                   "elif pathway<age: answer='B'\n"
+                   "else: answer='C'",
+  'solution_note': 'Replaces undefined predictor language with the explicit range-of-group-means comparison.'},
+ {'id': 'parallel_04_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'In the default chart view, what is the largest readmission_risk value shown in a data-point tooltip? '
@@ -239,7 +242,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'parallel04_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed readmission_risk values; no metadata, '
                    'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'parallel04_q18',
+ {'id': 'parallel_04_q18',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'In the default chart view, what is the largest readmission_risk value shown in a data-point tooltip? '
@@ -249,7 +252,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'parallel04_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed readmission_risk values; no metadata, '
                    'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'parallel04_q19',
+ {'id': 'parallel_04_q19',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'In the default chart view, what is the largest readmission_risk value shown in a data-point tooltip? '
@@ -259,7 +262,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'parallel04_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed readmission_risk values; no metadata, '
                    'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'parallel04_q20',
+ {'id': 'parallel_04_q20',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'In the default chart view, what is the largest readmission_risk value shown in a data-point tooltip? '
@@ -477,7 +480,7 @@ def build_ds_context(data: Dict[str, Any], records: List[Dict[str, Any]]) -> Dic
 
     theme_id = str(data.get("theme_id", ""))
     x_band_mid_count = 0
-    if theme_id == "parallel02" and x_key:
+    if theme_id == "parallel_02" and x_key:
         lo, hi = 85.3701, 92.1599
         x_band_mid_count = sum(1 for r in records if lo <= float(r.get(x_key, 0)) <= hi)
 
@@ -691,7 +694,7 @@ def find_data_files(data_path: Path) -> List[Path]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="parallel04: data JSON -> HTML + QA (template inject)")
+    ap = argparse.ArgumentParser(description="parallel_04: data JSON -> HTML + QA (template inject)")
     ap.add_argument("data_path", nargs="?", type=Path, help="single data JSON or directory")
     ap.add_argument("--data-dir", type=Path, default=None)
     ap.add_argument("--output-dir", type=Path, default=DEFAULT_OUT_DIR)

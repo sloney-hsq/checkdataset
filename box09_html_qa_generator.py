@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-从 box09 数据 JSON 生成可交互 HTML（box09_template.html）与配套 QA JSON。
+从 box_09 数据 JSON 生成可交互 HTML（box09_template.html）与配套 QA JSON。
 
 生成的 HTML 通过 window 导出与 echarts_tools.json 对齐的交互：hover、click、zoom_data、
 brush_data、in_context_click、getChartState；drag_node 固定返回不支持（箱线图无节点拖拽）。
 
-目录约定（与 Box/box02 对齐）：
-  - 输入：Box/box09/outputs/data_json/*.json
-  - 输出：Box/box09/outputs/dataset/*.html、*.json
+目录约定（与 Box/box_02 对齐）：
+  - 输入：Box/box_09/outputs/data_json/*.json
+  - 输出：Box/box_09/outputs/dataset/*.html、*.json
 """
 
 from __future__ import annotations
@@ -31,7 +31,7 @@ DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
 TEMPLATE_NAME = "box09_template.html"
 PACKAGE_NAME = "zzz_box_09_package_re.json"
 CHART_TYPE = "box"
-THEME_SLUG = "box09"
+THEME_SLUG = "box_09"
 QA_SAMPLE_SIZE = 4
 
 sys.path.insert(0, str(REPO_ROOT))
@@ -52,7 +52,7 @@ CONTROL_OPTIONS = {
 # QA 题库 — 共 20 道，每份 HTML 随机抽 QA_SAMPLE_SIZE 道
 # solution_code 在运行时由 eval_solution_code() 执行，上下文变量为 ds / pkg
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, str]] = [{'id': 'box09_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'box_09_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is used to display the fabrication recipe yield loss data? (A) Bar chart (B) Line '
@@ -67,7 +67,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box09_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'box' in the package specification."},
- {'id': 'box09_q02',
+ {'id': 'box_09_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is encoded on the x-axis of the chart? (A) yield_loss_pct (B) chamber_condition (C) '
@@ -82,21 +82,21 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box09_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The x-axis encodes 'fabrication_recipe' as per the field mapping in derived stats."},
- {'id': 'box09_q03',
- 'level': 'L1',
- 'question_type': 'value_retrieval',
- 'question': 'Which box-plot group has the largest visible maximum value? Answer with the group name.',
- 'solution_code': "gm = ds.get('group_max_y') or {}\n"
-                  "answer = sorted(gm, key=lambda k: (-float(gm[k]), str(k)))[0] if gm else ''",
- 'solution_note': 'Rank the visible maximum whiskers; this is an extremum/ranking question.'},
- {'id': 'box09_q04',
+ {'id': 'box_09_q03',
+  'level': 'L1',
+  'question_type': 'value_retrieval',
+  'question': 'Which box-plot group has the largest visible maximum value? Answer with the group name.',
+  'solution_code': "gm = ds.get('group_max_y') or {}\n"
+                   "answer = sorted(gm, key=lambda k: (-float(gm[k]), str(k)))[0] if gm else ''",
+  'solution_note': 'Rank the visible maximum whiskers; this is an extremum/ranking question.'},
+ {'id': 'box_09_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
-  'question': 'What is the maximum yield loss percentage observed in the humidity_crossover chamber condition? Answer '
-              'as a decimal rounded to 4 places (e.g. 0.1234).',
+  'question': 'What is the maximum yield loss percentage observed in the humidity_crossover chamber condition? '
+              'Answer as a decimal rounded to 4 places (e.g. 0.1234).',
   'solution_code': "max_val = ds['group_max_y']['humidity_crossover']\nanswer = round(max_val, 4)",
   'solution_note': 'The group-specific maximum for humidity_crossover is precomputed in derived stats.'},
- {'id': 'box09_q05',
+ {'id': 'box_09_q05',
   'level': 'L1',
   'question_type': 'count_or_existence',
   'question': 'In the default chart view, what is the largest yield_loss_pct value shown in a data-point tooltip? '
@@ -106,45 +106,50 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box09_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed yield_loss_pct values; no metadata, '
                    'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'box09_q06',
+ {'id': 'box_09_q06',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'Which chamber has the smallest IQR (box height)? (A) standard_dry (B) standard_humid (C) '
               'humidity_crossover (D) maintenance_mode.',
-  'solution_code': "gi = ds.get('group_iqr_y') or {}\n"
-                   'if not gi:\n'
-                   "    answer = 'D'\n"
-                   'else:\n'
-                   '    m0 = min(gi.values())\n'
-                   '    top = sorted([k for k, v in gi.items() if abs(v - m0) < 1e-9])[0]\n'
-                   "    if top == 'humidity_crossover':\n"
-                   "        answer = 'C'\n"
-                   "    elif top == 'standard_humid':\n"
-                   "        answer = 'B'\n"
-                   "    elif top == 'standard_dry':\n"
-                   "        answer = 'A'\n"
-                   '    else:\n'
-                   "        answer = 'D'",
-  'solution_note': 'Argmin group_iqr_y (chamber) with lexicographic tie-break.'},
- {'id': 'box09_q07',
- 'level': 'L2',
- 'question_type': 'cross_entity_comparison',
- 'question': 'Which named subset has the larger visible maximum value: (A) Recipe_Alpha (B) Recipe_Charlie (C) They '
-             'are equal. Answer with the option letter only.',
- 'solution_code': "records = ds.get('_records', [])\n"
-                  'def maximum(name):\n'
-                  "    values = [float(r.get('yield_loss_pct') or 0) for r in records if "
-                  "str(r.get('fabrication_recipe') or '') == name]\n"
-                  '    return max(values) if values else 0.0\n'
-                  "a, b = maximum('Recipe_Alpha'), maximum('Recipe_Charlie')\n"
-                  "answer = 'A' if a > b else ('B' if b > a else 'C')",
- 'solution_note': 'Compare visible extremes for the two named subsets, rather than requesting an exact distribution '
-                  'statistic.'},
- {'id': 'box09_q08',
+  'solution_code': "rows = ds.get('_records', [])\n"
+                   "choices = ['standard_dry', 'standard_humid', 'humidity_crossover', 'maintenance_mode']\n"
+                   'def _iqr_for(chamber):\n'
+                   "    vals = [float(r.get('yield_loss_pct') or 0) for r in rows if str(r.get('chamber_condition') "
+                   "or '') == chamber]\n"
+                   'def _iqr(vals):\n'
+                   '    vals = sorted(vals)\n'
+                   '    if not vals:\n'
+                   '        return None\n'
+                   '    def _pct(p):\n'
+                   '        k = (len(vals) - 1) * p\n'
+                   '        lo, hi = int(k), min(int(k) + 1, len(vals) - 1)\n'
+                   '        return vals[lo] + (k - lo) * (vals[hi] - vals[lo])\n'
+                   '    return _pct(0.75) - _pct(0.25)\n'
+                   'iqrs = {chamber: _iqr_for(chamber) for chamber in choices}\n'
+                   'leader = min((chamber for chamber in choices if iqrs[chamber] is not None), key=lambda chamber: '
+                   '(iqrs[chamber], chamber), default=None)\n'
+                   'answer = '
+                   "{'standard_dry':'A','standard_humid':'B','humidity_crossover':'C','maintenance_mode':'D'}.get(leader,'D')",
+  'solution_note': 'Uses the template linear-interpolation quartiles for each chamber box IQR.'},
+ {'id': 'box_09_q07',
+  'level': 'L2',
+  'question_type': 'cross_entity_comparison',
+  'question': 'Which named subset has the larger visible maximum value: (A) Recipe_Alpha (B) Recipe_Charlie (C) They '
+              'are equal. Answer with the option letter only.',
+  'solution_code': "records = ds.get('_records', [])\n"
+                   'def maximum(name):\n'
+                   "    values = [float(r.get('yield_loss_pct') or 0) for r in records if "
+                   "str(r.get('fabrication_recipe') or '') == name]\n"
+                   '    return max(values) if values else 0.0\n'
+                   "a, b = maximum('Recipe_Alpha'), maximum('Recipe_Charlie')\n"
+                   "answer = 'A' if a > b else ('B' if b > a else 'C')",
+  'solution_note': 'Compare visible extremes for the two named subsets, rather than requesting an exact distribution '
+                   'statistic.'},
+ {'id': 'box_09_q08',
   'level': 'L2',
   'question_type': 'window_analysis',
-  'question': 'What is the interquartile range (IQR) for Recipe_Alpha? Answer as a decimal rounded to 4 places (e.g. '
-              '0.1234).',
+  'question': 'Across all chamber conditions, what is the interquartile range (IQR) for Recipe_Alpha yield_loss_pct? '
+              'Answer as a decimal rounded to 4 places (e.g. 0.1234).',
   'solution_code': "vals = sorted(float(r.get('yield_loss_pct') or 0) for r in ds.get('_records', []) if "
                    "str(r.get('fabrication_recipe')) == 'Recipe_Alpha')\n"
                    'def _q(p):\n'
@@ -153,9 +158,9 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box09_q01',
                    '    lo, hi = int(k), min(int(k) + 1, len(vals) - 1)\n'
                    '    return vals[lo] + (k - lo) * (vals[hi] - vals[lo])\n'
                    'answer = round(_q(0.75) - _q(0.25), 4)',
-  'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
-                   'stated in the formal question.'},
- {'id': 'box09_q09',
+  'solution_note': 'The scope is all Recipe_Alpha records across chamber conditions; Q1 and Q3 use the displayed '
+                   'interpolation rule.'},
+ {'id': 'box_09_q09',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'In the default chart view, what is the largest yield_loss_pct value shown in a data-point tooltip? '
@@ -165,7 +170,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box09_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed yield_loss_pct values; no metadata, '
                    'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'box09_q10',
+ {'id': 'box_09_q10',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'In the default chart view, what is the largest yield_loss_pct value shown in a data-point tooltip? '
@@ -175,7 +180,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box09_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed yield_loss_pct values; no metadata, '
                    'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'box09_q11',
+ {'id': 'box_09_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'Which chamber condition has the highest standard deviation in yield loss percentage? (A) standard_dry '
@@ -192,7 +197,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box09_q01',
                    "    answer = 'D'",
   'solution_note': 'Humidity_crossover has the highest std due to catastrophic outliers, making its distribution '
                    'highly variable.'},
- {'id': 'box09_q12',
+ {'id': 'box_09_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'After filtering to humidity_crossover condition, which recipe has the highest maximum yield loss? (A) '
@@ -207,26 +212,27 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box09_q01',
                    "'D'}[leader]",
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'},
- {'id': 'box09_q13',
+ {'id': 'box_09_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
-  'question': 'The aggregate view suggests Recipe_Alpha is the safest choice due to its low median and tight IQR. Is '
-              'this claim valid when considering tail risk? (A) Yes (B) No (C) Cannot be determined (D) Depends on '
-              'production volume. Answer with the option letter only.',
+  'question': 'Does Recipe_Alpha have the smallest maximum yield_loss_pct among the four listed recipes across all '
+              'chamber conditions? (A) Yes (B) No (C) Cannot be determined (D) Depends on production volume. Answer '
+              'with the option letter only.',
   'solution_code': "rows = ds.get('_records', [])\n"
-                   "alpha_max = max((float(r.get('yield_loss_pct') or 0) for r in rows if "
-                   "str(r.get('fabrication_recipe')) == 'Recipe_Alpha'), default=None)\n"
-                   "other_max = [float(r.get('yield_loss_pct') or 0) for r in rows if str(r.get('fabrication_recipe')) "
-                   "!= 'Recipe_Alpha']\n"
-                   "answer = 'B' if alpha_max is not None and other_max and alpha_max > min(other_max) else ('A' if "
-                   "alpha_max is not None else 'C')",
-  'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
-                   'stated in the formal question.'},
- {'id': 'box09_q14',
+                   "recipes = ['Recipe_Alpha','Recipe_Charlie','Recipe_Beta','Recipe_Delta']\n"
+                   "maxima = {recipe:max((float(r.get('yield_loss_pct') or 0) for r in rows if "
+                   "str(r.get('fabrication_recipe') or '') == recipe), default=None) for recipe in recipes}\n"
+                   'if any(value is None for value in maxima.values()):\n'
+                   "    answer = 'C'\n"
+                   'else:\n'
+                   "    answer = 'A' if abs(maxima['Recipe_Alpha'] - min(maxima.values())) < 1e-12 else 'B'",
+  'solution_note': 'Defines tail risk as each recipe-level maximum and compares recipe maxima, not a raw-record '
+                   'minimum.'},
+ {'id': 'box_09_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
-  'question': 'Does Recipe_Alpha remain the best performer when evaluated by maximum yield loss instead of median? (A) '
-              'Yes (B) No (C) Only in dry conditions (D) Only before events. Answer with the option letter only.',
+  'question': 'Does Recipe_Alpha remain the best performer when evaluated by maximum yield loss instead of median? '
+              '(A) Yes (B) No (C) Only in dry conditions (D) Only before events. Answer with the option letter only.',
   'solution_code': "rows = ds.get('_records', [])\n"
                    "recipes = sorted({str(r.get('fabrication_recipe') or '') for r in rows if "
                    "r.get('fabrication_recipe')})\n"
@@ -236,7 +242,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box09_q01',
                    "answer = 'A' if best == 'Recipe_Alpha' else ('B' if best else 'C')",
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'},
- {'id': 'box09_q15',
+ {'id': 'box_09_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': 'In the default chart view, what Median is shown in the tooltip for Recipe_Alpha in the '
@@ -249,48 +255,47 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box09_q01',
                    'answer = round(median, 2)',
   'solution_note': 'The default boxplot tooltip identifies Recipe_Alpha and humidity_crossover and displays their '
                    'Median to two decimal places.'},
- {'id': 'box09_q16',
+ {'id': 'box_09_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
-  'question': 'Which recipe is the safest choice under tail-sensitive criteria (e.g., no yield loss above 70%)? (A) '
-              'Recipe_Alpha (B) Recipe_Charlie (C) Recipe_Beta (D) Recipe_Delta. Answer with the option letter only.',
+  'question': 'Which listed recipe has the lowest maximum yield_loss_pct across all chamber conditions? If values '
+              'tie, choose the alphabetically earliest recipe name. (A) Recipe_Alpha (B) Recipe_Charlie (C) '
+              'Recipe_Beta (D) Recipe_Delta. Answer with the option letter only.',
   'solution_code': "rows = ds.get('_records', [])\n"
-                   "recipes = ['Recipe_Alpha', 'Recipe_Charlie', 'Recipe_Beta', 'Recipe_Delta']\n"
-                   "maxima = {p: max((float(r.get('yield_loss_pct') or 0) for r in rows if "
-                   "str(r.get('fabrication_recipe')) == p), default=float('inf')) for p in recipes}\n"
-                   'eligible = [p for p in recipes if maxima[p] < 70.0]\n'
-                   'best = sorted(eligible, key=lambda p: (maxima[p], p))[0] if eligible else min(recipes, key=lambda '
-                   'p: (maxima[p], p))\n'
-                   "answer = {'Recipe_Alpha': 'A', 'Recipe_Charlie': 'B', 'Recipe_Beta': 'C', 'Recipe_Delta': "
-                   "'D'}[best]",
-  'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
-                   'stated in the formal question.'},
- {'id': 'box09_q17',
+                   "recipes = ['Recipe_Alpha','Recipe_Charlie','Recipe_Beta','Recipe_Delta']\n"
+                   "maxima = {recipe:max((float(r.get('yield_loss_pct') or 0) for r in rows if "
+                   "str(r.get('fabrication_recipe') or '') == recipe), default=None) for recipe in recipes}\n"
+                   'leader = min((recipe for recipe in recipes if maxima[recipe] is not None), key=lambda '
+                   'recipe:(maxima[recipe],recipe), default=None)\n'
+                   'answer = '
+                   "{'Recipe_Alpha':'A','Recipe_Charlie':'B','Recipe_Beta':'C','Recipe_Delta':'D'}.get(leader,'D')",
+  'solution_note': 'Replaces the open-ended tail-sensitive criterion with the explicit lowest recipe-level maximum.'},
+ {'id': 'box_09_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
-  'question': 'In the default chart view, what Max is shown in the tooltip for Recipe_Alpha in the humidity_crossover '
-              'series? Answer as displayed.',
+  'question': 'In the default chart view, what Max is shown in the tooltip for Recipe_Alpha in the '
+              'humidity_crossover series? Answer as displayed.',
   'solution_code': "vals = [float(r.get('yield_loss_pct') or 0) for r in ds.get('_records', []) if "
                    "str(r.get('fabrication_recipe')) == 'Recipe_Alpha' and str(r.get('chamber_condition')) == "
                    "'humidity_crossover']\n"
                    'answer = round(max(vals), 2) if vals else 0.0',
-  'solution_note': 'The default boxplot tooltip identifies Recipe_Alpha and humidity_crossover and displays their Max '
-                   'to two decimal places.'},
- {'id': 'box09_q18',
- 'level': 'L3',
- 'question_type': 'multi_step_derivation',
- 'question': 'Which named subset has the larger visible maximum value: (A) Recipe_Alpha (B) Recipe_Charlie (C) They '
-             'are equal. Answer with the option letter only.',
- 'solution_code': "records = ds.get('_records', [])\n"
-                  'def maximum(name):\n'
-                  "    values = [float(r.get('yield_loss_pct') or 0) for r in records if "
-                  "str(r.get('fabrication_recipe') or '') == name]\n"
-                  '    return max(values) if values else 0.0\n'
-                  "a, b = maximum('Recipe_Alpha'), maximum('Recipe_Charlie')\n"
-                  "answer = 'A' if a > b else ('B' if b > a else 'C')",
- 'solution_note': 'Compare visible extremes for the two named subsets, rather than requesting an exact distribution '
-                  'statistic.'},
- {'id': 'box09_q19',
+  'solution_note': 'The default boxplot tooltip identifies Recipe_Alpha and humidity_crossover and displays their '
+                   'Max to two decimal places.'},
+ {'id': 'box_09_q18',
+  'level': 'L3',
+  'question_type': 'multi_step_derivation',
+  'question': 'Which named subset has the larger visible maximum value: (A) Recipe_Alpha (B) Recipe_Charlie (C) They '
+              'are equal. Answer with the option letter only.',
+  'solution_code': "records = ds.get('_records', [])\n"
+                   'def maximum(name):\n'
+                   "    values = [float(r.get('yield_loss_pct') or 0) for r in records if "
+                   "str(r.get('fabrication_recipe') or '') == name]\n"
+                   '    return max(values) if values else 0.0\n'
+                   "a, b = maximum('Recipe_Alpha'), maximum('Recipe_Charlie')\n"
+                   "answer = 'A' if a > b else ('B' if b > a else 'C')",
+  'solution_note': 'Compare visible extremes for the two named subsets, rather than requesting an exact distribution '
+                   'statistic.'},
+ {'id': 'box_09_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'Is it true that Recipe_Charlie has a higher median yield loss than Recipe_Alpha? (A) Yes (B) No (C) '
@@ -301,15 +306,15 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box09_q01',
                    '    n = len(vals)\n'
                    '    return (vals[n // 2] if n % 2 else (vals[n // 2 - 1] + vals[n // 2]) / 2) if n else None\n'
                    "c, a = _median('Recipe_Charlie'), _median('Recipe_Alpha')\n"
-                   "answer = 'A' if c is not None and a is not None and c > a else ('C' if c is not None and a is not "
-                   "None and abs(c - a) < 1e-12 else ('B' if c is not None and a is not None else 'D'))",
+                   "answer = 'A' if c is not None and a is not None and c > a else ('C' if c is not None and a is "
+                   "not None and abs(c - a) < 1e-12 else ('B' if c is not None and a is not None else 'D'))",
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'},
- {'id': 'box09_q20',
+ {'id': 'box_09_q20',
   'level': 'L3',
   'question_type': 'reversal_detection',
-  'question': 'When sorted by maximum yield loss, does Recipe_Alpha rank first (lowest max) or last (highest max)? (A) '
-              'First (B) Last (C) Middle (D) Same as median rank. Answer with the option letter only.',
+  'question': 'When sorted by maximum yield loss, does Recipe_Alpha rank first (lowest max) or last (highest max)? '
+              '(A) First (B) Last (C) Middle (D) Same as median rank. Answer with the option letter only.',
   'solution_code': "rows = ds.get('_records', [])\n"
                    "recipes = sorted({str(r.get('fabrication_recipe') or '') for r in rows if "
                    "r.get('fabrication_recipe')})\n"
@@ -508,7 +513,7 @@ def render_html(
 
 
 def build_ds_context(data: Dict[str, Any], records: List[Dict[str, Any]]) -> Dict[str, Any]:
-    """构建 QA_POOL solution_code 所需的 ds 执行上下文（box09：按 chamber 分组、batch_phase 计数、flag 统计）。"""
+    """构建 QA_POOL solution_code 所需的 ds 执行上下文（box_09：按 chamber 分组、batch_phase 计数、flag 统计）。"""
     fr = data.get("field_roles") or {}
     group_field = str(
         fr.get("series") or fr.get("group_by_field") or fr.get("chamber_filter_field") or "chamber_condition"
@@ -722,7 +727,7 @@ def process_one(
 def main() -> int:
     ap = argparse.ArgumentParser(
         description=(
-            "Generate box09 HTML + QA JSON (box09_template.html). "
+            "Generate box_09 HTML + QA JSON (box09_template.html). "
             "HTML exposes echarts_tools hooks: hover/click/zoom_data/brush_data/in_context_click; "
             "drag_node is unsupported for box plots."
         )

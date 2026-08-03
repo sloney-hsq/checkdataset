@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
-THEME_ID = "treemap03"
+THEME_ID = "treemap_03"
 CHART_TYPE = "treemap"
 TEMPLATE_NAME = "treemap03_template.html"
 PACKAGE_NAME = "zzz_treemap_03_package_re.json"
@@ -37,11 +37,11 @@ except ImportError:
 # QA 题库 — 共 20 道，每份 HTML 随机抽 QA_SAMPLE_SIZE 道（与 treemap03_qa.json 同步）
 # solution_code 在运行时由 eval_solution_code() 执行，上下文变量为 ds / pkg
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, str]] = [{'id': 'treemap03_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'treemap_03_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
-  'question': 'What type of chart is used to visualize the storage mesh data? (A) Bar chart (B) Line chart (C) Treemap '
-              '(D) Scatter plot. Answer with the option letter only.',
+  'question': 'What type of chart is used to visualize the storage mesh data? (A) Bar chart (B) Line chart (C) '
+              'Treemap (D) Scatter plot. Answer with the option letter only.',
   'solution_code': "chart_type = pkg.get('chart_type', 'treemap')\n"
                    "if chart_type == 'treemap':\n"
                    "    answer = 'C'\n"
@@ -52,7 +52,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'treemap03_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'treemap' in the package specification."},
- {'id': 'treemap03_q02',
+ {'id': 'treemap_03_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'In the default view, what data field determines the area of each rectangle? (A) access_density (B) '
@@ -69,49 +69,51 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'treemap03_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The default metric for rectangle area is 'used_capacity_tb' as per the series configuration."},
- {'id': 'treemap03_q03',
- 'level': 'L1',
- 'question_type': 'value_retrieval',
- 'question': 'What is the maximum visible used capacity (in TB) of a storage-mesh treemap leaf? Answer as a decimal '
-             'rounded to 4 places (e.g. 0.1234).',
- 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
- 'solution_note': 'Read the visible leaf extreme.'},
- {'id': 'treemap03_q04',
+ {'id': 'treemap_03_q03',
+  'level': 'L1',
+  'question_type': 'value_retrieval',
+  'question': 'What is the maximum visible used capacity (in TB) of a storage-mesh treemap leaf? Answer as a decimal '
+              'rounded to 4 places (e.g. 0.1234).',
+  'solution_code': "values=[float(r.get('used_capacity_tb') or 0) for r in ds.get('_records',[]) if "
+                   "int(r.get('level_depth') or 0)>=3]\n"
+                   'answer=round(max(values),4) if values else 0.0',
+  'solution_note': 'Restricts the maximum to leaf records, as requested.'},
+ {'id': 'treemap_03_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
-  'question': 'What is the maximum used capacity (in TB) among all leaf-level blocks? Answer as a decimal rounded to 4 '
-              'places (e.g. 0.1234).',
+  'question': 'What is the maximum used capacity (in TB) among all leaf-level blocks? Answer as a decimal rounded to '
+              '4 places (e.g. 0.1234).',
   'solution_code': "leaves = [r for r in ds.get('_records', []) if int(r.get('level_depth', 0)) >= 3]\n"
                    "max_capacity = max([float(r.get('used_capacity_tb', 0)) for r in leaves]) if leaves else 0\n"
                    'answer = round(max_capacity, 4)',
-  'solution_note': 'Leaf nodes (level_depth >= 3) represent individual blocks; the maximum used_capacity_tb among them '
-                   'is retrieved.'},
- {'id': 'treemap03_q05',
+  'solution_note': 'Leaf nodes (level_depth >= 3) represent individual blocks; the maximum used_capacity_tb among '
+                   'them is retrieved.'},
+ {'id': 'treemap_03_q05',
   'level': 'L1',
   'question_type': 'proportion_calculation',
-  'question': 'How many distinct sector clusters (top-level groups, level_depth=1) are visible in this treemap? Answer '
-              'as an integer.',
+  'question': 'How many distinct sector clusters (top-level groups, level_depth=1) are visible in this treemap? '
+              'Answer as an integer.',
   'solution_code': "records = ds.get('_records', [])\n"
-                   "sectors = {str(r.get('sector_cluster') or '').strip() for r in records if int(r.get('level_depth', "
-                   "0)) == 1 and str(r.get('sector_cluster') or '').strip()}\n"
+                   "sectors = {str(r.get('sector_cluster') or '').strip() for r in records if "
+                   "int(r.get('level_depth', 0)) == 1 and str(r.get('sector_cluster') or '').strip()}\n"
                    'answer = len(sectors)',
   'solution_note': 'Count distinct sector_cluster values among level_depth=1 rows; visually countable as top-level '
                    'rectangles in the treemap.'},
- {'id': 'treemap03_q06',
- 'level': 'L1',
- 'question_type': 'rank_query',
- 'question': 'What is the maximum visible used_capacity_tb among leaf blocks with level_depth at least 3? Answer as a '
-             'decimal rounded to 4 places (e.g. 0.1234).',
- 'solution_code': "records = ds.get('_records', [])\n"
-                  "values = [float(r.get('used_capacity_tb') or 0) for r in records if int(r.get('level_depth') or 0) "
-                  '>= 3]\n'
-                  'answer = round(max(values), 4) if values else 0.0',
- 'solution_note': 'Use the visible extreme in the explicitly named leaf-depth subset.'},
- {'id': 'treemap03_q07',
+ {'id': 'treemap_03_q06',
+  'level': 'L1',
+  'question_type': 'rank_query',
+  'question': 'What is the maximum visible used_capacity_tb among leaf blocks with level_depth at least 3? Answer as '
+              'a decimal rounded to 4 places (e.g. 0.1234).',
+  'solution_code': "records = ds.get('_records', [])\n"
+                   "values = [float(r.get('used_capacity_tb') or 0) for r in records if int(r.get('level_depth') or "
+                   '0) >= 3]\n'
+                   'answer = round(max(values), 4) if values else 0.0',
+  'solution_note': 'Use the visible extreme in the explicitly named leaf-depth subset.'},
+ {'id': 'treemap_03_q07',
   'level': 'L2',
   'question_type': 'window_analysis',
-  'question': "What is the used capacity (in TB) of the largest leaf block named 'Auralith Span / Bulk Archive / B1'? "
-              'Answer as a decimal rounded to 4 places (e.g. 0.1234).',
+  'question': "What is the used capacity (in TB) of the largest leaf block named 'Auralith Span / Bulk Archive / "
+              "B1'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
   'solution_code': "target_name = 'Auralith Span / Bulk Archive / B1'\n"
                    "records = ds.get('_records', [])\n"
                    'for r in records:\n'
@@ -121,60 +123,50 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'treemap03_q01',
                    'else:\n'
                    '    answer = 0.0',
   'solution_note': 'The specific leaf block is identified by its node_name, and its used_capacity_tb is retrieved.'},
- {'id': 'treemap03_q08',
+ {'id': 'treemap_03_q08',
   'level': 'L2',
   'question_type': 'outlier_identification',
-  'question': 'What is the repair ticket count of the leaf block with the highest repair burden? Answer as an integer.',
+  'question': 'What is the repair ticket count of the leaf block with the highest repair burden? Answer as an '
+              'integer.',
   'solution_code': "leaves = [r for r in ds.get('_records', []) if int(r.get('level_depth', 0)) >= 3]\n"
                    "highest_repair = max(leaves, key=lambda r: int(r.get('repair_ticket_count', 0)))\n"
                    "answer = int(highest_repair.get('repair_ticket_count', 0))",
-  'solution_note': 'The leaf with the maximum repair_ticket_count is found, and its count is returned as an integer.'},
- {'id': 'treemap03_q09',
+  'solution_note': 'The leaf with the maximum repair_ticket_count is found, and its count is returned as an '
+                   'integer.'},
+ {'id': 'treemap_03_q09',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
-  'question': 'What is the difference in used capacity (in TB) between the Auralith_Span sector and the Frostmere_Grid '
-              'sector? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
+  'question': 'What is the difference in used capacity (in TB) between the Auralith_Span sector and the '
+              'Frostmere_Grid sector? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
   'solution_code': "auralith_cap = ds['chart_specific']['group_totals']['Auralith_Span']\n"
                    "frostmere_cap = ds['chart_specific']['group_totals']['Frostmere_Grid']\n"
                    'diff = abs(auralith_cap - frostmere_cap)\n'
                    'answer = round(diff, 4)',
   'solution_note': 'The group totals for both sectors are subtracted to find the absolute difference in used '
                    'capacity.'},
- {'id': 'treemap03_q10',
+ {'id': 'treemap_03_q10',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'How many storage bands are present in the Auralith_Span sector? Answer as an integer.',
-  'solution_code': "sector_records = [r for r in ds.get('_records', []) if r.get('sector_cluster') == 'Auralith_Span' "
-                   "and int(r.get('level_depth', 0)) == 2]\n"
+  'solution_code': "sector_records = [r for r in ds.get('_records', []) if r.get('sector_cluster') == "
+                   "'Auralith_Span' and int(r.get('level_depth', 0)) == 2]\n"
                    'answer = len(sector_records)',
   'solution_note': 'Band-level records (level_depth=2) within Auralith_Span are counted to determine the number of '
                    'storage bands.'},
- {'id': 'treemap03_q11',
+ {'id': 'treemap_03_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
-  'question': 'Which storage band appears in both Auralith_Span and Frostmere_Grid sectors? (A) bulk_archive (B) '
-              'live_cache (C) parity_mirror (D) echo_index. Answer with the option letter only.',
-  'solution_code': 'auralith_bands = set()\n'
-                   'frostmere_bands = set()\n'
-                   "for r in ds.get('_records', []):\n"
-                   "    if r.get('sector_cluster') == 'Auralith_Span' and int(r.get('level_depth', 0)) == 2:\n"
-                   "        auralith_bands.add(r.get('storage_band'))\n"
-                   "    elif r.get('sector_cluster') == 'Frostmere_Grid' and int(r.get('level_depth', 0)) == 2:\n"
-                   "        frostmere_bands.add(r.get('storage_band'))\n"
-                   'common = auralith_bands & frostmere_bands\n'
-                   "if 'bulk_archive' in common:\n"
-                   "    answer = 'A'\n"
-                   "elif 'live_cache' in common:\n"
-                   "    answer = 'B'\n"
-                   "elif 'parity_mirror' in common:\n"
-                   "    answer = 'C'\n"
-                   "elif 'echo_index' in common:\n"
-                   "    answer = 'D'\n"
-                   'else:\n'
-                   "    answer = 'A'",
-  'solution_note': 'The intersection of storage bands between the two sectors reveals that bulk_archive is common to '
-                   'both.'},
- {'id': 'treemap03_q12',
+  'question': 'Does parity_mirror appear in both Auralith_Span and Frostmere_Grid sectors? (A) Yes (B) No (C) Cannot '
+              'be determined (D) Not applicable. Answer with the option letter only.',
+  'solution_code': 'a=set(); b=set()\n'
+                   "for r in ds.get('_records',[]):\n"
+                   "    if int(r.get('level_depth') or 0)==2 and str(r.get('sector_cluster') or "
+                   "'')=='Auralith_Span': a.add(str(r.get('storage_band') or ''))\n"
+                   "    if int(r.get('level_depth') or 0)==2 and str(r.get('sector_cluster') or "
+                   "'')=='Frostmere_Grid': b.add(str(r.get('storage_band') or ''))\n"
+                   "answer='A' if 'parity_mirror' in a and 'parity_mirror' in b else 'B'",
+  'solution_note': 'Replaces a potentially multi-answer common-band selection with an unambiguous membership test.'},
+ {'id': 'treemap_03_q12',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'After drilling down into Auralith_Span, which band has the lowest average access density? (A) '
@@ -192,51 +184,47 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'treemap03_q01',
                    "'D'}.get(lowest, 'D')",
   'solution_note': "Among Auralith_Span's bands, bulk_archive has the lowest access density due to its fragile "
                    'nature.'},
- {'id': 'treemap03_q13',
+ {'id': 'treemap_03_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'In the default chart view, what is the largest recoverable_index value shown in a data-point tooltip? '
               'Answer as a decimal rounded to 4 places (e.g. 0.1234).',
-  'solution_code': "metric = 'recoverable_index'\n"
-                   "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
-                   'answer = round(max(values), 4) if values else 0.0',
-  'solution_note': 'Hover the visible data points and compare their displayed recoverable_index values; no metadata, '
-                   'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'treemap03_q14',
+  'solution_code': "values=[float(r.get('recoverable_index') or 0) for r in ds.get('_records',[]) if "
+                   "int(r.get('level_depth') or 0) == 1]\n"
+                   'answer=round(max(values),4) if values else 0.0',
+  'solution_note': 'The default view shows top-level sector tiles, so only level_depth=1 records are considered.'},
+ {'id': 'treemap_03_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'In the default chart view, what is the largest recoverable_index value shown in a data-point tooltip? '
               'Answer as a decimal rounded to 4 places (e.g. 0.1234).',
-  'solution_code': "metric = 'recoverable_index'\n"
-                   "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
-                   'answer = round(max(values), 4) if values else 0.0',
-  'solution_note': 'Hover the visible data points and compare their displayed recoverable_index values; no metadata, '
-                   'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'treemap03_q15',
+  'solution_code': "values=[float(r.get('recoverable_index') or 0) for r in ds.get('_records',[]) if "
+                   "int(r.get('level_depth') or 0) == 1]\n"
+                   'answer=round(max(values),4) if values else 0.0',
+  'solution_note': 'The default view shows top-level sector tiles, so only level_depth=1 records are considered.'},
+ {'id': 'treemap_03_q15',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'In the default chart view, what is the largest recoverable_index value shown in a data-point tooltip? '
               'Answer as a decimal rounded to 4 places (e.g. 0.1234).',
-  'solution_code': "metric = 'recoverable_index'\n"
-                   "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
-                   'answer = round(max(values), 4) if values else 0.0',
-  'solution_note': 'Hover the visible data points and compare their displayed recoverable_index values; no metadata, '
-                   'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'treemap03_q16',
+  'solution_code': "values=[float(r.get('recoverable_index') or 0) for r in ds.get('_records',[]) if "
+                   "int(r.get('level_depth') or 0) == 1]\n"
+                   'answer=round(max(values),4) if values else 0.0',
+  'solution_note': 'The default view shows top-level sector tiles, so only level_depth=1 records are considered.'},
+ {'id': 'treemap_03_q16',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'In the default chart view, what is the largest recoverable_index value shown in a data-point tooltip? '
               'Answer as a decimal rounded to 4 places (e.g. 0.1234).',
-  'solution_code': "metric = 'recoverable_index'\n"
-                   "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
-                   'answer = round(max(values), 4) if values else 0.0',
-  'solution_note': 'Hover the visible data points and compare their displayed recoverable_index values; no metadata, '
-                   'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'treemap03_q17',
+  'solution_code': "values=[float(r.get('recoverable_index') or 0) for r in ds.get('_records',[]) if "
+                   "int(r.get('level_depth') or 0) == 1]\n"
+                   'answer=round(max(values),4) if values else 0.0',
+  'solution_note': 'The default view shows top-level sector tiles, so only level_depth=1 records are considered.'},
+ {'id': 'treemap_03_q17',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
-  'question': "What is the access density of the 'Auralith Span / Bulk Archive' band? Answer as a decimal rounded to 4 "
-              'places (e.g. 0.1234).',
+  'question': "What is the access density of the 'Auralith Span / Bulk Archive' band? Answer as a decimal rounded to "
+              '4 places (e.g. 0.1234).',
   'solution_code': "target_name = 'Auralith Span / Bulk Archive'\n"
                    "records = ds.get('_records', [])\n"
                    'for r in records:\n'
@@ -246,13 +234,13 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'treemap03_q01',
                    'else:\n'
                    '    answer = 0.0',
   'solution_note': 'The access density of this band is low, which is masked by its large area in the default view.'},
- {'id': 'treemap03_q18',
+ {'id': 'treemap_03_q18',
   'level': 'L3',
   'question_type': 'parent_leaf_reversal',
   'question': 'What is the recoverable index of the Frostmere_Grid sector? Answer as a decimal rounded to 4 places '
               '(e.g. 0.1234).',
-  'solution_code': "sector_records = [r for r in ds.get('_records', []) if r.get('sector_cluster') == 'Frostmere_Grid' "
-                   "and int(r.get('level_depth', 0)) == 1]\n"
+  'solution_code': "sector_records = [r for r in ds.get('_records', []) if r.get('sector_cluster') == "
+                   "'Frostmere_Grid' and int(r.get('level_depth', 0)) == 1]\n"
                    'if sector_records:\n'
                    "    recoverable = float(sector_records[0].get('recoverable_index', 0))\n"
                    '    answer = round(recoverable, 4)\n'
@@ -260,11 +248,11 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'treemap03_q01',
                    '    answer = 0.0',
   'solution_note': "Frostmere_Grid's high recoverable index contrasts with its modest appearance in the default "
                    'capacity-based view.'},
- {'id': 'treemap03_q19',
+ {'id': 'treemap_03_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
-  'question': 'Is the sector with the highest used capacity also the one with the highest repair ticket count? (A) Yes '
-              '(B) No (C) They are equal (D) Repair count is unrelated. Answer with the option letter only.',
+  'question': 'Is the sector with the highest used capacity also the one with the highest repair ticket count? (A) '
+              'Yes (B) No (C) They are equal (D) Repair count is unrelated. Answer with the option letter only.',
   'solution_code': "capacity_leader = ds['chart_specific']['group_total_rank_desc'][0]\n"
                    '# Get repair counts by sector\n'
                    'sector_repairs = {}\n'
@@ -278,14 +266,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'treemap03_q01',
                    "    answer = 'A'\n"
                    'else:\n'
                    "    answer = 'B'",
-  'solution_note': 'Trap: Auralith_Span leads in capacity and likely in repair tickets due to its fragile bulk_archive '
-                   "band, making the answer 'Yes'."},
- {'id': 'treemap03_q20',
+  'solution_note': 'Trap: Auralith_Span leads in capacity and likely in repair tickets due to its fragile '
+                   "bulk_archive band, making the answer 'Yes'."},
+ {'id': 'treemap_03_q20',
   'level': 'L3',
   'question_type': 'reversal_detection',
-  'question': "When comparing average access density, is Frostmere_Grid's live_cache band higher than Auralith_Span's "
-              'bulk_archive band? (A) Yes (B) No (C) They are equal (D) Data unavailable. Answer with the option '
-              'letter only.',
+  'question': "When comparing average access density, is Frostmere_Grid's live_cache band higher than "
+              "Auralith_Span's bulk_archive band? (A) Yes (B) No (C) They are equal (D) Data unavailable. Answer "
+              'with the option letter only.',
   'solution_code': "frostmere = [float(r.get('access_density') or 0) for r in ds.get('_records', []) if "
                    "str(r.get('sector_cluster')) == 'Frostmere_Grid' and str(r.get('storage_band')) == 'live_cache' "
                    "and int(r.get('level_depth') or 0) >= 3]\n"
@@ -737,7 +725,7 @@ def scan_data_files(data_path: Path | None, data_dir: Path) -> List[Path]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate treemap03 dataset artifacts from template.")
+    parser = argparse.ArgumentParser(description="Generate treemap_03 dataset artifacts from template.")
     parser.add_argument("data_path", nargs="?", type=Path, help="single data JSON or directory")
     parser.add_argument("--data-dir", type=Path, default=DEFAULT_DATA_DIR, help="data json directory")
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUT_DIR, help="output dataset directory")

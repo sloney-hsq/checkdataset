@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package-driven data generator for stacked_area04 (stdlib only)."""
+"""Package-driven data generator for stacked_area_04 (stdlib only)."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ import statistics
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
-THEME_SLUG = "stacked_area04"
+THEME_SLUG = "stacked_area_04"
 CHART_TYPE = "stacked_area"
 
 CORRIDORS: Tuple[str, ...] = (

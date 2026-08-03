@@ -1,6 +1,6 @@
 [
   {
-    "id": "sankey03_q01",
+    "id": "sankey_03_q01",
     "level": "L0",
     "question_type": "chart_type_identification",
     "question": "What type of chart is displayed? (A) Bar chart  (B) Line chart  (C) Sankey diagram  (D) Scatter plot. Answer with the option letter only.",
@@ -8,7 +8,7 @@
     "solution_note": "The chart type is explicitly defined as 'sankey' in the package specification."
   },
   {
-    "id": "sankey03_q02",
+    "id": "sankey_03_q02",
     "level": "L0",
     "question_type": "encoding_channel_lookup",
     "question": "Which field determines the color encoding of the flows in the default view? (A) stage_code  (B) flow_volume  (C) recruitment_source  (D) path_efficiency. Answer with the option letter only.",
@@ -16,7 +16,7 @@
     "solution_note": "The 'channel' role in raw_field_roles maps to 'recruitment_source', which drives color encoding."
   },
   {
-    "id": "sankey03_q03",
+    "id": "sankey_03_q03",
     "level": "L1",
     "question_type": "value_retrieval",
     "question": "What is the total number of records in the dataset? Answer as an integer.",
@@ -24,7 +24,7 @@
     "solution_note": "The total record count is directly provided in the derived stats."
   },
   {
-    "id": "sankey03_q04",
+    "id": "sankey_03_q04",
     "level": "L1",
     "question_type": "proportion_calculation",
     "question": "What is the minimum flow_volume value across all records? Answer as a decimal.",
@@ -32,7 +32,7 @@
     "solution_note": "The global minimum flow_volume is precomputed in y_global stats."
   },
   {
-    "id": "sankey03_q05",
+    "id": "sankey_03_q05",
     "level": "L1",
     "question_type": "extremum_identification",
     "question": "What is the maximum flow_volume value among all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -40,7 +40,7 @@
     "solution_note": "The global maximum flow_volume is precomputed in y_global stats."
   },
   {
-    "id": "sankey03_q06",
+    "id": "sankey_03_q06",
     "level": "L1",
     "question_type": "rank_query",
     "question": "In the default chart view, what is the largest flow_volume value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -48,7 +48,7 @@
     "solution_note": "Hover the visible data points and compare their displayed flow_volume values; no metadata, hidden flag, internal ID, or implicit ordering is used."
   },
   {
-    "id": "sankey03_q07",
+    "id": "sankey_03_q07",
     "level": "L2",
     "question_type": "window_analysis",
     "question": "How many records correspond to the 'certification' stage? Answer as an integer.",
@@ -56,7 +56,7 @@
     "solution_note": "Stage counts are precomputed; certification has 34 records."
   },
   {
-    "id": "sankey03_q08",
+    "id": "sankey_03_q08",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "In the default chart view, what is the largest flow_volume value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -64,7 +64,7 @@
     "solution_note": "Hover the visible data points and compare their displayed flow_volume values; no metadata, hidden flag, internal ID, or implicit ordering is used."
   },
   {
-    "id": "sankey03_q09",
+    "id": "sankey_03_q09",
     "level": "L2",
     "question_type": "outlier_identification",
     "question": "What is the minimum flow_volume value for the 'community_partner' recruitment source? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -72,7 +72,7 @@
     "solution_note": "Group minimum flow_volume for community_partner is precomputed."
   },
   {
-    "id": "sankey03_q10",
+    "id": "sankey_03_q10",
     "level": "L2",
     "question_type": "trend_direction",
     "question": "What is the maximum visible flow_volume for the walk_in recruitment source? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -80,7 +80,7 @@
     "solution_note": "Use the named source's visible extreme."
   },
   {
-    "id": "sankey03_q11",
+    "id": "sankey_03_q11",
     "level": "L2",
     "question_type": "pattern_synthesis",
     "question": "Which recruitment source has the highest mean flow_volume? (A) campus_fair  (B) community_partner  (C) employer_sponsored  (D) online_referral. Answer with the option letter only.",
@@ -88,7 +88,7 @@
     "solution_note": "The descending rank by mean flow_volume shows online_referral as highest."
   },
   {
-    "id": "sankey03_q12",
+    "id": "sankey_03_q12",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "Which recruitment source has the most records? (A) campus_fair  (B) community_partner  (C) employer_sponsored  (D) online_referral. Answer with the option letter only.",
@@ -96,7 +96,7 @@
     "solution_note": "The descending rank by record count shows online_referral as most frequent."
   },
   {
-    "id": "sankey03_q13",
+    "id": "sankey_03_q13",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "In the default chart view, what is the largest flow_volume value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -104,7 +104,7 @@
     "solution_note": "Hover the visible data points and compare their displayed flow_volume values; no metadata, hidden flag, internal ID, or implicit ordering is used."
   },
   {
-    "id": "sankey03_q14",
+    "id": "sankey_03_q14",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "In the default chart view, what is the largest flow_volume value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -112,15 +112,15 @@
     "solution_note": "Hover the visible data points and compare their displayed flow_volume values; no metadata, hidden flag, internal ID, or implicit ordering is used."
   },
   {
-    "id": "sankey03_q15",
+    "id": "sankey_03_q15",
     "level": "L3",
     "question_type": "masking_effect_discovery",
-    "question": "The apprenticeship hub appears stable in aggregate. Does filtering by recruitment_source reveal consistent downstream behavior across all sources? (A) Yes  (B) No  (C) Only for major sources  (D) Only after events. Answer with the option letter only.",
+    "question": "Do all recruitment sources have exactly the same mean path_efficiency across their visible records? (A) Yes (B) No (C) Only major sources do (D) Only after events. Answer with the option letter only.",
     "solution_code": "by_source = {}\nfor r in ds.get('_records', []):\n    source = str(r.get('recruitment_source') or '')\n    if source and r.get('path_efficiency') is not None:\n        by_source.setdefault(source, []).append(float(r['path_efficiency']))\nmeans = [sum(values) / len(values) for values in by_source.values() if values]\nconsistent = bool(means) and max(means) - min(means) < 1e-9\nanswer = 'A' if consistent else 'B' ",
     "solution_note": "Trap: the hub's stability is an illusion; filtering reveals employer_sponsored leaks post-placement while campus_fair continues to certification."
   },
   {
-    "id": "sankey03_q16",
+    "id": "sankey_03_q16",
     "level": "L3",
     "question_type": "structural_trap",
     "question": "In the default chart view, what is the largest flow_volume value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -128,7 +128,7 @@
     "solution_note": "Hover the visible data points and compare their displayed flow_volume values; no metadata, hidden flag, internal ID, or implicit ordering is used."
   },
   {
-    "id": "sankey03_q17",
+    "id": "sankey_03_q17",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "In the default chart view, what is the largest flow_volume value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -136,7 +136,7 @@
     "solution_note": "Hover the visible data points and compare their displayed flow_volume values; no metadata, hidden flag, internal ID, or implicit ordering is used."
   },
   {
-    "id": "sankey03_q18",
+    "id": "sankey_03_q18",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "In the default chart view, what is the largest flow_volume value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -144,7 +144,7 @@
     "solution_note": "Hover the visible data points and compare their displayed flow_volume values; no metadata, hidden flag, internal ID, or implicit ordering is used."
   },
   {
-    "id": "sankey03_q19",
+    "id": "sankey_03_q19",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "Among links whose tooltip shows stage_code 'certification', which source_node to target_node link has the highest path_efficiency? If tied, choose the lexicographically smallest 'source_node -> target_node' label. Answer as 'source_node -> target_node'.",
@@ -152,7 +152,7 @@
     "solution_note": "The tooltip exposes source_node, target_node, stage_code, and path_efficiency for each link; no scenario-mode inference is required."
   },
   {
-    "id": "sankey03_q20",
+    "id": "sankey_03_q20",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "In the default chart view, what is the largest flow_volume value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",

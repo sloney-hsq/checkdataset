@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
 从 bar 数据 JSON 生成可交互 HTML（bar09_template.html）与配套 QA JSON。
-输出命名对齐 AAA_Demo_Large/scatter：bar09_seed01_L01.html / bar09_seed01_L01.json
+输出命名对齐 AAA_Demo_Large/scatter：bar_09_seed01_L01.html / bar_09_seed01_L01.json
 默认输出目录：本文件同级的 outputs/dataset
-数据条数与 bar09_data_generator / package（默认 zzz_bar_09_package_re.json）的 default_seed_count（10 条 seed）一致。
+数据条数与 bar_09_data_generator / package（默认 zzz_bar_09_package_re.json）的 default_seed_count（10 条 seed）一致。
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ TEMPLATE_NAME = "bar09_template.html"
 PACKAGE_RE = "zzz_bar_09_package_re.json"
 PACKAGE_LEGACY = "zzz_bar_09_package.json"
 CHART_TYPE = "bar"
-THEME_SLUG = "bar09"
+THEME_SLUG = "bar_09"
 QA_SAMPLE_SIZE = 4
 
 sys.path.insert(0, str(REPO_ROOT))
@@ -42,7 +42,7 @@ except ImportError:
 # solution_code 在运行时由 eval_solution_code() 执行，上下文变量为 ds / pkg
 # 题目与 bar09_qa.json 同步
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, Any]] = [{'id': 'bar09_q01',
+QA_POOL: List[Dict[str, Any]] = [{'id': 'bar_09_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed? (A) Line chart (B) Scatter plot (C) Bar chart (D) Pie chart. Answer '
@@ -57,7 +57,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar09_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'bar' in the package specification."},
- {'id': 'bar09_q02',
+ {'id': 'bar_09_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is encoded on the x-axis? (A) irrigation_regime (B) marketable_crates (C) orchard_block (D) '
@@ -72,13 +72,13 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar09_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The x-axis encodes 'orchard_block' as per the field mapping in derived stats."},
- {'id': 'bar09_q03',
+ {'id': 'bar_09_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'What is the maximum value of marketable_crates across all records? Answer as an integer.',
   'solution_code': "max_value = ds['y_global']['max']\nanswer = int(max_value)",
   'solution_note': 'The global maximum of marketable_crates is directly available in derived statistics.'},
- {'id': 'bar09_q04',
+ {'id': 'bar_09_q04',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'Among the 8 baseline_standard bars at Block_A, Block_B, Block_C, Block_D, Block_E, Block_F, Block_G, '
@@ -90,14 +90,14 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar09_q01',
                    "answer = round(sum(1 for r in rows if str(r.get('heatwave_phase') or '') == 'post_heatwave') / "
                    'len(rows), 4) if rows else 0.0',
   'solution_note': 'Use exactly the 8 named baseline_standard tooltip records and their heatwave_phase labels.'},
- {'id': 'bar09_q05',
+ {'id': 'bar_09_q05',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the minimum marketable_crates value in the hybrid_buffer irrigation regime? Answer as an '
               'integer.',
   'solution_code': "min_val = ds['group_min_y']['hybrid_buffer']\nanswer = int(min_val)",
   'solution_note': 'The group-specific minimum is precomputed in derived stats for each irrigation regime.'},
- {'id': 'bar09_q06',
+ {'id': 'bar_09_q06',
   'level': 'L1',
   'question_type': 'rank_query',
   'question': 'For the baseline conservative legend series only, what is the mean Marketable crates at Block_A, '
@@ -108,7 +108,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar09_q01',
                    "'') in want]\n"
                    'answer = round(sum(vals) / len(vals), 4) if len(vals) == 8 else 0.0',
   'solution_note': 'One named legend series and eight named blocks; exactly eight tooltip values are averaged.'},
- {'id': 'bar09_q07',
+ {'id': 'bar_09_q07',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'What is the marketable_crates value for Block_A in the heat_response_aggressive legend series? Answer '
@@ -119,7 +119,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar09_q01',
                    "or '') == 'Block_A'), 0.0)\n"
                    'answer = int(round(value))',
   'solution_note': 'One tooltip value: Block_A in heat_response_aggressive.'},
- {'id': 'bar09_q08',
+ {'id': 'bar_09_q08',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'What is the marketable_crates value for Block_A in the sprinkler_adaptive legend series? Answer as an '
@@ -130,7 +130,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar09_q01',
                    "'') == 'Block_A'), 0.0)\n"
                    'answer = int(round(value))',
   'solution_note': 'One tooltip value: Block_A in sprinkler_adaptive.'},
- {'id': 'bar09_q09',
+ {'id': 'bar_09_q09',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'What is the marketable_crates difference at Block_A between the drip_precision and hybrid_buffer bars '
@@ -142,13 +142,13 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar09_q01',
                    'series), 0.0)\n'
                    "answer = int(round(value('drip_precision') - value('hybrid_buffer')))",
   'solution_note': 'Subtract the two named Block_A tooltip values.'},
- {'id': 'bar09_q10',
+ {'id': 'bar_09_q10',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'How many records are there in the peak_heatwave phase? Answer as an integer.',
   'solution_code': "count = ds['stage_counts'].get('peak_heatwave', 0)\nanswer = int(count)",
   'solution_note': 'The count per heatwave phase is precomputed and directly available.'},
- {'id': 'bar09_q11',
+ {'id': 'bar_09_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'Among baseline_standard, drip_precision, hybrid_buffer, and heat_response_aggressive, which irrigation '
@@ -162,7 +162,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar09_q01',
                    'means={k:sum(v)/len(v) for k,v in values.items() if v}\n'
                    'answer=choices[max(means,key=means.get)]',
   'solution_note': 'Compare only the four named irrigation regimes.'},
- {'id': 'bar09_q12',
+ {'id': 'bar_09_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'Does the hybrid_buffer regime have a higher median than the drip_precision regime? (A) Yes (B) No (C) '
@@ -178,7 +178,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar09_q01',
                    'else:\n'
                    "    answer = 'C'",
   'solution_note': 'Compare precomputed medians; the values are known exactly from derived stats.'},
- {'id': 'bar09_q13',
+ {'id': 'bar_09_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'Across heat_response_aggressive, heat_response_moderate, and heat_response_targeted, does Block_C have '
@@ -196,7 +196,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar09_q01',
                    '    top=max(means.values()); leaders={k for k,v in means.items() if abs(v-top)<1e-12}\n'
                    "    answer='A' if leaders=={'Block_C'} else ('C' if 'Block_C' in leaders else 'B')",
   'solution_note': 'The aggregation is explicitly the mean over the three named heat-response regimes.'},
- {'id': 'bar09_q14',
+ {'id': 'bar_09_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'In the default view, Block_C leads in marketable_crates. Does it also lead in crates_per_water_unit '
@@ -224,7 +224,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar09_q01',
                    "    answer = 'B'",
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'},
- {'id': 'bar09_q15',
+ {'id': 'bar_09_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': 'Among Block_M, Block_A, Block_C, and Block_BL, which has the highest total marketable_crates across all '
@@ -238,7 +238,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar09_q01',
                    'top=max(totals.values()); leader=min(k for k,v in totals.items() if abs(v-top)<1e-12)\n'
                    'answer=choices[leader]',
   'solution_note': 'The wording now matches all-series QA evaluation used by both normal and show variants.'},
- {'id': 'bar09_q16',
+ {'id': 'bar_09_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'Across heat_response_aggressive, heat_response_moderate, and heat_response_targeted, which listed block '
@@ -253,7 +253,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar09_q01',
                    'means={k:sum(v)/len(v) for k,v in by.items() if v}; answer=opts[max(means,key=means.get)] if means '
                    "else 'D'",
   'solution_note': "Recomputed only from ds['_records'] using visible fields and the scope stated in the question."},
- {'id': 'bar09_q17',
+ {'id': 'bar_09_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'What is the crates_per_water_unit value for Block_C in the heat_response_aggressive regime? (Assume '
@@ -262,7 +262,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar09_q01',
   'solution_code': 'marketable = 2397\nwater = 1085\nefficiency = marketable / water\nanswer = round(efficiency, 4)',
   'solution_note': 'Trap: Although Block_C has high yield, its efficiency is low under heat stress; calculation uses '
                    'sample record values.'},
- {'id': 'bar09_q18',
+ {'id': 'bar_09_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'What is the sunscald_loss_rate for Block_C in heat_response_targeted? Answer as a decimal rounded to 4 '
@@ -271,7 +271,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar09_q01',
                    "str(x.get('irrigation_regime') or '')=='heat_response_targeted')\n"
                    "answer=round(float(row.get('sunscald_loss_rate') or 0),4)",
   'solution_note': 'Read the uniquely identified visible record instead of a hardcoded sample constant.'},
- {'id': 'bar09_q19',
+ {'id': 'bar_09_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'Across all irrigation regimes, does Block_C have the highest total marketable_crates? (A) Yes (B) No '
@@ -286,7 +286,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar09_q01',
                    "    answer='A' if leaders=={'Block_C'} else ('C' if 'Block_C' in leaders else 'B')",
   'solution_note': 'The visible-series wording was removed because show variants share the same precomputed QA '
                    'answer.'},
- {'id': 'bar09_q20',
+ {'id': 'bar_09_q20',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'Among heat_response_aggressive, heat_response_moderate, and heat_response_targeted, how many '
@@ -302,7 +302,7 @@ def load_json(path: Path) -> Dict[str, Any]:
 
 
 def resolve_default_bar_package_path() -> Path:
-    """与 bar09_data_generator 一致：优先 *_package_re.json，否则旧文件名。"""
+    """与 bar_09_data_generator 一致：优先 *_package_re.json，否则旧文件名。"""
     re_p = SCRIPT_DIR / PACKAGE_RE
     if re_p.is_file():
         return re_p
@@ -347,7 +347,7 @@ def pick_title(data: Dict[str, Any]) -> str:
 
 
 def parse_seed_layout_stem(source_path: Path, layout_id: str) -> str:
-    """bar09_seed01.json + L01 -> bar09_seed01_L01（与 scatter_seed01_L01 同构）。"""
+    """bar_09_seed01.json + L01 -> bar_09_seed01_L01（与 scatter_seed01_L01 同构）。"""
     return f"{source_path.stem}_{layout_id}"
 
 
@@ -673,7 +673,7 @@ def process_one(
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Generate bar09 HTML + QA JSON into outputs/dataset")
+    ap = argparse.ArgumentParser(description="Generate bar_09 HTML + QA JSON into outputs/dataset")
     ap.add_argument("data_path", nargs="?", type=Path, help="单个数据 JSON（默认扫描 --data-dir）")
     ap.add_argument("--data-dir", type=Path, default=None, help=f"数据目录（默认 {DEFAULT_DATA_DIR}）")
     ap.add_argument("--output-dir", type=Path, default=DEFAULT_OUT_DIR, help="输出目录")

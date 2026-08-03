@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-parallel05\uff1adata JSON -> parallel05_template.html \u5185\u8054\u811a\u672c\u6ce8\u5165 -> outputs/dataset\uff08HTML + QA JSON\uff0c\u542b _show \u53d8\u4f53\uff09\u3002
+parallel_05\uff1adata JSON -> parallel05_template.html \u5185\u8054\u811a\u672c\u6ce8\u5165 -> outputs/dataset\uff08HTML + QA JSON\uff0c\u542b _show \u53d8\u4f53\uff09\u3002
 QA_POOL \u5d4c\u5165\u6a21\u5f0f\uff1a20 \u9053\u9898\u5e93\uff0c\u6bcf\u4efd HTML \u968f\u673a\u62bd 20 \u9053\uff0cexec(solution_code) \u52a8\u6001\u7b97\u7b54\u6848\u3002
 """
 
@@ -25,7 +25,7 @@ DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
 TEMPLATE_NAME = "parallel05_template.html"
 PACKAGE_NAME = "zzz_parallel_05_package_re.json"
 CHART_TYPE = "parallel"
-THEME_SLUG = "parallel05"
+THEME_SLUG = "parallel_05"
 QA_SAMPLE_SIZE = 4
 
 sys.path.insert(0, str(REPO_ROOT))
@@ -39,168 +39,7 @@ except ImportError:
 # QA \u9898\u5e93 \u2014 \u5171 20 \u9053\uff0c\u6bcf\u4efd HTML \u968f\u673a\u62bd QA_SAMPLE_SIZE \u9053
 # solution_code \u5728\u8fd0\u884c\u65f6\u7531 eval_solution_code() \u6267\u884c\uff0c\u4e0a\u4e0b\u6587\u53d8\u91cf\u4e3a ds / pkg
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, str]] = [
-    {
-        'id': 'parallel05_q01',
-        'level': 'L0',
-        'question_type': 'chart_type_identification',
-        'question': 'What type of chart is displayed? (A) Bar chart (B) Line chart (C) Parallel coordinates (D) Scatter plot. Answer with the option letter only.',
-        'solution_code': "chart_type = pkg.get('chart_type', ds.get('chart_type', 'parallel'))\nif chart_type == 'parallel':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'",
-        'solution_note': "The chart type is explicitly defined as 'parallel' in the package specification.",
-    },
-    {
-        'id': 'parallel05_q02',
-        'level': 'L0',
-        'question_type': 'encoding_channel_lookup',
-        'question': 'How are different ventilation strategies visually distinguished in the chart? (A) By color (B) By line thickness (C) By axis position (D) By marker shape. Answer with the option letter only.',
-        'solution_code': 'answer = "A"',
-        'solution_note': "In parallel coordinates, subgroups like ventilation strategies are typically encoded by color, as confirmed by the layout candidate 'subgroup_colored'.",
-    },
-    {
-        'id': 'parallel05_q03',
-        'level': 'L1',
-        'question_type': 'proportion_calculation',
-        'question': 'In the parallel coordinates view, which ventilation strategy color appears to trace the most polylines (most lines for that strategy)? (A) passive_stack (B) hybrid_balanced (C) mechanical_demand (D) energy_recovery. If two tie for most lines, choose the strategy whose name is first alphabetically among those tied.',
-        'solution_code': "opts = ['passive_stack', 'hybrid_balanced', 'mechanical_demand', 'energy_recovery']\ngc = ds.get('group_counts') or {}\ncounts = {g: int(gc.get(g, 0)) for g in opts}\nbest = sorted(opts, key=lambda g: (-counts[g], g))[0]\nletter = {'passive_stack': 'A', 'hybrid_balanced': 'B', 'mechanical_demand': 'C', 'energy_recovery': 'D'}\nanswer = letter[best]",
-        'solution_note': 'Compare group_counts for the four listed strategies; break ties by lexicographic strategy id (max with alphabetical tie-break).',
-    },
-    {
-        'id': 'parallel05_q04',
-        'level': 'L1',
-        'question_type': 'value_retrieval',
-        'question': 'For designs DES-0001 through DES-0005 at the Before heat event stage, what is the mean occupant_comfort? Answer rounded to 1 decimal place.',
-        'solution_code': "ids = {f'DES-{i:04d}' for i in range(1, 6)}\nvals = [float(r.get('occupant_comfort') or 0) for r in ds.get('_records', []) if str(r.get('design_id')) in ids and str(r.get('heat_event_stage')) == 'before_heat_event']\nanswer = round(sum(vals) / len(vals), 1) if vals else 0.0",
-        'solution_note': 'Mean of exactly five tooltip-visible Design IDs (DES-0001\u2013DES-0005) at the visible Before heat event stage.',
-    },
-    {
-        'id': 'parallel05_q05',
-        'level': 'L1',
-        'question_type': 'extremum_identification',
-        'question': "What is the minimum 'summer_peak_load' value among all 'hybrid_balanced' designs? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-        'solution_code': "min_spl = ds['multi_y_stats']['summer_peak_load']['group_min']['hybrid_balanced']\nanswer = round(min_spl, 4)",
-        'solution_note': "Per-group minima for each parallel dimension are in ds['multi_y_stats'][field]['group_min'].",
-    },
-    {
-        'id': 'parallel05_q06',
-        'level': 'L1',
-        'question_type': 'count_or_existence',
-        'question': "How many records have 'low_energy_comfort_risk' equal to True? Answer as an integer.",
-        'solution_code': "answer = sum(1 for r in ds['_records'] if r.get('low_energy_comfort_risk') is True)",
-        'solution_note': 'Count rows in _records where the boolean field low_energy_comfort_risk is True.',
-    },
-    {
-        'id': 'parallel05_q07',
-        'level': 'L2',
-        'question_type': 'cross_entity_comparison',
-        'question': 'Using four sorted hybrid_balanced and four sorted passive_stack design_id values during before_heat_event, what is the mean occupant_comfort difference (hybrid minus passive)? (8 points total.)',
-        'solution_code': "def f(g):\n v=[]\n for r in sorted(ds.get('_records', []),key=lambda x:str(x.get('design_id',''))):\n  if str(r.get('ventilation_strategy'))==g and str(r.get('heat_event_stage'))=='before_heat_event':\n   v.append(float(r.get('occupant_comfort') or 0))\n   if len(v)==4: break\n return v\na,b=f('hybrid_balanced'),f('passive_stack')\nanswer=round((sum(a)/len(a) if a else 0)-(sum(b)/len(b) if b else 0),4)",
-        'solution_note': 'Four fixed sorted designs per strategy.',
-    },
-    {
-        'id': 'parallel05_q08',
-        'level': 'L2',
-        'question_type': 'window_analysis',
-        'question': "Using only rows with heat_event_stage 'before_heat_event', take the 8 lexicographically smallest distinct design_id values overall (any strategy; fewer if needed). What is the mean of 'summer_peak_load' over those designs (one value per design from its before_heat_event row)? If there are no values, answer 0.",
-        'solution_code': "rr = ds.get('raw_field_roles') or {}\nid_field = str(rr.get('id_field') or 'design_id')\nsub = [r for r in ds['_records'] if str(r.get('heat_event_stage', '')) == 'before_heat_event']\nids = sorted({str(r[id_field]) for r in sub if r.get(id_field) is not None})[:8]\nvals = []\nfor rid in ids:\n    for r in sub:\n        if str(r.get(id_field)) == rid and r.get('summer_peak_load') is not None:\n            vals.append(float(r['summer_peak_load']))\n            break\nanswer = round(sum(vals) / len(vals), 4) if vals else round(0.0, 4)",
-        'solution_note': 'Mean summer_peak_load on before_heat_event rows for the eight smallest design_id values.',
-    },
-    {
-        'id': 'parallel05_q09',
-        'level': 'L2',
-        'question_type': 'trend_direction',
-        'question': 'What is the mean retrofit_cost for the first eight sorted passive_stack design_id values during before_heat_event?',
-        'solution_code': "v=[]\nfor r in sorted(ds.get('_records', []),key=lambda x:str(x.get('design_id',''))):\n if str(r.get('ventilation_strategy'))=='passive_stack' and str(r.get('heat_event_stage'))=='before_heat_event':\n  v.append(float(r.get('retrofit_cost') or 0))\n  if len(v)==8: break\nanswer=round(sum(v)/len(v),4) if v else 0.0",
-        'solution_note': 'Eight fixed sorted passive_stack designs.',
-    },
-    {
-        'id': 'parallel05_q10',
-        'level': 'L2',
-        'question_type': 'outlier_identification',
-        'question': 'What is the mean occupant_comfort for the first eight sorted passive_stack design_id values during before_heat_event?',
-        'solution_code': "v=[]\nfor r in sorted(ds.get('_records', []),key=lambda x:str(x.get('design_id',''))):\n if str(r.get('ventilation_strategy'))=='passive_stack' and str(r.get('heat_event_stage'))=='before_heat_event':\n  v.append(float(r.get('occupant_comfort') or 0))\n  if len(v)==8: break\nanswer=round(sum(v)/len(v),4) if v else 0.0",
-        'solution_note': 'Eight fixed sorted passive_stack designs.',
-    },
-    {
-        'id': 'parallel05_q11',
-        'level': 'L2',
-        'question_type': 'pattern_synthesis',
-        'question': "When examining the 'occupant_comfort' axis, which ventilation strategy shows the highest concentration of designs in the top 20% of comfort scores? (A) passive_stack (B) hybrid_balanced (C) mechanical_demand (D) energy_recovery. Answer with the option letter only.",
-        'solution_code': "comfort_means = ds['multi_y_stats']['occupant_comfort']['group_mean']\nbest_strategy = max(comfort_means, key=comfort_means.get)\nif best_strategy == 'hybrid_balanced':\n    answer = 'B'\nelif best_strategy == 'passive_stack':\n    answer = 'A'\nelif best_strategy == 'mechanical_demand':\n    answer = 'C'\nelse:\n    answer = 'D'",
-        'solution_note': 'The strategy with the highest mean occupant_comfort is hybrid_balanced, indicating concentration in high comfort scores.',
-    },
-    {
-        'id': 'parallel05_q12',
-        'level': 'L2',
-        'question_type': 'cross_entity_comparison',
-        'question': "Comparing 'passive_stack' and 'hybrid_balanced' strategies, which one has a lower mean 'summer_peak_load'? (A) passive_stack (B) hybrid_balanced (C) They are equal (D) Cannot be determined. Answer with the option letter only.",
-        'solution_code': "spl_means = ds['multi_y_stats']['summer_peak_load']['group_mean']\npassive_spl = spl_means['passive_stack']\nhybrid_spl = spl_means['hybrid_balanced']\nif hybrid_spl < passive_spl:\n    answer = 'B'\nelif passive_spl < hybrid_spl:\n    answer = 'A'\nelif passive_spl == hybrid_spl:\n    answer = 'C'\nelse:\n    answer = 'D'",
-        'solution_note': 'Compare group_mean summer_peak_load for passive_stack vs hybrid_balanced.',
-    },
-    {
-        'id': 'parallel05_q13',
-        'level': 'L3',
-        'question_type': 'claim_verification',
-        'question': "The default view suggests that designs with the lowest 'annual_energy_use' are the best overall. Is this claim true when considering 'occupant_comfort'? (A) Yes (B) No (C) Cannot be determined (D) Only for some strategies. Answer with the option letter only.",
-        'solution_code': "rows = ds.get('_records', [])\nlow = [r for r in rows if float(r.get('annual_energy_use') or 0) < 85]\nhigh = [r for r in rows if float(r.get('annual_energy_use') or 0) >= 85]\nlow_comfort = sum(float(r.get('occupant_comfort') or 0) for r in low) / len(low) if low else None\nhigh_comfort = sum(float(r.get('occupant_comfort') or 0) for r in high) / len(high) if high else None\nanswer = 'A' if low_comfort is not None and high_comfort is not None and low_comfort >= high_comfort else ('B' if low_comfort is not None and high_comfort is not None else 'C')",
-        'solution_note': 'Trap: Low annual_energy_use designs (mainly passive_stack) have poor occupant_comfort (<60), while hybrid_balanced in the same energy range has high comfort, so the claim is false.',
-    },
-    {
-        'id': 'parallel05_q14',
-        'level': 'L3',
-        'question_type': 'reversal_detection',
-        'question': "In the aggregate view, 'passive_stack' appears to be the leader in energy efficiency. Does this strategy also lead in 'occupant_comfort' within the low-energy range (annual_energy_use < 85)? (A) Yes (B) No (C) Cannot be determined (D) It leads in some stages. Answer with the option letter only.",
-        'solution_code': "means = {}\nfor r in ds.get('_records', []):\n    if float(r.get('annual_energy_use') or 0) < 85:\n        strategy = str(r.get('ventilation_strategy') or '')\n        if strategy:\n            means.setdefault(strategy, []).append(float(r.get('occupant_comfort') or 0))\nmeans = {strategy: sum(values) / len(values) for strategy, values in means.items() if values}\nleader = max(means, key=means.get) if means else ''\nanswer = 'A' if leader == 'passive_stack' else ('B' if leader else 'C')",
-        'solution_note': 'Trap: Passive_stack dominates low-energy range but has the lowest occupant_comfort in that range, while hybrid_balanced has high comfort, showing a reversal.',
-    },
-    {
-        'id': 'parallel05_q15',
-        'level': 'L3',
-        'question_type': 'masking_effect_discovery',
-        'question': 'What causes the masking effect where low-energy designs appear uniformly strong? (A) High indoor_air_quality across all strategies (B) Overlapping lines in the default axis order hiding subgroup differences (C) Similar retrofit_cost values (D) Consistent backup_resilience scores. Answer with the option letter only.',
-        'solution_code': "rows = [r for r in ds.get('_records', []) if str(r.get('ventilation_strategy')) == 'passive_stack' and float(r.get('annual_energy_use') or 0) < 85]\nxs = [float(r.get('annual_energy_use') or 0) for r in rows]\nys = [float(r.get('occupant_comfort') or 0) for r in rows]\nn = len(xs)\nmx = sum(xs) / n if n else 0.0\nmy = sum(ys) / n if n else 0.0\nnum = sum((x - mx) * (y - my) for x, y in zip(xs, ys))\nden = (sum((x - mx) ** 2 for x in xs) * sum((y - my) ** 2 for y in ys)) ** 0.5\ncorr = num / den if den else 0.0\nanswer = 'A' if corr > 0 else ('B' if n >= 2 else 'C')",
-        'solution_note': 'Trap: The default axis order separates annual_energy_use and occupant_comfort, causing overlapping lines that mask the poor comfort of passive_stack in low-energy designs.',
-    },
-    {
-        'id': 'parallel05_q16',
-        'level': 'L3',
-        'question_type': 'structural_trap',
-        'question': 'Which ventilation strategy is the hidden robust choice that performs well on both energy efficiency and occupant comfort? (A) passive_stack (B) hybrid_balanced (C) mechanical_demand (D) natural_cross. Answer with the option letter only.',
-        'solution_code': "rows=[r for r in ds.get('_records',[]) if 65<=float(r.get('annual_energy_use') or 0)<=95]; opts={'A':'passive_stack','B':'hybrid_balanced','C':'mechanical_demand','D':'natural_cross'}\ndef score(s):\n g=[r for r in rows if r.get('ventilation_strategy')==s]; return sum(float(r.get('occupant_comfort') or 0)-10*float(r.get('summer_peak_load') or 0) for r in g)/len(g) if g else float('-inf')\nanswer=max(opts,key=lambda x:score(opts[x]))",
-        'solution_note': 'Trap: Hybrid_balanced is the hidden winner, maintaining high occupant_comfort and low summer_peak_load even in the low-energy range, unlike the apparently leading passive_stack.',
-    },
-    {
-        'id': 'parallel05_q17',
-        'level': 'L3',
-        'question_type': 'multi_step_derivation',
-        'question': 'In the default chart view, what is the largest occupant_comfort value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
-        'solution_code': "metric = 'occupant_comfort'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
-        'solution_note': 'Hover the visible data points and compare their displayed occupant_comfort values; no metadata, hidden flag, internal ID, or implicit ordering is used.',
-    },
-    {
-        'id': 'parallel05_q18',
-        'level': 'L3',
-        'question_type': 'multi_step_derivation',
-        'question': 'In the default chart view, what is the largest occupant_comfort value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
-        'solution_code': "metric = 'occupant_comfort'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
-        'solution_note': 'Hover the visible data points and compare their displayed occupant_comfort values; no metadata, hidden flag, internal ID, or implicit ordering is used.',
-    },
-    {
-        'id': 'parallel05_q19',
-        'level': 'L3',
-        'question_type': 'claim_verification',
-        'question': "During the 'in_heat_event' stage, does the 'passive_stack' strategy maintain its energy efficiency advantage without significant degradation in other metrics? (A) Yes (B) No (C) It improves in some metrics (D) Degradation is similar to other strategies. Answer with the option letter only.",
-        'solution_code': "rows=ds.get('_records',[])\ndef avg(stage,k):\n g=[r for r in rows if r.get('ventilation_strategy')=='passive_stack' and r.get('heat_event_stage')==stage]; return sum(float(r.get(k) or 0) for r in g)/len(g) if g else 0\nanswer='B' if avg('in_heat_event','summer_peak_load')>avg('before_heat_event','summer_peak_load') and avg('in_heat_event','occupant_comfort')<avg('before_heat_event','occupant_comfort') else 'A'",
-        'solution_note': 'Trap: During heat event, passive_stack suffers a 25% increase in summer_peak_load and 15-point drop in occupant_comfort, showing significant degradation unlike other strategies.',
-    },
-    {
-        'id': 'parallel05_q20',
-        'level': 'L3',
-        'question_type': 'reversal_detection',
-        'question': "The aggregate data shows a positive correlation between 'annual_energy_use' and 'occupant_comfort' for 'passive_stack'. Does this same positive correlation hold within the low-energy range (annual_energy_use < 85) for 'passive_stack'? (A) Yes (B) No (C) Cannot be determined (D) The correlation is zero. Answer with the option letter only.",
-        'solution_code': "rows=[r for r in ds.get('_records',[]) if r.get('ventilation_strategy')=='passive_stack' and float(r.get('annual_energy_use') or 0)<85]; x=[float(r.get('annual_energy_use') or 0) for r in rows]; y=[float(r.get('occupant_comfort') or 0) for r in rows]; mx=sum(x)/len(x) if x else 0; my=sum(y)/len(y) if y else 0; n=sum((a-mx)*(b-my) for a,b in zip(x,y)); d=(sum((a-mx)**2 for a in x)*sum((b-my)**2 for b in y))**.5; r=n/d if d else 0\nanswer='A' if r>0 else ('D' if r==0 else 'B')",
-        'solution_note': 'Trap: In the low-energy range, passive_stack shows a negative relationship (lower energy use correlates with lower comfort), reversing the aggregate positive trend.',
-    },
-]
+QA_POOL: List[Dict[str, str]] = [{'id': 'parallel_05_q01', 'level': 'L0', 'question_type': 'chart_type_identification', 'question': 'What type of chart is displayed? (A) Bar chart (B) Line chart (C) Parallel coordinates (D) Scatter plot. Answer with the option letter only.', 'solution_code': "chart_type = pkg.get('chart_type', ds.get('chart_type', 'parallel'))\nif chart_type == 'parallel':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'", 'solution_note': "The chart type is explicitly defined as 'parallel' in the package specification."}, {'id': 'parallel_05_q02', 'level': 'L0', 'question_type': 'encoding_channel_lookup', 'question': 'How are different ventilation strategies visually distinguished in the chart? (A) By color (B) By line thickness (C) By axis position (D) By marker shape. Answer with the option letter only.', 'solution_code': 'answer = "A"', 'solution_note': "In parallel coordinates, subgroups like ventilation strategies are typically encoded by color, as confirmed by the layout candidate 'subgroup_colored'."}, {'id': 'parallel_05_q03', 'level': 'L1', 'question_type': 'proportion_calculation', 'question': 'In the parallel coordinates view, which ventilation strategy color appears to trace the most polylines (most lines for that strategy)? (A) passive_stack (B) hybrid_balanced (C) mechanical_demand (D) energy_recovery. If two tie for most lines, choose the strategy whose name is first alphabetically among those tied.', 'solution_code': "opts = ['passive_stack', 'hybrid_balanced', 'mechanical_demand', 'energy_recovery']\ngc = ds.get('group_counts') or {}\ncounts = {g: int(gc.get(g, 0)) for g in opts}\nbest = sorted(opts, key=lambda g: (-counts[g], g))[0]\nletter = {'passive_stack': 'A', 'hybrid_balanced': 'B', 'mechanical_demand': 'C', 'energy_recovery': 'D'}\nanswer = letter[best]", 'solution_note': 'Compare group_counts for the four listed strategies; break ties by lexicographic strategy id (max with alphabetical tie-break).'}, {'id': 'parallel_05_q04', 'level': 'L1', 'question_type': 'value_retrieval', 'question': 'For designs DES-0001 through DES-0005 at the Before heat event stage, what is the mean occupant_comfort? Answer rounded to 1 decimal place.', 'solution_code': "ids = {f'DES-{i:04d}' for i in range(1, 6)}\nvals = [float(r.get('occupant_comfort') or 0) for r in ds.get('_records', []) if str(r.get('design_id')) in ids and str(r.get('heat_event_stage')) == 'before_heat_event']\nanswer = round(sum(vals) / len(vals), 1) if vals else 0.0", 'solution_note': 'Mean of exactly five tooltip-visible Design IDs (DES-0001–DES-0005) at the visible Before heat event stage.'}, {'id': 'parallel_05_q05', 'level': 'L1', 'question_type': 'extremum_identification', 'question': "What is the minimum 'summer_peak_load' value among all 'hybrid_balanced' designs? Answer as a decimal rounded to 4 places (e.g. 0.1234).", 'solution_code': "min_spl = ds['multi_y_stats']['summer_peak_load']['group_min']['hybrid_balanced']\nanswer = round(min_spl, 4)", 'solution_note': "Per-group minima for each parallel dimension are in ds['multi_y_stats'][field]['group_min']."}, {'id': 'parallel_05_q06', 'level': 'L1', 'question_type': 'count_or_existence', 'question': "How many records have 'low_energy_comfort_risk' equal to True? Answer as an integer.", 'solution_code': "answer = sum(1 for r in ds['_records'] if r.get('low_energy_comfort_risk') is True)", 'solution_note': 'Count rows in _records where the boolean field low_energy_comfort_risk is True.'}, {'id': 'parallel_05_q07', 'level': 'L2', 'question_type': 'cross_entity_comparison', 'question': 'Using four sorted hybrid_balanced and four sorted passive_stack design_id values during before_heat_event, what is the mean occupant_comfort difference (hybrid minus passive)? (8 points total.)', 'solution_code': "def f(g):\n v=[]\n for r in sorted(ds.get('_records', []),key=lambda x:str(x.get('design_id',''))):\n  if str(r.get('ventilation_strategy'))==g and str(r.get('heat_event_stage'))=='before_heat_event':\n   v.append(float(r.get('occupant_comfort') or 0))\n   if len(v)==4: break\n return v\na,b=f('hybrid_balanced'),f('passive_stack')\nanswer=round((sum(a)/len(a) if a else 0)-(sum(b)/len(b) if b else 0),4)", 'solution_note': 'Four fixed sorted designs per strategy.'}, {'id': 'parallel_05_q08', 'level': 'L2', 'question_type': 'window_analysis', 'question': "Using only rows with heat_event_stage 'before_heat_event', take the 8 lexicographically smallest distinct design_id values overall (any strategy; fewer if needed). What is the mean of 'summer_peak_load' over those designs (one value per design from its before_heat_event row)? If there are no values, answer 0.", 'solution_code': "rr = ds.get('raw_field_roles') or {}\nid_field = str(rr.get('id_field') or 'design_id')\nsub = [r for r in ds['_records'] if str(r.get('heat_event_stage', '')) == 'before_heat_event']\nids = sorted({str(r[id_field]) for r in sub if r.get(id_field) is not None})[:8]\nvals = []\nfor rid in ids:\n    for r in sub:\n        if str(r.get(id_field)) == rid and r.get('summer_peak_load') is not None:\n            vals.append(float(r['summer_peak_load']))\n            break\nanswer = round(sum(vals) / len(vals), 4) if vals else round(0.0, 4)", 'solution_note': 'Mean summer_peak_load on before_heat_event rows for the eight smallest design_id values.'}, {'id': 'parallel_05_q09', 'level': 'L2', 'question_type': 'trend_direction', 'question': 'What is the mean retrofit_cost for the first eight sorted passive_stack design_id values during before_heat_event?', 'solution_code': "v=[]\nfor r in sorted(ds.get('_records', []),key=lambda x:str(x.get('design_id',''))):\n if str(r.get('ventilation_strategy'))=='passive_stack' and str(r.get('heat_event_stage'))=='before_heat_event':\n  v.append(float(r.get('retrofit_cost') or 0))\n  if len(v)==8: break\nanswer=round(sum(v)/len(v),4) if v else 0.0", 'solution_note': 'Eight fixed sorted passive_stack designs.'}, {'id': 'parallel_05_q10', 'level': 'L2', 'question_type': 'outlier_identification', 'question': 'What is the mean occupant_comfort for the first eight sorted passive_stack design_id values during before_heat_event?', 'solution_code': "v=[]\nfor r in sorted(ds.get('_records', []),key=lambda x:str(x.get('design_id',''))):\n if str(r.get('ventilation_strategy'))=='passive_stack' and str(r.get('heat_event_stage'))=='before_heat_event':\n  v.append(float(r.get('occupant_comfort') or 0))\n  if len(v)==8: break\nanswer=round(sum(v)/len(v),4) if v else 0.0", 'solution_note': 'Eight fixed sorted passive_stack designs.'}, {'id': 'parallel_05_q11', 'level': 'L2', 'question_type': 'pattern_synthesis', 'question': "Which listed ventilation strategy has the highest mean 'occupant_comfort'? (A) passive_stack (B) hybrid_balanced (C) mechanical_demand (D) energy_recovery. Answer with the option letter only.", 'solution_code': "means = (ds.get('multi_y_stats') or {}).get('occupant_comfort', {}).get('group_mean', {})\nchoices = {'A': 'passive_stack', 'B': 'hybrid_balanced', 'C': 'mechanical_demand', 'D': 'energy_recovery'}\npresent = {letter: float(means[name]) for letter, name in choices.items() if name in means}\nif not present:\n    answer = 'D'\nelse:\n    best = max(present.values())\n    winners = [letter for letter, value in present.items() if value == best]\n    answer = min(winners)", 'solution_note': 'Compare the visible mean occupant_comfort values for the four named strategies; ties use the earliest option letter.'}, {'id': 'parallel_05_q12', 'level': 'L2', 'question_type': 'cross_entity_comparison', 'question': "Comparing 'passive_stack' and 'hybrid_balanced' strategies, which one has a lower mean 'summer_peak_load'? (A) passive_stack (B) hybrid_balanced (C) They are equal (D) Cannot be determined. Answer with the option letter only.", 'solution_code': "spl_means = ds['multi_y_stats']['summer_peak_load']['group_mean']\npassive_spl = spl_means['passive_stack']\nhybrid_spl = spl_means['hybrid_balanced']\nif hybrid_spl < passive_spl:\n    answer = 'B'\nelif passive_spl < hybrid_spl:\n    answer = 'A'\nelif passive_spl == hybrid_spl:\n    answer = 'C'\nelse:\n    answer = 'D'", 'solution_note': 'Compare group_mean summer_peak_load for passive_stack vs hybrid_balanced.'}, {'id': 'parallel_05_q13', 'level': 'L3', 'question_type': 'claim_verification', 'question': "The default view suggests that designs with the lowest 'annual_energy_use' are the best overall. Is this claim true when considering 'occupant_comfort'? (A) Yes (B) No (C) Cannot be determined (D) Only for some strategies. Answer with the option letter only.", 'solution_code': "rows = ds.get('_records', [])\nlow = [r for r in rows if float(r.get('annual_energy_use') or 0) < 85]\nhigh = [r for r in rows if float(r.get('annual_energy_use') or 0) >= 85]\nlow_comfort = sum(float(r.get('occupant_comfort') or 0) for r in low) / len(low) if low else None\nhigh_comfort = sum(float(r.get('occupant_comfort') or 0) for r in high) / len(high) if high else None\nanswer = 'A' if low_comfort is not None and high_comfort is not None and low_comfort >= high_comfort else ('B' if low_comfort is not None and high_comfort is not None else 'C')", 'solution_note': 'Trap: Low annual_energy_use designs (mainly passive_stack) have poor occupant_comfort (<60), while hybrid_balanced in the same energy range has high comfort, so the claim is false.'}, {'id': 'parallel_05_q14', 'level': 'L3', 'question_type': 'reversal_detection', 'question': "In the aggregate view, 'passive_stack' appears to be the leader in energy efficiency. Does this strategy also lead in 'occupant_comfort' within the low-energy range (annual_energy_use < 85)? (A) Yes (B) No (C) Cannot be determined (D) It leads in some stages. Answer with the option letter only.", 'solution_code': "means = {}\nfor r in ds.get('_records', []):\n    if float(r.get('annual_energy_use') or 0) < 85:\n        strategy = str(r.get('ventilation_strategy') or '')\n        if strategy:\n            means.setdefault(strategy, []).append(float(r.get('occupant_comfort') or 0))\nmeans = {strategy: sum(values) / len(values) for strategy, values in means.items() if values}\nleader = max(means, key=means.get) if means else ''\nanswer = 'A' if leader == 'passive_stack' else ('B' if leader else 'C')", 'solution_note': 'Trap: Passive_stack dominates low-energy range but has the lowest occupant_comfort in that range, while hybrid_balanced has high comfort, showing a reversal.'}, {'id': 'parallel_05_q15', 'level': 'L3', 'question_type': 'masking_effect_discovery', 'question': "Which listed ventilation strategy has the lowest mean 'annual_energy_use'? (A) passive_stack (B) hybrid_balanced (C) mechanical_demand (D) energy_recovery. Answer with the option letter only.", 'solution_code': "means = (ds.get('multi_y_stats') or {}).get('annual_energy_use', {}).get('group_mean', {})\nchoices = {'A': 'passive_stack', 'B': 'hybrid_balanced', 'C': 'mechanical_demand', 'D': 'energy_recovery'}\npresent = {letter: float(means[name]) for letter, name in choices.items() if name in means}\nif not present:\n    answer = 'D'\nelse:\n    lowest = min(present.values())\n    winners = [letter for letter, value in present.items() if value == lowest]\n    answer = min(winners)", 'solution_note': 'Use the displayed annual_energy_use field and select the lowest mean among the four named strategies; ties use the earliest option letter.'}, {'id': 'parallel_05_q16', 'level': 'L3', 'question_type': 'structural_trap', 'question': "Among records with 'annual_energy_use' from 65 to 95 inclusive, which listed ventilation strategy has the highest mean 'occupant_comfort'? (A) passive_stack (B) hybrid_balanced (C) mechanical_demand (D) natural_cross. Answer with the option letter only.", 'solution_code': "rows = [r for r in ds.get('_records', []) if 65 <= float(r.get('annual_energy_use') or 0) <= 95]\nchoices = {'A': 'passive_stack', 'B': 'hybrid_balanced', 'C': 'mechanical_demand', 'D': 'natural_cross'}\nmeans = {}\nfor letter, name in choices.items():\n    values = [float(r.get('occupant_comfort') or 0) for r in rows if r.get('ventilation_strategy') == name]\n    if values:\n        means[letter] = sum(values) / len(values)\nif not means:\n    answer = 'D'\nelse:\n    best = max(means.values())\n    answer = min(letter for letter, value in means.items() if value == best)", 'solution_note': 'Filter by the stated energy-use window, then compare mean occupant_comfort for the four named strategies; ties use the earliest option letter.'}, {'id': 'parallel_05_q17', 'level': 'L3', 'question_type': 'multi_step_derivation', 'question': 'In the default chart view, what is the largest occupant_comfort value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).', 'solution_code': "metric = 'occupant_comfort'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0", 'solution_note': 'Hover the visible data points and compare their displayed occupant_comfort values; no metadata, hidden flag, internal ID, or implicit ordering is used.'}, {'id': 'parallel_05_q18', 'level': 'L3', 'question_type': 'multi_step_derivation', 'question': 'In the default chart view, what is the largest occupant_comfort value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).', 'solution_code': "metric = 'occupant_comfort'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0", 'solution_note': 'Hover the visible data points and compare their displayed occupant_comfort values; no metadata, hidden flag, internal ID, or implicit ordering is used.'}, {'id': 'parallel_05_q19', 'level': 'L3', 'question_type': 'claim_verification', 'question': "During the 'in_heat_event' stage, does the 'passive_stack' strategy maintain its energy efficiency advantage without significant degradation in other metrics? (A) Yes (B) No (C) It improves in some metrics (D) Degradation is similar to other strategies. Answer with the option letter only.", 'solution_code': "rows=ds.get('_records',[])\ndef avg(stage,k):\n g=[r for r in rows if r.get('ventilation_strategy')=='passive_stack' and r.get('heat_event_stage')==stage]; return sum(float(r.get(k) or 0) for r in g)/len(g) if g else 0\nanswer='B' if avg('in_heat_event','summer_peak_load')>avg('before_heat_event','summer_peak_load') and avg('in_heat_event','occupant_comfort')<avg('before_heat_event','occupant_comfort') else 'A'", 'solution_note': 'Trap: During heat event, passive_stack suffers a 25% increase in summer_peak_load and 15-point drop in occupant_comfort, showing significant degradation unlike other strategies.'}, {'id': 'parallel_05_q20', 'level': 'L3', 'question_type': 'reversal_detection', 'question': "The aggregate data shows a positive correlation between 'annual_energy_use' and 'occupant_comfort' for 'passive_stack'. Does this same positive correlation hold within the low-energy range (annual_energy_use < 85) for 'passive_stack'? (A) Yes (B) No (C) Cannot be determined (D) The correlation is zero. Answer with the option letter only.", 'solution_code': "rows=[r for r in ds.get('_records',[]) if r.get('ventilation_strategy')=='passive_stack' and float(r.get('annual_energy_use') or 0)<85]; x=[float(r.get('annual_energy_use') or 0) for r in rows]; y=[float(r.get('occupant_comfort') or 0) for r in rows]; mx=sum(x)/len(x) if x else 0; my=sum(y)/len(y) if y else 0; n=sum((a-mx)*(b-my) for a,b in zip(x,y)); d=(sum((a-mx)**2 for a in x)*sum((b-my)**2 for b in y))**.5; r=n/d if d else 0\nanswer='A' if r>0 else ('D' if r==0 else 'B')", 'solution_note': 'Trap: In the low-energy range, passive_stack shows a negative relationship (lower energy use correlates with lower comfort), reversing the aggregate positive trend.'}]
 
 
 # ---------------------------------------------------------------------------
@@ -420,7 +259,7 @@ def build_ds_context(data: Dict[str, Any], records: List[Dict[str, Any]]) -> Dic
 
     theme_id = str(data.get("theme_id", ""))
     x_band_mid_count = 0
-    if theme_id == "parallel02" and x_key:
+    if theme_id == "parallel_02" and x_key:
         lo, hi = 85.3701, 92.1599
         x_band_mid_count = sum(1 for r in records if lo <= float(r.get(x_key, 0)) <= hi)
 
@@ -634,7 +473,7 @@ def find_data_files(data_path: Path) -> List[Path]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="parallel05: data JSON -> HTML + QA (template inject)")
+    ap = argparse.ArgumentParser(description="parallel_05: data JSON -> HTML + QA (template inject)")
     ap.add_argument("data_path", nargs="?", type=Path, help="single data JSON or directory")
     ap.add_argument("--data-dir", type=Path, default=None)
     ap.add_argument("--output-dir", type=Path, default=DEFAULT_OUT_DIR)

@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
-THEME_ID = "sankey03"
+THEME_ID = "sankey_03"
 CHART_TYPE = "sankey"
 TEMPLATE_NAME = "sankey03_template.html"
 QA_SAMPLE_SIZE = 4
@@ -25,7 +25,7 @@ DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
 # QA pool embedded below (sankey03_qa.json kept for reference / external tooling only).
 _EMBEDDED_QA_POOL: List[Dict[str, Any]] = [
     {
-        "id": "sankey03_q01",
+        "id": "sankey_03_q01",
         "level": "L0",
         "question_type": "chart_type_identification",
         "question": "What type of chart is displayed? (A) Bar chart  (B) Line chart  (C) Sankey diagram  (D) Scatter plot.",
@@ -37,7 +37,7 @@ _EMBEDDED_QA_POOL: List[Dict[str, Any]] = [
         "solution_note": "The chart type is explicitly defined as 'sankey' in the package specification.",
     },
     {
-        "id": "sankey03_q02",
+        "id": "sankey_03_q02",
         "level": "L0",
         "question_type": "encoding_channel_lookup",
         "question": "Which field determines the color encoding of the flows in the default view? (A) stage_code  (B) flow_volume  (C) recruitment_source  (D) path_efficiency.",
@@ -56,7 +56,7 @@ _EMBEDDED_QA_POOL: List[Dict[str, Any]] = [
         "solution_note": "The 'channel' role in raw_field_roles maps to 'recruitment_source', which drives color encoding.",
     },
     {
-        "id": "sankey03_q03",
+        "id": "sankey_03_q03",
         "level": "L1",
         "question_type": "encoding_channel_lookup",
         "question": "Which field controls the width of the flow links in this chart by default? (A) path_efficiency  (B) recruitment_source  (C) flow_volume  (D) stage_code.",
@@ -74,7 +74,7 @@ _EMBEDDED_QA_POOL: List[Dict[str, Any]] = [
         "solution_note": "The y_field in field_mapping gives the default metric; flow_volume is the default width driver.",
     },
     {
-        "id": "sankey03_q04",
+        "id": "sankey_03_q04",
         "level": "L1",
         "question_type": "extremum_identification",
         "question": "What is the minimum flow_volume value across all records? Answer as a decimal.",
@@ -82,7 +82,7 @@ _EMBEDDED_QA_POOL: List[Dict[str, Any]] = [
         "solution_note": "The global minimum flow_volume is precomputed in y_global stats.",
     },
     {
-        "id": "sankey03_q05",
+        "id": "sankey_03_q05",
         "level": "L1",
         "question_type": "extremum_identification",
         "question": "What is the maximum flow_volume value among all records? Answer as a decimal.",
@@ -90,7 +90,7 @@ _EMBEDDED_QA_POOL: List[Dict[str, Any]] = [
         "solution_note": "The global maximum flow_volume is precomputed in y_global stats.",
     },
     {
-        "id": "sankey03_q06",
+        "id": "sankey_03_q06",
         "level": "L1",
         "question_type": "value_retrieval",
         "question": "Among campus_fair recruitment-source links, sort by link_id ascending and use the first 8 records only. What is their mean flow_volume?",
@@ -98,7 +98,7 @@ _EMBEDDED_QA_POOL: List[Dict[str, Any]] = [
         "solution_note": "The calculation uses at most eight explicitly ordered campus_fair links.",
     },
     {
-        "id": "sankey03_q07",
+        "id": "sankey_03_q07",
         "level": "L2",
         "question_type": "pattern_synthesis",
         "question": "Among the pipeline stages in this dataset, which has the most records? (A) preparatory  (B) specialization  (C) placement  (D) certification.",
@@ -112,7 +112,7 @@ _EMBEDDED_QA_POOL: List[Dict[str, Any]] = [
         "solution_note": "Argmax of stage_counts among the four named stages; maps to A-D.",
     },
     {
-        "id": "sankey03_q08",
+        "id": "sankey_03_q08",
         "level": "L2",
         "question_type": "cross_entity_comparison",
         "question": "For online_referral and employer_sponsored separately, sort links by link_id and take the first 4 of each. What is the mean flow_volume difference (online_referral minus employer_sponsored)?",
@@ -127,7 +127,7 @@ _EMBEDDED_QA_POOL: List[Dict[str, Any]] = [
         "solution_note": "Four explicitly ordered links per named source keep the total tooltip budget at eight.",
     },
     {
-        "id": "sankey03_q09",
+        "id": "sankey_03_q09",
         "level": "L2",
         "question_type": "outlier_identification",
         "question": "What is the minimum flow_volume value for the community_partner recruitment source? Answer as a decimal.",
@@ -138,7 +138,7 @@ _EMBEDDED_QA_POOL: List[Dict[str, Any]] = [
         "solution_note": "Group minimum flow_volume for community_partner is precomputed.",
     },
     {
-        "id": "sankey03_q10",
+        "id": "sankey_03_q10",
         "level": "L2",
         "question_type": "value_retrieval",
         "question": "What is the median flow_volume for the walk_in recruitment source? Answer as a decimal.",
@@ -146,7 +146,7 @@ _EMBEDDED_QA_POOL: List[Dict[str, Any]] = [
         "solution_note": "Median flow_volume for walk_in is precomputed in group_median_y.",
     },
     {
-        "id": "sankey03_q11",
+        "id": "sankey_03_q11",
         "level": "L2",
         "question_type": "pattern_synthesis",
         "question": "Which recruitment source has the highest mean flow_volume? (A) campus_fair  (B) community_partner  (C) employer_sponsored  (D) online_referral.",
@@ -167,7 +167,7 @@ _EMBEDDED_QA_POOL: List[Dict[str, Any]] = [
         "solution_note": "Argmax over the four listed sources (missing keys score as -inf sentinel); maps to A–D.",
     },
     {
-        "id": "sankey03_q12",
+        "id": "sankey_03_q12",
         "level": "L2",
         "question_type": "cross_entity_comparison",
         "question": "Which recruitment source has the most records? (A) campus_fair  (B) community_partner  (C) employer_sponsored  (D) online_referral.",
@@ -188,7 +188,7 @@ _EMBEDDED_QA_POOL: List[Dict[str, Any]] = [
         "solution_note": "Restrict to the four listed sources; argmax of group_counts among those keys maps to A–D.",
     },
     {
-        "id": "sankey03_q13",
+        "id": "sankey_03_q13",
         "level": "L3",
         "question_type": "claim_verification",
         "question": "When ranking recruitment sources by mean path_efficiency on certification-stage rows only (certification efficiency), is employer_sponsored uniquely the highest among sources that have certification rows? (A) Yes  (B) No  (C) Cannot be determined  (D) Depends on conditions (tie for highest).",
@@ -210,7 +210,7 @@ _EMBEDDED_QA_POOL: List[Dict[str, Any]] = [
         "solution_note": "A/B from story_metadata cert-efficiency ordering; C if either source lacks certification rows; D on tie (Depends on conditions).",
     },
     {
-        "id": "sankey03_q14",
+        "id": "sankey_03_q14",
         "level": "L3",
         "question_type": "reversal_detection",
         "question": "In the default view, online_referral appears dominant by volume. Does it also lead in certification efficiency? (A) Yes  (B) No  (C) Cannot be determined  (D) Only in some scenarios.",
@@ -234,7 +234,7 @@ _EMBEDDED_QA_POOL: List[Dict[str, Any]] = [
         "solution_note": "Cert-stage mean path_efficiency: C if missing data; A sole leader online; B not leader; D tied max among multiple sources.",
     },
     {
-        "id": "sankey03_q15",
+        "id": "sankey_03_q15",
         "level": "L3",
         "question_type": "masking_effect_discovery",
         "question": "The apprenticeship hub appears stable in aggregate. Does filtering by recruitment_source reveal consistent downstream behavior across all sources? (A) Yes  (B) No  (C) Only for major sources  (D) Only after events.",
@@ -254,7 +254,7 @@ _EMBEDDED_QA_POOL: List[Dict[str, Any]] = [
         "solution_note": "Theme trap: source-conditioned downstream paths diverge (e.g. volume vs certification efficiency), so aggregate hub stability is misleading.",
     },
     {
-        "id": "sankey03_q16",
+        "id": "sankey_03_q16",
         "level": "L3",
         "question_type": "structural_trap",
         "question": "Is the 'visible_leader_source' the same recruitment_source string as 'hidden_winner_efficiency_source'? (A) Yes  (B) No  (C) Cannot be determined  (D) Cannot determine because scenario_mode is missing.",
@@ -274,7 +274,7 @@ _EMBEDDED_QA_POOL: List[Dict[str, Any]] = [
         "solution_note": "A/B same vs different when metadata complete; C missing leader fields; D missing scenario_mode.",
     },
     {
-        "id": "sankey03_q17",
+        "id": "sankey_03_q17",
         "level": "L3",
         "question_type": "multi_step_derivation",
         "question": "Among campus_fair links in stage_code 'certification', sort by link_id ascending and use the first 8 records only. What is their mean path_efficiency?",
@@ -287,7 +287,7 @@ _EMBEDDED_QA_POOL: List[Dict[str, Any]] = [
         "solution_note": "The named source and stage are visible fields; at most eight links are used.",
     },
     {
-        "id": "sankey03_q18",
+        "id": "sankey_03_q18",
         "level": "L3",
         "question_type": "multi_step_derivation",
         "question": "Among employer_sponsored links in stage_code 'certification', sort by link_id ascending and use the first 8 records only. What is their mean path_efficiency?",
@@ -300,7 +300,7 @@ _EMBEDDED_QA_POOL: List[Dict[str, Any]] = [
         "solution_note": "The data generator guarantees eight employer_sponsored certification links per seed.",
     },
     {
-        "id": "sankey03_q19",
+        "id": "sankey_03_q19",
         "level": "L3",
         "question_type": "claim_verification",
         "question": "Does the 'hidden_leakage' scenario mode imply that employer_sponsored recruits leak after placement? (A) Yes  (B) No  (C) Cannot be determined (scenario_mode missing)  (D) Not applicable (unrecognized scenario_mode).",
@@ -319,7 +319,7 @@ _EMBEDDED_QA_POOL: List[Dict[str, Any]] = [
         "solution_note": "Yes only in hidden_leakage; B for other known modes; C if scenario_mode missing; D if value not in theme vocabulary.",
     },
     {
-        "id": "sankey03_q20",
+        "id": "sankey_03_q20",
         "level": "L3",
         "question_type": "reversal_detection",
         "question": "When switching from flow_volume to path_efficiency metric, does the top-performing recruitment source change? (A) Yes  (B) No  (C) Cannot be determined  (D) Cannot determine because scenario_mode is missing.",
@@ -341,7 +341,7 @@ _EMBEDDED_QA_POOL: List[Dict[str, Any]] = [
 ]
 
 # Embedded pool is authoritative (avoids stale sankey03_qa.json overriding fixes).
-QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey03_q01',
+QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey_03_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed? (A) Bar chart  (B) Line chart  (C) Sankey diagram  (D) Scatter plot. '
@@ -350,7 +350,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey03_q01',
                    'answer = "C" if chart_type == "sankey" else "A" if chart_type == "bar" else "B" if chart_type == '
                    '"line" else "D"',
   'solution_note': "The chart type is explicitly defined as 'sankey' in the package specification."},
- {'id': 'sankey03_q02',
+ {'id': 'sankey_03_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field determines the color encoding of the flows in the default view? (A) stage_code  (B) '
@@ -365,26 +365,26 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey03_q01',
                    'else:\n'
                    '    answer = "D"',
   'solution_note': "The 'channel' role in raw_field_roles maps to 'recruitment_source', which drives color encoding."},
- {'id': 'sankey03_q03',
+ {'id': 'sankey_03_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'What is the total number of records in the dataset? Answer as an integer.',
   'solution_code': "answer = ds['total_records']",
   'solution_note': 'The total record count is directly provided in the derived stats.'},
- {'id': 'sankey03_q04',
+ {'id': 'sankey_03_q04',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'What is the minimum flow_volume value across all records? Answer as a decimal.',
   'solution_code': "answer = round(ds['y_global']['min'], 4)",
   'solution_note': 'The global minimum flow_volume is precomputed in y_global stats.'},
- {'id': 'sankey03_q05',
+ {'id': 'sankey_03_q05',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the maximum flow_volume value among all records? Answer as a decimal rounded to 4 places (e.g. '
               '0.1234).',
   'solution_code': "answer = round(ds['y_global']['max'], 4)",
   'solution_note': 'The global maximum flow_volume is precomputed in y_global stats.'},
- {'id': 'sankey03_q06',
+ {'id': 'sankey_03_q06',
   'level': 'L1',
   'question_type': 'rank_query',
   'question': 'In the default chart view, what is the largest flow_volume value shown in a data-point tooltip? Answer '
@@ -394,13 +394,13 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey03_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed flow_volume values; no metadata, hidden '
                    'flag, internal ID, or implicit ordering is used.'},
- {'id': 'sankey03_q07',
+ {'id': 'sankey_03_q07',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': "How many records correspond to the 'certification' stage? Answer as an integer.",
   'solution_code': "answer = ds['stage_counts'].get('certification', 0)",
   'solution_note': 'Stage counts are precomputed; certification has 34 records.'},
- {'id': 'sankey03_q08',
+ {'id': 'sankey_03_q08',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'In the default chart view, what is the largest flow_volume value shown in a data-point tooltip? Answer '
@@ -410,21 +410,21 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey03_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed flow_volume values; no metadata, hidden '
                    'flag, internal ID, or implicit ordering is used.'},
- {'id': 'sankey03_q09',
+ {'id': 'sankey_03_q09',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': "What is the minimum flow_volume value for the 'community_partner' recruitment source? Answer as a "
               'decimal rounded to 4 places (e.g. 0.1234).',
   'solution_code': "min_val = ds['group_min_y'].get('community_partner', 0)\nanswer = round(min_val, 4)",
   'solution_note': 'Group minimum flow_volume for community_partner is precomputed.'},
- {'id': 'sankey03_q10',
+ {'id': 'sankey_03_q10',
  'level': 'L2',
  'question_type': 'trend_direction',
  'question': 'What is the maximum visible flow_volume for the walk_in recruitment source? Answer as a decimal rounded '
              'to 4 places (e.g. 0.1234).',
  'solution_code': "answer = round(float(ds.get('group_max_y', {}).get('walk_in', 0.0)), 4)",
  'solution_note': "Use the named source's visible extreme."},
- {'id': 'sankey03_q11',
+ {'id': 'sankey_03_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'Which recruitment source has the highest mean flow_volume? (A) campus_fair  (B) community_partner  (C) '
@@ -440,7 +440,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey03_q01',
                    'else:\n'
                    '    answer = "B"',
   'solution_note': 'The descending rank by mean flow_volume shows online_referral as highest.'},
- {'id': 'sankey03_q12',
+ {'id': 'sankey_03_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'Which recruitment source has the most records? (A) campus_fair  (B) community_partner  (C) '
@@ -456,7 +456,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey03_q01',
                    'else:\n'
                    '    answer = "B"',
   'solution_note': 'The descending rank by record count shows online_referral as most frequent.'},
- {'id': 'sankey03_q13',
+ {'id': 'sankey_03_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'In the default chart view, what is the largest flow_volume value shown in a data-point tooltip? Answer '
@@ -466,7 +466,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey03_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed flow_volume values; no metadata, hidden '
                    'flag, internal ID, or implicit ordering is used.'},
- {'id': 'sankey03_q14',
+ {'id': 'sankey_03_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'In the default chart view, what is the largest flow_volume value shown in a data-point tooltip? Answer '
@@ -476,12 +476,10 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey03_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed flow_volume values; no metadata, hidden '
                    'flag, internal ID, or implicit ordering is used.'},
- {'id': 'sankey03_q15',
+ {'id': 'sankey_03_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
-  'question': 'The apprenticeship hub appears stable in aggregate. Does filtering by recruitment_source reveal '
-              'consistent downstream behavior across all sources? (A) Yes  (B) No  (C) Only for major sources  (D) '
-              'Only after events. Answer with the option letter only.',
+  'question': 'Do all recruitment sources have exactly the same mean path_efficiency across their visible records? (A) Yes (B) No (C) Only major sources do (D) Only after events. Answer with the option letter only.',
   'solution_code': 'by_source = {}\n'
                    "for r in ds.get('_records', []):\n"
                    "    source = str(r.get('recruitment_source') or '')\n"
@@ -492,7 +490,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey03_q01',
                    "answer = 'A' if consistent else 'B' ",
   'solution_note': "Trap: the hub's stability is an illusion; filtering reveals employer_sponsored leaks "
                    'post-placement while campus_fair continues to certification.'},
- {'id': 'sankey03_q16',
+ {'id': 'sankey_03_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'In the default chart view, what is the largest flow_volume value shown in a data-point tooltip? Answer '
@@ -502,7 +500,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey03_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed flow_volume values; no metadata, hidden '
                    'flag, internal ID, or implicit ordering is used.'},
- {'id': 'sankey03_q17',
+ {'id': 'sankey_03_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'In the default chart view, what is the largest flow_volume value shown in a data-point tooltip? Answer '
@@ -512,7 +510,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey03_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed flow_volume values; no metadata, hidden '
                    'flag, internal ID, or implicit ordering is used.'},
- {'id': 'sankey03_q18',
+ {'id': 'sankey_03_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'In the default chart view, what is the largest flow_volume value shown in a data-point tooltip? Answer '
@@ -522,7 +520,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey03_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed flow_volume values; no metadata, hidden '
                    'flag, internal ID, or implicit ordering is used.'},
- {'id': 'sankey03_q19',
+ {'id': 'sankey_03_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': "Among links whose tooltip shows stage_code 'certification', which source_node to target_node link has "
@@ -538,7 +536,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey03_q01',
                    "    answer = ''",
   'solution_note': 'The tooltip exposes source_node, target_node, stage_code, and path_efficiency for each link; no '
                    'scenario-mode inference is required.'},
- {'id': 'sankey03_q20',
+ {'id': 'sankey_03_q20',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'In the default chart view, what is the largest flow_volume value shown in a data-point tooltip? Answer '
@@ -922,7 +920,7 @@ def scan_data_files(data_path: Path | None, data_dir: Path) -> List[Path]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate sankey03 dataset artifacts from template.")
+    parser = argparse.ArgumentParser(description="Generate sankey_03 dataset artifacts from template.")
     parser.add_argument("data_path", nargs="?", type=Path, help="single data JSON or directory")
     parser.add_argument("--data-dir", type=Path, default=DEFAULT_DATA_DIR, help="data json directory")
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUT_DIR, help="output dataset directory")

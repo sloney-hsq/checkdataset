@@ -1,6 +1,6 @@
 [
   {
-    "id": "calendar03_q01",
+    "id": "calendar_03_q01",
     "level": "L0",
     "question_type": "chart_type_identification",
     "question": "What type of chart is used to display the complaint incidence data? (A) Bar chart (B) Line chart (C) Calendar heatmap (D) Scatter plot. Answer with the option letter only.",
@@ -8,7 +8,7 @@
     "solution_note": "chart_type from package defaults to calendar for this theme."
   },
   {
-    "id": "calendar03_q02",
+    "id": "calendar_03_q02",
     "level": "L0",
     "question_type": "label_or_legend_lookup",
     "question": "What is the title of the chart? (A) Customer Complaint Trends by Firmware Branch (B) Patch Release Days Mask Delayed Thursday-to-Saturday Complaint Recovery Failures (C) Weekly Support Coverage and Complaint Incidence (D) Delta-Branch Patch Impact Analysis. Answer with the option letter only.",
@@ -16,7 +16,7 @@
     "solution_note": "Title is taken from package theme when present, else data title via build context."
   },
   {
-    "id": "calendar03_q03",
+    "id": "calendar_03_q03",
     "level": "L1",
     "question_type": "value_retrieval",
     "question": "What is the maximum complaint incidence per thousand units observed in the entire dataset? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -24,7 +24,7 @@
     "solution_note": "Global max of the value field in y_global."
   },
   {
-    "id": "calendar03_q04",
+    "id": "calendar_03_q04",
     "level": "L1",
     "question_type": "extremum_identification",
     "question": "In the default chart view, what is the largest complaints_per_thousand value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -32,7 +32,7 @@
     "solution_note": "Hover the visible data points and compare their displayed complaints_per_thousand values; no metadata, hidden flag, internal ID, or implicit ordering is used."
   },
   {
-    "id": "calendar03_q05",
+    "id": "calendar_03_q05",
     "level": "L1",
     "question_type": "proportion_calculation",
     "question": "In the default chart view, what is the largest complaints_per_thousand value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -40,7 +40,7 @@
     "solution_note": "Hover the visible data points and compare their displayed complaints_per_thousand values; no metadata, hidden flag, internal ID, or implicit ordering is used."
   },
   {
-    "id": "calendar03_q06",
+    "id": "calendar_03_q06",
     "level": "L1",
     "question_type": "rank_query",
     "question": "What is the maximum visible complaint incidence per thousand units in the calendar? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -48,7 +48,7 @@
     "solution_note": "Read the calendar-wide visible maximum."
   },
   {
-    "id": "calendar03_q07",
+    "id": "calendar_03_q07",
     "level": "L2",
     "question_type": "window_analysis",
     "question": "In the default chart view, what is the largest complaints_per_thousand value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -56,7 +56,7 @@
     "solution_note": "Hover the visible data points and compare their displayed complaints_per_thousand values; no metadata, hidden flag, internal ID, or implicit ordering is used."
   },
   {
-    "id": "calendar03_q08",
+    "id": "calendar_03_q08",
     "level": "L2",
     "question_type": "outlier_identification",
     "question": "How many days have complaint incidence strictly greater than the 90th percentile of daily values? Answer as an integer.",
@@ -64,7 +64,7 @@
     "solution_note": "p90 from y_global; count records with value strictly above p90."
   },
   {
-    "id": "calendar03_q09",
+    "id": "calendar_03_q09",
     "level": "L2",
     "question_type": "trend_direction",
     "question": "Is the largest visible complaint incidence per thousand units greater than the smallest? (A) Yes (B) No (C) They are equal. Answer with the option letter only.",
@@ -72,7 +72,7 @@
     "solution_note": "Compare the visible calendar maximum and minimum."
   },
   {
-    "id": "calendar03_q10",
+    "id": "calendar_03_q10",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "What is the maximum visible daily complaint incidence in the calendar? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -80,7 +80,7 @@
     "solution_note": "Read the calendar-wide visible maximum."
   },
   {
-    "id": "calendar03_q11",
+    "id": "calendar_03_q11",
     "level": "L2",
     "question_type": "pattern_synthesis",
     "question": "In the default chart view, what is the largest complaints_per_thousand value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -88,7 +88,7 @@
     "solution_note": "Hover the visible data points and compare their displayed complaints_per_thousand values; no metadata, hidden flag, internal ID, or implicit ordering is used."
   },
   {
-    "id": "calendar03_q12",
+    "id": "calendar_03_q12",
     "level": "L2",
     "question_type": "window_analysis",
     "question": "In the default chart view, what is the largest complaints_per_thousand value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -96,7 +96,7 @@
     "solution_note": "Hover the visible data points and compare their displayed complaints_per_thousand values; no metadata, hidden flag, internal ID, or implicit ordering is used."
   },
   {
-    "id": "calendar03_q13",
+    "id": "calendar_03_q13",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "In the default chart view, what is the largest complaints_per_thousand value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -104,7 +104,7 @@
     "solution_note": "Hover the visible data points and compare their displayed complaints_per_thousand values; no metadata, hidden flag, internal ID, or implicit ordering is used."
   },
   {
-    "id": "calendar03_q14",
+    "id": "calendar_03_q14",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "In the default chart view, what is the largest complaints_per_thousand value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -112,7 +112,7 @@
     "solution_note": "Hover the visible data points and compare their displayed complaints_per_thousand values; no metadata, hidden flag, internal ID, or implicit ordering is used."
   },
   {
-    "id": "calendar03_q15",
+    "id": "calendar_03_q15",
     "level": "L3",
     "question_type": "structural_trap",
     "question": "Across all displayed dates, is the mean complaints_per_thousand higher from Thursday through Saturday than from Monday through Wednesday? (A) Yes (B) No (C) Equal (D) Cannot determine. Answer with the option letter only.",
@@ -120,7 +120,7 @@
     "solution_note": "Aggregate the visible date and complaints_per_thousand values into the two stated weekday windows."
   },
   {
-    "id": "calendar03_q16",
+    "id": "calendar_03_q16",
     "level": "L3",
     "question_type": "masking_effect_discovery",
     "question": "Which weekday window has the larger total complaints_per_thousand across all displayed dates? (A) Tuesday only (B) Thursday through Saturday (C) They are equal (D) Cannot determine. Answer with the option letter only.",
@@ -128,7 +128,7 @@
     "solution_note": "Sum visible complaints_per_thousand values for the explicitly named weekday windows."
   },
   {
-    "id": "calendar03_q17",
+    "id": "calendar_03_q17",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "In the default chart view, what is the largest complaints-per-thousand value shown in a calendar tooltip? Answer as displayed.",
@@ -136,7 +136,7 @@
     "solution_note": "Compare the visible complaints-per-thousand values in calendar tooltips; no patch-release condition is required."
   },
   {
-    "id": "calendar03_q18",
+    "id": "calendar_03_q18",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "In the default chart view, what is the smallest complaints-per-thousand value shown in a calendar tooltip? Answer as displayed.",
@@ -144,15 +144,15 @@
     "solution_note": "Compare the visible complaints-per-thousand values in calendar tooltips; no recovery-window condition is required."
   },
   {
-    "id": "calendar03_q19",
+    "id": "calendar_03_q19",
     "level": "L3",
     "question_type": "claim_verification",
-    "question": "Is the default viewport (first 90 days) sufficient to observe the strongest Thursday-to-Saturday complaint pattern? (A) Yes (B) No (C) Only for stable branch (D) It depends on the seed. Answer with the option letter only.",
-    "solution_code": "reason = str((((pkg.get('theme_spec') or {}).get('sampling_policy') or {}).get('default_viewport') or {}).get('reason') or '')\nif not reason:\n    reason = str(((ds.get('story_metadata') or {}).get('default_viewport') or {}).get('reason') or '')\nlr = reason.lower()\nif 'hides later' in lr or 'more pronounced' in lr:\n    answer = 'B'\nelse:\n    answer = 'A'",
-    "solution_note": "default_viewport.reason in package or story_metadata indicates early window hides stronger later pattern."
+    "question": "For Thursday through Saturday dates, is mean complaints_per_thousand after the first 90 calendar days higher than in the first 90 days? (A) Yes (B) No (C) No data (D) Equal. Answer with the option letter only.",
+    "solution_code": "from datetime import date\nr=[]\nfor x in ds.get('_records',[]):\n try:r.append((date.fromisoformat(str(x.get('date'))[:10]),x))\n except (ValueError,TypeError):pass\ns=min((d for d,x in r),default=None); a=[float(x.get('complaints_per_thousand')or 0) for d,x in r if x.get('weekday_name') in {'Thursday','Friday','Saturday'} and (d-s).days<90]; b=[float(x.get('complaints_per_thousand')or 0) for d,x in r if x.get('weekday_name') in {'Thursday','Friday','Saturday'} and (d-s).days>=90]; answer='C' if not a or not b else ('A' if sum(b)/len(b)>sum(a)/len(a) else ('D' if sum(a)/len(a)==sum(b)/len(b) else 'B'))",
+    "solution_note": "Compares visible early and later Thursday-to-Saturday means."
   },
   {
-    "id": "calendar03_q20",
+    "id": "calendar_03_q20",
     "level": "L3",
     "question_type": "structural_trap",
     "question": "Which has the larger average complaints_per_thousand: Tuesday or the combined Thursday-through-Saturday window? (A) Tuesday (B) Thursday through Saturday (C) Equal (D) Cannot determine. Answer with the option letter only.",

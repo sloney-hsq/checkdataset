@@ -1,6 +1,6 @@
 [
   {
-    "id": "bar01_q01",
+    "id": "bar_01_q01",
     "level": "L0",
     "question_type": "chart_type_identification",
     "question": "What type of chart is displayed? (A) Line chart (B) Scatter plot (C) Bar chart (D) Pie chart. Answer with the option letter only.",
@@ -8,7 +8,7 @@
     "solution_note": "The chart type is explicitly defined as 'bar' in the package specification."
   },
   {
-    "id": "bar01_q02",
+    "id": "bar_01_q02",
     "level": "L0",
     "question_type": "encoding_channel_lookup",
     "question": "Which field is encoded on the x-axis? (A) service_lane (B) accepted_units (C) supplier_name (D) acceptance_rate. Answer with the option letter only.",
@@ -16,7 +16,7 @@
     "solution_note": "The x-axis encodes 'supplier_name' as per the field mapping derived from the data."
   },
   {
-    "id": "bar01_q03",
+    "id": "bar_01_q03",
     "level": "L1",
     "question_type": "value_retrieval",
     "question": "What is the acceptance_rate for Supplier_K in the rush_expedited lane? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -24,7 +24,7 @@
     "solution_note": "Direct lookup of acceptance_rate for Supplier_K in rush_expedited lane from the dataset."
   },
   {
-    "id": "bar01_q04",
+    "id": "bar_01_q04",
     "level": "L1",
     "question_type": "extremum_identification",
     "question": "What is the maximum accepted_units value observed in the rush_expedited lane? Answer as an integer.",
@@ -32,7 +32,7 @@
     "solution_note": "The group_max_y statistic provides the maximum accepted_units per service lane."
   },
   {
-    "id": "bar01_q05",
+    "id": "bar_01_q05",
     "level": "L1",
     "question_type": "proportion_calculation",
     "question": "With **Accepted Units** on the Y axis, compare the lane-average **Accepted Units** (mean across suppliers) for **rush expedited** vs **standard contracted**. Which is true? (A) Rush expedited mean is greater (B) Standard contracted mean is greater (C) They are equal (D) Cannot determine.",
@@ -40,7 +40,7 @@
     "solution_note": "Compare group_mean_y for rush_expedited vs standard_contracted; D if either mean missing."
   },
   {
-    "id": "bar01_q06",
+    "id": "bar_01_q06",
     "level": "L1",
     "question_type": "rank_query",
     "question": "What is the rank of Supplier_D in the rush_expedited lane when sorted by acceptance_rate in descending order? Answer as an integer (1 = highest).",
@@ -48,15 +48,15 @@
     "solution_note": "Rank is determined by sorting rush_expedited records by acceptance_rate and finding Supplier_D's position."
   },
   {
-    "id": "bar01_q07",
+    "id": "bar_01_q07",
     "level": "L2",
     "question_type": "cross_entity_comparison",
-    "question": "What is the difference in acceptance_rate between Supplier_D and Supplier_K in the rush_expedited lane? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-    "solution_code": "records = ds.get('_records', [])\nsupplier_rates = {}\nfor r in records:\n    if r['service_lane'] == 'rush_expedited' and r['supplier_name'] in ['Supplier_D', 'Supplier_K']:\n        supplier_rates[r['supplier_name']] = float(r['acceptance_rate'])\ndiff = supplier_rates['Supplier_D'] - supplier_rates['Supplier_K']\nanswer = round(diff, 4)",
-    "solution_note": "Compute acceptance_rate difference between two specific suppliers in rush_expedited lane."
+    "question": "What is Supplier_D's acceptance_rate minus Supplier_K's acceptance_rate in the rush_expedited lane? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records=ds.get('_records',[])\nrates={str(r.get('supplier_name') or ''):float(r.get('acceptance_rate') or 0) for r in records if str(r.get('service_lane') or '') == 'rush_expedited' and str(r.get('supplier_name') or '') in {'Supplier_D','Supplier_K'}}\nanswer=round(rates['Supplier_D']-rates['Supplier_K'],4)",
+    "solution_note": "The question explicitly states Supplier_D minus Supplier_K and the code reads those two named rush_expedited records."
   },
   {
-    "id": "bar01_q08",
+    "id": "bar_01_q08",
     "level": "L2",
     "question_type": "window_analysis",
     "question": "What is the sum of accepted_units for the top 3 suppliers by accepted_units in the standard_contracted lane? Answer as an integer.",
@@ -64,7 +64,7 @@
     "solution_note": "Sum the top 3 accepted_units values in standard_contracted lane after sorting."
   },
   {
-    "id": "bar01_q09",
+    "id": "bar_01_q09",
     "level": "L2",
     "question_type": "trend_direction",
     "question": "How many rush lanes (rush_expedited, rush_hotlist, rush_shortfall) have a group mean accepted_units below 6000? Answer as an integer.",
@@ -72,7 +72,7 @@
     "solution_note": "Count rush lanes where the precomputed group mean accepted_units is below 6000."
   },
   {
-    "id": "bar01_q10",
+    "id": "bar_01_q10",
     "level": "L2",
     "question_type": "outlier_identification",
     "question": "In the rush_expedited lane, how many suppliers have an acceptance_rate below 0.65? Answer as an integer.",
@@ -80,7 +80,7 @@
     "solution_note": "Count suppliers in rush_expedited lane with acceptance_rate below the given threshold."
   },
   {
-    "id": "bar01_q11",
+    "id": "bar_01_q11",
     "level": "L2",
     "question_type": "pattern_synthesis",
     "question": "After switching the metric to acceptance_rate, among Supplier_K, Supplier_D, Supplier_AP, and Supplier_AC, which supplier leads in the rush_expedited lane? (A) Supplier_K (B) Supplier_D (C) Supplier_AP (D) Supplier_AC. Answer with the option letter only.",
@@ -88,7 +88,7 @@
     "solution_note": "Compare only the four named suppliers' visible acceptance-rate bars in rush_expedited; the option mapping is explicit."
   },
   {
-    "id": "bar01_q12",
+    "id": "bar_01_q12",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "Across rush_expedited, rush_hotlist, and rush_shortfall, in how many lanes does Supplier_K have a higher acceptance_rate than Supplier_D? (A) 0 (B) 1 (C) 2 (D) 3. Answer with the option letter only.",
@@ -96,7 +96,7 @@
     "solution_note": "Read the two named supplier values in each of the three named rush lanes, then count Supplier_K wins."
   },
   {
-    "id": "bar01_q13",
+    "id": "bar_01_q13",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "The supplier with the highest total accepted_units is said to underperform in all rush lanes. Is that supplier in the bottom five by acceptance_rate in each of rush_expedited, rush_hotlist, and rush_shortfall? (A) Yes, in all three (B) No (C) Data is insufficient (D) Only in one lane. Answer with the option letter only.",
@@ -104,7 +104,7 @@
     "solution_note": "First identify the visible total-volume leader, then evaluate its acceptance-rate rank independently in each named rush lane."
   },
   {
-    "id": "bar01_q14",
+    "id": "bar_01_q14",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "In the rush_expedited lane, does the relative order of Supplier_K and Supplier_D reverse when switching from accepted_units to acceptance_rate? (A) Yes (B) No (C) Cannot be determined because a value is missing (D) They are tied on at least one metric. Answer with the option letter only.",
@@ -112,7 +112,7 @@
     "solution_note": "A reversal is present only when the two visible metric differences have opposite signs; ties and missing values have their own options."
   },
   {
-    "id": "bar01_q15",
+    "id": "bar_01_q15",
     "level": "L3",
     "question_type": "masking_effect_discovery",
     "question": "Compared with every other supplier, does Supplier_K have the highest total accepted_units in standard lanes and a lower mean acceptance_rate in rush lanes than the combined mean of all other suppliers' rush-lane records? (A) Yes (B) No (C) Data is insufficient (D) The two rush means are equal. Answer with the option letter only.",
@@ -120,7 +120,7 @@
     "solution_note": "The two stated conditions are computed from visible standard-lane volume and rush-lane acceptance-rate records without relying on the story title."
   },
   {
-    "id": "bar01_q16",
+    "id": "bar_01_q16",
     "level": "L3",
     "question_type": "structural_trap",
     "question": "If the manager selects the supplier with the greatest total accepted_units, is that supplier's mean acceptance_rate across rush lanes lower than the combined mean for all other suppliers' rush-lane records? (A) Yes (B) No (C) Data is insufficient (D) They are equal. Answer with the option letter only.",
@@ -128,7 +128,7 @@
     "solution_note": "This asks only the visible, data-supported risk: the rush-lane mean of the volume leader versus the other suppliers' rush-lane mean."
   },
   {
-    "id": "bar01_q17",
+    "id": "bar_01_q17",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "What is the average acceptance_rate of Supplier_K across all rush lanes (rush_expedited, rush_hotlist, rush_shortfall)? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -136,7 +136,7 @@
     "solution_note": "Compute average acceptance_rate for Supplier_K across the three rush lanes to reveal its systemic weakness."
   },
   {
-    "id": "bar01_q18",
+    "id": "bar_01_q18",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "What is the accepted_units value for Supplier_D in the standard_contracted lane? Answer as an integer.",
@@ -144,7 +144,7 @@
     "solution_note": "Read the single Supplier_D bar in the explicitly named standard_contracted lane."
   },
   {
-    "id": "bar01_q19",
+    "id": "bar_01_q19",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "Is Supplier_D consistently in the top 3 for acceptance_rate across all rush lanes? (A) Yes (B) No (C) Only in two lanes (D) Data insufficient. Answer with the option letter only.",
@@ -152,7 +152,7 @@
     "solution_note": "Trap: The hidden winner (Supplier_D) is designed to be top 3 in at least two rush lanes; verification confirms robustness."
   },
   {
-    "id": "bar01_q20",
+    "id": "bar_01_q20",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "After filtering to rush_expedited, rush_hotlist, and rush_shortfall and switching to acceptance_rate, what is Supplier_K's rank when suppliers are ordered by their mean acceptance_rate across those three lanes? (A) 1st (B) 2nd–5th (C) 6th–10th (D) 11th or lower. Answer with the option letter only.",

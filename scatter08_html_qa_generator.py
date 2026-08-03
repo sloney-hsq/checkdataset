@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-scatter08：数据 JSON → scatter08_template.html 注入 → outputs/dataset（HTML + QA JSON）
+scatter_08：数据 JSON → scatter08_template.html 注入 → outputs/dataset（HTML + QA JSON）
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
 TEMPLATE_NAME = "scatter08_template.html"
 THEME_JSON_NAME = "zzz_scatter_08_theme.json"
 CHART_TYPE = "scatter"
-THEME_SLUG = "scatter08"
+THEME_SLUG = "scatter_08"
 
 # === show_config 随机化常量 ===
 GROUP_FIELD = "lane_configuration"
@@ -34,7 +34,7 @@ EXTRA_CONTROLS: Dict[str, List[str]] = {"stage": ["all", "post"]}
 QA_SAMPLE_SIZE = 4
 PACKAGE_NAME = "zzz_scatter_08_package_re.json"
 
-QA_POOL: List[Dict[str, str]] = [{'id': 'scatter08_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'scatter_08_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed? (A) Bar chart (B) Line chart (C) Scatter plot (D) Histogram. Answer '
@@ -49,7 +49,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter08_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'scatter' in the package specification."},
- {'id': 'scatter08_q02',
+ {'id': 'scatter_08_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is encoded by the size of the points? (A) missort_rate (B) conveyor_load_pct (C) '
@@ -65,7 +65,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter08_q01',
                    "    answer = 'D'",
   'solution_note': "The size encoding is mapped to 'parcel_mix_complexity' as per the raw_field_roles in derived "
                    'stats.'},
- {'id': 'scatter08_q03',
+ {'id': 'scatter_08_q03',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'Which stage has the largest number of records? (A) pre_threshold (B) at_threshold (C) post_threshold '
@@ -84,26 +84,26 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter08_q01',
                    'else:\n'
                    "    answer = 'C'",
   'solution_note': 'Argmax of stage_counts among the three stages; D if tie or all zero.'},
- {'id': 'scatter08_q04',
+ {'id': 'scatter_08_q04',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'What is the spread of missort_rate across all records (global maximum minus global minimum)?',
   'solution_code': "answer = round(ds['y_global']['max'] - ds['y_global']['min'], 4)",
   'solution_note': 'max − min from y_global (visual max/min exempt from per-point read budget).'},
- {'id': 'scatter08_q05',
+ {'id': 'scatter_08_q05',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the maximum missort_rate observed in the single_lane configuration? Answer as a decimal rounded '
               'to 4 places (e.g. 0.1234).',
   'solution_code': "max_val = ds['group_max_y']['single_lane']\nanswer = round(max_val, 4)",
   'solution_note': 'Retrieve the precomputed maximum missort_rate for the single_lane group.'},
- {'id': 'scatter08_q06',
+ {'id': 'scatter_08_q06',
   'level': 'L1',
   'question_type': 'rank_query',
   'question': 'How many lane configurations have a mean missort_rate below 25? Answer as an integer.',
   'solution_code': "count = sum(1 for mean in ds['group_mean_y'].values() if mean < 25)\nanswer = count",
   'solution_note': 'Count the number of lane groups whose mean missort_rate is less than 25.'},
- {'id': 'scatter08_q07',
+ {'id': 'scatter_08_q07',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'Among post_threshold records, take the first four bulk_lane and first four single_lane records ordered '
@@ -119,7 +119,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter08_q01',
                    'answer = round(bulk_mean - single_mean, 4)',
   'solution_note': 'Uses at most eight raw tooltip values: the first four post_threshold bulk_lane and first four '
                    'post_threshold single_lane missort_rate records by record_id.'},
- {'id': 'scatter08_q08',
+ {'id': 'scatter_08_q08',
  'level': 'L2',
  'question_type': 'window_analysis',
  'question': 'What is the maximum visible conveyor_load_pct in the at_threshold stage? Answer as a decimal rounded to '
@@ -128,14 +128,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter08_q01',
                   "str(r.get('stage_code') or '') == 'at_threshold']\n"
                   'answer = round(max(values), 4) if values else 0.0',
  'solution_note': "Use the named at_threshold stage's visible extreme."},
- {'id': 'scatter08_q09',
+ {'id': 'scatter_08_q09',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'What is the minimum missort_rate observed in the mixed_lane configuration? Answer as a decimal rounded '
               'to 4 places (e.g. 0.1234).',
   'solution_code': "min_val = ds['group_min_y']['mixed_lane']\nanswer = round(min_val, 4)",
   'solution_note': 'Retrieve the precomputed minimum missort_rate for the mixed_lane group.'},
- {'id': 'scatter08_q10',
+ {'id': 'scatter_08_q10',
  'level': 'L2',
  'question_type': 'trend_direction',
  'question': 'Is the Pearson correlation coefficient between conveyor_load_pct and missort_rate for the dual_lane '
@@ -152,7 +152,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter08_q01',
                   "    answer = 'C'",
  'solution_note': 'Use the visible points in the named series/filter stated in the question, compute its Pearson r, '
                   'then compare it with zero; no exact coefficient is requested.'},
- {'id': 'scatter08_q11',
+ {'id': 'scatter_08_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'Which lane configuration shows the highest variance in missort_rate within the post_threshold stage? '
@@ -170,7 +170,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter08_q01',
                    "'D')",
   'solution_note': 'Among post-threshold lanes, mixed_lane is designed to have the highest variance per the data '
                    'generation constraints.'},
- {'id': 'scatter08_q12',
+ {'id': 'scatter_08_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'In the default chart view, what is the largest missort_rate value shown in a data-point tooltip? Answer '
@@ -180,12 +180,10 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter08_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed missort_rate values; no metadata, hidden '
                    'flag, internal ID, or implicit ordering is used.'},
- {'id': 'scatter08_q13',
+ {'id': 'scatter_08_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
-  'question': 'The overall scatter plot suggests that missort risk increases smoothly with conveyor load. Is this '
-              'impression accurate for the single_lane configuration in the post_threshold stage? (A) Yes (B) No (C) '
-              'Cannot be determined (D) Only for low loads. Answer with the option letter only.',
+  'question': 'For single_lane in the post_threshold stage, is the Pearson correlation between conveyor_load_pct and missort_rate at least 0.7? (A) Yes (B) No (C) Cannot be determined (D) Only for low loads. Answer with the option letter only.',
   'solution_code': "rows = [r for r in ds.get('_records', []) if str(r.get('lane_configuration')) == 'single_lane' and "
                    "str(r.get('stage_code')) == 'post_threshold']\n"
                    "xs = [float(r.get('conveyor_load_pct') or 0) for r in rows]\n"
@@ -199,7 +197,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter08_q01',
                    "answer = 'A' if corr >= 0.7 else ('B' if n >= 2 else 'C')",
   'solution_note': 'Trap: the aggregate view suggests smooth deterioration, but single_lane remains robust (<15% '
                    'missort) even at high post-threshold loads.'},
- {'id': 'scatter08_q14',
+ {'id': 'scatter_08_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'In the default view, bulk_lane appears to be the worst-performing lane. Does this hold true when '
@@ -221,12 +219,10 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter08_q01',
                    "        answer = 'B'",
   'solution_note': 'Trap: bulk_lane dominates post-threshold extremes, but in pre-threshold, low-risk lanes like '
                    "single/dual have lower missort, and bulk_lane isn't the worst."},
- {'id': 'scatter08_q15',
+ {'id': 'scatter_08_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
-  'question': 'Extreme post-threshold points create a visual leverage effect. Which lane contributes most to this '
-              'masking effect? (A) single_lane (B) dual_lane (C) mixed_lane (D) bulk_lane. Answer with the option '
-              'letter only.',
+  'question': 'Among post_threshold records with missort_rate above 28, which lane has the most such points? (A) single_lane (B) dual_lane (C) mixed_lane (D) bulk_lane. Answer with the option letter only.',
   'solution_code': "post_extreme = [r for r in ds.get('_records', []) if r.get('stage_code') == 'post_threshold' and "
                    "float(r['missort_rate']) > 28.0]\n"
                    'if not post_extreme:\n'
@@ -247,7 +243,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter08_q01',
                    "        answer = 'B'",
   'solution_note': 'Trap: both bulk_lane and mixed_lane generate extreme points, but bulk_lane is the primary '
                    'contributor per rank constraints and story metadata.'},
- {'id': 'scatter08_q16',
+ {'id': 'scatter_08_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'In the default chart view, what is the largest missort_rate value shown in a data-point tooltip? Answer '
@@ -257,7 +253,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter08_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed missort_rate values; no metadata, hidden '
                    'flag, internal ID, or implicit ordering is used.'},
- {'id': 'scatter08_q17',
+ {'id': 'scatter_08_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'Among records in the post_threshold stage with missort_rate above 30, take the eight with the highest '
@@ -276,7 +272,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter08_q01',
                    '    answer = round(mean_complexity, 4)',
   'solution_note': 'Mean complexity over top-8 post_threshold rows with missort_rate > 30 (ties: record_id asc; ≤8 '
                    'reads); empty filter → 0.0.'},
- {'id': 'scatter08_q18',
+ {'id': 'scatter_08_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'Among records with conveyor_load_pct between 70 and 74 inclusive, take the eight with the highest '
@@ -299,7 +295,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter08_q01',
                    "        hit = sum(1 for r in sel if str(r.get('lane_configuration')) == str(top_lane))\n"
                    '        answer = round(hit / len(sel), 4)',
   'solution_note': 'Top-count lane from group_counts; proportion of top-8 load-band rows in that lane.'},
- {'id': 'scatter08_q19',
+ {'id': 'scatter_08_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'The default scatter view suggests all lanes follow a similar upward trend. Is the slope direction '
@@ -314,11 +310,10 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter08_q01',
                    "    answer = 'B'",
   'solution_note': "Trap: while all subgroup correlations are positive, the term 'slope direction' might mislead; "
                    'however, data confirms all are increasing, so the claim holds.'},
- {'id': 'scatter08_q20',
+ {'id': 'scatter_08_q20',
   'level': 'L3',
   'question_type': 'structural_trap',
-  'question': 'Does the lane with the highest overall mean missort_rate also have the highest count of records? (A) '
-              'Yes (B) No (C) They are the same lane (D) Count data unavailable. Answer with the option letter only.',
+  'question': 'Is the lane with the highest overall mean missort_rate the same lane with the highest record count? (A) Yes (B) No (C) Count data unavailable (D) Mean data unavailable. Answer with the option letter only.',
   'solution_code': "mean_rank = ds['group_rank_by_mean_y_desc'][0]  # bulk_lane\n"
                    "count_rank = ds['group_rank_by_count_desc'][0]  # dual_lane\n"
                    'if mean_rank == count_rank:\n'
@@ -563,7 +558,7 @@ def build_qa_bundle_from_template(
     )
 
     return {
-        "id": data.get("instance_id") or "scatter08_instance",
+        "id": data.get("instance_id") or "scatter_08_instance",
         "title": title,
         "description": desc,
         "chart_type": CHART_TYPE,
@@ -711,7 +706,7 @@ def find_data_files(data_path: Optional[Path]) -> List[Path]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(
-        description="scatter08：inject scatter08_template -> outputs/dataset",
+        description="scatter_08：inject scatter08_template -> outputs/dataset",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     ap.add_argument("data_path", nargs="?", type=Path, help="Single data JSON or directory")

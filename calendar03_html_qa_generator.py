@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List
 
-THEME_ID = "calendar03"
+THEME_ID = "calendar_03"
 CHART_TYPE = "calendar"
 TEMPLATE_NAME = "calendar03_template.html"
 PACKAGE_NAME = "zzz_calendar_03_package_re.json"
@@ -30,7 +30,7 @@ except ImportError:
 # 题库：calendar03_qa.json 内容嵌入（须与磁盘同名文件保持同步）
 _QA_EMBEDDED_JSON = r"""[
   {
-    "id": "calendar03_q01",
+    "id": "calendar_03_q01",
     "level": "L0",
     "question_type": "chart_type_identification",
     "question": "What type of chart is used to display the complaint incidence data? (A) Bar chart (B) Line chart (C) Calendar heatmap (D) Scatter plot.",
@@ -38,7 +38,7 @@ _QA_EMBEDDED_JSON = r"""[
     "solution_note": "chart_type from package defaults to calendar for this theme."
   },
   {
-    "id": "calendar03_q02",
+    "id": "calendar_03_q02",
     "level": "L0",
     "question_type": "label_or_legend_lookup",
     "question": "What is the title of the chart? (A) Customer Complaint Trends by Firmware Branch (B) Patch Release Days Mask Delayed Thursday-to-Saturday Complaint Recovery Failures (C) Weekly Support Coverage and Complaint Incidence (D) Delta-Branch Patch Impact Analysis.",
@@ -46,7 +46,7 @@ _QA_EMBEDDED_JSON = r"""[
     "solution_note": "Title is taken from package theme when present, else data title via build context."
   },
   {
-    "id": "calendar03_q03",
+    "id": "calendar_03_q03",
     "level": "L1",
     "question_type": "value_retrieval",
     "question": "What is the maximum complaint incidence per thousand units observed in the entire dataset?",
@@ -54,7 +54,7 @@ _QA_EMBEDDED_JSON = r"""[
     "solution_note": "Global max of the value field in y_global."
   },
   {
-    "id": "calendar03_q04",
+    "id": "calendar_03_q04",
     "level": "L1",
     "question_type": "extremum_identification",
     "question": "Among the first 8 calendar days in the dataset sorted by date (earliest to latest), how many have patch_release_flag = true? Answer as an integer.",
@@ -62,7 +62,7 @@ _QA_EMBEDDED_JSON = r"""[
     "solution_note": "Count patch_release_flag true within the first 15 chronological records."
   },
   {
-    "id": "calendar03_q05",
+    "id": "calendar_03_q05",
     "level": "L1",
     "question_type": "proportion_calculation",
     "question": "Among the first 8 calendar days in the dataset sorted by date (earliest to latest), what proportion have recovery_window_flag = true?",
@@ -70,7 +70,7 @@ _QA_EMBEDDED_JSON = r"""[
     "solution_note": "recovery_window_flag count among first 8 chronological days over 8."
   },
   {
-    "id": "calendar03_q06",
+    "id": "calendar_03_q06",
     "level": "L1",
     "question_type": "rank_query",
     "question": "What is the median complaint incidence per thousand units among the first 8 calendar days in the dataset sorted by date (earliest to latest)?",
@@ -78,7 +78,7 @@ _QA_EMBEDDED_JSON = r"""[
     "solution_note": "Median of the value field over the first 8 chronological records."
   },
   {
-    "id": "calendar03_q07",
+    "id": "calendar_03_q07",
     "level": "L2",
     "question_type": "window_analysis",
     "question": "For the first patch release event in chronological order, what is the sum of complaint incidence (the chart value field) on the 7 calendar days immediately after that patch date (the patch day itself excluded)? If there is no patch day or fewer than 7 following days, answer 0.",
@@ -86,7 +86,7 @@ _QA_EMBEDDED_JSON = r"""[
     "solution_note": "After first patch_release_flag day, sum value field over the next 7 chronological records; else 0."
   },
   {
-    "id": "calendar03_q08",
+    "id": "calendar_03_q08",
     "level": "L2",
     "question_type": "outlier_identification",
     "question": "Consider the first 10 calendar days in the dataset sorted by date (earliest to latest). Let P90 be the element at index round(0.9*(n-1)) in the sorted list of those n=10 daily complaint-incidence values (0-based, ascending). How many of those 10 values are strictly greater than P90? Answer as an integer.",
@@ -94,7 +94,7 @@ _QA_EMBEDDED_JSON = r"""[
     "solution_note": "Local P90 on first 10 values using same formula as build_ds_context _percentile_90; count strictly greater."
   },
   {
-    "id": "calendar03_q09",
+    "id": "calendar_03_q09",
     "level": "L2",
     "question_type": "trend_direction",
     "question": "What is the difference between the maximum and minimum complaint incidence per thousand units?",
@@ -102,7 +102,7 @@ _QA_EMBEDDED_JSON = r"""[
     "solution_note": "max minus min from y_global."
   },
   {
-    "id": "calendar03_q10",
+    "id": "calendar_03_q10",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "What is the sample standard deviation (divide by n-1) of daily complaint incidence over the first 8 calendar days in the dataset sorted by date (earliest to latest)? If there are fewer than 2 such days, answer 0.",
@@ -111,7 +111,7 @@ _QA_EMBEDDED_JSON = r"""[
     "solution_note": "First 8 recovery_window_flag rows chronologically; means by firmware_branch; ties or empty -> D."
   },
   {
-    "id": "calendar03_q12",
+    "id": "calendar_03_q12",
     "level": "L2",
     "question_type": "window_analysis",
     "question": "Using only the first 10 calendar records sorted by date (earliest to latest), which day-pair grouping has the lowest mean support_coverage_level among records whose weekday falls in that pair? (A) Monday-Tuesday (B) Wednesday-Thursday (C) Friday-Saturday (D) Saturday-Sunday.",
@@ -119,7 +119,7 @@ _QA_EMBEDDED_JSON = r"""[
     "solution_note": "Means over support_coverage_level restricted to first 10 chronological rows per weekday-pair option."
   },
   {
-    "id": "calendar03_q13",
+    "id": "calendar_03_q13",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "The chart suggests that Tuesday patch release days are the highest-risk period for customer complaints. Is this claim correct when comparing the maximum single-day Tuesday patch value to the maximum sum over any three consecutive calendar days present in the dataset? (A) Yes — the Tuesday patch max is strictly greater than every valid 3-day consecutive sum (B) No — some 3-day consecutive sum strictly exceeds that Tuesday max (C) Cannot determine — fewer than three consecutive calendar days exist in the data (D) They are exactly equal (within 1e-9).",
@@ -127,7 +127,7 @@ _QA_EMBEDDED_JSON = r"""[
     "solution_note": "max3 over consecutive calendar triples in data vs max patch Tuesday; C if no valid triple; D on tie; B if any triple sum exceeds Tuesday max."
   },
   {
-    "id": "calendar03_q14",
+    "id": "calendar_03_q14",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "Consider only the first 10 calendar records sorted by date (earliest to latest). Let B be the firmware cohort that appears on the largest number of recovery_window_flag=true days within that slice (tie-break: lexicographically smallest branch name among tied cohorts). Within the same slice, does B exhibit strictly higher mean complaint incidence on B-rows where recovery_window_flag is true than on B-rows where it is false? (A) Yes (B) No (C) There are no recovery-window days in the first 10 records, or branch B has no recovery-window rows in that slice (D) The two means are equal within 1e-12.",
@@ -135,7 +135,7 @@ _QA_EMBEDDED_JSON = r"""[
     "solution_note": "Branch B from recovery_window counts in first 10 chronological rows; means compared only within that slice."
   },
   {
-    "id": "calendar03_q15",
+    "id": "calendar_03_q15",
     "level": "L3",
     "question_type": "structural_trap",
     "question": "Which of the following best explains why Thursday-to-Saturday complaint levels remain elevated after high-complexity patch releases in the theme narrative (delayed recovery vs visible patch-day spikes)? (A) Higher user activity on weekends (B) Reduced support coverage on weekends (C) Inherent firmware instability (D) Data collection errors.",
@@ -143,7 +143,7 @@ _QA_EMBEDDED_JSON = r"""[
     "solution_note": "Map structural_pattern keywords to A–D; default B matches package weekend support narrative."
   },
   {
-    "id": "calendar03_q16",
+    "id": "calendar_03_q16",
     "level": "L3",
     "question_type": "masking_effect_discovery",
     "question": "Monthly averages of complaint incidence tend to obscure which critical pattern? (A) Tuesday patch spikes (B) Weekend support drops (C) Concentrated Thursday-to-Saturday risk clusters (D) Rare single-cohort release-day spikes that do not reflect the delayed multi-day burden.",
@@ -151,7 +151,7 @@ _QA_EMBEDDED_JSON = r"""[
     "solution_note": "Derived from theme_spec analytical_anchors and data_pattern_blueprint; defaults to C (Thu-Sat cluster masking) when keywords match."
   },
   {
-    "id": "calendar03_q17",
+    "id": "calendar_03_q17",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "What is the mean complaint incidence per thousand units among the first 6 chronological records where patch_release_flag is true? If fewer than 6 such records exist, average all that exist; if none, answer 0.",
@@ -159,7 +159,7 @@ _QA_EMBEDDED_JSON = r"""[
     "solution_note": "Mean complaint incidence on up to the first 6 patch_release_flag days in chronological order (6-point window)."
   },
   {
-    "id": "calendar03_q18",
+    "id": "calendar_03_q18",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "What is the mean support_coverage_level among the first 6 chronological records where recovery_window_flag is true? If fewer than 6 such records exist, average all that exist; if none, answer 0.",
@@ -167,7 +167,7 @@ _QA_EMBEDDED_JSON = r"""[
     "solution_note": "Mean support_coverage_level on up to the first 6 recovery_window_flag days in chronological order (6-point window)."
   },
   {
-    "id": "calendar03_q19",
+    "id": "calendar_03_q19",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "Is the default viewport (first 90 days) sufficient to observe the strongest Thursday-to-Saturday complaint pattern? (A) Yes (B) No (C) Only for stable branch (D) It depends on the seed.",
@@ -175,7 +175,7 @@ _QA_EMBEDDED_JSON = r"""[
     "solution_note": "default_viewport.reason in package or story_metadata; empty/seed-dependent -> D; branch-specific wording -> C; hides later pattern -> B; else A."
   },
   {
-    "id": "calendar03_q20",
+    "id": "calendar_03_q20",
     "level": "L3",
     "question_type": "structural_trap",
     "question": "Which analytical anchor describes the reversal where Tuesday appears riskiest individually but Thursday-Saturday blocks are riskier cumulatively? (A) critical_window (B) masking_effect (C) rank_reversal (D) event_flip.",
@@ -184,27 +184,252 @@ _QA_EMBEDDED_JSON = r"""[
   }
 ]
 """
-QA_POOL: List[Dict[str, Any]] = [{'id': 'calendar03_q01', 'level': 'L0', 'question_type': 'chart_type_identification', 'question': 'What type of chart is used to display the complaint incidence data? (A) Bar chart (B) Line chart (C) Calendar heatmap (D) Scatter plot. Answer with the option letter only.', 'solution_code': "chart_type = str(pkg.get('chart_type') or '')\nanswer = 'C' if chart_type == 'calendar' else 'D'", 'solution_note': 'chart_type from package defaults to calendar for this theme.'}, {'id': 'calendar03_q02', 'level': 'L0', 'question_type': 'label_or_legend_lookup', 'question': 'What is the title of the chart? (A) Customer Complaint Trends by Firmware Branch (B) Patch Release Days Mask Delayed Thursday-to-Saturday Complaint Recovery Failures (C) Weekly Support Coverage and Complaint Incidence (D) Delta-Branch Patch Impact Analysis. Answer with the option letter only.', 'solution_code': "title = str((pkg.get('theme') or {}).get('title') or '')\nif 'Patch Release Days Mask' in title:\n    answer = 'B'\nelif 'Customer Complaint Trends' in title:\n    answer = 'A'\nelif 'Weekly Support' in title:\n    answer = 'C'\nelif 'Delta-Branch' in title:\n    answer = 'D'\nelse:\n    answer = 'B'", 'solution_note': 'Title is taken from package theme when present, else data title via build context.'}, {'id': 'calendar03_q03', 'level': 'L1', 'question_type': 'value_retrieval', 'question': 'What is the maximum complaint incidence per thousand units observed in the entire dataset? Answer as a decimal rounded to 4 places (e.g. 0.1234).', 'solution_code': "max_val = float(ds['y_global']['max'])\nanswer = round(max_val, 4)", 'solution_note': 'Global max of the value field in y_global.'}, {'id': 'calendar03_q04', 'level': 'L1', 'question_type': 'extremum_identification', 'question': 'In the default chart view, what is the largest complaints_per_thousand value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).', 'solution_code': "metric = 'complaints_per_thousand'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0", 'solution_note': 'Hover the visible data points and compare their displayed complaints_per_thousand values; no metadata, hidden flag, internal ID, or implicit ordering is used.'}, {'id': 'calendar03_q05', 'level': 'L1', 'question_type': 'proportion_calculation', 'question': 'In the default chart view, what is the largest complaints_per_thousand value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).', 'solution_code': "metric = 'complaints_per_thousand'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0", 'solution_note': 'Hover the visible data points and compare their displayed complaints_per_thousand values; no metadata, hidden flag, internal ID, or implicit ordering is used.'}, {'id': 'calendar03_q06',
- 'level': 'L1',
- 'question_type': 'rank_query',
- 'question': 'What is the maximum visible complaint incidence per thousand units in the calendar? Answer as a decimal '
-             'rounded to 4 places (e.g. 0.1234).',
- 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
- 'solution_note': 'Read the calendar-wide visible maximum.'}, {'id': 'calendar03_q07', 'level': 'L2', 'question_type': 'window_analysis', 'question': 'In the default chart view, what is the largest complaints_per_thousand value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).', 'solution_code': "metric = 'complaints_per_thousand'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0", 'solution_note': 'Hover the visible data points and compare their displayed complaints_per_thousand values; no metadata, hidden flag, internal ID, or implicit ordering is used.'}, {'id': 'calendar03_q08', 'level': 'L2', 'question_type': 'outlier_identification', 'question': 'How many days have complaint incidence strictly greater than the 90th percentile of daily values? Answer as an integer.', 'solution_code': "p90 = float(ds['y_global']['p90'])\nvf = ds['field_mapping']['y_field']\nanswer = sum(1 for r in ds.get('_records', []) if float(r.get(vf) or 0) > p90)", 'solution_note': 'p90 from y_global; count records with value strictly above p90.'}, {'id': 'calendar03_q09',
- 'level': 'L2',
- 'question_type': 'trend_direction',
- 'question': 'Is the largest visible complaint incidence per thousand units greater than the smallest? (A) Yes (B) No '
-             '(C) They are equal. Answer with the option letter only.',
- 'solution_code': "hi = float(ds.get('y_global', {}).get('max', 0.0))\n"
-                  "lo = float(ds.get('y_global', {}).get('min', 0.0))\n"
-                  "answer = 'A' if hi > lo else ('B' if hi < lo else 'C')",
- 'solution_note': 'Compare the visible calendar maximum and minimum.'}, {'id': 'calendar03_q10',
- 'level': 'L2',
- 'question_type': 'cross_entity_comparison',
- 'question': 'What is the maximum visible daily complaint incidence in the calendar? Answer as a decimal rounded to 4 '
-             'places (e.g. 0.1234).',
- 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
- 'solution_note': 'Read the calendar-wide visible maximum.'}, {'id': 'calendar03_q11', 'level': 'L2', 'question_type': 'pattern_synthesis', 'question': 'In the default chart view, what is the largest complaints_per_thousand value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).', 'solution_code': "metric = 'complaints_per_thousand'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0", 'solution_note': 'Hover the visible data points and compare their displayed complaints_per_thousand values; no metadata, hidden flag, internal ID, or implicit ordering is used.'}, {'id': 'calendar03_q12', 'level': 'L2', 'question_type': 'window_analysis', 'question': 'In the default chart view, what is the largest complaints_per_thousand value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).', 'solution_code': "metric = 'complaints_per_thousand'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0", 'solution_note': 'Hover the visible data points and compare their displayed complaints_per_thousand values; no metadata, hidden flag, internal ID, or implicit ordering is used.'}, {'id': 'calendar03_q13', 'level': 'L3', 'question_type': 'claim_verification', 'question': 'In the default chart view, what is the largest complaints_per_thousand value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).', 'solution_code': "metric = 'complaints_per_thousand'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0", 'solution_note': 'Hover the visible data points and compare their displayed complaints_per_thousand values; no metadata, hidden flag, internal ID, or implicit ordering is used.'}, {'id': 'calendar03_q14', 'level': 'L3', 'question_type': 'reversal_detection', 'question': 'In the default chart view, what is the largest complaints_per_thousand value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).', 'solution_code': "metric = 'complaints_per_thousand'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0", 'solution_note': 'Hover the visible data points and compare their displayed complaints_per_thousand values; no metadata, hidden flag, internal ID, or implicit ordering is used.'}, {'id': 'calendar03_q15', 'level': 'L3', 'question_type': 'structural_trap', 'question': 'Across all displayed dates, is the mean complaints_per_thousand higher from Thursday through Saturday than from Monday through Wednesday? (A) Yes (B) No (C) Equal (D) Cannot determine. Answer with the option letter only.', 'solution_code': "from datetime import datetime\nrecords = ds.get('_records', [])\ndef weekday(r):\n    try:\n        return datetime.strptime(str(r.get('date') or '')[:10], '%Y-%m-%d').weekday()\n    except ValueError:\n        return None\nlate = [float(r.get('complaints_per_thousand') or 0) for r in records if weekday(r) in {3, 4, 5}]\nearly = [float(r.get('complaints_per_thousand') or 0) for r in records if weekday(r) in {0, 1, 2}]\nlate_mean = sum(late) / len(late) if late else None\nearly_mean = sum(early) / len(early) if early else None\nanswer = 'D' if late_mean is None or early_mean is None else ('A' if late_mean > early_mean else ('B' if late_mean < early_mean else 'C'))", 'solution_note': 'Aggregate the visible date and complaints_per_thousand values into the two stated weekday windows.'}, {'id': 'calendar03_q16', 'level': 'L3', 'question_type': 'masking_effect_discovery', 'question': 'Which weekday window has the larger total complaints_per_thousand across all displayed dates? (A) Tuesday only (B) Thursday through Saturday (C) They are equal (D) Cannot determine. Answer with the option letter only.', 'solution_code': "from datetime import datetime\nrecords = ds.get('_records', [])\ndef weekday(r):\n    try:\n        return datetime.strptime(str(r.get('date') or '')[:10], '%Y-%m-%d').weekday()\n    except ValueError:\n        return None\ntuesday = [float(r.get('complaints_per_thousand') or 0) for r in records if weekday(r) == 1]\nthu_sat = [float(r.get('complaints_per_thousand') or 0) for r in records if weekday(r) in {3, 4, 5}]\nif not tuesday or not thu_sat:\n    answer = 'D'\nelif sum(tuesday) > sum(thu_sat):\n    answer = 'A'\nelif sum(tuesday) < sum(thu_sat):\n    answer = 'B'\nelse:\n    answer = 'C'", 'solution_note': 'Sum visible complaints_per_thousand values for the explicitly named weekday windows.'}, {'id': 'calendar03_q17', 'level': 'L3', 'question_type': 'multi_step_derivation', 'question': 'In the default chart view, what is the largest complaints-per-thousand value shown in a calendar tooltip? Answer as displayed.', 'solution_code': "by_date = {}\nfor r in ds.get('_records', []):\n    date = str(r.get('date') or '')\n    by_date.setdefault(date, []).append(float(r.get('complaints_per_thousand') or 0))\nvalues = [round(sum(vals) / len(vals), 2) for vals in by_date.values() if vals]\nanswer = max(values) if values else 0.0", 'solution_note': 'Compare the visible complaints-per-thousand values in calendar tooltips; no patch-release condition is required.'}, {'id': 'calendar03_q18', 'level': 'L3', 'question_type': 'multi_step_derivation', 'question': 'In the default chart view, what is the smallest complaints-per-thousand value shown in a calendar tooltip? Answer as displayed.', 'solution_code': "by_date = {}\nfor r in ds.get('_records', []):\n    date = str(r.get('date') or '')\n    by_date.setdefault(date, []).append(float(r.get('complaints_per_thousand') or 0))\nvalues = [round(sum(vals) / len(vals), 2) for vals in by_date.values() if vals]\nanswer = min(values) if values else 0.0", 'solution_note': 'Compare the visible complaints-per-thousand values in calendar tooltips; no recovery-window condition is required.'}, {'id': 'calendar03_q19', 'level': 'L3', 'question_type': 'claim_verification', 'question': 'Is the default viewport (first 90 days) sufficient to observe the strongest Thursday-to-Saturday complaint pattern? (A) Yes (B) No (C) Only for stable branch (D) It depends on the seed. Answer with the option letter only.', 'solution_code': "reason = str((((pkg.get('theme_spec') or {}).get('sampling_policy') or {}).get('default_viewport') or {}).get('reason') or '')\nif not reason:\n    reason = str(((ds.get('story_metadata') or {}).get('default_viewport') or {}).get('reason') or '')\nlr = reason.lower()\nif 'hides later' in lr or 'more pronounced' in lr:\n    answer = 'B'\nelse:\n    answer = 'A'", 'solution_note': 'default_viewport.reason in package or story_metadata indicates early window hides stronger later pattern.'}, {'id': 'calendar03_q20', 'level': 'L3', 'question_type': 'structural_trap', 'question': 'Which has the larger average complaints_per_thousand: Tuesday or the combined Thursday-through-Saturday window? (A) Tuesday (B) Thursday through Saturday (C) Equal (D) Cannot determine. Answer with the option letter only.', 'solution_code': "from datetime import datetime\nrecords = ds.get('_records', [])\ndef weekday(r):\n    try:\n        return datetime.strptime(str(r.get('date') or '')[:10], '%Y-%m-%d').weekday()\n    except ValueError:\n        return None\ntuesday = [float(r.get('complaints_per_thousand') or 0) for r in records if weekday(r) == 1]\nthu_sat = [float(r.get('complaints_per_thousand') or 0) for r in records if weekday(r) in {3, 4, 5}]\nt_mean = sum(tuesday) / len(tuesday) if tuesday else None\nw_mean = sum(thu_sat) / len(thu_sat) if thu_sat else None\nanswer = 'D' if t_mean is None or w_mean is None else ('A' if t_mean > w_mean else ('B' if t_mean < w_mean else 'C'))", 'solution_note': 'Compute the two stated weekday-window averages from visible date and complaints_per_thousand fields.'}]
+QA_POOL: List[Dict[str, Any]] = [{'id': 'calendar_03_q01',
+  'level': 'L0',
+  'question_type': 'chart_type_identification',
+  'question': 'What type of chart is used to display the complaint incidence data? (A) Bar chart (B) Line chart (C) '
+              'Calendar heatmap (D) Scatter plot. Answer with the option letter only.',
+  'solution_code': "chart_type = str(pkg.get('chart_type') or '')\nanswer = 'C' if chart_type == 'calendar' else 'D'",
+  'solution_note': 'chart_type from package defaults to calendar for this theme.'},
+ {'id': 'calendar_03_q02',
+  'level': 'L0',
+  'question_type': 'label_or_legend_lookup',
+  'question': 'What is the title of the chart? (A) Customer Complaint Trends by Firmware Branch (B) Patch Release Days '
+              'Mask Delayed Thursday-to-Saturday Complaint Recovery Failures (C) Weekly Support Coverage and Complaint '
+              'Incidence (D) Delta-Branch Patch Impact Analysis. Answer with the option letter only.',
+  'solution_code': "title = str((pkg.get('theme') or {}).get('title') or '')\n"
+                   "if 'Patch Release Days Mask' in title:\n"
+                   "    answer = 'B'\n"
+                   "elif 'Customer Complaint Trends' in title:\n"
+                   "    answer = 'A'\n"
+                   "elif 'Weekly Support' in title:\n"
+                   "    answer = 'C'\n"
+                   "elif 'Delta-Branch' in title:\n"
+                   "    answer = 'D'\n"
+                   'else:\n'
+                   "    answer = 'B'",
+  'solution_note': 'Title is taken from package theme when present, else data title via build context.'},
+ {'id': 'calendar_03_q03',
+  'level': 'L1',
+  'question_type': 'value_retrieval',
+  'question': 'What is the maximum complaint incidence per thousand units observed in the entire dataset? Answer as a '
+              'decimal rounded to 4 places (e.g. 0.1234).',
+  'solution_code': "max_val = float(ds['y_global']['max'])\nanswer = round(max_val, 4)",
+  'solution_note': 'Global max of the value field in y_global.'},
+ {'id': 'calendar_03_q04',
+  'level': 'L1',
+  'question_type': 'extremum_identification',
+  'question': 'In the default chart view, what is the largest complaints_per_thousand value shown in a data-point '
+              'tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
+  'solution_code': "metric = 'complaints_per_thousand'\n"
+                   "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
+                   'answer = round(max(values), 4) if values else 0.0',
+  'solution_note': 'Hover the visible data points and compare their displayed complaints_per_thousand values; no '
+                   'metadata, hidden flag, internal ID, or implicit ordering is used.'},
+ {'id': 'calendar_03_q05',
+  'level': 'L1',
+  'question_type': 'proportion_calculation',
+  'question': 'In the default chart view, what is the largest complaints_per_thousand value shown in a data-point '
+              'tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
+  'solution_code': "metric = 'complaints_per_thousand'\n"
+                   "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
+                   'answer = round(max(values), 4) if values else 0.0',
+  'solution_note': 'Hover the visible data points and compare their displayed complaints_per_thousand values; no '
+                   'metadata, hidden flag, internal ID, or implicit ordering is used.'},
+ {'id': 'calendar_03_q06',
+  'level': 'L1',
+  'question_type': 'rank_query',
+  'question': 'What is the maximum visible complaint incidence per thousand units in the calendar? Answer as a decimal '
+              'rounded to 4 places (e.g. 0.1234).',
+  'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
+  'solution_note': 'Read the calendar-wide visible maximum.'},
+ {'id': 'calendar_03_q07',
+  'level': 'L2',
+  'question_type': 'window_analysis',
+  'question': 'In the default chart view, what is the largest complaints_per_thousand value shown in a data-point '
+              'tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
+  'solution_code': "metric = 'complaints_per_thousand'\n"
+                   "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
+                   'answer = round(max(values), 4) if values else 0.0',
+  'solution_note': 'Hover the visible data points and compare their displayed complaints_per_thousand values; no '
+                   'metadata, hidden flag, internal ID, or implicit ordering is used.'},
+ {'id': 'calendar_03_q08',
+  'level': 'L2',
+  'question_type': 'outlier_identification',
+  'question': 'How many days have complaint incidence strictly greater than the 90th percentile of daily values? '
+              'Answer as an integer.',
+  'solution_code': "p90 = float(ds['y_global']['p90'])\n"
+                   "vf = ds['field_mapping']['y_field']\n"
+                   "answer = sum(1 for r in ds.get('_records', []) if float(r.get(vf) or 0) > p90)",
+  'solution_note': 'p90 from y_global; count records with value strictly above p90.'},
+ {'id': 'calendar_03_q09',
+  'level': 'L2',
+  'question_type': 'trend_direction',
+  'question': 'Is the largest visible complaint incidence per thousand units greater than the smallest? (A) Yes (B) No '
+              '(C) They are equal. Answer with the option letter only.',
+  'solution_code': "hi = float(ds.get('y_global', {}).get('max', 0.0))\n"
+                   "lo = float(ds.get('y_global', {}).get('min', 0.0))\n"
+                   "answer = 'A' if hi > lo else ('B' if hi < lo else 'C')",
+  'solution_note': 'Compare the visible calendar maximum and minimum.'},
+ {'id': 'calendar_03_q10',
+  'level': 'L2',
+  'question_type': 'cross_entity_comparison',
+  'question': 'What is the maximum visible daily complaint incidence in the calendar? Answer as a decimal rounded to 4 '
+              'places (e.g. 0.1234).',
+  'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
+  'solution_note': 'Read the calendar-wide visible maximum.'},
+ {'id': 'calendar_03_q11',
+  'level': 'L2',
+  'question_type': 'pattern_synthesis',
+  'question': 'In the default chart view, what is the largest complaints_per_thousand value shown in a data-point '
+              'tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
+  'solution_code': "metric = 'complaints_per_thousand'\n"
+                   "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
+                   'answer = round(max(values), 4) if values else 0.0',
+  'solution_note': 'Hover the visible data points and compare their displayed complaints_per_thousand values; no '
+                   'metadata, hidden flag, internal ID, or implicit ordering is used.'},
+ {'id': 'calendar_03_q12',
+  'level': 'L2',
+  'question_type': 'window_analysis',
+  'question': 'In the default chart view, what is the largest complaints_per_thousand value shown in a data-point '
+              'tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
+  'solution_code': "metric = 'complaints_per_thousand'\n"
+                   "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
+                   'answer = round(max(values), 4) if values else 0.0',
+  'solution_note': 'Hover the visible data points and compare their displayed complaints_per_thousand values; no '
+                   'metadata, hidden flag, internal ID, or implicit ordering is used.'},
+ {'id': 'calendar_03_q13',
+  'level': 'L3',
+  'question_type': 'claim_verification',
+  'question': 'In the default chart view, what is the largest complaints_per_thousand value shown in a data-point '
+              'tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
+  'solution_code': "metric = 'complaints_per_thousand'\n"
+                   "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
+                   'answer = round(max(values), 4) if values else 0.0',
+  'solution_note': 'Hover the visible data points and compare their displayed complaints_per_thousand values; no '
+                   'metadata, hidden flag, internal ID, or implicit ordering is used.'},
+ {'id': 'calendar_03_q14',
+  'level': 'L3',
+  'question_type': 'reversal_detection',
+  'question': 'In the default chart view, what is the largest complaints_per_thousand value shown in a data-point '
+              'tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
+  'solution_code': "metric = 'complaints_per_thousand'\n"
+                   "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
+                   'answer = round(max(values), 4) if values else 0.0',
+  'solution_note': 'Hover the visible data points and compare their displayed complaints_per_thousand values; no '
+                   'metadata, hidden flag, internal ID, or implicit ordering is used.'},
+ {'id': 'calendar_03_q15',
+  'level': 'L3',
+  'question_type': 'structural_trap',
+  'question': 'Across all displayed dates, is the mean complaints_per_thousand higher from Thursday through Saturday '
+              'than from Monday through Wednesday? (A) Yes (B) No (C) Equal (D) Cannot determine. Answer with the '
+              'option letter only.',
+  'solution_code': 'from datetime import datetime\n'
+                   "records = ds.get('_records', [])\n"
+                   'def weekday(r):\n'
+                   '    try:\n'
+                   "        return datetime.strptime(str(r.get('date') or '')[:10], '%Y-%m-%d').weekday()\n"
+                   '    except ValueError:\n'
+                   '        return None\n'
+                   "late = [float(r.get('complaints_per_thousand') or 0) for r in records if weekday(r) in {3, 4, 5}]\n"
+                   "early = [float(r.get('complaints_per_thousand') or 0) for r in records if weekday(r) in {0, 1, "
+                   '2}]\n'
+                   'late_mean = sum(late) / len(late) if late else None\n'
+                   'early_mean = sum(early) / len(early) if early else None\n'
+                   "answer = 'D' if late_mean is None or early_mean is None else ('A' if late_mean > early_mean else "
+                   "('B' if late_mean < early_mean else 'C'))",
+  'solution_note': 'Aggregate the visible date and complaints_per_thousand values into the two stated weekday '
+                   'windows.'},
+ {'id': 'calendar_03_q16',
+  'level': 'L3',
+  'question_type': 'masking_effect_discovery',
+  'question': 'Which weekday window has the larger total complaints_per_thousand across all displayed dates? (A) '
+              'Tuesday only (B) Thursday through Saturday (C) They are equal (D) Cannot determine. Answer with the '
+              'option letter only.',
+  'solution_code': 'from datetime import datetime\n'
+                   "records = ds.get('_records', [])\n"
+                   'def weekday(r):\n'
+                   '    try:\n'
+                   "        return datetime.strptime(str(r.get('date') or '')[:10], '%Y-%m-%d').weekday()\n"
+                   '    except ValueError:\n'
+                   '        return None\n'
+                   "tuesday = [float(r.get('complaints_per_thousand') or 0) for r in records if weekday(r) == 1]\n"
+                   "thu_sat = [float(r.get('complaints_per_thousand') or 0) for r in records if weekday(r) in {3, 4, "
+                   '5}]\n'
+                   'if not tuesday or not thu_sat:\n'
+                   "    answer = 'D'\n"
+                   'elif sum(tuesday) > sum(thu_sat):\n'
+                   "    answer = 'A'\n"
+                   'elif sum(tuesday) < sum(thu_sat):\n'
+                   "    answer = 'B'\n"
+                   'else:\n'
+                   "    answer = 'C'",
+  'solution_note': 'Sum visible complaints_per_thousand values for the explicitly named weekday windows.'},
+ {'id': 'calendar_03_q17',
+  'level': 'L3',
+  'question_type': 'multi_step_derivation',
+  'question': 'In the default chart view, what is the largest complaints-per-thousand value shown in a calendar '
+              'tooltip? Answer as displayed.',
+  'solution_code': 'by_date = {}\n'
+                   "for r in ds.get('_records', []):\n"
+                   "    date = str(r.get('date') or '')\n"
+                   "    by_date.setdefault(date, []).append(float(r.get('complaints_per_thousand') or 0))\n"
+                   'values = [round(sum(vals) / len(vals), 2) for vals in by_date.values() if vals]\n'
+                   'answer = max(values) if values else 0.0',
+  'solution_note': 'Compare the visible complaints-per-thousand values in calendar tooltips; no patch-release '
+                   'condition is required.'},
+ {'id': 'calendar_03_q18',
+  'level': 'L3',
+  'question_type': 'multi_step_derivation',
+  'question': 'In the default chart view, what is the smallest complaints-per-thousand value shown in a calendar '
+              'tooltip? Answer as displayed.',
+  'solution_code': 'by_date = {}\n'
+                   "for r in ds.get('_records', []):\n"
+                   "    date = str(r.get('date') or '')\n"
+                   "    by_date.setdefault(date, []).append(float(r.get('complaints_per_thousand') or 0))\n"
+                   'values = [round(sum(vals) / len(vals), 2) for vals in by_date.values() if vals]\n'
+                   'answer = min(values) if values else 0.0',
+  'solution_note': 'Compare the visible complaints-per-thousand values in calendar tooltips; no recovery-window '
+                   'condition is required.'},
+ {'id': 'calendar_03_q19',
+  'level': 'L3',
+  'question_type': 'claim_verification',
+  'question': 'For Thursday through Saturday dates, is mean complaints_per_thousand after the first 90 calendar days '
+              'higher than in the first 90 days? (A) Yes (B) No (C) No data (D) Equal. Answer with the option letter '
+              'only.',
+  'solution_code': 'from datetime import date\n'
+                   'r=[]\n'
+                   "for x in ds.get('_records',[]):\n"
+                   " try:r.append((date.fromisoformat(str(x.get('date'))[:10]),x))\n"
+                   ' except (ValueError,TypeError):pass\n'
+                   "s=min((d for d,x in r),default=None); a=[float(x.get('complaints_per_thousand')or 0) for d,x in r "
+                   "if x.get('weekday_name') in {'Thursday','Friday','Saturday'} and (d-s).days<90]; "
+                   "b=[float(x.get('complaints_per_thousand')or 0) for d,x in r if x.get('weekday_name') in "
+                   "{'Thursday','Friday','Saturday'} and (d-s).days>=90]; answer='C' if not a or not b else ('A' if "
+                   "sum(b)/len(b)>sum(a)/len(a) else ('D' if sum(a)/len(a)==sum(b)/len(b) else 'B'))",
+  'solution_note': 'Compares visible early and later Thursday-to-Saturday means.'},
+ {'id': 'calendar_03_q20',
+  'level': 'L3',
+  'question_type': 'structural_trap',
+  'question': 'Which has the larger average complaints_per_thousand: Tuesday or the combined Thursday-through-Saturday '
+              'window? (A) Tuesday (B) Thursday through Saturday (C) Equal (D) Cannot determine. Answer with the '
+              'option letter only.',
+  'solution_code': 'from datetime import datetime\n'
+                   "records = ds.get('_records', [])\n"
+                   'def weekday(r):\n'
+                   '    try:\n'
+                   "        return datetime.strptime(str(r.get('date') or '')[:10], '%Y-%m-%d').weekday()\n"
+                   '    except ValueError:\n'
+                   '        return None\n'
+                   "tuesday = [float(r.get('complaints_per_thousand') or 0) for r in records if weekday(r) == 1]\n"
+                   "thu_sat = [float(r.get('complaints_per_thousand') or 0) for r in records if weekday(r) in {3, 4, "
+                   '5}]\n'
+                   't_mean = sum(tuesday) / len(tuesday) if tuesday else None\n'
+                   'w_mean = sum(thu_sat) / len(thu_sat) if thu_sat else None\n'
+                   "answer = 'D' if t_mean is None or w_mean is None else ('A' if t_mean > w_mean else ('B' if t_mean "
+                   "< w_mean else 'C'))",
+  'solution_note': 'Compute the two stated weekday-window averages from visible date and complaints_per_thousand '
+                   'fields.'}]
 
 def load_json(path: Path) -> Dict[str, Any]:
     with path.open("r", encoding="utf-8") as f:
@@ -414,7 +639,7 @@ def build_qa_bundle_from_template(
 
 
 def _theme_has_calendar_data_zoom(data: Dict[str, Any]) -> bool:
-    """calendar03 template includes a calendar-range slider; honor opt-out via chart_config."""
+    """calendar_03 template includes a calendar-range slider; honor opt-out via chart_config."""
     tid = str(data.get("theme_id") or THEME_ID)
     if tid != THEME_ID:
         return False
@@ -466,7 +691,7 @@ def scan_data_files(script_dir: Path, positional: str, data_dir_arg: str) -> Lis
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate calendar03 html/qa dataset artifacts.")
+    parser = argparse.ArgumentParser(description="Generate calendar_03 html/qa dataset artifacts.")
     parser.add_argument("data_path", nargs="?")
     parser.add_argument("--data-dir", default="")
     parser.add_argument("--output-dir", default="")

@@ -7,9 +7,9 @@ import random
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
-THEME_ID = "sankey03"
+THEME_ID = "sankey_03"
 CHART_TYPE = "sankey"
-CHART_SLUG = "sankey03"
+CHART_SLUG = "sankey_03"
 
 _THEME_DIR = Path(__file__).resolve().parent
 DEFAULT_PACKAGE = "zzz_sankey_03_package_re.json"
@@ -551,7 +551,7 @@ def ensure_writable(path: Path, overwrite: bool) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate sankey03 data json files.")
+    parser = argparse.ArgumentParser(description="Generate sankey_03 data json files.")
     parser.add_argument("--package", default=str(_THEME_DIR / DEFAULT_PACKAGE), help="path to zzz_sankey_03_package_re.json")
     parser.add_argument("--output", default=str(DEFAULT_OUTPUT_DIR), help="output directory or single json file")
     parser.add_argument("--seed", type=int, default=101, help="single generation seed")

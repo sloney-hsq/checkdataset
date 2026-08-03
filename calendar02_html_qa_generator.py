@@ -12,7 +12,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
-THEME_ID = "calendar02"
+THEME_ID = "calendar_02"
 CHART_TYPE = "calendar"
 TEMPLATE_NAME = "calendar02_template.html"
 PACKAGE_NAME = "zzz_calendar_02_package_re.json"
@@ -27,7 +27,7 @@ except ImportError:
     get_layout_payload = lambda layout_id, chart_type: {}  # type: ignore
     get_layouts_for_chart = lambda chart_type: [{"id": "L01"}]  # type: ignore
 
-QA_POOL: List[Dict[str, str]] = [{'id': 'calendar02_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'calendar_02_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is used to display the attendance data? (A) Line chart (B) Bar chart (C) Calendar '
@@ -42,7 +42,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'calendar02_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'calendar' in the package specification."},
- {'id': 'calendar02_q02',
+ {'id': 'calendar_02_q02',
   'level': 'L0',
   'question_type': 'label_or_legend_lookup',
   'question': 'Which cohorts are represented in the legend of the chart? (A) Cortex, Axon, Vertex (B) Alpha, Beta, '
@@ -57,7 +57,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'calendar02_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': 'The seed data shows exactly three cohorts: Cortex, Axon, and Vertex.'},
- {'id': 'calendar02_q03',
+ {'id': 'calendar_02_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'Filter to Cortex. What is the mean displayed attendance rate across the eight calendar dates 2023-01-01 '
@@ -68,14 +68,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'calendar02_q01',
                    'answer = round(sum(vals) / len(vals), 2) if len(vals) == 8 else 0.0',
   'solution_note': 'Exactly eight visible Cortex calendar cells with explicitly named dates; no payload order is '
                    'used.'},
- {'id': 'calendar02_q04',
+ {'id': 'calendar_02_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the minimum attendance rate observed in the entire dataset? Answer as a decimal rounded to 4 '
               'places (e.g. 0.1234).',
   'solution_code': "min_attendance = ds['y_global']['min']\nanswer = round(min_attendance, 4)",
   'solution_note': 'The global minimum attendance rate is provided in the derived stats.'},
- {'id': 'calendar02_q05',
+ {'id': 'calendar_02_q05',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'Filter to Cortex. Across the ten calendar dates 2023-01-01 through 2023-01-10 inclusive, what '
@@ -89,7 +89,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'calendar02_q01',
                    'None and len(rows) == 10 else 0.0',
   'solution_note': 'Exactly ten visible Cortex calendar cells; the comparison threshold is the tooltip value on the '
                    'first named date.'},
- {'id': 'calendar02_q06',
+ {'id': 'calendar_02_q06',
   'level': 'L1',
   'question_type': 'window_analysis',
   'question': 'Filter to Vertex. What is the median displayed attendance rate across the nine calendar dates '
@@ -101,7 +101,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'calendar02_q01',
                    'answer = round(float(statistics.median(vals)), 2) if len(vals) == 9 else 0.0',
   'solution_note': 'Exactly nine visible Vertex calendar cells; the median is computed from their tooltip attendance '
                    'values.'},
- {'id': 'calendar02_q07',
+ {'id': 'calendar_02_q07',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'Take the first four Cortex observations and the first four Vertex observations in chronological date '
@@ -115,7 +115,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'calendar02_q01',
                    '0.0',
   'solution_note': 'Two fixed named cohorts, four chronological tooltip values per cohort; no global cohort ranking is '
                    'used.'},
- {'id': 'calendar02_q08',
+ {'id': 'calendar_02_q08',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'Filter to Vertex. What attendance rate is displayed for the calendar date 2023-01-15? Answer to 2 '
@@ -124,14 +124,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'calendar02_q01',
                    "str(r.get('date') or '') == '2023-01-15']\n"
                    "answer = round(float(rows[0].get('attendance_rate') or 0), 2) if len(rows) == 1 else 0.0",
   'solution_note': 'One explicitly named visible Vertex calendar cell; no holiday flag is required.'},
- {'id': 'calendar02_q09',
+ {'id': 'calendar_02_q09',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'What is the maximum attendance rate recorded for the Cortex cohort? Answer as a decimal rounded to 4 '
               'places (e.g. 0.1234).',
   'solution_code': "max_cortex = ds['group_max_y']['Cortex']\nanswer = round(max_cortex, 4)",
   'solution_note': 'The highest attendance value for Cortex is stored in group_max_y.'},
- {'id': 'calendar02_q10',
+ {'id': 'calendar_02_q10',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'Filter to Axon. What is the population standard deviation of the displayed attendance rates across the '
@@ -142,7 +142,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'calendar02_q01',
                    "str(r.get('cohort') or '') == 'Axon' and str(r.get('date') or '') in dates]\n"
                    'answer = round(float(statistics.pstdev(vals)), 2) if len(vals) == 10 else 0.0',
   'solution_note': 'Exactly ten visible Axon calendar cells; the calculation uses their tooltip attendance values.'},
- {'id': 'calendar02_q11',
+ {'id': 'calendar_02_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'Which cohort shows the lowest average attendance rate overall? (A) Cortex (B) Axon (C) Vertex (D) All '
@@ -158,7 +158,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'calendar02_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': 'Cortex has the lowest mean attendance among the three cohorts.'},
- {'id': 'calendar02_q12',
+ {'id': 'calendar_02_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'Does the Vertex cohort have a higher mean attendance than the Axon cohort? (A) Yes (B) No (C) Cannot be '
@@ -174,15 +174,17 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'calendar02_q01',
                    'else:\n'
                    "    answer = 'C'",
   'solution_note': "Vertex's mean (69.32) is greater than Axon's (66.39), so the answer is Yes."},
- {'id': 'calendar02_q13',
+ {'id': 'calendar_02_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
-  'question': 'The title states that healthy monthly attendance conceals Monday absence streaks in one cohort. Is this '
-              'pattern visible without filtering to that specific cohort? (A) Yes (B) No (C) Only partially (D) It '
-              'depends on the month. Answer with the option letter only.',
-  'solution_code': "rows = ds['_records']\ncohort = 'Cortex'\nall_values = [float(r.get('attendance_rate') or 0) for r in rows]\nmonday = [float(r.get('attendance_rate') or 0) for r in rows if str(r.get('cohort') or '') == cohort and str(r.get('weekday') or '') == 'Monday']\ncohort_values = [float(r.get('attendance_rate') or 0) for r in rows if str(r.get('cohort') or '') == cohort]\nmasked = monday and cohort_values and sum(monday) / len(monday) < sum(cohort_values) / len(cohort_values) and sum(cohort_values) / len(cohort_values) >= sum(all_values) / len(all_values) * 0.9\nanswer = 'B' if masked else 'A'",
-  'solution_note': "Compare Cortex's visible Monday attendance with its overall and all-cohort attendance means."},
- {'id': 'calendar02_q14',
+  'question': "Is Cortex's mean Monday attendance_rate lower than Cortex's mean attendance_rate across all weekdays? "
+              '(A) Yes (B) No (C) No data (D) Equal. Answer with the option letter only.',
+  'solution_code': "r=ds.get('_records',[]); a=[float(x.get('attendance_rate')or 0) for x in r if "
+                   "x.get('cohort')=='Cortex' and x.get('weekday')=='Monday']; b=[float(x.get('attendance_rate')or 0) "
+                   "for x in r if x.get('cohort')=='Cortex']; answer='C' if not a or not b else ('A' if "
+                   "sum(a)/len(a)<sum(b)/len(b) else ('D' if sum(a)/len(a)==sum(b)/len(b) else 'B'))",
+  'solution_note': 'Defines the Monday comparison quantitatively.'},
+ {'id': 'calendar_02_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'In the aggregate view, Vertex appears to be the top-performing cohort. Does this ranking hold when '
@@ -209,7 +211,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'calendar02_q01',
                    "    answer = 'A'",
   'solution_note': 'Trap: Compare the overall top cohort (max of group_mean_y) with the Monday-only leader; answer A '
                    'if they match, B if a different cohort leads on Mondays, C if Monday subsample is empty.'},
- {'id': 'calendar02_q15',
+ {'id': 'calendar_02_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': 'Filter to Axon. Which date has the higher displayed attendance rate? (A) 2023-01-01 (B) 2023-01-02 (C) '
@@ -222,7 +224,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'calendar02_q01',
                    "None and a < b else 'C')",
   'solution_note': 'Two explicitly named visible Axon calendar cells; no narrative metadata or viewport claim is '
                    'used.'},
- {'id': 'calendar02_q16',
+ {'id': 'calendar_02_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'Filter to Cortex. What is the median displayed attendance rate across the five calendar dates '
@@ -234,13 +236,13 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'calendar02_q01',
                    'answer = round(float(statistics.median(vals)), 2) if len(vals) == 5 else 0.0',
   'solution_note': 'Exactly five visible Cortex calendar cells with explicitly named dates; no generator mechanism is '
                    'used.'},
- {'id': 'calendar02_q17',
+ {'id': 'calendar_02_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'How many distinct cohorts are present in the dataset? Answer as an integer.',
   'solution_code': "num_cohorts = len(ds['group_counts'])\nanswer = int(num_cohorts)",
   'solution_note': 'There are exactly three cohorts: Cortex, Axon, and Vertex.'},
- {'id': 'calendar02_q18',
+ {'id': 'calendar_02_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'What is the total number of days covered in the dataset? Answer as an integer.',
@@ -248,7 +250,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'calendar02_q01',
                    "answer = len({str(r.get(xf)) for r in ds['_records'] if r.get(xf)})",
   'solution_note': 'Each of the 2193 records corresponds to one cohort on one day; with 3 cohorts, there are 731 '
                    'unique days.'},
- {'id': 'calendar02_q19',
+ {'id': 'calendar_02_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'Filter to Vertex. What is the displayed attendance-rate difference for 2023-01-08 minus 2023-01-01? '
@@ -260,7 +262,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'calendar02_q01',
                    'answer = round(a - b, 2) if a is not None and b is not None else 0.0',
   'solution_note': 'Two explicitly named visible Vertex calendar cells; no scenario interpretation or hidden flag is '
                    'used.'},
- {'id': 'calendar02_q20',
+ {'id': 'calendar_02_q20',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'Filter to Cortex. Is the displayed attendance rate on 2023-01-10 higher than on 2023-01-01? (A) Yes (B) '
@@ -611,7 +613,7 @@ def process_one(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate calendar02 html/qa dataset artifacts.")
+    parser = argparse.ArgumentParser(description="Generate calendar_02 html/qa dataset artifacts.")
     parser.add_argument("data_path", nargs="?")
     parser.add_argument("--data-dir", default="")
     parser.add_argument("--output-dir", default="")

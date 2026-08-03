@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package-driven data generator for stacked_area10 (stdlib only). Newsroom content layers, 180 days."""
+"""Package-driven data generator for stacked_area_10 (stdlib only). Newsroom content layers, 180 days."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
-THEME_SLUG = "stacked_area10"
+THEME_SLUG = "stacked_area_10"
 CHART_TYPE = "stacked_area"
 
 CONTENT_TYPES: Tuple[str, ...] = (

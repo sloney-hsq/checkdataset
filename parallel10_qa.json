@@ -1,6 +1,6 @@
 [
   {
-    "id": "parallel10_q01",
+    "id": "parallel_10_q01",
     "level": "L0",
     "question_type": "chart_type_identification",
     "question": "What type of chart is displayed? (A) Bar chart (B) Line chart (C) Parallel coordinates (D) Scatter plot. Answer with the option letter only.",
@@ -8,7 +8,7 @@
     "solution_note": "The chart type is explicitly defined as 'parallel' in the package specification."
   },
   {
-    "id": "parallel10_q02",
+    "id": "parallel_10_q02",
     "level": "L0",
     "question_type": "encoding_channel_lookup",
     "question": "Which field is used to group the lines in the parallel coordinates chart? (A) supplier_id (B) stage_code (C) contract_model (D) candidate_low_cost_high_fill. Answer with the option letter only.",
@@ -16,7 +16,7 @@
     "solution_note": "The grouping field is specified as 'contract_model' in the raw_field_roles from the seed data."
   },
   {
-    "id": "parallel10_q03",
+    "id": "parallel_10_q03",
     "level": "L1",
     "question_type": "value_retrieval",
     "question": "Sort records by the tooltip-visible pair (supplier_id, displayed Stage label) and use the first 8 records. What is their mean on_time_rate? Answer rounded to 2 decimal places.",
@@ -24,7 +24,7 @@
     "solution_note": "The eight-row window is reproducibly defined by two tooltip-visible fields rather than hidden dataset order."
   },
   {
-    "id": "parallel10_q04",
+    "id": "parallel_10_q04",
     "level": "L1",
     "question_type": "extremum_identification",
     "question": "What is the maximum fill_rate observed globally? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -32,7 +32,7 @@
     "solution_note": "The maximum fill_rate is precomputed in the multi_y_stats for the fill_rate dimension."
   },
   {
-    "id": "parallel10_q05",
+    "id": "parallel_10_q05",
     "level": "L1",
     "question_type": "proportion_calculation",
     "question": "What is the maximum visible primary plotted value in this parallel-coordinates chart? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -40,7 +40,7 @@
     "solution_note": "Read the visible primary-metric extreme; this is an extremum question."
   },
   {
-    "id": "parallel10_q06",
+    "id": "parallel_10_q06",
     "level": "L1",
     "question_type": "rank_query",
     "question": "What is the maximum visible primary plotted value in this parallel-coordinates chart? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -48,7 +48,7 @@
     "solution_note": "Read the visible primary-metric extreme; this is an extremum question."
   },
   {
-    "id": "parallel10_q07",
+    "id": "parallel_10_q07",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "During before_event_1, what is the mean emergency_restock_capacity for SM_001-SM_004 minus TL_001-TL_004? (8 points total.)",
@@ -56,7 +56,7 @@
     "solution_note": "Four fixed suppliers per model."
   },
   {
-    "id": "parallel10_q08",
+    "id": "parallel_10_q08",
     "level": "L2",
     "question_type": "window_analysis",
     "question": "What is the maximum visible primary plotted value in this parallel-coordinates chart? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -64,7 +64,7 @@
     "solution_note": "Read the visible primary-metric extreme; this is an extremum question."
   },
   {
-    "id": "parallel10_q09",
+    "id": "parallel_10_q09",
     "level": "L2",
     "question_type": "outlier_identification",
     "question": "What is the minimum spoilage_rate observed globally? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -72,7 +72,7 @@
     "solution_note": "The global minimum spoilage_rate is precomputed in the derived stats."
   },
   {
-    "id": "parallel10_q10",
+    "id": "parallel_10_q10",
     "level": "L2",
     "question_type": "trend_direction",
     "question": "Is the Pearson correlation coefficient between on_time_rate and fill_rate globally? positive, negative, or exactly zero? (A) Positive (B) Negative (C) Zero. Answer with the option letter only.",
@@ -80,7 +80,7 @@
     "solution_note": "Use the visible points in the named series/filter stated in the question, compute its Pearson r, then compare it with zero; no exact coefficient is requested."
   },
   {
-    "id": "parallel10_q11",
+    "id": "parallel_10_q11",
     "level": "L2",
     "question_type": "pattern_synthesis",
     "question": "After reordering axes to place 'emergency_restock_capacity' first, which contract model shows the weakest performance on this axis? (A) throughput_locked (B) resilience_partner (C) hybrid_buffer (D) spot_market. Answer with the option letter only.",
@@ -88,7 +88,7 @@
     "solution_note": "Throughput_locked has the lowest mean emergency restock capacity, which becomes evident when this axis is prioritized."
   },
   {
-    "id": "parallel10_q12",
+    "id": "parallel_10_q12",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "Comparing 'throughput_locked' and 'resilience_partner', which has a higher group mean on_time_rate? (A) throughput_locked (B) resilience_partner (C) They are equal (D) Cannot be determined. Answer with the option letter only.",
@@ -96,7 +96,7 @@
     "solution_note": "Throughput_locked has a significantly higher mean on_time_rate than resilience_partner, visible after grouping."
   },
   {
-    "id": "parallel10_q13",
+    "id": "parallel_10_q13",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "The initial axis order suggests 'throughput_locked' is the best overall model. Is this true when considering cold_chain_integrity? (A) Yes (B) No (C) Only during events (D) Depends on the stage. Answer with the option letter only.",
@@ -104,7 +104,7 @@
     "solution_note": "Trap: throughput_locked appears best initially due to high on-time and fill rates, but it has the worst cold_chain_integrity among all models."
   },
   {
-    "id": "parallel10_q14",
+    "id": "parallel_10_q14",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "Globally, lower unit_cost correlates with higher spoilage_rate. Does this inverse relationship hold within the 'spot_market' group? (A) Yes (B) No (C) Cannot be determined (D) Only before events. Answer with the option letter only.",
@@ -112,15 +112,15 @@
     "solution_note": "Trap: Globally, cheaper suppliers have higher spoilage, but spot_market—the most expensive—has the lowest spoilage, reversing the trend."
   },
   {
-    "id": "parallel10_q15",
+    "id": "parallel_10_q15",
     "level": "L3",
     "question_type": "structural_trap",
-    "question": "Based on the default axis order, which model appears strongest in the first three dimensions (on_time_rate, fill_rate, unit_cost)? (A) throughput_locked (B) resilience_partner (C) hybrid_buffer (D) spot_market. Answer with the option letter only.",
-    "solution_code": "models = ['throughput_locked', 'resilience_partner', 'hybrid_buffer', 'spot_market']\nstats = ds.get('multi_y_stats') or {}\non_time = stats.get('on_time_rate', {}).get('group_mean', {})\nfill = stats.get('fill_rate', {}).get('group_mean', {})\ncost = stats.get('unit_cost', {}).get('group_mean', {})\ndef scaled(values, key, higher=True):\n    present = [float(values[m]) for m in models if m in values]\n    if not present or max(present) == min(present):\n        return 0.0\n    value = (float(values[key]) - min(present)) / (max(present) - min(present))\n    return value if higher else 1.0 - value\nscores = {m: scaled(on_time, m) + scaled(fill, m) + scaled(cost, m, False) for m in models if m in on_time and m in fill and m in cost}\nbest = max(scores, key=scores.get) if scores else ''\nanswer = {'throughput_locked': 'A', 'resilience_partner': 'B', 'hybrid_buffer': 'C', 'spot_market': 'D'}.get(best, 'D')",
-    "solution_note": "Trap: Throughput_locked leads in the first three axes, creating an illusion of overall superiority, but fails in resilience dimensions."
+    "question": "Which listed contract model has the highest mean 'on_time_rate'? (A) throughput_locked (B) resilience_partner (C) hybrid_buffer (D) spot_market. Answer with the option letter only.",
+    "solution_code": "means = (ds.get('multi_y_stats') or {}).get('on_time_rate', {}).get('group_mean', {})\nchoices = {'A': 'throughput_locked', 'B': 'resilience_partner', 'C': 'hybrid_buffer', 'D': 'spot_market'}\npresent = {letter: float(means[name]) for letter, name in choices.items() if name in means}\nanswer = min((letter for letter, value in present.items() if value == max(present.values())), default='D')",
+    "solution_note": "Compare mean on_time_rate for the four named contract models; ties use the earliest option letter."
   },
   {
-    "id": "parallel10_q16",
+    "id": "parallel_10_q16",
     "level": "L3",
     "question_type": "masking_effect_discovery",
     "question": "In the default chart view, what is the largest fill_rate value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -128,7 +128,7 @@
     "solution_note": "Hover the visible data points and compare their displayed fill_rate values; no metadata, hidden flag, internal ID, or implicit ordering is used."
   },
   {
-    "id": "parallel10_q17",
+    "id": "parallel_10_q17",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "For TL_001-TL_004, what is mean cold_chain_integrity during in_event_1 minus before_event_1? (4 pairs, 8 points total.)",
@@ -136,7 +136,7 @@
     "solution_note": "Four fixed supplier pairs, eight values."
   },
   {
-    "id": "parallel10_q18",
+    "id": "parallel_10_q18",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "At the tooltip-visible Stage 'Before Event 1', among suppliers TL_001-TL_004 and SM_001-SM_004, what proportion belong to the throughput_locked contract model? Answer rounded to 4 decimal places.",
@@ -144,7 +144,7 @@
     "solution_note": "The scope is eight explicitly named supplier/stage tooltips; no payload order or precomputed first-eight statistic is used."
   },
   {
-    "id": "parallel10_q19",
+    "id": "parallel_10_q19",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "Is 'spot_market' the contract model with the highest emergency_restock_capacity? (A) Yes (B) No (C) Only after events (D) Cannot be determined. Answer with the option letter only.",
@@ -152,7 +152,7 @@
     "solution_note": "Spot_market indeed has the highest emergency restock capacity, which contradicts the initial impression from the default axis order."
   },
   {
-    "id": "parallel10_q20",
+    "id": "parallel_10_q20",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "The global ranking by on_time_rate places 'throughput_locked' first. Does this ranking hold for spoilage_rate (where lower is better)? (A) Yes (B) No (C) Only for some stages (D) Rankings are identical. Answer with the option letter only.",

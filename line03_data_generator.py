@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package-driven data generator for line03 (stdlib only).
+"""Package-driven data generator for line_03 (stdlib only).
 
 Theme: Harbor logistics — dock clearance times across 52 storm-season days.
 7 terminal clusters, 2 metrics (clearance_minutes, queue_overrun_rate).
@@ -17,7 +17,7 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-THEME_SLUG = "line03"
+THEME_SLUG = "line_03"
 CHART_TYPE = "line"
 
 SERIES_IDS: Tuple[str, ...] = (
@@ -502,7 +502,7 @@ def generate_one(package: Dict[str, Any], profile: Dict[str, Any], instance_inde
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="line03 data generator")
+    ap = argparse.ArgumentParser(description="line_03 data generator")
     ap.add_argument("--package", type=str, default=None)
     ap.add_argument("--output", type=str, default=None)
     ap.add_argument("--seed", type=int, default=None)

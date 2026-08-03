@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""pie02 — two-layer pie (inner repair_family × outer repair_subcategory), stdlib only.
+"""pie_02 — two-layer pie (inner repair_family × outer repair_subcategory), stdlib only.
 
 Reads zzz_pie_02_package_re.json. Outputs 54 rows (18 subcategories × 3 vehicle_age_band).
 Constraints (soft-enforced): aggregate electrical > tire; midlife tire > electrical;
@@ -14,7 +14,7 @@ import random
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
-THEME_SLUG = "pie02"
+THEME_SLUG = "pie_02"
 DEFAULT_SEED_COUNT = 10
 RECOMMENDED_SEEDS = [101, 211, 307, 401, 503, 601, 709, 809, 907, 1009]
 
@@ -264,7 +264,7 @@ def build_payload(package: Dict[str, Any], seed_val: int, seed_idx: int) -> Dict
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="pie02 tabular JSON (two-layer pie)")
+    ap = argparse.ArgumentParser(description="pie_02 tabular JSON (two-layer pie)")
     ap.add_argument("--package", type=str, default=None)
     ap.add_argument("--output", type=str, default=None)
     ap.add_argument("--seed", type=int, default=None)

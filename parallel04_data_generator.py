@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""parallel04 — package-driven parallel coordinates data (stdlib only).
+"""parallel_04 — package-driven parallel coordinates data (stdlib only).
 
 Domain: Patient recovery profiles after orthopedic procedure.
 Groups : standard_recovery | accelerated_discharge | extended_rehab
@@ -20,7 +20,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 _JSON_COMPACT_SEP = (",", ":")
 
-THEME_SLUG = "parallel04"
+THEME_SLUG = "parallel_04"
 CHART_TYPE = "parallel"
 
 # Each unique patient produces one record per stage (×3).
@@ -626,7 +626,7 @@ def generate_one(
 
 def main() -> None:
     ap = argparse.ArgumentParser(
-        description="parallel04: package-driven data generator (patient recovery)",
+        description="parallel_04: package-driven data generator (patient recovery)",
     )
     ap.add_argument("--package",        type=str,  default=None)
     ap.add_argument("--output",         type=str,  default=None)

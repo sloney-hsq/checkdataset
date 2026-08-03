@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-从 bar02 数据 JSON 生成可交互 HTML（bar02_template.html）与配套 QA JSON。
-输出命名：bar02_seed01_L01.html / bar02_seed01_L01.json
+从 bar_02 数据 JSON 生成可交互 HTML（bar02_template.html）与配套 QA JSON。
+输出命名：bar_02_seed01_L01.html / bar_02_seed01_L01.json
 默认输出目录：本文件同级的 outputs/dataset
 """
 
@@ -26,7 +26,7 @@ TEMPLATE_NAME = "bar02_template.html"
 PACKAGE_RE = "zzz_bar_02_package_re.json"
 PACKAGE_LEGACY = "zzz_bar_02_package.json"
 CHART_TYPE = "bar"
-THEME_SLUG = "bar02"
+THEME_SLUG = "bar_02"
 QA_SAMPLE_SIZE = 4
 
 sys.path.insert(0, str(REPO_ROOT))
@@ -40,7 +40,7 @@ except ImportError:
 # QA 题库 — 共 20 道，每份 HTML 随机抽 QA_SAMPLE_SIZE 道
 # solution_code 在运行时由 eval_solution_code() 执行，上下文变量为 ds / pkg
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, str]] = [{'id': 'bar02_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'bar_02_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed in the visualization? (A) Line chart (B) Scatter plot (C) Bar chart (D) '
@@ -55,7 +55,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar02_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'bar' in the package specification."},
- {'id': 'bar02_q02',
+ {'id': 'bar_02_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is encoded on the y-axis of the default view? (A) food_sales_per_occupied_seat (B) '
@@ -70,7 +70,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar02_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The y-axis encodes 'food_sales' as per the field mapping in derived stats."},
- {'id': 'bar02_q03',
+ {'id': 'bar_02_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'What is the food_sales value for Premium_Sleeper_A in the commuter_morning route band? Answer as an '
@@ -85,13 +85,13 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar02_q01',
                    '    answer = 0',
   'solution_note': 'Retrieves the exact food_sales value for the specified service class and route band from the '
                    'records.'},
- {'id': 'bar02_q04',
+ {'id': 'bar_02_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the maximum food_sales value across all records? Answer as an integer.',
   'solution_code': "answer = int(ds['y_global']['max'])",
   'solution_note': 'Uses the precomputed global maximum of food_sales from derived stats.'},
- {'id': 'bar02_q05',
+ {'id': 'bar_02_q05',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'Use the regional_day legend series. Among exactly these eight service classes—Business_Premier_A, '
@@ -106,13 +106,13 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar02_q01',
                    'answer = round(post / len(rows), 4) if len(rows) == 8 else 0.0',
   'solution_note': 'Exactly eight named bars in one visible legend series; the tooltip exposes the phase for each '
                    'bar.'},
- {'id': 'bar02_q06',
+ {'id': 'bar_02_q06',
   'level': 'L1',
   'question_type': 'count_or_existence',
   'question': 'How many distinct route bands are present in the dataset? Answer as an integer.',
   'solution_code': "answer = len(ds['group_counts'])",
   'solution_note': 'Counts the number of keys in group_counts, which correspond to distinct route bands.'},
- {'id': 'bar02_q07',
+ {'id': 'bar_02_q07',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'After switching to food_sales_per_occupied_seat, what is the value for Express_Standard_A in the '
@@ -126,7 +126,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar02_q01',
                    'else:\n'
                    '    answer = 0.0',
   'solution_note': 'Retrieves the normalized efficiency metric for the specified entity after metric switch.'},
- {'id': 'bar02_q08',
+ {'id': 'bar_02_q08',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'Use the default Food sales (total) metric. In the regional day legend series, what is the mean across '
@@ -138,13 +138,13 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar02_q01',
                    "or '') == 'regional_day' and str(r.get('service_class') or '') in want]\n"
                    'answer = round(sum(vals) / len(vals), 4) if len(vals) == 8 else 0.0\n',
   'solution_note': 'One named legend series and eight named categories; exactly eight tooltip values are averaged.'},
- {'id': 'bar02_q09',
+ {'id': 'bar_02_q09',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'What is the minimum food_sales value in the commuter_evening route band? Answer as an integer.',
   'solution_code': "min_val = ds['group_min_y'].get('commuter_evening', 0)\nanswer = int(min_val)",
   'solution_note': 'Uses the precomputed group minimum for the specified route band.'},
- {'id': 'bar02_q10',
+ {'id': 'bar_02_q10',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'Use the default Food sales (total) metric and the overnight_short legend series. What is the median '
@@ -159,7 +159,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar02_q01',
                    'answer = round(float(statistics.median(vals)), 2) if len(vals) == 8 else 0.0\n',
   'solution_note': 'Exactly eight named bars in the overnight_short series; the median is computed only from their '
                    'visible Food sales values.'},
- {'id': 'bar02_q11',
+ {'id': 'bar_02_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'Among commuter_morning, overnight_short, seasonal_tourist, and regional_day, which route band has the '
@@ -176,7 +176,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar02_q01',
                    'leader = max(means, key=means.get)\n'
                    'answer = choices[leader]',
   'solution_note': 'Compare the mean food_sales values only for the four route bands named by the options.'},
- {'id': 'bar02_q12',
+ {'id': 'bar_02_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'In the default view, does Premium_Sleeper_A have higher food_sales than Express_Standard_A in the '
@@ -200,7 +200,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar02_q01',
                    'else:\n'
                    "    answer = 'C'",
   'solution_note': 'Compares food_sales values of two specific service classes within the same route band.'},
- {'id': 'bar02_q13',
+ {'id': 'bar_02_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'The title states that the revenue champion disappears after seat-normalized comparison. Is '
@@ -219,7 +219,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar02_q01',
                    "        answer = 'B'",
   'solution_note': 'Trap: Premium_Sleeper_A leads in raw sales but loses to Express_Standard_A in efficiency for '
                    'commuter routes.'},
- {'id': 'bar02_q14',
+ {'id': 'bar_02_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'Does Express_Standard_A outperform Premium_Sleeper_A in food_sales_per_occupied_seat in the '
@@ -244,7 +244,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar02_q01',
                    "    answer = 'C'",
   'solution_note': 'Trap: The aggregate view suggests Premium Sleeper dominance, but Express Standard wins on '
                    'efficiency in regional bands.'},
- {'id': 'bar02_q15',
+ {'id': 'bar_02_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': 'After excluding overnight route bands, does Premium_Sleeper_A have the highest total food_sales? (A) '
@@ -269,7 +269,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar02_q01',
                    "        answer = 'A'",
   'solution_note': 'The comparison is exactly the stated overnight exclusion; the former uncomputed seasonal-tourist '
                    'counterfactual is removed.'},
- {'id': 'bar02_q16',
+ {'id': 'bar_02_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'Across all route-band records, does the same service class lead both in total food_sales and in mean '
@@ -301,7 +301,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar02_q01',
                    "        answer = 'A' if total_leaders == mean_leaders else 'B'",
   'solution_note': 'The question now explicitly defines the efficiency aggregation as the arithmetic mean of '
                    'route-band records and handles ties.'},
- {'id': 'bar02_q17',
+ {'id': 'bar_02_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'Set the Metric control to Per occupied seat. What Food sales per occupied seat value is shown for '
@@ -312,7 +312,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar02_q01',
                    '0.0',
   'solution_note': 'One explicitly named bar; both the service class and commuter_evening series are visible in the '
                    'chart and tooltip.'},
- {'id': 'bar02_q18',
+ {'id': 'bar_02_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'What is the rank of Premium_Sleeper_A by food_sales in the regional_weekend route band? (Assume rank 1 '
@@ -329,7 +329,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar02_q01',
                    'else:\n'
                    '    answer = len(sorted_records) + 1',
   'solution_note': 'Computes the rank of Premium_Sleeper_A within a specific route band by sorting food_sales values.'},
- {'id': 'bar02_q19',
+ {'id': 'bar_02_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'Set the Metric control to Per occupied seat. In the commuter_evening legend series, does '
@@ -342,7 +342,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar02_q01',
                    "answer = 'A' if a is not None and b is not None and a > b else ('B' if a is not None and b is not "
                    "None and a < b else 'C')",
   'solution_note': 'Two explicitly named bars in one visible legend series; no hidden-winner metadata is used.'},
- {'id': 'bar02_q20',
+ {'id': 'bar_02_q20',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'In how many route bands does Express_Standard_A have a higher food_sales_per_occupied_seat than '
@@ -454,7 +454,7 @@ def render_html(template: str, title: str, demo_payload: Dict[str, Any], tools_e
 
 
 def build_ds_context(data: Dict[str, Any], records: List[Dict[str, Any]]) -> Dict[str, Any]:
-    """QA_POOL solution_code context for bar02 (route_band × service_class, food_sales)."""
+    """QA_POOL solution_code context for bar_02 (route_band × service_class, food_sales)."""
     fr = data.get("field_roles") or {}
     gb = str(fr.get("group_by_field") or "route_band")
     y_key = str(fr.get("value_field") or "food_sales")
@@ -695,7 +695,7 @@ def process_one(
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Generate bar02 HTML + QA JSON into outputs/dataset")
+    ap = argparse.ArgumentParser(description="Generate bar_02 HTML + QA JSON into outputs/dataset")
     ap.add_argument("data_path", nargs="?", type=Path, help="单个数据 JSON（默认扫描 --data-dir）")
     ap.add_argument("--data-dir", type=Path, default=None, help=f"数据目录（默认 {DEFAULT_DATA_DIR}）")
     ap.add_argument("--output-dir", type=Path, default=DEFAULT_OUT_DIR, help="输出目录")

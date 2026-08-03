@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-从 bar05 数据 JSON 生成可交互 HTML（bar05_template.html）与配套 QA JSON。
-输出命名：bar05_seed01_L01.html / bar05_seed01_L01.json
+从 bar_05 数据 JSON 生成可交互 HTML（bar05_template.html）与配套 QA JSON。
+输出命名：bar_05_seed01_L01.html / bar_05_seed01_L01.json
 默认输出目录：本文件同级的 outputs/dataset
 """
 
@@ -26,7 +26,7 @@ TEMPLATE_NAME = "bar05_template.html"
 PACKAGE_RE = "zzz_bar_05_package_re.json"
 PACKAGE_LEGACY = "zzz_bar_05_package.json"
 CHART_TYPE = "bar"
-THEME_SLUG = "bar05"
+THEME_SLUG = "bar_05"
 QA_SAMPLE_SIZE = 4
 
 sys.path.insert(0, str(REPO_ROOT))
@@ -40,7 +40,7 @@ except ImportError:
 # QA 题库 — 共 20 道，每份 HTML 随机抽 QA_SAMPLE_SIZE 道
 # solution_code 在运行时由 eval_solution_code() 执行，上下文变量为 ds / pkg
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, Any]] = [{'id': 'bar05_q01',
+QA_POOL: List[Dict[str, Any]] = [{'id': 'bar_05_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed? (A) Line chart (B) Scatter plot (C) Bar chart (D) Pie chart. Answer '
@@ -55,7 +55,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar05_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'bar' in the package specification."},
- {'id': 'bar05_q02',
+ {'id': 'bar_05_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is encoded on the x-axis? (A) property_type_mix (B) neighborhood_id (C) regulation_phase '
@@ -70,7 +70,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar05_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The x-axis encodes 'neighborhood_id' as per the field mapping in derived stats."},
- {'id': 'bar05_q03',
+ {'id': 'bar_05_q03',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'Among the 2 tower_block bars at Central_Quay, Harbor_Edge, what proportion are in post_regulation? '
@@ -79,28 +79,28 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar05_q01',
                    "items = {'Central_Quay', 'Harbor_Edge'}\n"
                    "rows = [r for r in records if str(r.get('property_type_mix') or '') == 'tower_block' and "
                    "str(r.get('neighborhood_id') or '') in items]\n"
-                   "answer = round(sum(1 for r in rows if str(r.get('regulation_phase') or '') == 'post_regulation') / "
-                   'len(rows), 4) if rows else 0.0',
+                   "answer = round(sum(1 for r in rows if str(r.get('regulation_phase') or '') == 'post_regulation') "
+                   '/ len(rows), 4) if rows else 0.0',
   'solution_note': 'Use exactly the 2 named tower_block tooltip records and their regulation_phase labels.'},
- {'id': 'bar05_q04',
+ {'id': 'bar_05_q04',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'What is the maximum complaint_count value among all bars in the chart? Answer as an integer.',
   'solution_code': "answer = int(round(ds['y_global']['max']))",
   'solution_note': "The global maximum complaint_count is precomputed in y_global['max']."},
- {'id': 'bar05_q05',
+ {'id': 'bar_05_q05',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the minimum complaint_count observed in the senior_housing group? Answer as an integer.',
   'solution_code': "min_val = ds['group_min_y']['senior_housing']\nanswer = int(round(min_val))",
   'solution_note': 'The group_min_y dictionary provides the minimum complaint_count for each property type group.'},
- {'id': 'bar05_q06',
+ {'id': 'bar_05_q06',
   'level': 'L1',
   'question_type': 'count_or_existence',
   'question': 'How many distinct property_type_mix categories are present in the data? Answer as an integer.',
   'solution_code': "categories = ds['group_counts']\nanswer = len(categories)",
   'solution_note': 'The group_counts dictionary keys represent all distinct property_type_mix categories.'},
- {'id': 'bar05_q07',
+ {'id': 'bar_05_q07',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': "What is Central_Quay's complaint_count minus Harbor_Edge's complaint_count in the tower_block series? "
@@ -109,10 +109,11 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar05_q01',
                    "'Central_Quay' and str(r.get('property_type_mix') or '') == 'tower_block')\n"
                    "he = next(r for r in ds.get('_records', []) if str(r.get('neighborhood_id') or '') == "
                    "'Harbor_Edge' and str(r.get('property_type_mix') or '') == 'tower_block')\n"
-                   "answer = int(round(float(cq.get('complaint_count') or 0) - float(he.get('complaint_count') or 0)))",
+                   "answer = int(round(float(cq.get('complaint_count') or 0) - float(he.get('complaint_count') or "
+                   '0)))',
   'solution_note': 'The question now states the subtraction direction and the code reads the two named tower_block '
                    'tooltip records.'},
- {'id': 'bar05_q08',
+ {'id': 'bar_05_q08',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'What is the complaint_count difference at Central_Quay between the garden_apartment and '
@@ -120,11 +121,11 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar05_q01',
   'solution_code': "records = ds.get('_records', [])\n"
                    'def value(series):\n'
                    "    return next((float(r.get('complaint_count') or 0) for r in records if "
-                   "str(r.get('neighborhood_id') or '') == 'Central_Quay' and str(r.get('property_type_mix') or '') == "
-                   'series), 0.0)\n'
+                   "str(r.get('neighborhood_id') or '') == 'Central_Quay' and str(r.get('property_type_mix') or '') "
+                   '== series), 0.0)\n'
                    "answer = int(round(value('garden_apartment') - value('townhouse_cluster')))",
   'solution_note': 'Subtract the two named Central_Quay tooltip values.'},
- {'id': 'bar05_q09',
+ {'id': 'bar_05_q09',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'What is the complaint_count value for Central_Quay in the mixed_use_mid legend series? Answer as an '
@@ -135,24 +136,24 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar05_q01',
                    "== 'Central_Quay'), 0.0)\n"
                    'answer = int(round(value))',
   'solution_note': 'One tooltip value: Central_Quay in mixed_use_mid.'},
- {'id': 'bar05_q10',
+ {'id': 'bar_05_q10',
   'level': 'L2',
   'question_type': 'outlier_identification',
-  'question': "After clicking the 'High-rise / mixed-use' filter button, how many property type series remain visible "
-              'in the chart? Answer as an integer.',
+  'question': "After clicking the 'High-rise / mixed-use' filter button, how many property type series remain "
+              'visible in the chart? Answer as an integer.',
   'solution_code': "highrise = {'tower_block', 'courtyard_complex', 'mixed_use_high', 'mixed_use_mid'}\n"
                    "present = set(str(r.get('property_type_mix', '')) for r in ds['_records'] if "
                    "str(r.get('property_type_mix', '')) in highrise)\n"
                    'answer = len(present)',
-  'solution_note': 'HIGHRISE_MIXED contains tower_block, courtyard_complex, mixed_use_high, mixed_use_mid; count those '
-                   'present in the data.'},
- {'id': 'bar05_q11',
+  'solution_note': 'HIGHRISE_MIXED contains tower_block, courtyard_complex, mixed_use_high, mixed_use_mid; count '
+                   'those present in the data.'},
+ {'id': 'bar_05_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'Among tower_block, mixed_use_mid, senior_housing, and low_rise_walkup, which property type has the '
-              'highest mean complaint_count? If there is a tie, choose the alphabetically earliest property type. (A) '
-              'tower_block (B) mixed_use_mid (C) senior_housing (D) low_rise_walkup. Answer with the option letter '
-              'only.',
+              'highest mean complaint_count? If there is a tie, choose the alphabetically earliest property type. '
+              '(A) tower_block (B) mixed_use_mid (C) senior_housing (D) low_rise_walkup. Answer with the option '
+              'letter only.',
   'solution_code': "choices = {'tower_block': 'A', 'mixed_use_mid': 'B', 'senior_housing': 'C', 'low_rise_walkup': "
                    "'D'}\n"
                    'values = {property_type: [] for property_type in choices}\n'
@@ -160,12 +161,13 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar05_q01',
                    "    property_type = str(r.get('property_type_mix') or '')\n"
                    '    if property_type in values:\n'
                    "        values[property_type].append(float(r.get('complaint_count') or 0))\n"
-                   'means = {property_type: sum(rows) / len(rows) for property_type, rows in values.items() if rows}\n'
+                   'means = {property_type: sum(rows) / len(rows) for property_type, rows in values.items() if '
+                   'rows}\n'
                    'best = max(means.values())\n'
                    'leader = min(property_type for property_type, value in means.items() if value == best)\n'
                    'answer = choices[leader]',
   'solution_note': 'The code compares only the four named property types and has an explicit visible tie rule.'},
- {'id': 'bar05_q12',
+ {'id': 'bar_05_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'Does the courtyard_complex group have a higher median complaint_count than garden_apartment? (A) Yes '
@@ -181,7 +183,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar05_q01',
                    'else:\n'
                    "    answer = 'C'",
   'solution_note': 'Compare precomputed median values for the two property type groups.'},
- {'id': 'bar05_q13',
+ {'id': 'bar_05_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'The chart title suggests that Central_Quay appears safe until normalized. Is Central_Quay the '
@@ -198,7 +200,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar05_q01',
                    "    answer = 'A' if abs(totals['Central_Quay'] - top) < 1e-12 else 'B'",
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'},
- {'id': 'bar05_q14',
+ {'id': 'bar_05_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'After switching to complaints_per_100_units, does Harbor_Edge become the worst performer? (A) Yes (B) '
@@ -214,41 +216,42 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar05_q01',
                    "    answer = 'A' if abs(totals['Harbor_Edge'] - worst) < 1e-12 else 'B'",
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'},
- {'id': 'bar05_q15',
+ {'id': 'bar_05_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
-  'question': 'Which neighborhood is masked as low-risk in the default view but emerges as high-risk after '
-              'normalization? (A) Central_Quay (B) Harbor_Edge (C) Northgate_District (D) Westend_Plaza. Answer with '
-              'the option letter only.',
-  'solution_code': "rows = ds.get('_records', [])\n"
-                   'raw_totals, normalized_totals = {}, {}\n'
+  'question': 'Among Central_Quay, Harbor_Edge, Northgate_District, and Westend_Plaza, which improves by the largest '
+              'number of rank positions when neighborhoods are ranked from highest to lowest first by total '
+              'complaint_count and then by total complaints_per_100_units? If tied, choose the alphabetically '
+              'earliest neighborhood name. (A) Central_Quay (B) Harbor_Edge (C) Northgate_District (D) '
+              'Westend_Plaza. Answer with the option letter only.',
+  'solution_code': "rows=ds.get('_records',[])\n"
+                   "choices={'Central_Quay':'A','Harbor_Edge':'B','Northgate_District':'C','Westend_Plaza':'D'}\n"
+                   'raw={}; normalized={}\n'
                    'for r in rows:\n'
-                   "    n = str(r.get('neighborhood_id') or '')\n"
-                   "    raw_totals[n] = raw_totals.get(n, 0.0) + float(r.get('complaint_count') or 0)\n"
-                   "    normalized_totals[n] = normalized_totals.get(n, 0.0) + float(r.get('complaints_per_100_units') "
+                   "    neighborhood=str(r.get('neighborhood_id') or '')\n"
+                   "    raw[neighborhood]=raw.get(neighborhood,0.0)+float(r.get('complaint_count') or 0)\n"
+                   '    '
+                   "normalized[neighborhood]=normalized.get(neighborhood,0.0)+float(r.get('complaints_per_100_units') "
                    'or 0)\n'
-                   "choices = {'Central_Quay': 'A', 'Harbor_Edge': 'B', 'Northgate_District': 'C', 'Westend_Plaza': "
-                   "'D'}\n"
-                   'raw_rank = {n: i for i, n in enumerate(sorted(raw_totals, key=lambda k: (-raw_totals[k], k)), 1)}\n'
-                   'norm_rank = {n: i for i, n in enumerate(sorted(normalized_totals, key=lambda k: '
-                   '(-normalized_totals[k], k)), 1)}\n'
-                   'candidates = [n for n in choices if n in raw_rank and n in norm_rank]\n'
-                   'target = min(candidates, key=lambda n: (norm_rank[n] - raw_rank[n], norm_rank[n], n)) if '
-                   "candidates else ''\n"
-                   "answer = choices.get(target, 'B')",
-  'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
-                   'stated in the formal question.'},
- {'id': 'bar05_q16',
+                   'raw_rank={name:index for index,name in enumerate(sorted(raw,key=lambda '
+                   'name:(-raw[name],name)),1)}\n'
+                   'norm_rank={name:index for index,name in enumerate(sorted(normalized,key=lambda '
+                   'name:(-normalized[name],name)),1)}\n'
+                   'leader=min(choices,key=lambda name:(norm_rank[name]-raw_rank[name],name))\n'
+                   'answer=choices[leader]',
+  'solution_note': 'Defines the masking effect as the largest upward rank movement under the stated normalized '
+                   'metric, with an explicit alphabetical tie break.'},
+ {'id': 'bar_05_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
-  'question': "After switching to complaints_per_100_units, what is Central_Quay's rank when neighborhoods are ordered "
-              'from highest to lowest total displayed value? (A) 1st (B) 2nd–5th (C) 6th–10th (D) 11th or lower. '
-              'Answer with the option letter only.',
+  'question': "After switching to complaints_per_100_units, what is Central_Quay's rank when neighborhoods are "
+              'ordered from highest to lowest total displayed value? (A) 1st (B) 2nd–5th (C) 6th–10th (D) 11th or '
+              'lower. Answer with the option letter only.',
   'solution_code': 'totals = {}\n'
                    "for r in ds.get('_records', []):\n"
                    "    neighborhood = str(r.get('neighborhood_id') or '')\n"
-                   "    totals[neighborhood] = totals.get(neighborhood, 0.0) + float(r.get('complaints_per_100_units') "
-                   'or 0)\n'
+                   '    totals[neighborhood] = totals.get(neighborhood, 0.0) + '
+                   "float(r.get('complaints_per_100_units') or 0)\n"
                    'ranking = sorted(totals, key=lambda neighborhood: (-totals[neighborhood], neighborhood))\n'
                    "rank = ranking.index('Central_Quay') + 1\n"
                    'if rank == 1:\n'
@@ -261,17 +264,17 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar05_q01',
                    "    answer = 'D'",
   'solution_note': 'The rank ranges are now mutually exclusive and exhaustive, with the same total-by-neighborhood '
                    'ordering used by the visible sort.'},
- {'id': 'bar05_q17',
+ {'id': 'bar_05_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
-  'question': 'What is the displayed complaints_per_100_units value for Central_Quay in the tower_block series? Answer '
-              'as a decimal rounded to 4 places (e.g. 0.1234).',
+  'question': 'What is the displayed complaints_per_100_units value for Central_Quay in the tower_block series? '
+              'Answer as a decimal rounded to 4 places (e.g. 0.1234).',
   'solution_code': "row = next(r for r in ds.get('_records', []) if str(r.get('neighborhood_id') or '') == "
                    "'Central_Quay' and str(r.get('property_type_mix') or '') == 'tower_block')\n"
                    "answer = round(float(row.get('complaints_per_100_units') or 0), 4)",
   'solution_note': 'The question identifies one current tooltip bar and reads its displayed normalized metric; no '
                    'hidden sample record or hardcoded inputs are used.'},
- {'id': 'bar05_q18',
+ {'id': 'bar_05_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'What is the housing_units count for Harbor_Edge as implied by its complaint intensity of 18.5 and '
@@ -283,11 +286,11 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar05_q01',
                    'answer = int(round(housing_units))',
   'solution_note': 'Trap: The raw complaint_count of 850 seems low, but the small housing_units (~460) causes high '
                    'normalized intensity; this reveals the masking effect of absolute counts.'},
- {'id': 'bar05_q19',
+ {'id': 'bar_05_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
-  'question': 'Does Harbor_Edge have a higher mean complaints_per_100_units than Central_Quay? (A) Yes (B) No (C) Only '
-              'if tenant_response_rate is high (D) Cannot be determined. Answer with the option letter only.',
+  'question': 'Does Harbor_Edge have a higher mean complaints_per_100_units than Central_Quay? (A) Yes (B) No (C) '
+              'Only if tenant_response_rate is high (D) Cannot be determined. Answer with the option letter only.',
   'solution_code': "v={'Harbor_Edge':[],'Central_Quay':[]}\n"
                    "for r in ds.get('_records', []):\n"
                    " k=str(r.get('neighborhood_id') or '');\n"
@@ -296,7 +299,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar05_q01',
                    "sum(v['Harbor_Edge'])/len(v['Harbor_Edge'])>sum(v['Central_Quay'])/len(v['Central_Quay']) else "
                    "('B' if all(v.values()) else 'D')",
   'solution_note': "Recomputed only from ds['_records'] using visible fields and the scope stated in the question."},
- {'id': 'bar05_q20',
+ {'id': 'bar_05_q20',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'Which visible interaction sequence in this chart lets a user compare complaints_per_100_units rather '
@@ -305,8 +308,8 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar05_q01',
   'solution_code': '# The fixed template exposes a metric switch containing complaints_per_100_units and an x-axis '
                    'brush control.\n'
                    "answer = 'B'",
-  'solution_note': 'This is a fixed-template interaction-capability question: the template visibly supplies the metric '
-                   'switch and brush, so B is the direct reference answer.'}]
+  'solution_note': 'This is a fixed-template interaction-capability question: the template visibly supplies the '
+                   'metric switch and brush, so B is the direct reference answer.'}]
 def load_json(path: Path) -> Dict[str, Any]:
     with path.open("r", encoding="utf-8") as f:
         return json.load(f)
@@ -399,7 +402,7 @@ def render_html(template: str, title: str, demo_payload: Dict[str, Any], tools_e
 
 
 def build_ds_context(data: Dict[str, Any], records: List[Dict[str, Any]]) -> Dict[str, Any]:
-    """QA_POOL solution_code context for bar05 (property_type_mix × neighborhood_id, complaint_count)."""
+    """QA_POOL solution_code context for bar_05 (property_type_mix × neighborhood_id, complaint_count)."""
     fr = data.get("field_roles") or {}
     gb = str(fr.get("group_by_field") or "property_type_mix")
     y_key = str(fr.get("value_field") or "complaint_count")
@@ -684,7 +687,7 @@ def process_one(
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Generate bar05 HTML + QA JSON into outputs/dataset")
+    ap = argparse.ArgumentParser(description="Generate bar_05 HTML + QA JSON into outputs/dataset")
     ap.add_argument("data_path", nargs="?", type=Path, help="单个数据 JSON（默认扫描 --data-dir）")
     ap.add_argument("--data-dir", type=Path, default=None, help=f"数据目录（默认 {DEFAULT_DATA_DIR}）")
     ap.add_argument("--output-dir", type=Path, default=DEFAULT_OUT_DIR, help="输出目录")

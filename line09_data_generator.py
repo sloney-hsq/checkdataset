@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package-driven data generator for line09 (stdlib only). Water conservation cohorts x 160 months."""
+"""Package-driven data generator for line_09 (stdlib only). Water conservation cohorts x 160 months."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
-THEME_SLUG = "line09"
+THEME_SLUG = "line_09"
 CHART_TYPE = "line"
 
 COHORTS: Tuple[str, ...] = (
@@ -432,7 +432,7 @@ def generate_one(
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="line09 data generator (stdlib only)")
+    ap = argparse.ArgumentParser(description="line_09 data generator (stdlib only)")
     ap.add_argument("--package", type=str, default=None)
     ap.add_argument("--output", type=str, default=None)
     ap.add_argument("--seed", type=int, default=None)

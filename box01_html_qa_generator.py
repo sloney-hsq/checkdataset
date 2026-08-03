@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-从 box01 数据 JSON 生成可交互 HTML（box01_template.html）与配套 QA JSON。
+从 box_01 数据 JSON 生成可交互 HTML（box01_template.html）与配套 QA JSON。
 
-目录约定（与 box06 一致）：
-  - 输入：Box/box01/outputs/data_json/*.json（建议 stem 为 box01_seedNN）
-  - 输出：Box/box01/outputs/dataset/{stem}_{layout}.html|.json 及 _show 变体
+目录约定（与 box_06 一致）：
+  - 输入：Box/box_01/outputs/data_json/*.json（建议 stem 为 box_01_seedNN）
+  - 输出：Box/box_01/outputs/dataset/{stem}_{layout}.html|.json 及 _show 变体
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
 TEMPLATE_NAME = "box01_template.html"
 PACKAGE_NAME = "zzz_box_01_package_re.json"
 CHART_TYPE = "box"
-THEME_SLUG = "box01"
+THEME_SLUG = "box_01"
 QA_SAMPLE_SIZE = 4
 
 sys.path.insert(0, str(REPO_ROOT))
@@ -49,7 +49,7 @@ QUINTILE_ORDER: Tuple[str, ...] = ("Q1", "Q2", "Q3", "Q4", "Q5")
 # QA 题库 — 共 20 道，每份 HTML 随机抽 QA_SAMPLE_SIZE 道
 # solution_code 在运行时由 eval_solution_code() 执行，上下文变量为 ds / pkg
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, str]] = [{'id': 'box01_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'box_01_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is used to display the industrial sector distribution under stress? (A) Bar chart '
@@ -66,7 +66,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box01_q01',
                    'else:\n'
                    "    answer = 'C'",
   'solution_note': "The chart type is explicitly defined as 'box' in the package specification."},
- {'id': 'box01_q02',
+ {'id': 'box_01_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is encoded on the x-axis of the chart? (A) daily_return (B) stock_id (C) trading_day (D) '
@@ -83,7 +83,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box01_q01',
                    'else:\n'
                    "    answer = 'C'",
   'solution_note': "The x-axis encodes the 'trading_day' field as per the raw_field_roles in derived stats."},
- {'id': 'box01_q03',
+ {'id': 'box_01_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'Which volume quintile has the largest visible daily_return maximum? (A) Q1 (B) Q2 (C) Q3 (D) Q4 (E) Q5. '
@@ -93,7 +93,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box01_q01',
                    'best = max(order, key=lambda k: float(gm.get(k, 0.0)))\n'
                    "answer = {'Q1':'A','Q2':'B','Q3':'C','Q4':'D','Q5':'E'}[best]",
   'solution_note': 'Rank the five named visible quintile maxima.'},
- {'id': 'box01_q04',
+ {'id': 'box_01_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'Which volume quintile group has the highest maximum daily_return? (A) Q1 (B) Q2 (C) Q4 (D) Q5. Answer '
@@ -111,7 +111,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box01_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': 'Q5 has the highest maximum daily_return (7.812) among all quintile groups.'},
- {'id': 'box01_q05',
+ {'id': 'box_01_q05',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'Among Q1 through Q5 only, which volume quintile has the highest median daily return? (A) Q1 (B) Q2 (C) '
@@ -126,7 +126,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box01_q01',
                    "    letter = {'Q1': 'A', 'Q2': 'B', 'Q3': 'C', 'Q4': 'D', 'Q5': 'E'}\n"
                    "    answer = letter.get(max_k, 'F')",
   'solution_note': 'Argmax of group_median_y over Q1–Q5 when all present; else F.'},
- {'id': 'box01_q06',
+ {'id': 'box_01_q06',
   'level': 'L1',
   'question_type': 'rank_query',
   'question': 'When ranking volume quintile groups by mean daily_return in ascending order, which group appears '
@@ -144,7 +144,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box01_q01',
                    'else:\n'
                    "    answer = 'B'",
   'solution_note': 'The ascending rank by mean daily_return is [Q1, Q2, Q3, Q4, Q5], so Q2 is second.'},
- {'id': 'box01_q07',
+ {'id': 'box_01_q07',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'Comparing Q1 and Q5 volume quintiles, which has the lower median daily_return? (A) Q1 (B) Q5 (C) They '
@@ -160,7 +160,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box01_q01',
                    'else:\n'
                    "    answer = 'A'",
   'solution_note': "Q1's median (-1.63) is lower than Q5's (2.021), requiring comparison of subgroup medians."},
- {'id': 'box01_q08',
+ {'id': 'box_01_q08',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'Is the median daily_return in post_stress_early higher, lower, or equal to the median in stress_event? '
@@ -176,7 +176,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box01_q01',
                    "'C')",
   'solution_note': 'Recomputed from the fields, scope, aggregation, and option definitions stated in the revised '
                    'question.'},
- {'id': 'box01_q09',
+ {'id': 'box_01_q09',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'On stress-event day D15 only, what is the mean daily_return for IND_01, IND_02, IND_03, IND_04, IND_05, '
@@ -186,7 +186,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box01_q01',
                    "str(r.get('trading_day') or '') == 'D15' and str(r.get('stock_id') or '') in stocks]\n"
                    'answer = round(sum(vals) / len(vals), 4) if len(vals) == 8 else 0.0',
   'solution_note': 'One explicit day and eight explicit stocks; exactly eight tooltip values are averaged.'},
- {'id': 'box01_q10',
+ {'id': 'box_01_q10',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'Which volume quintile group has the lowest minimum daily_return? (A) Q1 (B) Q2 (C) Q3 (D) Q4. Answer '
@@ -204,7 +204,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box01_q01',
                    'else:\n'
                    "    answer = 'A'",
   'solution_note': 'Q1 has the lowest minimum daily_return (-11.291) among the listed options.'},
- {'id': 'box01_q11',
+ {'id': 'box_01_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'Based on the distribution patterns, which statement best describes the relationship between volume '
@@ -219,7 +219,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box01_q01',
                    "    answer = 'B'",
   'solution_note': 'Higher volume quintiles (Q5) have significantly higher mean returns than lower ones (Q1), showing '
                    'a consistent pattern.'},
- {'id': 'box01_q12',
+ {'id': 'box_01_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'Is the standard deviation of daily_return higher in Q1 or Q3? (A) Q1 (B) Q3 (C) They are equal (D) '
@@ -235,7 +235,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box01_q01',
                    'else:\n'
                    "    answer = 'A'",
   'solution_note': 'Q1 has a higher standard deviation (1.8768) than Q3 (1.1269), indicating greater variability.'},
- {'id': 'box01_q13',
+ {'id': 'box_01_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'Does post_stress_early have a lower median daily_return than D15? (A) Yes (B) No (C) They are equal (D) '
@@ -250,7 +250,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box01_q01',
                    " a,b=med(post),med(d15); answer='A' if a<b else ('B' if a>b else 'C')",
   'solution_note': 'Recomputed from the fields, scope, aggregation, and option definitions stated in the revised '
                    'question.'},
- {'id': 'box01_q14',
+ {'id': 'box_01_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'On D15, do the combined Q4-Q5 records have a higher median daily_return than the combined Q1-Q2 '
@@ -266,7 +266,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box01_q01',
                    " a,b=med(top),med(bot); answer='A' if a>b else ('B' if a<b else 'C')",
   'solution_note': 'Recomputed from the fields, scope, aggregation, and option definitions stated in the revised '
                    'question.'},
- {'id': 'box01_q15',
+ {'id': 'box_01_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': 'Does the aggregate view of D15 mask the fact that some stocks had positive returns? (A) Yes (B) No (C) '
@@ -279,7 +279,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box01_q01',
                    "    answer = 'B'",
   'solution_note': 'Trap: The low median suggests universal losses, but D15 actually has positive outliers, masked by '
                    'the aggregate view.'},
- {'id': 'box01_q16',
+ {'id': 'box_01_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'The chart shows D15 with the lowest median. Does this imply all stocks performed poorly on D15? (A) Yes '
@@ -294,7 +294,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box01_q01',
                    "    answer = 'A'",
   'solution_note': 'Trap: The low median creates an illusion of universal poor performance, but some stocks actually '
                    'had positive returns on D15.'},
- {'id': 'box01_q17',
+ {'id': 'box_01_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'With only Q5 stocks, is D15 the unique lowest-median trading day? (A) Yes (B) No (C) It ties for lowest '
@@ -312,7 +312,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box01_q01',
                    "else 'B')",
   'solution_note': 'Recomputed from the fields, scope, aggregation, and option definitions stated in the revised '
                    'question.'},
- {'id': 'box01_q18',
+ {'id': 'box_01_q18',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'For trading day D15 in the Q5 series, what is the IQR of daily_return using the Q1 and Q3 values '
@@ -333,7 +333,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box01_q01',
                    'answer = round(q3_display - q1_display, 2)',
   'solution_note': "D15 and Q5 are visible labels, and the IQR uses only the tooltip's displayed Q1 and Q3 values; no "
                    'outlier records or hidden narrative are needed.'},
- {'id': 'box01_q19',
+ {'id': 'box_01_q19',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'Compared with pre_stress, how does the pooled IQR of daily_return in post_stress_late change? (A) Lower '
@@ -352,7 +352,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box01_q01',
                    " a,b=iqr(post),iqr(pre); answer='A' if a<b else ('B' if abs(a-b)<1e-12 else 'C')",
   'solution_note': 'Recomputed from the fields, scope, aggregation, and option definitions stated in the revised '
                    'question.'},
- {'id': 'box01_q20',
+ {'id': 'box_01_q20',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': "Is Q5's mean daily_return more than 1.0 higher than Q1's mean daily_return? (A) Yes (B) No (C) Equal to "
@@ -824,7 +824,7 @@ def process_one(
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Generate box01 HTML + QA JSON (box01_template.html)")
+    ap = argparse.ArgumentParser(description="Generate box_01 HTML + QA JSON (box01_template.html)")
     ap.add_argument("data_path", nargs="?", type=Path, help="单个数据 JSON（默认扫描 --data-dir）")
     ap.add_argument("--data-dir", type=Path, default=None, help=f"数据目录（默认 {DEFAULT_DATA_DIR}）")
     ap.add_argument(

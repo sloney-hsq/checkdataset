@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
 从 bar 数据 JSON 生成可交互 HTML（bar07_template.html）与配套 QA JSON。
-输出命名对齐 AAA_Demo_Large/scatter：bar07_seed01_L01.html / bar07_seed01_L01.json
+输出命名对齐 AAA_Demo_Large/scatter：bar_07_seed01_L01.html / bar_07_seed01_L01.json
 默认输出目录：本文件同级的 outputs/dataset
-数据条数与 bar07_data_generator / package（默认 zzz_bar_07_package_re.json）的 default_seed_count（10 条 seed）一致。
+数据条数与 bar_07_data_generator / package（默认 zzz_bar_07_package_re.json）的 default_seed_count（10 条 seed）一致。
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ TEMPLATE_NAME = "bar07_template.html"
 PACKAGE_RE = "zzz_bar_07_package_re.json"
 PACKAGE_LEGACY = "zzz_bar_07_package.json"
 CHART_TYPE = "bar"
-THEME_SLUG = "bar07"
+THEME_SLUG = "bar_07"
 QA_SAMPLE_SIZE = 4
 
 sys.path.insert(0, str(REPO_ROOT))
@@ -43,7 +43,7 @@ except ImportError:
 # QA 题库 — 共 20 道，每份 HTML 随机抽 QA_SAMPLE_SIZE 道
 # 内容与 bar07_qa.json 同步；solution_code 由 eval_solution_code() 执行，上下文 ds / pkg
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, Any]] = [{'id': 'bar07_q01',
+QA_POOL: List[Dict[str, Any]] = [{'id': 'bar_07_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed? (A) Bar chart  (B) Line chart  (C) Scatter plot  (D) Pie chart. Answer '
@@ -58,7 +58,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar07_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'bar' in the package specification."},
- {'id': 'bar07_q02',
+ {'id': 'bar_07_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is encoded on the y-axis? (A) route_class  (B) temperature_band  (C) completed_deliveries  '
@@ -73,13 +73,13 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar07_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The y-axis encodes 'completed_deliveries' as per the field mapping in derived stats."},
- {'id': 'bar07_q03',
+ {'id': 'bar_07_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'What is the maximum value of completed_deliveries across all records? Answer as an integer.',
   'solution_code': "max_val = ds['y_global']['max']\nanswer = int(max_val)",
   'solution_note': 'The global maximum of completed_deliveries is directly available in derived stats.'},
- {'id': 'bar07_q04',
+ {'id': 'bar_07_q04',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'Among the 6 ambient bars at Route_A, Route_B, Route_C, Route_D, Route_E, Route_F, what proportion are '
@@ -91,14 +91,14 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar07_q01',
                    "answer = round(sum(1 for r in rows if str(r.get('packaging_phase') or '') == 'post_switch') / "
                    'len(rows), 4) if rows else 0.0',
   'solution_note': 'Use exactly the 6 named ambient tooltip records and their packaging_phase labels.'},
- {'id': 'bar07_q05',
+ {'id': 'bar_07_q05',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the minimum completed_deliveries value in the frozen_urgent temperature band? Answer as an '
               'integer.',
   'solution_code': "min_val = ds['group_min_y']['frozen_urgent']\nanswer = int(min_val)",
   'solution_note': 'The group-specific minimum for frozen_urgent is precomputed in derived stats.'},
- {'id': 'bar07_q06',
+ {'id': 'bar_07_q06',
   'level': 'L1',
   'question_type': 'rank_query',
   'question': 'Use the ambient legend series only. What is the mean Completed deliveries for Route_A, Route_B, '
@@ -110,7 +110,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar07_q01',
                    "and str(r.get(cf) or '') in want]\n"
                    'answer = round(sum(vals) / len(vals), 4) if len(vals) == 6 else 0.0',
   'solution_note': 'One named legend series and six named route classes; exactly six tooltip values are averaged.'},
- {'id': 'bar07_q07',
+ {'id': 'bar_07_q07',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'What is the completed_deliveries value for Route_A in the ambient legend series? Answer as an integer.',
@@ -120,7 +120,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar07_q01',
                    "'Route_A'), 0.0)\n"
                    'answer = int(round(value))',
   'solution_note': 'One tooltip value: Route_A in ambient.'},
- {'id': 'bar07_q08',
+ {'id': 'bar_07_q08',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'What is the completed_deliveries value for Route_A in the chilled_priority legend series? Answer as an '
@@ -131,7 +131,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar07_q01',
                    "'Route_A'), 0.0)\n"
                    'answer = int(round(value))',
   'solution_note': 'One tooltip value: Route_A in chilled_priority.'},
- {'id': 'bar07_q09',
+ {'id': 'bar_07_q09',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'Using **Completed deliveries**, take Route_A, Route_B, Route_C, and Route_D in the **ambient** legend '
@@ -148,7 +148,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar07_q01',
                    "answer = round(sum(vals['ambient']) / 4 - sum(vals['refrigerated']) / 4, 4) if "
                    "len(vals['ambient']) == 4 and len(vals['refrigerated']) == 4 else 0.0",
   'solution_note': 'Exactly four named bars in each of two named legend series (eight tooltip values total).'},
- {'id': 'bar07_q10',
+ {'id': 'bar_07_q10',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'For **completed_deliveries**, is the mean bar height pooled across all route classes in **ambient** '
@@ -167,7 +167,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar07_q01',
                    '    else:\n'
                    "        answer = 'C'",
   'solution_note': 'Compare two precomputed band means; no multi-band hover sweep required.'},
- {'id': 'bar07_q11',
+ {'id': 'bar_07_q11',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'Among ambient, ambient_express, frozen_urgent, and deep_freeze, which temperature band has the highest '
@@ -181,7 +181,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar07_q01',
                    'means={k:sum(v)/len(v) for k,v in values.items() if v}\n'
                    'answer=choices[max(means,key=means.get)]',
   'solution_note': 'Compare only the four named temperature bands.'},
- {'id': 'bar07_q12',
+ {'id': 'bar_07_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'Does the ambient temperature band have a higher mean completed_deliveries than the frozen_urgent band? '
@@ -197,7 +197,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar07_q01',
                    'else:\n'
                    "    answer = 'C'",
   'solution_note': 'Compare the precomputed means of two temperature bands directly.'},
- {'id': 'bar07_q13',
+ {'id': 'bar_07_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'The chart title states that one route type leads on deliveries but loses on damage-free performance. Is '
@@ -219,7 +219,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar07_q01',
                    "    answer = 'A' if leads_volume and loses_quality else 'B'",
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'},
- {'id': 'bar07_q14',
+ {'id': 'bar_07_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'In the default view ranked by completed_deliveries, Urban Loop appears strongest. Does Rural Relay '
@@ -243,7 +243,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar07_q01',
                    "    answer = 'B'",
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'},
- {'id': 'bar07_q15',
+ {'id': 'bar_07_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': 'After switching to damage_free_rate, among Urban Loop, Rural Relay, Route_A, and Frozen Express, which '
@@ -257,7 +257,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar07_q01',
                    'means={k:sum(v)/len(v) for k,v in values.items() if v}\n'
                    'answer=choices[max(means,key=means.get)]',
   'solution_note': 'An unlisted route can no longer be misreported as Route_A.'},
- {'id': 'bar07_q16',
+ {'id': 'bar_07_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': "When route classes are ordered by mean damage_free_rate, what is Urban Loop's rank? (A) 1st (B) 4th or "
@@ -269,7 +269,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar07_q01',
                    "order=sorted(means,key=lambda k:(-means[k],k)); rank=order.index('Urban Loop')+1\n"
                    "answer='A' if rank==1 else ('C' if rank==2 else ('D' if rank==3 else 'B'))",
   'solution_note': "The previously undefined 'lower tier' is replaced by an exact rank range."},
- {'id': 'bar07_q17',
+ {'id': 'bar_07_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'With the Damage-free rate metric selected and the Frozen focus filter active, which route class has the '
@@ -283,7 +283,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar07_q01',
                    "None and b > a else 'C')",
   'solution_note': 'Two explicitly named route-class tooltips in one visible temperature band; no file order or hidden '
                    'constraints.'},
- {'id': 'bar07_q18',
+ {'id': 'bar_07_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'How many temperature bands show a reversal where Rural Relay outperforms Urban Loop on '
@@ -301,7 +301,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar07_q01',
                    'answer = count',
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'},
- {'id': 'bar07_q19',
+ {'id': 'bar_07_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': "With the Damage-free rate metric selected and the Frozen focus filter active, is Urban Loop's displayed "
@@ -312,7 +312,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar07_q01',
                    "v = float(rows[0].get('damage_free_rate') or 0) if len(rows) == 1 else None\n"
                    "answer = 'A' if v is not None and v < 0.80 else ('B' if v is not None else 'C')",
   'solution_note': 'One explicitly named visible route-class tooltip; no file order or data-constraint lookup.'},
- {'id': 'bar07_q20',
+ {'id': 'bar_07_q20',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'After switching to damage_free_rate, which listed route class has the highest mean rate? (A) Urban Loop '
@@ -331,7 +331,7 @@ def load_json(path: Path) -> Dict[str, Any]:
 
 
 def resolve_default_bar_package_path() -> Path:
-    """与 bar07_data_generator 一致：优先 *_package_re.json，否则旧文件名。"""
+    """与 bar_07_data_generator 一致：优先 *_package_re.json，否则旧文件名。"""
     re_p = SCRIPT_DIR / PACKAGE_RE
     if re_p.is_file():
         return re_p
@@ -376,7 +376,7 @@ def pick_title(data: Dict[str, Any]) -> str:
 
 
 def parse_seed_layout_stem(source_path: Path, layout_id: str) -> str:
-    """bar07_seed01.json + L01 -> bar07_seed01_L01（与 scatter_seed01_L01 同构）。"""
+    """bar_07_seed01.json + L01 -> bar_07_seed01_L01（与 scatter_seed01_L01 同构）。"""
     return f"{source_path.stem}_{layout_id}"
 
 
@@ -524,7 +524,7 @@ def build_ds_context(data: Dict[str, Any], records: List[Dict[str, Any]]) -> Dic
     group_rank_by_mean_y_asc = {name: idx + 1 for idx, name in enumerate(asc_order)}
 
     def _h_vs_v_damage_q14() -> str:
-        """QA bar07_q14: band-wise H vs V on damage_free_rate; same logic as former inline solution."""
+        """QA bar_07_q14: band-wise H vs V on damage_free_rate; same logic as former inline solution."""
         frozen_ty = frozenset({"frozen", "frozen_urgent", "deep_freeze"})
         canon = (
             "ambient",
@@ -850,7 +850,7 @@ def process_one(
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Generate bar07 HTML + QA JSON into outputs/dataset")
+    ap = argparse.ArgumentParser(description="Generate bar_07 HTML + QA JSON into outputs/dataset")
     ap.add_argument("data_path", nargs="?", type=Path, help="单个数据 JSON（默认扫描 --data-dir）")
     ap.add_argument("--data-dir", type=Path, default=None, help=f"数据目录（默认 {DEFAULT_DATA_DIR}）")
     ap.add_argument("--output-dir", type=Path, default=DEFAULT_OUT_DIR, help="输出目录")

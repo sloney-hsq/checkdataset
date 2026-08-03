@@ -1,6 +1,6 @@
 [
   {
-    "id": "treemap01_q01",
+    "id": "treemap_01_q01",
     "level": "L0",
     "question_type": "chart_type_identification",
     "question": "What type of chart is displayed? (A) Bar chart  (B) Line chart  (C) Treemap  (D) Scatter plot. Answer with the option letter only.",
@@ -8,7 +8,7 @@
     "solution_note": "The chart type is explicitly defined as 'treemap' in the package specification."
   },
   {
-    "id": "treemap01_q02",
+    "id": "treemap_01_q02",
     "level": "L0",
     "question_type": "encoding_channel_lookup",
     "question": "In the default view, what determines the area of each rectangle? (A) continuity_score  (B) missed_followup_rate  (C) patient_volume  (D) clinic_id. Answer with the option letter only.",
@@ -16,7 +16,7 @@
     "solution_note": "The default metric for area encoding is 'patient_volume' as specified in chart_config."
   },
   {
-    "id": "treemap01_q03",
+    "id": "treemap_01_q03",
     "level": "L1",
     "question_type": "value_retrieval",
     "question": "What is the patient_volume of the North Reach region? Answer as an integer.",
@@ -24,15 +24,15 @@
     "solution_note": "Retrieve the patient_volume value from the North Reach region record."
   },
   {
-    "id": "treemap01_q04",
+    "id": "treemap_01_q04",
     "level": "L1",
     "question_type": "proportion_calculation",
     "question": "In the default chart view, what is the largest patient_volume value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-    "solution_code": "metric = 'patient_volume'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
-    "solution_note": "Hover the visible data points and compare their displayed patient_volume values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+    "solution_code": "values = [float(r.get('patient_volume') or 0) for r in ds.get('_records', []) if str(r.get('hierarchy_level') or '') == 'region']\nanswer = round(max(values), 4) if values else 0.0",
+    "solution_note": "The default view shows region tiles, so the maximum is restricted to hierarchy_level=region."
   },
   {
-    "id": "treemap01_q05",
+    "id": "treemap_01_q05",
     "level": "L1",
     "question_type": "extremum_identification",
     "question": "What is the minimum patient_volume among all clinics in the North Reach region? Answer as an integer.",
@@ -40,15 +40,15 @@
     "solution_note": "Find the smallest patient_volume value among clinics belonging to North Reach."
   },
   {
-    "id": "treemap01_q06",
+    "id": "treemap_01_q06",
     "level": "L1",
     "question_type": "rank_query",
     "question": "In the default chart view, what is the largest patient_volume value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-    "solution_code": "metric = 'patient_volume'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
-    "solution_note": "Hover the visible data points and compare their displayed patient_volume values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+    "solution_code": "values = [float(r.get('patient_volume') or 0) for r in ds.get('_records', []) if str(r.get('hierarchy_level') or '') == 'region']\nanswer = round(max(values), 4) if values else 0.0",
+    "solution_note": "The default view shows region tiles, so the maximum is restricted to hierarchy_level=region."
   },
   {
-    "id": "treemap01_q07",
+    "id": "treemap_01_q07",
     "level": "L2",
     "question_type": "window_analysis",
     "question": "After drilling into North Reach's primary_care program, what is the patient_volume of clinic R-102? Answer as an integer.",
@@ -56,15 +56,15 @@
     "solution_note": "Retrieve the patient_volume for the specific rural clinic R-102 within North Reach."
   },
   {
-    "id": "treemap01_q08",
+    "id": "treemap_01_q08",
     "level": "L2",
     "question_type": "outlier_identification",
     "question": "In the default chart view, what is the largest patient_volume value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-    "solution_code": "metric = 'patient_volume'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
-    "solution_note": "Hover the visible data points and compare their displayed patient_volume values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+    "solution_code": "values = [float(r.get('patient_volume') or 0) for r in ds.get('_records', []) if str(r.get('hierarchy_level') or '') == 'region']\nanswer = round(max(values), 4) if values else 0.0",
+    "solution_note": "The default view shows region tiles, so the maximum is restricted to hierarchy_level=region."
   },
   {
-    "id": "treemap01_q09",
+    "id": "treemap_01_q09",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "How many clinics in North Reach have continuity_score below 0.35? Answer as an integer.",
@@ -72,15 +72,15 @@
     "solution_note": "Count the rural clinics in North Reach that fall below the 0.35 continuity threshold."
   },
   {
-    "id": "treemap01_q10",
+    "id": "treemap_01_q10",
     "level": "L2",
     "question_type": "trend_direction",
     "question": "Is the highest continuity_score greater than the lowest within North Reach's primary_care program? (A) Yes (B) No (C) They are equal. Answer with the option letter only.",
-    "solution_code": "records = ds.get('_records', [])\nvalues = [float(r.get('continuity_score') or 0) for r in records if str(r.get('region') or '') == 'North Reach' and str(r.get('program') or '') == 'primary_care']\nhi, lo = (max(values), min(values)) if values else (0.0, 0.0)\nanswer = 'A' if hi > lo else ('B' if hi < lo else 'C')",
-    "solution_note": "Compare the two visible extremes in the named drilled branch."
+    "solution_code": "records=ds.get('_records',[])\nvalues=[float(r.get('continuity_score') or 0) for r in records if str(r.get('service_region') or '') == 'North Reach' and str(r.get('care_program') or '') == 'primary_care' and str(r.get('hierarchy_level') or '') == 'clinic']\nanswer='A' if values and max(values)>min(values) else ('C' if values else 'C')",
+    "solution_note": "Uses the actual service_region and care_program fields on the clinic records."
   },
   {
-    "id": "treemap01_q11",
+    "id": "treemap_01_q11",
     "level": "L2",
     "question_type": "pattern_synthesis",
     "question": "Which care program in North Reach contains clinics with the widest range of continuity_score? (A) emergency_services  (B) primary_care  (C) specialty_clinic  (D) chronic_management. Answer with the option letter only.",
@@ -88,15 +88,15 @@
     "solution_note": "Identify the program with the largest continuity score range; primary_care has the widest due to urban-rural disparity."
   },
   {
-    "id": "treemap01_q12",
+    "id": "treemap_01_q12",
     "level": "L2",
     "question_type": "window_analysis",
     "question": "After switching the color metric to continuity_score, which region appears most at risk (lowest scores)? (A) South Valley  (B) Urban Core  (C) North Reach  (D) Central Metro. Answer with the option letter only.",
-    "solution_code": "clinics = [r for r in ds.get('_records', []) if r.get('hierarchy_level') == 'clinic']\nby_reg = {}\nfor r in clinics:\n    reg = str(r.get('service_region') or '')\n    if reg:\n        by_reg.setdefault(reg, []).append(float(r.get('continuity_score') or 0))\ncandidates = ['South Valley', 'Urban Core', 'North Reach', 'Central Metro']\nmeans = {}\nfor reg in candidates:\n    vals = by_reg.get(reg, [])\n    if vals:\n        means[reg] = sum(vals) / len(vals)\nworst = min(means, key=lambda k: means[k]) if means else ''\nopt = {'South Valley': 'A', 'Urban Core': 'B', 'North Reach': 'C', 'Central Metro': 'D'}\nanswer = opt.get(worst, 'C')",
-    "solution_note": "North Reach ranks last by mean continuity_score, so it appears most at risk when colored by this metric."
+    "solution_code": "regions=[r for r in ds.get('_records',[]) if str(r.get('hierarchy_level') or '') == 'region']\nchoices={'South Valley':'A','Urban Core':'B','North Reach':'C','Central Metro':'D'}\nvalues={str(r.get('service_region') or ''):float(r.get('continuity_score') or 0) for r in regions}\nleader=min((region for region in choices if region in values),key=lambda region:(values[region],region),default=None)\nanswer=choices.get(leader,'C')",
+    "solution_note": "Uses the volume-weighted continuity_score stored on each displayed region node, matching the color metric."
   },
   {
-    "id": "treemap01_q13",
+    "id": "treemap_01_q13",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "The default treemap suggests North Reach is the strongest region. Is it also the most operationally resilient based on clinic-level continuity? (A) Yes  (B) No  (C) Cannot be determined  (D) Only for urban clinics. Answer with the option letter only.",
@@ -104,7 +104,7 @@
     "solution_note": "Trap: aggregate volume dominance masks poor clinic-level continuity; North Reach is actually the least resilient."
   },
   {
-    "id": "treemap01_q14",
+    "id": "treemap_01_q14",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "Does the region with the highest patient_volume also have the highest mean continuity_score? (A) Yes  (B) No  (C) They are the same region  (D) Continuity is not measured. Answer with the option letter only.",
@@ -112,7 +112,7 @@
     "solution_note": "Trap: Simpson's paradox — the top region by volume is bottom by quality metric."
   },
   {
-    "id": "treemap01_q15",
+    "id": "treemap_01_q15",
     "level": "L3",
     "question_type": "masking_effect_discovery",
     "question": "What causes North Reach to appear strong in the default view despite containing failing clinics? (A) High missed_followup_rate  (B) Dominant urban clinics masking rural failures  (C) Low patient_volume overall  (D) Uniform continuity across programs. Answer with the option letter only.",
@@ -120,7 +120,7 @@
     "solution_note": "Trap: visual dominance of high-volume urban clinics hides low-volume, low-continuity rural clinics."
   },
   {
-    "id": "treemap01_q16",
+    "id": "treemap_01_q16",
     "level": "L3",
     "question_type": "structural_trap",
     "question": "Which statement is true about North Reach's primary_care program? (A) All clinics have similar continuity  (B) It has the highest average continuity  (C) It contains the network's worst clinics  (D) It serves the fewest patients. Answer with the option letter only.",
@@ -128,7 +128,7 @@
     "solution_note": "Trap: the dominant program contains the most fragile clinics, contradicting initial impression."
   },
   {
-    "id": "treemap01_q17",
+    "id": "treemap_01_q17",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "After selecting the Missed Followup metric and drilling to North Reach > Primary Care, which clinic has the lower missed_followup_rate: U-201 or U-202? (A) U-201 (B) U-202 (C) They are equal (D) Data unavailable. Answer with the option letter only.",
@@ -136,7 +136,7 @@
     "solution_note": "The clinic names and missed_followup_rate are visible in the treemap tooltip; the hidden staffing_gap_flag is not used."
   },
   {
-    "id": "treemap01_q18",
+    "id": "treemap_01_q18",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "What is the total patient_volume of all rural clinics (R-101 to R-104) in North Reach? Answer as an integer.",
@@ -144,7 +144,7 @@
     "solution_note": "Sum the patient volumes of the four specified rural clinics."
   },
   {
-    "id": "treemap01_q19",
+    "id": "treemap_01_q19",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "Is South Valley more operationally resilient than North Reach based on mean continuity_score? (A) Yes  (B) No  (C) They are equal  (D) Resilience is not defined. Answer with the option letter only.",
@@ -152,11 +152,11 @@
     "solution_note": "Trap: despite lower volume than North Reach, South Valley has higher continuity and is more resilient."
   },
   {
-    "id": "treemap01_q20",
+    "id": "treemap_01_q20",
     "level": "L3",
     "question_type": "structural_trap",
-    "question": "Which metric switch would most dramatically change the interpretation of North Reach's performance? (A) patient_volume to missed_followup_burden  (B) patient_volume to continuity_score  (C) clinic_id to care_program  (D) service_region to event_stage. Answer with the option letter only.",
-    "solution_code": "rows=[r for r in ds.get('_records',[]) if r.get('hierarchy_level')=='clinic']; north=[r for r in rows if r.get('service_region')=='North Reach']\ndef avg(g): return sum(float(r.get('continuity_score') or 0) for r in g)/len(g) if g else 0\nanswer='B' if north and avg(north)<avg(rows) else 'A'",
-    "solution_note": "Trap: area shows strength, but color by continuity exposes weakness — the key reversal mechanism."
+    "question": "Which available metric field directly represents care continuity rather than patient volume? (A) missed_followup_burden (B) continuity_score (C) clinic_id (D) event_stage. Answer with the option letter only.",
+    "solution_code": "records=ds.get('_records', [])\nanswer='B' if any('continuity_score' in r for r in records) else 'A'",
+    "solution_note": "Identifies the visible continuity metric by its actual record field, without relying on an absent ds configuration key."
   }
 ]

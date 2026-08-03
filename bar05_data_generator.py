@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-bar05：读取 zzz_bar_05_package_re.json（或 _package.json），
+bar_05：读取 zzz_bar_05_package_re.json（或 _package.json），
 可选 --count 物化最小 tabular seed，并向 outputs/data_json 下各 seed 注入 theme.title。
 """
 
@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-THEME_ID = "bar05"
+THEME_ID = "bar_05"
 SCRIPT_PATH = Path(__file__).resolve()
 _JSON_SEP = (",", ":")
 

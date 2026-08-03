@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""stacked_area10: data_json -> stackedarea10_template.html inject -> outputs/dataset (4 files per layout)."""
+"""stacked_area_10: data_json -> stackedarea10_template.html inject -> outputs/dataset (4 files per layout)."""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ DEFAULT_DATA_DIR = SCRIPT_DIR / "outputs" / "data_json"
 DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
 TEMPLATE_NAME = "stackedarea10_template.html"
 CHART_TYPE = "stacked_area"
-THEME_SLUG = "stacked_area10"
+THEME_SLUG = "stacked_area_10"
 THEME_JSON_NAME = "zzz_stacked_area_10_theme.json"
 PACKAGE_RE = "zzz_stacked_area_10_package_re.json"
 PACKAGE_LEGACY = "zzz_stacked_area_10_package.json"
@@ -39,7 +39,7 @@ except ImportError:
     get_layouts_for_chart = lambda ct: [{"id": "L01"}]  # type: ignore
 
 
-QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area10_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area_10_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed? (A) Line chart (B) Stacked area chart (C) Bar chart (D) Scatter plot. '
@@ -54,7 +54,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area10_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'stacked_area' in the package specification."},
- {'id': 'stacked_area10_q02',
+ {'id': 'stacked_area_10_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is encoded on the x-axis? (A) content_type (B) editorial_value (C) day_index (D) '
@@ -69,7 +69,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area10_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The x-axis field is specified as 'day_index' in the raw_field_roles from the seed data."},
- {'id': 'stacked_area10_q03',
+ {'id': 'stacked_area_10_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': "For the 'live_updates' content type, what is the mean item_count over day_index 1 through 8 inclusive? "
@@ -80,20 +80,20 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area10_q01',
                    'mean_value = sum(vals) / len(vals) if vals else 0.0\n'
                    'answer = round(mean_value, 4)',
   'solution_note': 'Use the eight live_updates records for days 1-8 and average item_count.'},
- {'id': 'stacked_area10_q04',
+ {'id': 'stacked_area_10_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the maximum item_count value observed for any content_type on any day? Answer as an integer.',
   'solution_code': "max_item_count = ds['y_global']['max']\nanswer = int(max_item_count)",
   'solution_note': 'The global maximum of item_count is provided in the derived stats under y_global.'},
- {'id': 'stacked_area10_q05',
+ {'id': 'stacked_area_10_q05',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'How many distinct content_type values appear in the data (one per stacked series)? Answer as an '
               'integer.',
   'solution_code': "gm = ds['multi_y_stats']['item_count']['group_mean']\nanswer = len(gm) if gm else 0",
   'solution_note': 'Count of distinct content types equals len(group_mean) for item_count.'},
- {'id': 'stacked_area10_q06',
+ {'id': 'stacked_area_10_q06',
   'level': 'L1',
   'question_type': 'rank_query',
   'question': 'Take the content type with the lowest mean item count (alphabetical tie-break). Sum editorial value per '
@@ -117,7 +117,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area10_q01',
                    '    vals = [by_day.get(d, 0.0) for d in range(101, 109)]\n'
                    '    answer = round(sum(vals) / 8.0, 4)\n',
   'solution_note': 'Mean of eight daily editorial_value totals for the lowest-mean-item-count type on days 101–108.'},
- {'id': 'stacked_area10_q07',
+ {'id': 'stacked_area_10_q07',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': "Over day_index 1 through 4 inclusive, what is the mean item_count for 'live_updates' minus the mean "
@@ -132,7 +132,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area10_q01',
                    'answer = round(mean_live - mean_investigations, 4)',
   'solution_note': 'Average item_count for each named content type in days 1-4, then subtract investigations from '
                    'live_updates.'},
- {'id': 'stacked_area10_q08',
+ {'id': 'stacked_area_10_q08',
  'level': 'L2',
  'question_type': 'window_analysis',
  'question': 'For the  series at week_index values 1 through 5 inclusive, what is the Pearson correlation coefficient '
@@ -149,7 +149,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area10_q01',
                   'den = (sum((a - mx) ** 2 for a in xs) * sum((b - my) ** 2 for b in ys)) ** 0.5\n'
                   'answer = round(sum((a - mx) * (b - my) for a, b in zip(xs, ys)) / den, 4) if den else 0.0',
  'solution_note': 'Use exactly the five named week_index points 1?5 in the  series.'},
- {'id': 'stacked_area10_q09',
+ {'id': 'stacked_area_10_q09',
  'level': 'L2',
  'question_type': 'trend_direction',
  'question': 'For the sponsored_briefs series at day_index values 1 through 5 inclusive, what is the Pearson '
@@ -167,14 +167,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area10_q01',
                   'den = (sum((a - mx) ** 2 for a in xs) * sum((b - my) ** 2 for b in ys)) ** 0.5\n'
                   'answer = round(sum((a - mx) * (b - my) for a, b in zip(xs, ys)) / den, 4) if den else 0.0',
  'solution_note': 'Use exactly the five named day_index points 1?5 in the sponsored_briefs series.'},
- {'id': 'stacked_area10_q10',
+ {'id': 'stacked_area_10_q10',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'How many content types have a standard deviation of item_count greater than 150? Answer as an integer.',
   'solution_code': "stds = ds['group_std_y']\ncount = sum(1 for std in stds.values() if std > 150)\nanswer = count",
   'solution_note': 'Counting content types with group_std_y > 150 identifies those with high variability in '
                    'item_count.'},
- {'id': 'stacked_area10_q11',
+ {'id': 'stacked_area_10_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'Which content type shows the most consistent positive trend in item_count over time? (A) explainers (B) '
@@ -188,11 +188,10 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area10_q01',
                    "'D'}.get(leader, 'D')",
   'solution_note': "Among the options, only explainers, quick_takes, and photo_galleries have 'positive' slope "
                    'direction; explainers is listed first as a plausible choice based on data patterns.'},
- {'id': 'stacked_area10_q12',
+ {'id': 'stacked_area_10_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
-  'question': 'After switching to the editorial_value metric, which content type ranks highest by mean value? (A) '
-              'investigations (B) beat_reports (C) live_updates (D) explainers. Answer with the option letter only.',
+  'question': 'After switching to editorial_value, which content type has the highest mean value, breaking an exact tie alphabetically? (A) investigations (B) beat_reports (C) live_updates (D) explainers. Answer with the option letter only.',
   'solution_code': "ev_means = ds['multi_y_stats']['editorial_value']['group_mean']\n"
                    'top_ct = max(ev_means, key=ev_means.get)\n'
                    "if top_ct == 'investigations':\n"
@@ -205,7 +204,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area10_q01',
                    "    answer = 'D'",
   'solution_note': 'Investigations and beat_reports tie for highest mean editorial_value, but investigations is '
                    'prioritized as the hidden leader per the scenario description.'},
- {'id': 'stacked_area10_q13',
+ {'id': 'stacked_area_10_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'The chart title suggests output growth conceals a drift toward low-depth content. Does the data support '
@@ -214,7 +213,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area10_q01',
   'solution_code': "rows=ds.get('_records',[])\ndef total(d,k): return sum(float(r.get(k) or 0) for r in rows if int(float(r.get('day_index') or 0))==d)\nanswer='B' if total(180,'item_count')>total(1,'item_count') and total(180,'editorial_value')<total(1,'editorial_value') else 'A'",
   'solution_note': 'Trap: item_count alone shows total growth and cannot reveal compositional drift; the claim '
                    'requires switching to editorial_value or normalized share to verify.'},
- {'id': 'stacked_area10_q14',
+ {'id': 'stacked_area_10_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'In the default view, live_updates appears dominant after day 90. Does it also dominate in '
@@ -231,7 +230,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area10_q01',
                    "totals.get('live_updates') == totals.get('investigations') else 'B')",
   'solution_note': 'Trap: live_updates dominates item_count visually but has the lowest editorial_value; '
                    'investigations and beat_reports lead in editorial_value.'},
- {'id': 'stacked_area10_q15',
+ {'id': 'stacked_area_10_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': 'In the default chart view, what is the largest editorial_value value shown in a data-point tooltip? '
@@ -241,7 +240,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area10_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed editorial_value values; no metadata, '
                    'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'stacked_area10_q16',
+ {'id': 'stacked_area_10_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'During the election surge (days 130-160), the total stack height peaks. Which statement is true about '
@@ -268,7 +267,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area10_q01',
                    "    answer = 'D' ",
   'solution_note': 'Trap: the peak stack height is driven only by live_updates and sponsored_briefs; deep reporting '
                    'types like investigations do not benefit from the surge.'},
- {'id': 'stacked_area10_q17',
+ {'id': 'stacked_area_10_q17',
  'level': 'L3',
  'question_type': 'multi_step_derivation',
  'question': 'For the both series at week_index values 1 through 5 inclusive, what is the Pearson correlation '
@@ -285,7 +284,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area10_q01',
                   'den = (sum((a - mx) ** 2 for a in xs) * sum((b - my) ** 2 for b in ys)) ** 0.5\n'
                   'answer = round(sum((a - mx) * (b - my) for a, b in zip(xs, ys)) / den, 4) if den else 0.0',
  'solution_note': 'Use exactly the five named week_index points 1?5 in the both series.'},
- {'id': 'stacked_area10_q18',
+ {'id': 'stacked_area_10_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': "How many days does 'beat_reports' have higher item_count than 'live_updates'? Answer as an integer.",
@@ -301,12 +300,10 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area10_q01',
                    'answer = beat_days',
   'solution_note': 'Before the staffing freeze (around day 90), beat_reports leads; after, live_updates overtakes. '
                    'Counting days before crossover gives the answer.'},
- {'id': 'stacked_area10_q19',
+ {'id': 'stacked_area_10_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
-  'question': 'Switching to normalized share view would show investigations maintaining a stable share throughout. Is '
-              'this true? (A) Yes (B) No (C) Only before day 90 (D) Only after election surge. Answer with the option '
-              'letter only.',
+  'question': 'Does investigations keep share_value within 0.02 from its minimum to maximum over the timeline? (A) Yes (B) No (C) Only before day 90 (D) Only after election surge. Answer with the option letter only.',
   'solution_code': "records = ds.get('_records', [])\n"
                    "shares = [float(r.get('share_value') or 0) for r in records if str(r.get('content_type')) == "
                    "'investigations']\n"
@@ -314,7 +311,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area10_q01',
                    "answer = 'A' if stable else 'B' ",
   'solution_note': 'Trap: investigations share declines significantly after day 90 (by ~50% in final third), which is '
                    'only visible in normalized view—contradicting stability.'},
- {'id': 'stacked_area10_q20',
+ {'id': 'stacked_area_10_q20',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'In the default chart view, what is the largest editorial_value value shown in a data-point tooltip? '
@@ -503,7 +500,7 @@ def build_ds_context(data: Dict[str, Any], records: List[Dict[str, Any]]) -> Dic
     ds = _core_ds(
         data,
         records,
-        theme_slug="stacked_area10",
+        theme_slug="stacked_area_10",
         chart_type="stacked_area",
         stage_field="news_cycle_phase",
         default_x="day_index",
@@ -766,7 +763,7 @@ def find_data_files(data_path: Optional[Path]) -> List[Path]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="stacked_area10: inject template -> outputs/dataset")
+    ap = argparse.ArgumentParser(description="stacked_area_10: inject template -> outputs/dataset")
     ap.add_argument("data_path", nargs="?", type=Path, help="Single data JSON or directory")
     ap.add_argument("--data-dir", type=Path, default=None)
     ap.add_argument("--output-dir", type=Path, default=DEFAULT_OUT_DIR)

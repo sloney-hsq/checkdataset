@@ -1,6 +1,6 @@
 [
   {
-    "id": "bar09_q01",
+    "id": "bar_09_q01",
     "level": "L0",
     "question_type": "chart_type_identification",
     "question": "What type of chart is displayed? (A) Line chart (B) Scatter plot (C) Bar chart (D) Pie chart. Answer with the option letter only.",
@@ -8,7 +8,7 @@
     "solution_note": "The chart type is explicitly defined as 'bar' in the package specification."
   },
   {
-    "id": "bar09_q02",
+    "id": "bar_09_q02",
     "level": "L0",
     "question_type": "encoding_channel_lookup",
     "question": "Which field is encoded on the x-axis? (A) irrigation_regime (B) marketable_crates (C) orchard_block (D) heatwave_phase. Answer with the option letter only.",
@@ -16,7 +16,7 @@
     "solution_note": "The x-axis encodes 'orchard_block' as per the field mapping in derived stats."
   },
   {
-    "id": "bar09_q03",
+    "id": "bar_09_q03",
     "level": "L1",
     "question_type": "value_retrieval",
     "question": "What is the maximum value of marketable_crates across all records? Answer as an integer.",
@@ -24,7 +24,7 @@
     "solution_note": "The global maximum of marketable_crates is directly available in derived statistics."
   },
   {
-    "id": "bar09_q04",
+    "id": "bar_09_q04",
     "level": "L1",
     "question_type": "proportion_calculation",
     "question": "Among the 8 baseline_standard bars at Block_A, Block_B, Block_C, Block_D, Block_E, Block_F, Block_G, Block_H, what proportion are in post_heatwave? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -32,7 +32,7 @@
     "solution_note": "Use exactly the 8 named baseline_standard tooltip records and their heatwave_phase labels."
   },
   {
-    "id": "bar09_q05",
+    "id": "bar_09_q05",
     "level": "L1",
     "question_type": "extremum_identification",
     "question": "What is the minimum marketable_crates value in the hybrid_buffer irrigation regime? Answer as an integer.",
@@ -40,7 +40,7 @@
     "solution_note": "The group-specific minimum is precomputed in derived stats for each irrigation regime."
   },
   {
-    "id": "bar09_q06",
+    "id": "bar_09_q06",
     "level": "L1",
     "question_type": "rank_query",
     "question": "For the baseline conservative legend series only, what is the mean Marketable crates at Block_A, Block_B, Block_C, Block_D, Block_E, Block_F, Block_G, and Block_H?",
@@ -48,7 +48,7 @@
     "solution_note": "One named legend series and eight named blocks; exactly eight tooltip values are averaged."
   },
   {
-    "id": "bar09_q07",
+    "id": "bar_09_q07",
     "level": "L2",
     "question_type": "window_analysis",
     "question": "What is the marketable_crates value for Block_A in the heat_response_aggressive legend series? Answer as an integer.",
@@ -56,7 +56,7 @@
     "solution_note": "One tooltip value: Block_A in heat_response_aggressive."
   },
   {
-    "id": "bar09_q08",
+    "id": "bar_09_q08",
     "level": "L2",
     "question_type": "trend_direction",
     "question": "What is the marketable_crates value for Block_A in the sprinkler_adaptive legend series? Answer as an integer.",
@@ -64,7 +64,7 @@
     "solution_note": "One tooltip value: Block_A in sprinkler_adaptive."
   },
   {
-    "id": "bar09_q09",
+    "id": "bar_09_q09",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "What is the marketable_crates difference at Block_A between the drip_precision and hybrid_buffer bars (drip_precision minus hybrid_buffer)? Answer as an integer.",
@@ -72,7 +72,7 @@
     "solution_note": "Subtract the two named Block_A tooltip values."
   },
   {
-    "id": "bar09_q10",
+    "id": "bar_09_q10",
     "level": "L2",
     "question_type": "outlier_identification",
     "question": "How many records are there in the peak_heatwave phase? Answer as an integer.",
@@ -80,7 +80,7 @@
     "solution_note": "The count per heatwave phase is precomputed and directly available."
   },
   {
-    "id": "bar09_q11",
+    "id": "bar_09_q11",
     "level": "L2",
     "question_type": "pattern_synthesis",
     "question": "Among baseline_standard, drip_precision, hybrid_buffer, and heat_response_aggressive, which irrigation regime has the highest mean marketable_crates? (A) baseline_standard (B) drip_precision (C) hybrid_buffer (D) heat_response_aggressive. Answer with the option letter only.",
@@ -88,7 +88,7 @@
     "solution_note": "Compare only the four named irrigation regimes."
   },
   {
-    "id": "bar09_q12",
+    "id": "bar_09_q12",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "Does the hybrid_buffer regime have a higher median than the drip_precision regime? (A) Yes (B) No (C) Cannot be determined (D) They are equal. Answer with the option letter only.",
@@ -96,7 +96,7 @@
     "solution_note": "Compare precomputed medians; the values are known exactly from derived stats."
   },
   {
-    "id": "bar09_q13",
+    "id": "bar_09_q13",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "Across heat_response_aggressive, heat_response_moderate, and heat_response_targeted, does Block_C have the highest mean crates_per_water_unit? (A) Yes (B) No (C) It ties for first (D) Data is insufficient. Answer with the option letter only.",
@@ -104,7 +104,7 @@
     "solution_note": "The aggregation is explicitly the mean over the three named heat-response regimes."
   },
   {
-    "id": "bar09_q14",
+    "id": "bar_09_q14",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "In the default view, Block_C leads in marketable_crates. Does it also lead in crates_per_water_unit across all irrigation regimes? (A) Yes (B) No (C) Only in baseline regimes (D) Cannot be determined. Answer with the option letter only.",
@@ -112,7 +112,7 @@
     "solution_note": "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping stated in the formal question."
   },
   {
-    "id": "bar09_q15",
+    "id": "bar_09_q15",
     "level": "L3",
     "question_type": "masking_effect_discovery",
     "question": "Among Block_M, Block_A, Block_C, and Block_BL, which has the highest total marketable_crates across all irrigation regimes? If tied, choose the alphabetically earliest block. (A) Block_M (B) Block_A (C) Block_C (D) Block_BL. Answer with the option letter only.",
@@ -120,7 +120,7 @@
     "solution_note": "The wording now matches all-series QA evaluation used by both normal and show variants."
   },
   {
-    "id": "bar09_q16",
+    "id": "bar_09_q16",
     "level": "L3",
     "question_type": "structural_trap",
     "question": "Across heat_response_aggressive, heat_response_moderate, and heat_response_targeted, which listed block has the highest mean crates_per_water_unit? (A) Block_C (Sunridge North) (B) Block_M (Cedar Flat) (C) Block_A (D) Block_BL. Answer with the option letter only.",
@@ -128,7 +128,7 @@
     "solution_note": "Recomputed only from ds['_records'] using visible fields and the scope stated in the question."
   },
   {
-    "id": "bar09_q17",
+    "id": "bar_09_q17",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "What is the crates_per_water_unit value for Block_C in the heat_response_aggressive regime? (Assume water_units_used is 1085 and marketable_crates is 2397 as in sample.) Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -136,7 +136,7 @@
     "solution_note": "Trap: Although Block_C has high yield, its efficiency is low under heat stress; calculation uses sample record values."
   },
   {
-    "id": "bar09_q18",
+    "id": "bar_09_q18",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "What is the sunscald_loss_rate for Block_C in heat_response_targeted? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -144,7 +144,7 @@
     "solution_note": "Read the uniquely identified visible record instead of a hardcoded sample constant."
   },
   {
-    "id": "bar09_q19",
+    "id": "bar_09_q19",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "Across all irrigation regimes, does Block_C have the highest total marketable_crates? (A) Yes (B) No (C) It ties for first (D) Data is insufficient. Answer with the option letter only.",
@@ -152,7 +152,7 @@
     "solution_note": "The visible-series wording was removed because show variants share the same precomputed QA answer."
   },
   {
-    "id": "bar09_q20",
+    "id": "bar_09_q20",
     "level": "L3",
     "question_type": "structural_trap",
     "question": "Among heat_response_aggressive, heat_response_moderate, and heat_response_targeted, how many irrigation-regime names are present in the data? Answer as an integer.",

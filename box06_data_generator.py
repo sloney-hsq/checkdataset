@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-box06 — inspection_team × facility_class correction_days (zzz_box_06_package_re.json).
+box_06 — inspection_team × facility_class correction_days (zzz_box_06_package_re.json).
 
 Cross-seed invariants (generator_enhancement_contract):
   - Team_Alpha aggregate median < Team_Delta aggregate median
@@ -8,7 +8,7 @@ Cross-seed invariants (generator_enhancement_contract):
   - Team_Alpha cold_storage extreme_case count > Team_Delta total extreme_case count
   - extreme_case_flag iff correction_days > 90
 
-输出: Box/box06/outputs/data_json/box06_seedNN.json
+输出: Box/box_06/outputs/data_json/box_06_seedNN.json
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ try:
 except ImportError:
     _LAYOUT = False
 
-THEME_ID = "box06"
+THEME_ID = "box_06"
 RECOMMENDED_SEEDS = [101, 211, 307, 401, 503, 601, 709, 809, 907, 1009]
 
 TEAMS = [
@@ -355,7 +355,7 @@ def emit(
         "scenario_mode": scenario_mode,
         "seed_id": seed_label,
         "derived_seed": int(derived_seed),
-        "variation_profile": {"seed_id": seed_label, "generator": "box06"},
+        "variation_profile": {"seed_id": seed_label, "generator": "box_06"},
         "applied_mechanisms": mechanisms_for_mode(scenario_mode, spec),
         "applied_events": applied_events_for_mode(scenario_mode),
         "field_roles": {
@@ -399,7 +399,7 @@ def _build_seed_batches(seed_plan: bool, count: int, base_seed: int, instance_in
 
 def main() -> None:
     here = Path(__file__).resolve().parent
-    ap = argparse.ArgumentParser(description="box06 data generator")
+    ap = argparse.ArgumentParser(description="box_06 data generator")
     ap.add_argument("--package", type=str, default=str(here / "zzz_box_06_package_re.json"))
     ap.add_argument("--output", type=str, default=None)
     ap.add_argument("--seed", type=int, default=101)

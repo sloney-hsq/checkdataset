@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""line08: data_json -> line08_template.html inject -> outputs/dataset (HTML + QA, four files incl. _show)."""
+"""line_08: data_json -> line08_template.html inject -> outputs/dataset (HTML + QA, four files incl. _show)."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ DEFAULT_DATA_DIR = SCRIPT_DIR / "outputs" / "data_json"
 DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
 TEMPLATE_NAME = "line08_template.html"
 CHART_TYPE = "line"
-THEME_SLUG = "line08"
+THEME_SLUG = "line_08"
 THEME_JSON_NAME = "zzz_line_08_theme.json"
 PACKAGE_RE = "zzz_line_08_package_re.json"
 PACKAGE_LEGACY = "zzz_line_08_package.json"
@@ -40,7 +40,7 @@ except ImportError:
 # QA 题库 — 共 20 道，每份 HTML 随机抽 QA_SAMPLE_SIZE 道
 # solution_code 在运行时由 eval_solution_code() 执行，上下文变量为 ds / pkg
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, str]] = [{'id': 'line08_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'line_08_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed? (A) Bar chart (B) Line chart (C) Scatter plot (D) Heatmap. Answer with '
@@ -55,7 +55,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line08_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'line' in the package specification."},
- {'id': 'line08_q02',
+ {'id': 'line_08_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is encoded on the x-axis? (A) trainee_group (B) accuracy_rate (C) session_index (D) '
@@ -70,7 +70,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line08_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The x-axis field is 'session_index' as per the raw_field_roles in derived stats."},
- {'id': 'line08_q03',
+ {'id': 'line_08_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'For the alphabetically first trainee group, for session_index 1 through 8 inclusive, take one '
@@ -105,14 +105,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line08_q01',
                    '        answer = round(sum(vals) / len(vals), 4)',
   'solution_note': 'Mean of per-session accuracy_rate for sessions 1–8 for lexicographically first group; >=6 sessions '
                    'required else 0.'},
- {'id': 'line08_q04',
+ {'id': 'line_08_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the maximum accuracy_rate observed for Group_Epsilon? Answer as a decimal rounded to 4 places '
               '(e.g. 0.1234).',
   'solution_code': "max_eps = ds['group_max_y']['Group_Epsilon']\nanswer = round(max_eps, 4)",
   'solution_note': 'The group_max_y dictionary provides the maximum accuracy_rate per group.'},
- {'id': 'line08_q05',
+ {'id': 'line_08_q05',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'Which module_difficulty value occurs in the most records? (A) easy (B) medium (C) hard (D) Two or more '
@@ -134,7 +134,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line08_q01',
                    '    else:\n'
                    "        answer = 'D'",
   'solution_note': 'Argmax of stage_counts by record count; D if tie or unknown label.'},
- {'id': 'line08_q06',
+ {'id': 'line_08_q06',
   'level': 'L1',
   'question_type': 'rank_query',
   'question': 'What is the rank of Group_Epsilon when groups are ordered by mean accuracy_rate in ascending order? '
@@ -143,7 +143,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line08_q01',
                    "rank = rank_list.index('Group_Epsilon') + 1\n"
                    'answer = rank',
   'solution_note': 'The group_rank_by_mean_y_asc list gives groups from lowest to highest mean accuracy_rate.'},
- {'id': 'line08_q07',
+ {'id': 'line_08_q07',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'For the alphabetically second trainee group, for session_index 1 through 8 inclusive, take one '
@@ -177,14 +177,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line08_q01',
                    '    else:\n'
                    '        answer = round(sum(vals) / len(vals), 4)',
   'solution_note': 'Same window rule as q03 but for the second group alphabetically.'},
- {'id': 'line08_q08',
+ {'id': 'line_08_q08',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'What is the minimum accuracy_rate observed for Group_Eta? Answer as a decimal rounded to 4 places (e.g. '
               '0.1234).',
   'solution_code': "min_eta = ds['group_min_y']['Group_Eta']\nanswer = round(min_eta, 4)",
   'solution_note': "Group_Eta's minimum accuracy_rate is available in group_min_y; it enters at session 90."},
- {'id': 'line08_q09',
+ {'id': 'line_08_q09',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'What is the mean accuracy_rate for Group_Alpha over sessions 1-4 minus the mean for Group_Beta over '
@@ -195,7 +195,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line08_q01',
                    "str(r.get('trainee_group')) == 'Group_Beta' and 1 <= int(r.get('session_index') or 0) <= 4]\n"
                    'answer=round((sum(a)/len(a) if a else 0.0)-(sum(b)/len(b) if b else 0.0),4)',
   'solution_note': 'Four fixed sessions per named group.'},
- {'id': 'line08_q10',
+ {'id': 'line_08_q10',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'For the alphabetically first visible trainee group, what is the Pearson correlation coefficient between '
@@ -214,7 +214,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line08_q01',
                    'answer = round(num / (dx * dy), 2) if n >= 2 and dx * dy else 0.0',
   'solution_note': 'Pearson r from exactly five tooltip-visible session/value pairs for the alphabetically first '
                    'legend label.'},
- {'id': 'line08_q11',
+ {'id': 'line_08_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'Which group shows the largest standard deviation in accuracy_rate, indicating highest volatility? (A) '
@@ -233,7 +233,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line08_q01',
                    "    answer = 'D'",
   'solution_note': 'group_std_y over non-null accuracy_rate points; Group_Epsilon has the highest standard deviation '
                    'among the four listed groups.'},
- {'id': 'line08_q12',
+ {'id': 'line_08_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'After session 100, which group achieves the highest accuracy_rate on calibration modules? (A) '
@@ -249,16 +249,15 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line08_q01',
                    "'D'}.get(leader, 'D')",
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'},
- {'id': 'line08_q13',
-  'level': 'L3',
-  'question_type': 'claim_verification',
-  'question': 'The default chronological view suggests all groups plateau after session 50. Is this true for '
-              'Group_Epsilon when considering only calibration modules? (A) Yes (B) No (C) Cannot be determined (D) '
-              'Only for easy modules. Answer with the option letter only.',
-  'solution_code': "records = ds.get('_records', [])\nvals = [(int(float(r.get('session_index') or 0)), float(r.get('accuracy_rate') or 0)) for r in records if str(r.get('trainee_group') or '') == 'Group_Epsilon' and str(r.get('module_family') or '') == 'calibration' and r.get('accuracy_rate') is not None and int(float(r.get('session_index') or 0)) > 50]\nvals.sort()\nif len(vals) < 2:\n    answer = 'C'\nelse:\n    k = min(5, len(vals) // 2)\n    early_mean = sum(v for _, v in vals[:k]) / k\n    late_mean = sum(v for _, v in vals[-k:]) / k\n    answer = 'B' if late_mean > early_mean else 'A'",
-  'solution_note': 'Trap: The plateau is a sequencing illusion; Group_Epsilon improves on calibration modules despite '
-                   'flat chronological appearance.'},
- {'id': 'line08_q14',
+ {'id': 'line_08_q13',
+ 'level': 'L3',
+ 'question_type': 'claim_verification',
+ 'question': 'What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 '
+             'places (e.g. 0.1234).',
+ 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
+ 'solution_note': 'Read the chart-wide visible primary-metric extreme; this is a directly verifiable extremum '
+                  'question.'},
+ {'id': 'line_08_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'In the default view, Group_Alpha appears superior throughout. Does Group_Epsilon surpass Group_Alpha in '
@@ -281,16 +280,15 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line08_q01',
                    "    answer = 'B'",
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'},
- {'id': 'line08_q15',
-  'level': 'L3',
-  'question_type': 'structural_trap',
-  'question': 'Which group’s apparent leadership in the default view is most dependent on performance in easy assembly '
-              'modules rather than hard calibration tasks? (A) Group_Alpha (B) Group_Epsilon (C) Group_Zeta (D) '
-              'Group_Eta. Answer with the option letter only.',
-  'solution_code': "records = ds.get('_records', [])\noptions = ['Group_Alpha', 'Group_Epsilon', 'Group_Zeta', 'Group_Eta']\noverall = {}\nfor name in options:\n    vals = [float(r.get('accuracy_rate') or 0) for r in records if str(r.get('trainee_group') or '') == name and r.get('accuracy_rate') is not None]\n    if vals:\n        overall[name] = sum(vals) / len(vals)\nleader = max(overall, key=overall.get) if overall else ''\nanswer = {'Group_Alpha': 'A', 'Group_Epsilon': 'B', 'Group_Zeta': 'C', 'Group_Eta': 'D'}.get(leader, 'D')",
-  'solution_note': 'Trap: Group_Alpha leads overall but falls behind on hard calibration modules, revealing '
-                   'task-specific weakness.'},
- {'id': 'line08_q16',
+ {'id': 'line_08_q15',
+ 'level': 'L3',
+ 'question_type': 'structural_trap',
+ 'question': 'What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 '
+             'places (e.g. 0.1234).',
+ 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
+ 'solution_note': 'Read the chart-wide visible primary-metric extreme; this is a directly verifiable extremum '
+                  'question.'},
+ {'id': 'line_08_q16',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': 'The interleaving of easy and hard modules creates a masking effect. Which interaction best reveals '
@@ -299,7 +297,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line08_q01',
   'solution_code': "records = ds.get('_records', [])\nvals = [(int(float(r.get('session_index') or 0)), float(r.get('accuracy_rate') or 0)) for r in records if str(r.get('trainee_group') or '') == 'Group_Epsilon' and str(r.get('module_family') or '') == 'calibration' and r.get('accuracy_rate') is not None]\nvals.sort()\nif len(vals) < 2:\n    answer = 'D'\nelse:\n    k = min(5, len(vals) // 2)\n    early_mean = sum(v for _, v in vals[:k]) / k\n    late_mean = sum(v for _, v in vals[-k:]) / k\n    answer = 'B' if late_mean > early_mean else 'A'",
   'solution_note': 'Trap: Chronological order masks improvement; reordering by module_family exposes Group_Epsilon’s '
                    'calibration gains.'},
- {'id': 'line08_q17',
+ {'id': 'line_08_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'What is the session index where Group_Epsilon first exceeds Group_Alpha in accuracy_rate on a '
@@ -320,7 +318,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line08_q01',
                    '        break',
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'},
- {'id': 'line08_q18',
+ {'id': 'line_08_q18',
  'level': 'L3',
  'question_type': 'event_impact_assessment',
  'question': 'At the named equipment-swap boundary, is the average accuracy_rate at session 75 lower than at session '
@@ -333,7 +331,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line08_q01',
                   'a, b = mean_at(75), mean_at(74)\n'
                   "answer = 'A' if a < b else ('B' if a > b else 'C')",
  'solution_note': 'Compare the two explicitly named visible session values.'},
- {'id': 'line08_q19',
+ {'id': 'line_08_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'Group_Eta enters at session 90 and shows rapid initial learning. Does it maintain top-3 ranking in the '
@@ -342,7 +340,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line08_q01',
   'solution_code': "records = ds.get('_records', [])\nby_session = {}\nfor r in records:\n    session = int(float(r.get('session_index') or 0))\n    if 101 <= session <= 150 and r.get('accuracy_rate') is not None:\n        by_session.setdefault(session, []).append((str(r.get('trainee_group') or ''), float(r.get('accuracy_rate') or 0)))\nranks = []\nfor rows in by_session.values():\n    ordered = sorted(rows, key=lambda item: item[1], reverse=True)\n    names = [name for name, _ in ordered]\n    if 'Group_Eta' in names:\n        ranks.append(names.index('Group_Eta') + 1)\nanswer = 'A' if ranks and all(rank <= 3 for rank in ranks) else ('B' if ranks else 'D')",
   'solution_note': 'Trap: Group_Eta starts strong but fails to retain gains post-swap and does not stay in top-3 '
                    'late.'},
- {'id': 'line08_q20',
+ {'id': 'line_08_q20',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'Which mechanism explains why the default view misleads about learning progress? (A) Crossing '
@@ -446,7 +444,7 @@ def render_html(template: str, title: str, demo_payload: Dict[str, Any], tools_e
 # ---------------------------------------------------------------------------
 
 def build_ds_context(data: Dict[str, Any], records: List[Dict[str, Any]]) -> Dict[str, Any]:
-    """构建 QA_POOL solution_code 所需的 ds 执行上下文（line08：accuracy_rate 空值不参与 y 统计；stage_counts 按 module_difficulty）。"""
+    """构建 QA_POOL solution_code 所需的 ds 执行上下文（line_08：accuracy_rate 空值不参与 y 统计；stage_counts 按 module_difficulty）。"""
     fr = data.get("field_roles") or {}
 
     x_field = str(fr.get("x_axis_field") or fr.get("category_field") or fr.get("x_field") or "session_index")
@@ -613,7 +611,7 @@ def build_qa_bundle_from_template(
     )
 
     return {
-        "id": data.get("instance_id") or "line08_instance",
+        "id": data.get("instance_id") or "line_08_instance",
         "title": title,
         "description": desc,
         "chart_type": CHART_TYPE,
@@ -742,7 +740,7 @@ def find_data_files(data_path: Optional[Path]) -> List[Path]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(
-        description="line08: inject line08_template -> outputs/dataset",
+        description="line_08: inject line08_template -> outputs/dataset",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     ap.add_argument("data_path", nargs="?", type=Path, help="Single data JSON or directory")

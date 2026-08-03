@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""stacked_area07: data_json -> stackedarea07_template.html inject -> outputs/dataset (HTML + QA, four files)."""
+"""stacked_area_07: data_json -> stackedarea07_template.html inject -> outputs/dataset (HTML + QA, four files)."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ DEFAULT_DATA_DIR = SCRIPT_DIR / "outputs" / "data_json"
 DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
 TEMPLATE_NAME = "stackedarea07_template.html"
 CHART_TYPE = "stacked_area"
-THEME_SLUG = "stacked_area07"
+THEME_SLUG = "stacked_area_07"
 THEME_JSON_NAME = "zzz_stacked_area_07_theme.json"
 PACKAGE_RE = "zzz_stacked_area_07_package_re.json"
 PACKAGE_LEGACY = "zzz_stacked_area_07_package.json"
@@ -38,7 +38,7 @@ except ImportError:
     get_layouts_for_chart = lambda ct: [{"id": "L01"}]  # type: ignore
 
 
-QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area07_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area_07_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed? (A) Line chart  (B) Stacked area chart  (C) Scatter plot  (D) Bar '
@@ -53,7 +53,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area07_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'stacked_area' in the package specification."},
- {'id': 'stacked_area07_q02',
+ {'id': 'stacked_area_07_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is encoded on the x-axis? (A) acquisition_channel  (B) audience_reach  (C) week_index  (D) '
@@ -68,14 +68,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area07_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The x-axis field is specified as 'week_index' in the raw_field_roles from the seed data."},
- {'id': 'stacked_area07_q03',
+ {'id': 'stacked_area_07_q03',
  'level': 'L1',
  'question_type': 'value_retrieval',
  'question': 'What is the maximum visible primary plotted value in this stacked-area chart? Answer as a decimal '
              'rounded to 4 places (e.g. 0.1234).',
  'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
  'solution_note': 'Read the visible primary-metric extreme; this is an extremum question.'},
- {'id': 'stacked_area07_q04',
+ {'id': 'stacked_area_07_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': "What is the maximum audience_reach value recorded for the 'paid_video_ads' channel? Answer as a decimal "
@@ -83,7 +83,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area07_q01',
   'solution_code': "max_paid = ds['group_max_y']['paid_video_ads']\nanswer = round(max_paid, 4)",
   'solution_note': 'The group_max_y dictionary provides the maximum audience_reach per channel, including for '
                    'paid_video_ads.'},
- {'id': 'stacked_area07_q05',
+ {'id': 'stacked_area_07_q05',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'For organic_following over week_index 67 through 72 inclusive, what is the mean audience_reach? Answer '
@@ -94,7 +94,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area07_q01',
                    'answer = round(sum(values) / len(values), 2) if values else 0.0',
   'solution_note': 'The mean uses six organic_following audience_reach values from the explicitly named week_index '
                    'window.'},
- {'id': 'stacked_area07_q06',
+ {'id': 'stacked_area_07_q06',
   'level': 'L1',
   'question_type': 'rank_query',
   'question': "What is the rank of 'organic_following' when channels are ordered by mean audience_reach in descending "
@@ -104,7 +104,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area07_q01',
                    'answer = round(rank, 4)',
   'solution_note': 'The group_rank_by_mean_y_desc list orders channels by descending mean audience_reach; indexing '
                    'gives the rank.'},
- {'id': 'stacked_area07_q07',
+ {'id': 'stacked_area_07_q07',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': "Over week_index 73 through 76 inclusive, what is the mean audience_reach for 'paid_video_ads' minus the "
@@ -120,31 +120,20 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area07_q01',
                    'answer = round(mean_paid - mean_organic, 4)',
   'solution_note': 'Average audience_reach for each named channel over weeks 73-76, then subtract organic_following '
                    'from paid_video_ads.'},
- {'id': 'stacked_area07_q08',
+ {'id': 'stacked_area_07_q08',
  'level': 'L2',
  'question_type': 'trend_direction',
- 'question': 'For the  series at week_index values 1 through 5 inclusive, what is the Pearson correlation coefficient '
-             'between week_index and audience_reach? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
- 'solution_code': "records = ds.get('_records', [])\n"
-                  "fr = ds.get('raw_field_roles') or {}\n"
-                  "group_field = fr.get('group_by_field') or fr.get('group') or ''\n"
-                  "rows = [r for r in records if (not group_field or str(r.get(group_field) or '') == '') and 1 <= "
-                  "int(float(r.get('week_index') or 0)) <= 5]\n"
-                  "xs = [float(r.get('week_index') or 0) for r in rows]\n"
-                  "ys = [float(r.get('audience_reach') or 0) for r in rows]\n"
-                  'mx = sum(xs) / len(xs) if xs else 0.0\n'
-                  'my = sum(ys) / len(ys) if ys else 0.0\n'
-                  'den = (sum((a - mx) ** 2 for a in xs) * sum((b - my) ** 2 for b in ys)) ** 0.5\n'
-                  'answer = round(sum((a - mx) * (b - my) for a, b in zip(xs, ys)) / den, 4) if den else 0.0',
+ 'question': 'For paid_video_ads at week_index values 1 through 5, what is the Pearson correlation between week_index and audience_reach? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
+ 'solution_code': "rows=[r for r in ds.get('_records',[]) if str(r.get('acquisition_channel') or '')=='paid_video_ads' and 1<=int(float(r.get('week_index') or 0))<=5]\nx=[float(r.get('week_index') or 0) for r in rows]; y=[float(r.get('audience_reach') or 0) for r in rows]; mx=sum(x)/len(x) if x else 0; my=sum(y)/len(y) if y else 0; d=(sum((a-mx)**2 for a in x)*sum((b-my)**2 for b in y))**.5\nanswer=round(sum((a-mx)*(b-my) for a,b in zip(x,y))/d,4) if d else 0.0",
  'solution_note': 'Use exactly the five named week_index points 1?5 in the  series.'},
- {'id': 'stacked_area07_q09',
+ {'id': 'stacked_area_07_q09',
  'level': 'L2',
  'question_type': 'window_analysis',
  'question': 'What is the maximum visible primary plotted value in this stacked-area chart? Answer as a decimal '
              'rounded to 4 places (e.g. 0.1234).',
  'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
  'solution_note': 'Read the visible primary-metric extreme; this is an extremum question.'},
- {'id': 'stacked_area07_q10',
+ {'id': 'stacked_area_07_q10',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'For the channel with the lowest mean audience_reach only, among weeks 42 through 49 inclusive, how many '
@@ -171,7 +160,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area07_q01',
                    '        )\n'
                    '        answer = int(count)',
   'solution_note': 'Lowest mean channel; count weeks 42-49 strictly above week-42 baseline.'},
- {'id': 'stacked_area07_q11',
+ {'id': 'stacked_area_07_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'Which channel shows the most consistent decline in audience_reach over time based on its negative '
@@ -195,7 +184,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area07_q01',
                    "        answer = 'D'",
   'solution_note': 'Among channels with negative correlations, the one with the smallest (most negative) value shows '
                    'the strongest decline.'},
- {'id': 'stacked_area07_q12',
+ {'id': 'stacked_area_07_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': "When comparing mean engaged_watch_time, which channel ranks higher: 'retention_return' or "
@@ -212,7 +201,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area07_q01',
                    "    answer = 'C'",
   'solution_note': 'Direct comparison of group mean engaged_watch_time values shows retention_return has a higher '
                    'mean.'},
- {'id': 'stacked_area07_q13',
+ {'id': 'stacked_area_07_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'The title claims the reach recovery hides a quality collapse. Does switching to engaged_watch_time '
@@ -231,7 +220,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area07_q01',
                    "    answer = 'B'",
   'solution_note': 'Trap: aggregate reach recovers but total engaged_watch_time remains significantly lower '
                    'post-recovery, confirming the quality collapse.'},
- {'id': 'stacked_area07_q14',
+ {'id': 'stacked_area_07_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': "In the initial view, 'paid_video_ads' appears dominant in the recovery phase. Does it also dominate in "
@@ -248,7 +237,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area07_q01',
                    "    answer = 'B'",
   'solution_note': 'Trap: paid_video_ads dominates reach but has low engagement efficiency; retention_return or '
                    'organic_following are more efficient.'},
- {'id': 'stacked_area07_q15',
+ {'id': 'stacked_area_07_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': 'The total audience_reach recovers to pre-incident levels by week 65. Which statement correctly '
@@ -273,7 +262,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area07_q01',
                    "answer = 'A' if organic_recovered else ('B' if paid_recovered > paid_pre else 'D')",
   'solution_note': 'Trap: total reach recovery masks that organic share drops significantly while paid channels '
                    'increase their share.'},
- {'id': 'stacked_area07_q16',
+ {'id': 'stacked_area_07_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'Based on rank constraints, which channel must rank first in audience_reach during weeks 70-156? (A) '
@@ -291,14 +280,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area07_q01',
                    "'homepage_promo': 'D'}[leader]",
   'solution_note': 'Trap: the initial view may not show late weeks, but rank constraints enforce paid_video_ads as '
                    'rank 1 post-week 70.'},
- {'id': 'stacked_area07_q17',
+ {'id': 'stacked_area_07_q17',
  'level': 'L3',
  'question_type': 'multi_step_derivation',
  'question': 'What is the maximum visible primary plotted value in this stacked-area chart? Answer as a decimal '
              'rounded to 4 places (e.g. 0.1234).',
  'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
  'solution_note': 'Read the visible primary-metric extreme; this is an extremum question.'},
- {'id': 'stacked_area07_q18',
+ {'id': 'stacked_area_07_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'In the default chart view, what is the largest audience_reach value shown in a data-point tooltip? '
@@ -308,7 +297,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area07_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed audience_reach values; no metadata, '
                    'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'stacked_area07_q19',
+ {'id': 'stacked_area_07_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'The scenario states that organic_following never recovers its pre-incident share. Is this supported by '
@@ -334,7 +323,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area07_q01',
                    "    answer = 'B'",
   'solution_note': "Trap: despite total reach recovery, organic_following's share remains much lower post-event, "
                    'supporting the claim.'},
- {'id': 'stacked_area07_q20',
+ {'id': 'stacked_area_07_q20',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'In the pre-incident phase (weeks 1-40), which channel ranks highest in audience_reach? (A) '
@@ -501,7 +490,7 @@ def build_ds_context(data: Dict[str, Any], records: List[Dict[str, Any]]) -> Dic
     ds = _core_ds(
         data,
         records,
-        theme_slug="stacked_area07",
+        theme_slug="stacked_area_07",
         chart_type="stacked_area",
         stage_field="campaign_phase",
         default_x="week_index",
@@ -770,7 +759,7 @@ def find_data_files(data_path: Optional[Path]) -> List[Path]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="stacked_area07: inject template -> outputs/dataset")
+    ap = argparse.ArgumentParser(description="stacked_area_07: inject template -> outputs/dataset")
     ap.add_argument("data_path", nargs="?", type=Path, help="Single data JSON or directory")
     ap.add_argument("--data-dir", type=Path, default=None)
     ap.add_argument("--output-dir", type=Path, default=DEFAULT_OUT_DIR)

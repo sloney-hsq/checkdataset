@@ -1,6 +1,6 @@
 [
   {
-    "id": "bar04_q01",
+    "id": "bar_04_q01",
     "level": "L0",
     "question_type": "chart_type_identification",
     "question": "What type of chart is displayed? (A) Bar chart (B) Line chart (C) Scatter plot (D) Pie chart. Answer with the option letter only.",
@@ -8,7 +8,7 @@
     "solution_note": "The chart type is explicitly defined as 'bar' in the package specification."
   },
   {
-    "id": "bar04_q02",
+    "id": "bar_04_q02",
     "level": "L0",
     "question_type": "encoding_channel_lookup",
     "question": "Which field is encoded on the y-axis of the default view? (A) hub_id (B) claim_type (C) completed_jobs (D) first_visit_fix_rate. Answer with the option letter only.",
@@ -16,7 +16,7 @@
     "solution_note": "The y-axis encodes 'completed_jobs' as per the field mapping derived from the seed data."
   },
   {
-    "id": "bar04_q03",
+    "id": "bar_04_q03",
     "level": "L1",
     "question_type": "proportion_calculation",
     "question": "In the warranty_expedited legend series, which hub has the highest completed_jobs bar? If tied, choose the option whose hub name is alphabetically first among ties. (A) Harbor_Hub (B) Pine_Yard (C) Hub_C (D) Hub_D. Answer with the option letter only.",
@@ -24,7 +24,7 @@
     "solution_note": "Single value per hub in that claim type; tie-break by alphabetical hub id among options."
   },
   {
-    "id": "bar04_q04",
+    "id": "bar_04_q04",
     "level": "L1",
     "question_type": "value_retrieval",
     "question": "What is the completed_jobs value for Harbor_Hub in the paid_repair legend series? Answer as an integer.",
@@ -32,7 +32,7 @@
     "solution_note": "One row per hub x claim_type; lookup completed_jobs for that pair."
   },
   {
-    "id": "bar04_q05",
+    "id": "bar_04_q05",
     "level": "L1",
     "question_type": "extremum_identification",
     "question": "What is the maximum completed_jobs value observed in the paid_repair claim type? Answer as an integer.",
@@ -40,7 +40,7 @@
     "solution_note": "The maximum completed_jobs for paid_repair is precomputed in group_max_y."
   },
   {
-    "id": "bar04_q06",
+    "id": "bar_04_q06",
     "level": "L1",
     "question_type": "proportion_calculation",
     "question": "Is the maximum completed_jobs (across all hubs) larger in the paid_repair legend series than in the warranty_standard legend series? (A) Yes (B) No (C) They are equal (D) Cannot be determined. Answer with the option letter only.",
@@ -48,15 +48,15 @@
     "solution_note": "Compare group_max_y peaks for two legend series (no full-network summation)."
   },
   {
-    "id": "bar04_q07",
+    "id": "bar_04_q07",
     "level": "L2",
     "question_type": "cross_entity_comparison",
-    "question": "After filtering to warranty claim types only, what is the difference between Pine_Yard's and Harbor_Hub's mean first_visit_fix_rate? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-    "solution_code": "records = ds.get('_records', [])\nwarranty_records = [r for r in records if r['claim_type'].startswith('warranty')]\npine_rates = [r['first_visit_fix_rate'] for r in warranty_records if r['hub_id'] == 'Pine_Yard']\nharbor_rates = [r['first_visit_fix_rate'] for r in warranty_records if r['hub_id'] == 'Harbor_Hub']\npine_mean = sum(pine_rates) / len(pine_rates) if pine_rates else 0\nharbor_mean = sum(harbor_rates) / len(harbor_rates) if harbor_rates else 0\nanswer = round(pine_mean - harbor_mean, 4)",
-    "solution_note": "Compute mean first_visit_fix_rate for each hub within warranty claim types and find the difference."
+    "question": "After filtering to warranty claim types only, what is Pine_Yard's mean first_visit_fix_rate minus Harbor_Hub's mean first_visit_fix_rate? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records=ds.get('_records',[])\ndef _mean(hub):\n    values=[float(r.get('first_visit_fix_rate') or 0) for r in records if str(r.get('hub_id') or '') == hub and str(r.get('claim_type') or '').startswith('warranty')]\n    return sum(values)/len(values) if values else 0.0\nanswer=round(_mean('Pine_Yard')-_mean('Harbor_Hub'),4)",
+    "solution_note": "The question explicitly states Pine_Yard mean minus Harbor_Hub mean after the warranty-only filter."
   },
   {
-    "id": "bar04_q08",
+    "id": "bar_04_q08",
     "level": "L2",
     "question_type": "window_analysis",
     "question": "What is the sum of completed_jobs for Harbor_Hub across all paid claim types (paid_repair, paid_maintenance, paid_installation, paid_upgrade)? Answer as an integer.",
@@ -64,7 +64,7 @@
     "solution_note": "Sum completed_jobs for Harbor_Hub in all paid claim types."
   },
   {
-    "id": "bar04_q09",
+    "id": "bar_04_q09",
     "level": "L2",
     "question_type": "outlier_identification",
     "question": "In the warranty_expedited claim type, what is the minimum completed_jobs value among all hubs? Answer as an integer.",
@@ -72,7 +72,7 @@
     "solution_note": "The minimum completed_jobs for warranty_expedited is precomputed in group_min_y."
   },
   {
-    "id": "bar04_q10",
+    "id": "bar_04_q10",
     "level": "L2",
     "question_type": "trend_direction",
     "question": "What is the completed_jobs value for Harbor_Hub in the paid_upgrade legend series? Answer as an integer.",
@@ -80,7 +80,7 @@
     "solution_note": "One tooltip value: Harbor_Hub in paid_upgrade."
   },
   {
-    "id": "bar04_q11",
+    "id": "bar_04_q11",
     "level": "L2",
     "question_type": "pattern_synthesis",
     "question": "Among warranty_expedited, warranty_bulk, paid_maintenance, and paid_upgrade, which claim type has the highest mean completed_jobs? If there is a tie, choose the alphabetically earliest claim type. (A) warranty_expedited (B) warranty_bulk (C) paid_maintenance (D) paid_upgrade. Answer with the option letter only.",
@@ -88,7 +88,7 @@
     "solution_note": "Compare only the four named claim types; a specific option is never used as an otherwise fallback."
   },
   {
-    "id": "bar04_q12",
+    "id": "bar_04_q12",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "When comparing only warranty claim types, which hub has a higher first_visit_fix_rate: Harbor_Hub or Pine_Yard? (A) Harbor_Hub (B) Pine_Yard (C) They are equal (D) Cannot be determined. Answer with the option letter only.",
@@ -96,7 +96,7 @@
     "solution_note": "Compare average first_visit_fix_rate between the two hubs within warranty claim types."
   },
   {
-    "id": "bar04_q13",
+    "id": "bar_04_q13",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "For Harbor_Hub, is the mean first_visit_fix_rate across the four warranty claim types below 60%? (A) Yes (B) No (C) Data is insufficient (D) It is exactly 60%. Answer with the option letter only.",
@@ -104,7 +104,7 @@
     "solution_note": "The threshold is stated directly in the question and the calculation uses exactly the four visible warranty claim-type values."
   },
   {
-    "id": "bar04_q14",
+    "id": "bar_04_q14",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "Does Harbor_Hub rank higher than Pine_Yard in completed_jobs when considering only warranty claim types? (A) Yes (B) No (C) They tie (D) Cannot be determined. Answer with the option letter only.",
@@ -112,7 +112,7 @@
     "solution_note": "Trap: Harbor_Hub may still have higher volume in warranty types, but the key reversal is in quality metrics, not volume."
   },
   {
-    "id": "bar04_q15",
+    "id": "bar_04_q15",
     "level": "L3",
     "question_type": "masking_effect_discovery",
     "question": "For Harbor_Hub, which of these claim types has the greatest completed_jobs total? If there is a tie, choose the alphabetically earliest claim type. (A) warranty_standard (B) warranty_expedited (C) paid_repair (D) warranty_bulk. Answer with the option letter only.",
@@ -120,7 +120,7 @@
     "solution_note": "The code compares the four claim-type options themselves rather than treating every paid claim type as paid_repair."
   },
   {
-    "id": "bar04_q16",
+    "id": "bar_04_q16",
     "level": "L3",
     "question_type": "structural_trap",
     "question": "In the default completed_jobs view, among Pine_Yard, Harbor_Hub, Hub_C, and Hub_D, which hub has the highest total across all claim types? (A) Pine_Yard (B) Harbor_Hub (C) Hub_C (D) Hub_D. Answer with the option letter only.",
@@ -128,7 +128,7 @@
     "solution_note": "The ranking scope is restricted to the four named hubs, so an unlisted hub is never mislabelled as Hub_D."
   },
   {
-    "id": "bar04_q17",
+    "id": "bar_04_q17",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "For Harbor_Hub in post_policy, what is the mean first_visit_fix_rate across exactly these 4 series: warranty_standard, warranty_expedited, warranty_premium, warranty_bulk? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -136,7 +136,7 @@
     "solution_note": "The code verifies the stated exactly-four-series precondition before taking their mean."
   },
   {
-    "id": "bar04_q18",
+    "id": "bar_04_q18",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "How many warranty claim type records exist for Pine_Yard in the post_policy phase? Answer as an integer.",
@@ -144,7 +144,7 @@
     "solution_note": "Count requires filtering to Pine_Yard, warranty types, and post_policy phase."
   },
   {
-    "id": "bar04_q19",
+    "id": "bar_04_q19",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "For each warranty claim type, does Pine_Yard have the highest first_visit_fix_rate among hubs? (A) Yes, for all warranty claim types (B) No, for none (C) Only for some (D) Data is insufficient. Answer with the option letter only.",
@@ -152,7 +152,7 @@
     "solution_note": "'Top performer' is now defined as the highest visible first_visit_fix_rate in each named warranty claim type; the all/none/some options are exhaustive."
   },
   {
-    "id": "bar04_q20",
+    "id": "bar_04_q20",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "When switching from completed_jobs to first_visit_fix_rate and filtering to warranty claim types, does the ranking of Harbor_Hub improve or decline relative to its aggregate position? (A) Improves (B) Declines (C) Stays same (D) Cannot tell. Answer with the option letter only.",

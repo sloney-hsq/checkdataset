@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generate pie02 HTML (pie02_template.html) + QA JSON from tabular seed data.
+Generate pie_02 HTML (pie02_template.html) + QA JSON from tabular seed data.
 
 Two-layer pie: inner ring = repair_family (6), outer ring = repair_subcategory (18 leaves \xd7 bands).
 Output: outputs/dataset/<stem>_<layout_id>.html + .json
@@ -25,7 +25,7 @@ DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
 TEMPLATE_NAME = "pie02_template.html"
 PACKAGE_NAME = "zzz_pie_02_package_re.json"
 CHART_TYPE = "pie"
-THEME_SLUG = "pie02"
+THEME_SLUG = "pie_02"
 QA_SAMPLE_SIZE = 4
 
 FAMILIES = ["electrical", "tire", "brake", "cooling", "glass", "cosmetic"]
@@ -65,7 +65,7 @@ except ImportError:
 # ---------------------------------------------------------------------------
 QA_POOL: List[Dict[str, str]] = [
     {
-        'id': 'pie02_q01',
+        'id': 'pie_02_q01',
         'level': 'L0',
         'question_type': 'chart_type_identification',
         'question': 'What type of chart is used to display the repair composition data? (A) Bar chart (B) Line chart (C) Pie chart (D) Scatter plot. Answer with the option letter only.',
@@ -73,7 +73,7 @@ QA_POOL: List[Dict[str, str]] = [
         'solution_note': "The chart type is explicitly defined as 'pie' in the package specification.",
     },
     {
-        'id': 'pie02_q02',
+        'id': 'pie_02_q02',
         'level': 'L0',
         'question_type': 'encoding_channel_lookup',
         'question': 'Which field determines the inner ring segments of the pie chart? (A) repair_subcategory (B) vehicle_age_band (C) repair_family (D) stage_code. Answer with the option letter only.',
@@ -81,7 +81,7 @@ QA_POOL: List[Dict[str, str]] = [
         'solution_note': "The raw_field_roles specifies 'repair_family' as the category_field, which maps to the inner ring.",
     },
     {
-        'id': 'pie02_q03',
+        'id': 'pie_02_q03',
         'level': 'L1',
         'question_type': 'value_retrieval',
         'question': "What is the total repair cost for the 'electrical' repair family across all vehicle age bands? Answer as an integer.",
@@ -89,7 +89,7 @@ QA_POOL: List[Dict[str, str]] = [
         'solution_note': 'The derived stats provide precomputed category sums; electrical total is directly available.',
     },
     {
-        'id': 'pie02_q04',
+        'id': 'pie_02_q04',
         'level': 'L1',
         'question_type': 'proportion_calculation',
         'question': "What proportion of total repair cost is attributed to the 'tire' repair family? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -97,7 +97,7 @@ QA_POOL: List[Dict[str, str]] = [
         'solution_note': 'The category_share dictionary contains precomputed proportions for each repair family.',
     },
     {
-        'id': 'pie02_q05',
+        'id': 'pie_02_q05',
         'level': 'L1',
         'question_type': 'extremum_identification',
         'question': 'What is the maximum repair cost among all records? Answer as an integer.',
@@ -105,7 +105,7 @@ QA_POOL: List[Dict[str, str]] = [
         'solution_note': 'The global y-field statistics include the maximum repair cost across all records.',
     },
     {
-        'id': 'pie02_q06',
+        'id': 'pie_02_q06',
         'level': 'L1',
         'question_type': 'count_or_existence',
         'question': 'How many distinct repair subcategories are present in the dataset? Answer as an integer.',
@@ -113,7 +113,7 @@ QA_POOL: List[Dict[str, str]] = [
         'solution_note': 'The data constraints specify exactly 18 repair subcategories, listed explicitly in the theme spec.',
     },
     {
-        'id': 'pie02_q07',
+        'id': 'pie_02_q07',
         'level': 'L2',
         'question_type': 'window_analysis',
         'question': "Within vehicle_age_band 'midlife', sort by repair_subcategory ascending and use the first 8 records only. What is their mean repair_cost?",
@@ -121,7 +121,7 @@ QA_POOL: List[Dict[str, str]] = [
         'solution_note': 'The named age band always has 18 subcategories; the explicit first-eight slice is tooltip-bounded.',
     },
     {
-        'id': 'pie02_q08',
+        'id': 'pie_02_q08',
         'level': 'L2',
         'question_type': 'cross_entity_comparison',
         'question': "What is the difference in total repair cost between the 'electrical' and 'tire' families? Answer as an integer (electrical minus tire).",
@@ -129,7 +129,7 @@ QA_POOL: List[Dict[str, str]] = [
         'solution_note': 'The category_sums provide totals for each family; subtraction yields the difference.',
     },
     {
-        'id': 'pie02_q09',
+        'id': 'pie_02_q09',
         'level': 'L2',
         'question_type': 'trend_direction',
         'question': 'With the midlife age-band filter active, what is the median repair_cost for these ten named repair subcategories: battery_system, alternator_charging, wiring_harness, sensor_module, front_tire_replacement, rear_tire_replacement, tire_rotation_service, tire_pressure_system, brake_pad_service, and brake_rotor_service? Answer as an integer.',
@@ -137,7 +137,7 @@ QA_POOL: List[Dict[str, str]] = [
         'solution_note': 'The midlife filter and all ten outer-slice labels are visible; each corresponding tooltip shows repair cost.',
     },
     {
-        'id': 'pie02_q10',
+        'id': 'pie_02_q10',
         'level': 'L2',
         'question_type': 'outlier_identification',
         'question': "What is the minimum repair cost observed in the 'new' vehicle age band? Answer as an integer.",
@@ -145,7 +145,7 @@ QA_POOL: List[Dict[str, str]] = [
         'solution_note': 'The group_min_y dictionary provides the minimum repair cost per vehicle age band.',
     },
     {
-        'id': 'pie02_q11',
+        'id': 'pie_02_q11',
         'level': 'L2',
         'question_type': 'pattern_synthesis',
         'question': 'Which vehicle age band has the highest mean repair cost? (A) new (B) midlife (C) old (D) All are equal. Answer with the option letter only.',
@@ -153,7 +153,7 @@ QA_POOL: List[Dict[str, str]] = [
         'solution_note': "The group_rank_by_mean_y_desc list shows 'midlife' as having the highest mean repair cost.",
     },
     {
-        'id': 'pie02_q12',
+        'id': 'pie_02_q12',
         'level': 'L2',
         'question_type': 'cross_entity_comparison',
         'question': "Does the 'midlife' vehicle age band have a higher total repair cost than the 'new' band? (A) Yes (B) No (C) Cannot be determined (D) They are equal. Answer with the option letter only.",
@@ -161,7 +161,7 @@ QA_POOL: List[Dict[str, str]] = [
         'solution_note': 'Both bands have equal record counts (18), so comparing mean repair costs suffices to determine total cost ranking.',
     },
     {
-        'id': 'pie02_q13',
+        'id': 'pie_02_q13',
         'level': 'L3',
         'question_type': 'claim_verification',
         'question': 'The aggregate view suggests electrical repairs dominate overall spending. Does this dominance hold when considering only the midlife vehicle cohort? (A) Yes (B) No (C) Cannot be determined (D) Only for specific subcategories. Answer with the option letter only.',
@@ -169,7 +169,7 @@ QA_POOL: List[Dict[str, str]] = [
         'solution_note': 'Trap: while electrical dominates in aggregate due to the old cohort, tire repairs actually exceed electrical in the midlife band, reversing the apparent priority.',
     },
     {
-        'id': 'pie02_q14',
+        'id': 'pie_02_q14',
         'level': 'L3',
         'question_type': 'reversal_detection',
         'question': "In the aggregate view, 'battery_system' appears as the largest single subcategory. Is it still the largest when filtered to the midlife vehicle band? (A) Yes (B) No (C) Cannot be determined (D) It ties with another. Answer with the option letter only.",
@@ -177,7 +177,7 @@ QA_POOL: List[Dict[str, str]] = [
         'solution_note': "Trap: 'battery_system' leads in aggregate, but 'front_tire_replacement' becomes the largest in the midlife-filtered view, illustrating a rank reversal.",
     },
     {
-        'id': 'pie02_q15',
+        'id': 'pie_02_q15',
         'level': 'L3',
         'question_type': 'masking_effect_discovery',
         'question': 'In the default chart view, what is the largest repair_cost value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
@@ -185,7 +185,7 @@ QA_POOL: List[Dict[str, str]] = [
         'solution_note': 'Hover the visible data points and compare their displayed repair_cost values; no metadata, hidden flag, internal ID, or implicit ordering is used.',
     },
     {
-        'id': 'pie02_q16',
+        'id': 'pie_02_q16',
         'level': 'L3',
         'question_type': 'structural_trap',
         'question': 'Based on vehicle count alone, which age band represents the core operating fleet? (A) new (B) midlife (C) old (D) Cannot be determined. Answer with the option letter only.',
@@ -193,7 +193,7 @@ QA_POOL: List[Dict[str, str]] = [
         'solution_note': 'Sum the visible vehicle_count values by age band and select the largest total.',
     },
     {
-        'id': 'pie02_q17',
+        'id': 'pie_02_q17',
         'level': 'L3',
         'question_type': 'multi_step_derivation',
         'question': 'With the midlife age-band filter active, what combined repair-cost share do front_tire_replacement and rear_tire_replacement have within the tire repair family? Answer as a decimal rounded to 2 places.',
@@ -201,7 +201,7 @@ QA_POOL: List[Dict[str, str]] = [
         'solution_note': 'Only the four visible midlife tire outer slices are needed; their tooltips show repair cost and percentage of family cost.',
     },
     {
-        'id': 'pie02_q18',
+        'id': 'pie_02_q18',
         'level': 'L3',
         'question_type': 'multi_step_derivation',
         'question': "What is the ratio of electrical repair cost in the 'old' band to that in the 'midlife' band? Answer as a decimal rounded to 4 places (e.g. 1.2345).",
@@ -209,18 +209,18 @@ QA_POOL: List[Dict[str, str]] = [
         'solution_note': 'Trap: despite the old band having fewer vehicles, its electrical costs are high; this ratio reveals the disproportionate impact masked in the aggregate view.',
     },
     {
-        'id': 'pie02_q19',
+        'id': 'pie_02_q19',
         'level': 'L3',
         'question_type': 'claim_verification',
         'question': "Switching the metric from repair_cost to risk_score would make 'electrical' the dominant family in the midlife band. Is this true? (A) Yes (B) No (C) Cannot be determined (D) Only for some subcategories. Answer with the option letter only.",
-        'solution_code': "# Check risk_score group means for midlife\nrisk_midlife = ds['multi_y_stats']['risk_score']['group_mean']['midlife']\n# But need family-level risk sums in midlife\nmidlife_electrical_risk = sum(\n    r['risk_score'] for r in ds.get('_records', [])\n    if r.get('repair_family') == 'electrical' and r.get('vehicle_age_band') == 'midlife'\n)\nmidlife_tire_risk = sum(\n    r['risk_score'] for r in ds.get('_records', [])\n    if r.get('repair_family') == 'tire' and r.get('vehicle_age_band') == 'midlife'\n)\n# From data generation: electrical risk is higher in old, not necessarily midlife\n# pkg states risk_score alternative may reveal different priorities\nif midlife_electrical_risk > midlife_tire_risk:\n    answer = 'A'\nelse:\n    answer = 'B'",
+        'solution_code': "rows=[r for r in ds.get('_records',[]) if str(r.get('vehicle_age_band') or '')=='midlife']\nfamily_scores={}\nfor r in rows:\n family=str(r.get('repair_family') or ''); family_scores[family]=family_scores.get(family,0.0)+float(r.get('risk_score') or 0)\nbest=max(family_scores,key=family_scores.get) if family_scores else ''\nanswer='A' if best=='electrical' else ('B' if family_scores else 'C')",
         'solution_note': "Trap: the narrative suggests risk_score might highlight different concerns, but in midlife, tire subcategories likely still dominate or electrical doesn't become dominant\u2014requires checking actual risk sums per family in midlife.",
     },
     {
-        'id': 'pie02_q20',
+        'id': 'pie_02_q20',
         'level': 'L3',
         'question_type': 'structural_trap',
-        'question': 'The title implies a dominant repair category collapses outside one age band. Which category fits this description? (A) electrical (B) tire (C) brake (D) cooling. Answer with the option letter only.',
+        'question': 'Which repair family has the highest aggregate repair_cost but is not the highest-cost family in the midlife band? (A) electrical (B) tire (C) brake (D) cooling. Answer with the option letter only.',
         'solution_code': "rows=ds.get('_records',[]); opts={'A':'electrical','B':'tire','C':'brake','D':'cooling'}\ndef total(f,band=None): return sum(float(r.get('repair_cost') or 0) for r in rows if r.get('repair_family')==f and (band is None or r.get('vehicle_age_band')==band))\nlead=max(opts.values(),key=total); mid=max(opts.values(),key=lambda f:total(f,'midlife'))\nanswer=next(k for k,v in opts.items() if v==lead) if lead!=mid else 'B'",
         'solution_note': "Trap: 'electrical' appears dominant overall but collapses (loses dominance) when viewed outside the old age band, matching the title's implication.",
     },
@@ -559,7 +559,7 @@ def process_one(
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Generate pie02 HTML + QA JSON")
+    ap = argparse.ArgumentParser(description="Generate pie_02 HTML + QA JSON")
     ap.add_argument("data_path", nargs="?", type=Path)
     ap.add_argument("--data-dir", type=Path, default=None)
     ap.add_argument("--output-dir", type=Path, default=DEFAULT_OUT_DIR)

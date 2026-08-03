@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 从 funnel 数据 JSON 生成可交互 HTML（funnel01_template.html）与配套 QA JSON。
-输出命名对齐 bar：funnel01_seed01_L01.html / funnel01_seed01_L01.json
+输出命名对齐 bar：funnel_01_seed01_L01.html / funnel_01_seed01_L01.json
 默认输出目录：本文件同级的 outputs/dataset
 """
 
@@ -26,14 +26,14 @@ TEMPLATE_NAME = "funnel01_template.html"
 PACKAGE_RE = "zzz_funnel_01_package_re.json"
 PACKAGE_LEGACY = "zzz_funnel_01_package.json"
 CHART_TYPE = "funnel"
-THEME_SLUG = "funnel01"
+THEME_SLUG = "funnel_01"
 QA_SAMPLE_SIZE = 4
 
-QA_POOL: List[Dict[str, str]] = [{'id': 'funnel01_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'funnel_01_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
-  'question': 'What type of chart is displayed? (A) Bar chart (B) Line chart (C) Funnel chart (D) Scatter plot. Answer '
-              'with the option letter only.',
+  'question': 'What type of chart is displayed? (A) Bar chart (B) Line chart (C) Funnel chart (D) Scatter plot. '
+              'Answer with the option letter only.',
   'solution_code': "chart_type = pkg.get('chart_type', 'funnel')\n"
                    "if chart_type == 'funnel':\n"
                    "    answer = 'C'\n"
@@ -44,7 +44,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'funnel01_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'funnel' in the package specification."},
- {'id': 'funnel01_q02',
+ {'id': 'funnel_01_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is used to group the data series in the funnel chart? (A) pipeline_stage (B) stage_order '
@@ -59,28 +59,32 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'funnel01_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The grouping field is specified as 'payment_method' in the raw_field_roles from derived stats."},
- {'id': 'funnel01_q03',
+ {'id': 'funnel_01_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'What is the conversion_count for express_checkout at the shipment_confirmed stage? Answer as a number '
               'rounded to 2 decimal places (e.g., 12345.67).',
-  'solution_code': "value = ds['chart_specific']['group_stage_aggregates']['express_checkout']['shipment_confirmed']\n"
+  'solution_code': 'value = '
+                   "ds['chart_specific']['group_stage_aggregates']['express_checkout']['shipment_confirmed']\n"
                    'answer = round(value, 2)',
   'solution_note': 'Direct lookup of conversion_count for express_checkout at the final stage.'},
- {'id': 'funnel01_q04',
+ {'id': 'funnel_01_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
-  'question': 'What is the maximum conversion_count value across all records? Answer as a number rounded to 2 decimal '
-              'places.',
+  'question': 'What is the maximum conversion_count value across all records? Answer as a number rounded to 2 '
+              'decimal places.',
   'solution_code': "max_val = ds['y_global']['max']\nanswer = round(max_val, 2)",
   'solution_note': 'The global maximum conversion_count is precomputed in y_global statistics.'},
- {'id': 'funnel01_q05',
+ {'id': 'funnel_01_q05',
   'level': 'L1',
   'question_type': 'proportion_calculation',
-  'question': 'For the wallet_payment cohort at stage_order 1, what is the conversion_count? Answer as a number rounded to 2 decimal places.',
-  'solution_code': "records = ds.get('_records', [])\nanswer = round(next((float(r['conversion_count']) for r in records if r.get('payment_method') == 'wallet_payment' and int(r.get('stage_order', 0)) == 1), 0.0), 2)",
+  'question': 'For the wallet_payment cohort at stage_order 1, what is the conversion_count? Answer as a number '
+              'rounded to 2 decimal places.',
+  'solution_code': "records = ds.get('_records', [])\n"
+                   "answer = round(next((float(r['conversion_count']) for r in records if r.get('payment_method') == "
+                   "'wallet_payment' and int(r.get('stage_order', 0)) == 1), 0.0), 2)",
   'solution_note': 'Read the single wallet_payment funnel tooltip at stage_order 1.'},
- {'id': 'funnel01_q06',
+ {'id': 'funnel_01_q06',
   'level': 'L1',
   'question_type': 'rank_query',
   'question': 'For the wallet_payment cohort only, what is the mean conversion_count across stage_order 1 through 8?',
@@ -89,19 +93,20 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'funnel01_q01',
                    "rows = sorted(rows, key=lambda r: int(r.get('stage_order') or 0))\n"
                    "vals = [float(r.get('conversion_count') or 0) for r in rows]\n"
                    'answer = round(sum(vals) / len(vals), 4) if len(vals) == 8 else 0.0',
-  'solution_note': 'One named cohort and its eight explicitly numbered funnel stages; exactly eight tooltip values are '
-                   'averaged.'},
- {'id': 'funnel01_q07',
+  'solution_note': 'One named cohort and its eight explicitly numbered funnel stages; exactly eight tooltip values '
+                   'are averaged.'},
+ {'id': 'funnel_01_q07',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'What is the difference in conversion_count between wallet_payment and express_checkout at the '
               'product_view stage? Answer as a positive number rounded to 2 decimal places.',
   'solution_code': "wallet_val = ds['chart_specific']['group_stage_aggregates']['wallet_payment']['product_view']\n"
-                   "express_val = ds['chart_specific']['group_stage_aggregates']['express_checkout']['product_view']\n"
+                   'express_val = '
+                   "ds['chart_specific']['group_stage_aggregates']['express_checkout']['product_view']\n"
                    'diff = abs(wallet_val - express_val)\n'
                    'answer = round(diff, 2)',
   'solution_note': 'Compare conversion counts of two cohorts at the first stage using group_stage_aggregates.'},
- {'id': 'funnel01_q08',
+ {'id': 'funnel_01_q08',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'What is the sum of conversion_count values for standard_checkout across stages 16 to 18 '
@@ -111,7 +116,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'funnel01_q01',
                    'in stages)\n'
                    'answer = round(total, 2)',
   'solution_note': 'Sum conversion counts for standard_checkout over the last three stages.'},
- {'id': 'funnel01_q09',
+ {'id': 'funnel_01_q09',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'What is the conversion_count for installment_plan at the payment_completed stage? Answer as a number '
@@ -119,7 +124,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'funnel01_q01',
   'solution_code': "value = ds['chart_specific']['group_stage_aggregates']['installment_plan']['payment_completed']\n"
                    'answer = round(value, 2)',
   'solution_note': 'Direct retrieval of conversion_count at a specific stage where a known bottleneck occurs.'},
- {'id': 'funnel01_q10',
+ {'id': 'funnel_01_q10',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'What is the return_rate for express_checkout at the shipment_confirmed stage? Answer as a decimal '
@@ -133,86 +138,94 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'funnel01_q01',
                    'else:\n'
                    '    answer = 0.0',
   'solution_note': 'Find the return_rate value for express_checkout at the final stage by scanning records.'},
- {'id': 'funnel01_q11',
+ {'id': 'funnel_01_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
-  'question': 'Which payment method shows the highest conversion_count at the product_view stage? (A) express_checkout '
-              '(B) wallet_payment (C) installment_plan (D) pay_on_delivery. Answer with the option letter only.',
-  'solution_code': "stage_data = ds['chart_specific']['group_stage_aggregates']\n"
-                   "max_cohort = max(stage_data.keys(), key=lambda k: stage_data[k]['product_view'])\n"
-                   "if max_cohort == 'wallet_payment':\n"
-                   "    answer = 'B'\n"
-                   "elif max_cohort == 'express_checkout':\n"
-                   "    answer = 'A'\n"
-                   "elif max_cohort == 'installment_plan':\n"
-                   "    answer = 'C'\n"
-                   'else:\n'
-                   "    answer = 'D'",
-  'solution_note': 'Identify the cohort with the highest initial conversion count by comparing product_view values.'},
- {'id': 'funnel01_q12',
+  'question': 'Among express_checkout, wallet_payment, installment_plan, and pay_on_delivery, which has the highest '
+              'conversion_count at product_view? (A) express_checkout (B) wallet_payment (C) installment_plan (D) '
+              'pay_on_delivery. Answer with the option letter only.',
+  'solution_code': "data = ds.get('chart_specific',{}).get('group_stage_aggregates',{})\n"
+                   "choices={'express_checkout':'A','wallet_payment':'B','installment_plan':'C','pay_on_delivery':'D'}\n"
+                   'leader=max(choices,key=lambda '
+                   "cohort:(float(data.get(cohort,{}).get('product_view',float('-inf'))),cohort))\n"
+                   'answer=choices[leader]',
+  'solution_note': 'Ranks only the four named payment methods, so the option mapping is complete.'},
+ {'id': 'funnel_01_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
-  'question': 'At the shipment_confirmed stage, which payment method has the lowest conversion_count? (A) '
-              'loyalty_points (B) crypto_payment (C) gift_card (D) standard_checkout. Answer with the option letter '
-              'only.',
-  'solution_code': "stage_data = ds['chart_specific']['group_stage_aggregates']\n"
-                   "min_cohort = min(stage_data.keys(), key=lambda k: stage_data[k]['shipment_confirmed'])\n"
-                   "if min_cohort == 'loyalty_points':\n"
-                   "    answer = 'A'\n"
-                   "elif min_cohort == 'crypto_payment':\n"
-                   "    answer = 'B'\n"
-                   "elif min_cohort == 'gift_card':\n"
-                   "    answer = 'C'\n"
-                   'else:\n'
-                   "    answer = 'D'",
-  'solution_note': 'Find the cohort with the smallest conversion count at the final stage.'},
- {'id': 'funnel01_q13',
+  'question': 'Among loyalty_points, crypto_payment, gift_card, and standard_checkout, which has the lowest '
+              'conversion_count at shipment_confirmed? (A) loyalty_points (B) crypto_payment (C) gift_card (D) '
+              'standard_checkout. Answer with the option letter only.',
+  'solution_code': "data=ds.get('chart_specific',{}).get('group_stage_aggregates',{})\n"
+                   "choices={'loyalty_points':'A','crypto_payment':'B','gift_card':'C','standard_checkout':'D'}\n"
+                   'leader=min(choices,key=lambda '
+                   "cohort:(float(data.get(cohort,{}).get('shipment_confirmed',float('inf'))),cohort))\n"
+                   'answer=choices[leader]',
+  'solution_note': 'Ranks only the four named payment methods, so no unlisted method is silently mapped to an '
+                   'option.'},
+ {'id': 'funnel_01_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
-  'question': 'The default view suggests express_checkout is the best performer due to high conversion volume. After '
-              'switching to return_rate metric, is express_checkout still the best? (A) Yes (B) No (C) Cannot be '
-              'determined (D) Only at early stages. Answer with the option letter only.',
-  'solution_code': "express_return = ds['multi_y_stats']['return_rate']['group_mean']['express_checkout']\n"
-                   "standard_return = ds['multi_y_stats']['return_rate']['group_mean']['standard_checkout']\n"
-                   '# Lower return rate is better\n'
-                   'if express_return > standard_return:\n'
-                   "    answer = 'B'\n"
+  'question': 'After switching to return_rate, does express_checkout have the lowest mean return_rate among all '
+              'payment methods? (A) Yes (B) No (C) Cannot be determined (D) Only at early stages. Answer with the '
+              'option letter only.',
+  'solution_code': "means=ds.get('multi_y_stats',{}).get('return_rate',{}).get('group_mean',{})\n"
+                   "if 'express_checkout' not in means or not means:\n"
+                   "    answer='C'\n"
                    'else:\n'
-                   "    answer = 'A'",
-  'solution_note': 'Trap: High conversion volume masks high return rate; express_checkout has worse (higher) return '
-                   'rate than standard_checkout.'},
- {'id': 'funnel01_q14',
+                   "    answer='A' if abs(means['express_checkout']-min(means.values()))<1e-12 else 'B'",
+  'solution_note': 'Tests express_checkout against every payment method because lower return rate is the stated '
+                   'best-performance criterion.'},
+ {'id': 'funnel_01_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
-  'question': 'Does the ranking of payment methods by conversion_count at stage 12 match the ranking by return_rate at '
-              'stage 18? (A) Yes, same order (B) No, complete reversal (C) Partially different (D) Cannot compare. '
-              'Answer with the option letter only.',
-  'solution_code': "count_rank = ds['group_rank_by_mean_y_desc']\n"
-                   "rate_rank_asc = ds['multi_y_stats']['return_rate']['group_rank_asc']\n"
-                   '# Higher conversion count is better; lower return rate is better\n'
-                   '# So best in count is first in count_rank; best in rate is first in rate_rank_asc\n'
-                   "best_count = count_rank[0] if count_rank else ''\n"
-                   "best_rate = rate_rank_asc[0] if rate_rank_asc else ''\n"
-                   'if best_count != best_rate:\n'
-                   "    answer = 'B'\n"
+  'question': 'Using all payment methods, compare the conversion_count ranking at stage_order 12 with the '
+              'return_rate ranking at stage_order 18 (lower return_rate ranks higher). Ties are broken '
+              'alphabetically. (A) Same complete order (B) Complete reverse order (C) Partially different (D) Cannot '
+              'compare. Answer with the option letter only.',
+  'solution_code': "rows=ds.get('_records',[])\n"
+                   'by={}\n'
+                   'for r in rows:\n'
+                   "    group=str(r.get('payment_method') or r.get('checkout_cohort') or '')\n"
+                   "    stage=int(float(r.get('stage_order') or 0))\n"
+                   '    if group and stage in (12,18):\n'
+                   "        by.setdefault(group,{})[stage]=float(r.get('conversion_count') if stage==12 else "
+                   "r.get('return_rate'))\n"
+                   'if not by or any(12 not in values or 18 not in values for values in by.values()):\n'
+                   "    answer='D'\n"
                    'else:\n'
-                   "    answer = 'A'",
-  'solution_note': 'Trap: The top performer by conversion count (wallet_payment) is not the top by return rate '
-                   '(standard_checkout is best due to lowest rate).'},
- {'id': 'funnel01_q15',
+                   '    count_rank=sorted(by,key=lambda group:(-by[group][12],group))\n'
+                   '    rate_rank=sorted(by,key=lambda group:(by[group][18],group))\n'
+                   "    answer='A' if count_rank==rate_rank else ('B' if count_rank==list(reversed(rate_rank)) else "
+                   "'C')",
+  'solution_note': 'Uses the two requested stage windows and compares the complete rankings, not only their '
+                   'leaders.'},
+ {'id': 'funnel_01_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
-  'question': 'The aggregate funnel appears smooth, but which cohort reveals a hidden bottleneck at '
-              'payment_verification? (A) express_checkout (B) standard_checkout (C) installment_plan (D) '
-              'pay_on_delivery. Answer with the option letter only.',
-  'solution_code': "rows = ds['_records']\nroles = ds.get('raw_field_roles') or {}\ngroup_field = roles.get('group') or roles.get('group_by_field') or 'checkout_cohort'\nstage_field = roles.get('stage') or 'pipeline_stage'\nby_group = {}\nfor r in rows:\n    group = str(r.get(group_field) or ''); stage = str(r.get(stage_field) or '')\n    if group and stage in {'payment_verification', 'pipeline_stage_12', 'pipeline_stage_13'}:\n        by_group.setdefault(group, {})[stage] = float(r.get('conversion_count') or r.get('count') or 0)\ndef drop(v):\n    values = list(v.values()); return max(values) - min(values) if len(values) > 1 else -1\ngroup = max(by_group, key=lambda k: drop(by_group[k])) if by_group else ''\nanswer = {'express_checkout': 'A', 'standard_checkout': 'B', 'installment_plan': 'C', 'pay_on_delivery': 'D'}.get(group, 'D')",
-  'solution_note': "Compare each visible cohort's conversion-count drop around payment_verification."},
- {'id': 'funnel01_q16',
+  'question': 'Among express_checkout, standard_checkout, installment_plan, and pay_on_delivery, which has the '
+              'largest conversion_count drop from order_processing to payment_verification? (A) express_checkout (B) '
+              'standard_checkout (C) installment_plan (D) pay_on_delivery. Answer with the option letter only.',
+  'solution_code': "rows=ds.get('_records',[])\n"
+                   "choices={'express_checkout':'A','standard_checkout':'B','installment_plan':'C','pay_on_delivery':'D'}\n"
+                   'values={group:{} for group in choices}\n'
+                   'for r in rows:\n'
+                   "    group=str(r.get('payment_method') or r.get('checkout_cohort') or '')\n"
+                   "    stage=str(r.get('pipeline_stage') or '')\n"
+                   "    if group in values and stage in {'order_processing','payment_verification'}:\n"
+                   "        values[group][stage]=float(r.get('conversion_count') or 0)\n"
+                   "drops={group:values[group]['order_processing']-values[group]['payment_verification'] for group "
+                   "in choices if {'order_processing','payment_verification'} <= values[group].keys()}\n"
+                   'leader=max(drops,key=lambda group:(drops[group],group)) if drops else None\n'
+                   "answer=choices.get(leader,'D')",
+  'solution_note': 'Uses the two real adjacent stages around payment_verification and a directly defined '
+                   'conversion-count drop.'},
+ {'id': 'funnel_01_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
-  'question': 'At the shipment_confirmed stage after selecting return_rate, which listed payment method has the lowest '
-              'return_rate? If tied, choose the earliest listed method. (A) express_checkout (B) standard_checkout (C) '
-              'wallet_payment (D) loyalty_points. Answer with the option letter only.',
+  'question': 'At the shipment_confirmed stage after selecting return_rate, which listed payment method has the '
+              'lowest return_rate? If tied, choose the earliest listed method. (A) express_checkout (B) '
+              'standard_checkout (C) wallet_payment (D) loyalty_points. Answer with the option letter only.',
   'solution_code': "methods = ['express_checkout', 'standard_checkout', 'wallet_payment', 'loyalty_points']\n"
                    'rates = {}\n'
                    "for r in ds.get('_records', []):\n"
@@ -228,7 +241,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'funnel01_q01',
                    "'loyalty_points': 'D'}[best]",
   'solution_note': 'Compare four tooltip-visible return_rate values at the named visible stage; no hidden-winner '
                    'metadata is used.'},
- {'id': 'funnel01_q17',
+ {'id': 'funnel_01_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'What is the return_rate for standard_checkout at the shipment_confirmed stage? Answer as a decimal '
@@ -243,16 +256,17 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'funnel01_q01',
                    '    answer = 0.0',
   'solution_note': 'Trap: While express_checkout has high volume, standard_checkout has a much lower return rate at '
                    'the final stage, making it the quality leader.'},
- {'id': 'funnel01_q18',
+ {'id': 'funnel_01_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'What is the conversion_count for standard_checkout at the payment_completed stage? Answer as a number '
               'rounded to 2 decimal places.',
-  'solution_code': "value = ds['chart_specific']['group_stage_aggregates']['standard_checkout']['payment_completed']\n"
+  'solution_code': 'value = '
+                   "ds['chart_specific']['group_stage_aggregates']['standard_checkout']['payment_completed']\n"
                    'answer = round(value, 2)',
-  'solution_note': 'Trap: Although standard_checkout has lower conversion counts than express_checkout at this stage, '
-                   'it leads in quality-adjusted performance.'},
- {'id': 'funnel01_q19',
+  'solution_note': 'Trap: Although standard_checkout has lower conversion counts than express_checkout at this '
+                   'stage, it leads in quality-adjusted performance.'},
+ {'id': 'funnel_01_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'Is it true that express_checkout has a higher return_rate than standard_checkout at the '
@@ -273,7 +287,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'funnel01_q01',
                    "    answer = 'D'",
   'solution_note': 'Trap: The aggregate view suggests express_checkout is superior, but its return rate is actually '
                    "higher (worse) than standard_checkout's."},
- {'id': 'funnel01_q20',
+ {'id': 'funnel_01_q20',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'After switching the metric to return_rate, which payment method becomes the worst performer at '
@@ -690,7 +704,7 @@ def process_one(
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Generate funnel01 HTML + QA JSON into outputs/dataset")
+    ap = argparse.ArgumentParser(description="Generate funnel_01 HTML + QA JSON into outputs/dataset")
     ap.add_argument("data_path", nargs="?", type=Path, help="单个数据 JSON（默认扫描 --data-dir）")
     ap.add_argument("--data-dir", type=Path, default=None, help=f"数据目录（默认 {DEFAULT_DATA_DIR}）")
     ap.add_argument("--output-dir", type=Path, default=DEFAULT_OUT_DIR, help="输出目录")

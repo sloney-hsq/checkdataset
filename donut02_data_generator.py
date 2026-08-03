@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""donut02 — two-layer donut data generator (stdlib only).
+"""donut_02 — two-layer donut data generator (stdlib only).
 
 Inner ring: supplier_region (6). Outer ring: sub_category leaves (5 per region, 30 per condition).
 Each record: one region × one sub × one product_condition (ambient | cold_chain_required).
@@ -16,7 +16,7 @@ import random
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
-THEME_SLUG = "donut02"
+THEME_SLUG = "donut_02"
 DEFAULT_SEED_COUNT = 10
 RECOMMENDED_SEEDS = [101, 211, 307, 401, 503, 601, 709, 809, 907, 1009]
 
@@ -248,7 +248,7 @@ def build_payload(package: Dict[str, Any], seed_val: int, seed_idx: int) -> Dict
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Generate donut02 tabular JSON (two-layer donut)")
+    ap = argparse.ArgumentParser(description="Generate donut_02 tabular JSON (two-layer donut)")
     ap.add_argument("--package", type=str, default=None)
     ap.add_argument("--output", type=str, default=None)
     ap.add_argument("--seed", type=int, default=None)

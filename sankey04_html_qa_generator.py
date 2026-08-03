@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
-THEME_ID = "sankey04"
+THEME_ID = "sankey_04"
 CHART_TYPE = "sankey"
 TEMPLATE_NAME = "sankey04_template.html"
 
@@ -34,7 +34,7 @@ PACKAGE_RE = "zzz_sankey_04_package_re.json"
 QA_SAMPLE_SIZE = 4
 
 # 20 题题库；每份 HTML 随机抽 QA_SAMPLE_SIZE 道；solution_code 在 eval_solution_code 中 exec，上下文 ds / pkg
-QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey04_q01',
+QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey_04_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed? (A) Bar chart  (B) Line chart  (C) Sankey diagram  (D) Scatter plot. '
@@ -49,7 +49,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey04_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'sankey' in the package specification."},
- {'id': 'sankey04_q02',
+ {'id': 'sankey_04_q02',
   'level': 'L0',
   'question_type': 'label_or_legend_lookup',
   'question': 'Which diagnostic score band is associated with devices scoring just below the premium-repair threshold? '
@@ -67,7 +67,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey04_q01',
                    "    answer = 'A'",
   'solution_note': "The scenario description identifies 'borderline' as the diagnostic band for devices just below the "
                    'premium threshold.'},
- {'id': 'sankey04_q03',
+ {'id': 'sankey_04_q03',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'Which diagnostic score band has the most records in this instance? (A) premium_tier  (B) borderline  '
@@ -78,21 +78,21 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey04_q01',
                    "m = {'premium_tier': 'A', 'borderline': 'B', 'standard_tier': 'C', 'reject_grade': 'D'}\n"
                    "answer = m.get(top, 'B')",
   'solution_note': 'Pick the band with highest count from group_counts; maps to A-D.'},
- {'id': 'sankey04_q04',
+ {'id': 'sankey_04_q04',
  'level': 'L1',
  'question_type': 'value_retrieval',
  'question': 'What is the maximum visible flow_value link in the Sankey diagram? Answer as a decimal rounded to 4 '
              'places (e.g. 0.1234).',
  'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
  'solution_note': 'Read the largest visible link value.'},
- {'id': 'sankey04_q05',
+ {'id': 'sankey_04_q05',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the maximum flow_value among all records? Answer as a decimal rounded to 4 places (e.g. '
               '0.1234).',
   'solution_code': "max_flow = ds['y_global']['max']\nanswer = round(max_flow, 4)",
   'solution_note': 'The global maximum flow value is provided in the derived statistics.'},
- {'id': 'sankey04_q06',
+ {'id': 'sankey_04_q06',
   'level': 'L1',
   'question_type': 'rank_query',
   'question': 'In the default chart view, what is the largest flow_value value shown in a data-point tooltip? Answer '
@@ -102,7 +102,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey04_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed flow_value values; no metadata, hidden '
                    'flag, internal ID, or implicit ordering is used.'},
- {'id': 'sankey04_q07',
+ {'id': 'sankey_04_q07',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': "How many more records are there in the 'standard_tier' band compared to the 'premium_tier' band? Answer "
@@ -111,28 +111,28 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey04_q01',
                    "prem_count = ds['group_counts'].get('premium_tier', 0)\n"
                    'answer = std_count - prem_count',
   'solution_note': "Subtract the count of 'premium_tier' records from 'standard_tier' records."},
- {'id': 'sankey04_q08',
+ {'id': 'sankey_04_q08',
  'level': 'L2',
  'question_type': 'window_analysis',
  'question': 'What is the maximum visible flow_value for the borderline diagnostic score band? Answer as a decimal '
              'rounded to 4 places (e.g. 0.1234).',
  'solution_code': "answer = round(float(ds.get('group_max_y', {}).get('borderline', 0.0)), 4)",
  'solution_note': "Use the named score band's visible extreme."},
- {'id': 'sankey04_q09',
+ {'id': 'sankey_04_q09',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': "What is the minimum flow_value observed in the 'reject_grade' diagnostic score band? Answer as a "
               'decimal rounded to 4 places (e.g. 0.1234).',
   'solution_code': "min_reject = ds['group_min_y'].get('reject_grade', 0)\nanswer = round(min_reject, 4)",
   'solution_note': "Retrieve the precomputed minimum flow value for the 'reject_grade' group."},
- {'id': 'sankey04_q10',
+ {'id': 'sankey_04_q10',
  'level': 'L2',
  'question_type': 'trend_direction',
  'question': 'What is the maximum visible flow_value for the premium_tier diagnostic score band? Answer as a decimal '
              'rounded to 4 places (e.g. 0.1234).',
  'solution_code': "answer = round(float(ds.get('group_max_y', {}).get('premium_tier', 0.0)), 4)",
  'solution_note': "Use the named score band's visible extreme."},
- {'id': 'sankey04_q11',
+ {'id': 'sankey_04_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'Which diagnostic score band has the highest mean flow_value? (A) premium_tier  (B) borderline  (C) '
@@ -148,7 +148,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey04_q01',
                    'else:\n'
                    "    answer = 'A'",
   'solution_note': "Compare mean flow values across bands; 'standard_tier' has the highest."},
- {'id': 'sankey04_q12',
+ {'id': 'sankey_04_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'Which resale channel has the most records? (A) discount_channel  (B) premium_outlet  (C) export_market  '
@@ -165,7 +165,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey04_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "Compare record counts per resale channel; 'discount_channel' has 28, the highest."},
- {'id': 'sankey04_q13',
+ {'id': 'sankey_04_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'In the default chart view, what is the largest flow_value value shown in a data-point tooltip? Answer '
@@ -175,7 +175,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey04_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed flow_value values; no metadata, hidden '
                    'flag, internal ID, or implicit ordering is used.'},
- {'id': 'sankey04_q14',
+ {'id': 'sankey_04_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': "Is the 'borderline' diagnostic band the largest by record count? (A) Yes  (B) No  (C) Cannot be "
@@ -188,7 +188,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey04_q01',
                    "    answer = 'B'",
   'solution_note': "Trap: 'borderline' drives most claims but is not the largest group; 'standard_tier' has more "
                    'records.'},
- {'id': 'sankey04_q15',
+ {'id': 'sankey_04_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': 'Which channel appears dominant in the default flow view but is not the primary source of warranty '
@@ -207,12 +207,10 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey04_q01',
                    "'export_market': 'D'}.get(flow_leader, 'D') if flow_leader and flow_leader != claim_leader else "
                    "'D' ",
   'solution_note': "Trap: 'premium_outlet' looks dominant by flow width but 'discount_channel' causes most losses."},
- {'id': 'sankey04_q16',
+ {'id': 'sankey_04_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
-  'question': 'Where is the true bottleneck that causes high warranty claims located? (A) Stage 6 warranty node  (B) '
-              'Stage 5 resale distribution  (C) Stage 2 diagnostic threshold  (D) Stage 1 intake grading. Answer with '
-              'the option letter only.',
+  'question': 'Which listed stage has the highest visible warranty_claims-to-flow_value rate? (A) Stage 6 warranty node (B) Stage 5 resale distribution (C) Stage 2 diagnostic threshold (D) Stage 1 intake grading. Answer with the option letter only.',
   'solution_code': 'by_stage = {}\n'
                    "for r in ds.get('_records', []):\n"
                    "    stage = str(r.get('stage_id') or '')\n"
@@ -225,7 +223,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey04_q01',
                    "answer = 'C' if worst in {'2', 'stage_2_diagnostic'} else ('A' if worst in {'6', "
                    "'stage_6_warranty'} else ('B' if worst in {'5', 'stage_5_resale'} else 'D'))",
   'solution_note': 'Trap: Stage 6 appears problematic visually, but the root cause is the stage 2 rerouting decision.'},
- {'id': 'sankey04_q17',
+ {'id': 'sankey_04_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'In the default chart view, what is the largest flow_value value shown in a data-point tooltip? Answer '
@@ -235,7 +233,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey04_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed flow_value values; no metadata, hidden '
                    'flag, internal ID, or implicit ordering is used.'},
- {'id': 'sankey04_q18',
+ {'id': 'sankey_04_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'In the default chart view, what is the largest flow_value value shown in a data-point tooltip? Answer '
@@ -245,7 +243,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey04_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed flow_value values; no metadata, hidden '
                    'flag, internal ID, or implicit ordering is used.'},
- {'id': 'sankey04_q19',
+ {'id': 'sankey_04_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': "Among links whose tooltip shows diagnostic_score_band 'borderline', which source_node to target_node "
@@ -261,7 +259,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'sankey04_q01',
                    "    answer = ''",
   'solution_note': 'The tooltip exposes diagnostic_score_band, warranty_claims, source_node, and target_node; no '
                    'hidden event mode is used.'},
- {'id': 'sankey04_q20',
+ {'id': 'sankey_04_q20',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'In the default chart view, what is the largest flow_value value shown in a data-point tooltip? Answer '
@@ -625,7 +623,7 @@ def scan_data_files(data_path: Path | None, data_dir: Path) -> List[Path]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate sankey04 dataset artifacts from template.")
+    parser = argparse.ArgumentParser(description="Generate sankey_04 dataset artifacts from template.")
     parser.add_argument("data_path", nargs="?", type=Path, help="single data JSON or directory")
     parser.add_argument("--data-dir", type=Path, default=DEFAULT_DATA_DIR, help="data json directory")
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUT_DIR, help="output dataset directory")

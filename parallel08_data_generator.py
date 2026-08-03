@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""parallel08 — package-driven agronomy parallel coordinates (stdlib only)."""
+"""parallel_08 — package-driven agronomy parallel coordinates (stdlib only)."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 _JSON_COMPACT_SEP = (",", ":")
 
-THEME_SLUG = "parallel08"
+THEME_SLUG = "parallel_08"
 CHART_TYPE = "parallel"
 
 # Field plots × 3 water-cut stages → total records in [120, 150].

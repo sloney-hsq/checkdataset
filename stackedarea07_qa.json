@@ -1,6 +1,6 @@
 [
   {
-    "id": "stacked_area07_q01",
+    "id": "stacked_area_07_q01",
     "level": "L0",
     "question_type": "chart_type_identification",
     "question": "What type of chart is displayed? (A) Line chart  (B) Stacked area chart  (C) Scatter plot  (D) Bar chart. Answer with the option letter only.",
@@ -8,7 +8,7 @@
     "solution_note": "The chart type is explicitly defined as 'stacked_area' in the package specification."
   },
   {
-    "id": "stacked_area07_q02",
+    "id": "stacked_area_07_q02",
     "level": "L0",
     "question_type": "encoding_channel_lookup",
     "question": "Which field is encoded on the x-axis? (A) acquisition_channel  (B) audience_reach  (C) week_index  (D) engaged_watch_time. Answer with the option letter only.",
@@ -16,7 +16,7 @@
     "solution_note": "The x-axis field is specified as 'week_index' in the raw_field_roles from the seed data."
   },
   {
-    "id": "stacked_area07_q03",
+    "id": "stacked_area_07_q03",
     "level": "L1",
     "question_type": "value_retrieval",
     "question": "What is the maximum visible primary plotted value in this stacked-area chart? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -24,7 +24,7 @@
     "solution_note": "Read the visible primary-metric extreme; this is an extremum question."
   },
   {
-    "id": "stacked_area07_q04",
+    "id": "stacked_area_07_q04",
     "level": "L1",
     "question_type": "extremum_identification",
     "question": "What is the maximum audience_reach value recorded for the 'paid_video_ads' channel? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -32,7 +32,7 @@
     "solution_note": "The group_max_y dictionary provides the maximum audience_reach per channel, including for paid_video_ads."
   },
   {
-    "id": "stacked_area07_q05",
+    "id": "stacked_area_07_q05",
     "level": "L1",
     "question_type": "proportion_calculation",
     "question": "For organic_following over week_index 67 through 72 inclusive, what is the mean audience_reach? Answer to two decimal places.",
@@ -40,7 +40,7 @@
     "solution_note": "The mean uses six organic_following audience_reach values from the explicitly named week_index window."
   },
   {
-    "id": "stacked_area07_q06",
+    "id": "stacked_area_07_q06",
     "level": "L1",
     "question_type": "rank_query",
     "question": "What is the rank of 'organic_following' when channels are ordered by mean audience_reach in descending order? (Rank 1 is highest.) Answer as an integer.",
@@ -48,7 +48,7 @@
     "solution_note": "The group_rank_by_mean_y_desc list orders channels by descending mean audience_reach; indexing gives the rank."
   },
   {
-    "id": "stacked_area07_q07",
+    "id": "stacked_area_07_q07",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "Over week_index 73 through 76 inclusive, what is the mean audience_reach for 'paid_video_ads' minus the mean audience_reach for 'organic_following'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -56,15 +56,15 @@
     "solution_note": "Average audience_reach for each named channel over weeks 73-76, then subtract organic_following from paid_video_ads."
   },
   {
-    "id": "stacked_area07_q08",
+    "id": "stacked_area_07_q08",
     "level": "L2",
     "question_type": "trend_direction",
-    "question": "For the  series at week_index values 1 through 5 inclusive, what is the Pearson correlation coefficient between week_index and audience_reach? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-    "solution_code": "records = ds.get('_records', [])\nfr = ds.get('raw_field_roles') or {}\ngroup_field = fr.get('group_by_field') or fr.get('group') or ''\nrows = [r for r in records if (not group_field or str(r.get(group_field) or '') == '') and 1 <= int(float(r.get('week_index') or 0)) <= 5]\nxs = [float(r.get('week_index') or 0) for r in rows]\nys = [float(r.get('audience_reach') or 0) for r in rows]\nmx = sum(xs) / len(xs) if xs else 0.0\nmy = sum(ys) / len(ys) if ys else 0.0\nden = (sum((a - mx) ** 2 for a in xs) * sum((b - my) ** 2 for b in ys)) ** 0.5\nanswer = round(sum((a - mx) * (b - my) for a, b in zip(xs, ys)) / den, 4) if den else 0.0",
+    "question": "For paid_video_ads at week_index values 1 through 5, what is the Pearson correlation between week_index and audience_reach? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "rows=[r for r in ds.get('_records',[]) if str(r.get('acquisition_channel') or '')=='paid_video_ads' and 1<=int(float(r.get('week_index') or 0))<=5]\nx=[float(r.get('week_index') or 0) for r in rows]; y=[float(r.get('audience_reach') or 0) for r in rows]; mx=sum(x)/len(x) if x else 0; my=sum(y)/len(y) if y else 0; d=(sum((a-mx)**2 for a in x)*sum((b-my)**2 for b in y))**.5\nanswer=round(sum((a-mx)*(b-my) for a,b in zip(x,y))/d,4) if d else 0.0",
     "solution_note": "Use exactly the five named week_index points 1?5 in the  series."
   },
   {
-    "id": "stacked_area07_q09",
+    "id": "stacked_area_07_q09",
     "level": "L2",
     "question_type": "window_analysis",
     "question": "What is the maximum visible primary plotted value in this stacked-area chart? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -72,7 +72,7 @@
     "solution_note": "Read the visible primary-metric extreme; this is an extremum question."
   },
   {
-    "id": "stacked_area07_q10",
+    "id": "stacked_area_07_q10",
     "level": "L2",
     "question_type": "outlier_identification",
     "question": "For the channel with the lowest mean audience_reach only, among weeks 42 through 49 inclusive, how many rows have audience_reach strictly greater than that channel's audience_reach at week_index 42?",
@@ -80,7 +80,7 @@
     "solution_note": "Lowest mean channel; count weeks 42-49 strictly above week-42 baseline."
   },
   {
-    "id": "stacked_area07_q11",
+    "id": "stacked_area_07_q11",
     "level": "L2",
     "question_type": "pattern_synthesis",
     "question": "Which channel shows the most consistent decline in audience_reach over time based on its negative Pearson correlation? (A) organic_following  (B) affiliate_mentions  (C) retention_return  (D) search_discovery. Answer with the option letter only.",
@@ -88,7 +88,7 @@
     "solution_note": "Among channels with negative correlations, the one with the smallest (most negative) value shows the strongest decline."
   },
   {
-    "id": "stacked_area07_q12",
+    "id": "stacked_area_07_q12",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "When comparing mean engaged_watch_time, which channel ranks higher: 'retention_return' or 'organic_following'? (A) retention_return  (B) organic_following  (C) They are equal  (D) Cannot be determined. Answer with the option letter only.",
@@ -96,7 +96,7 @@
     "solution_note": "Direct comparison of group mean engaged_watch_time values shows retention_return has a higher mean."
   },
   {
-    "id": "stacked_area07_q13",
+    "id": "stacked_area_07_q13",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "The title claims the reach recovery hides a quality collapse. Does switching to engaged_watch_time support this claim by showing lower total engagement post-recovery? (A) Yes  (B) No  (C) Cannot be determined  (D) Depends on conditions. Answer with the option letter only.",
@@ -104,7 +104,7 @@
     "solution_note": "Trap: aggregate reach recovers but total engaged_watch_time remains significantly lower post-recovery, confirming the quality collapse."
   },
   {
-    "id": "stacked_area07_q14",
+    "id": "stacked_area_07_q14",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "In the initial view, 'paid_video_ads' appears dominant in the recovery phase. Does it also dominate in engagement efficiency (engaged_watch_time per reach)? (A) Yes  (B) No  (C) Cannot be determined  (D) Only in some weeks. Answer with the option letter only.",
@@ -112,7 +112,7 @@
     "solution_note": "Trap: paid_video_ads dominates reach but has low engagement efficiency; retention_return or organic_following are more efficient."
   },
   {
-    "id": "stacked_area07_q15",
+    "id": "stacked_area_07_q15",
     "level": "L3",
     "question_type": "masking_effect_discovery",
     "question": "The total audience_reach recovers to pre-incident levels by week 65. Which statement correctly describes the compositional change? (A) Organic share fully recovers  (B) Paid channels replace organic as the main drivers  (C) All channels grow uniformly  (D) Minor channels drive the recovery. Answer with the option letter only.",
@@ -120,7 +120,7 @@
     "solution_note": "Trap: total reach recovery masks that organic share drops significantly while paid channels increase their share."
   },
   {
-    "id": "stacked_area07_q16",
+    "id": "stacked_area_07_q16",
     "level": "L3",
     "question_type": "structural_trap",
     "question": "Based on rank constraints, which channel must rank first in audience_reach during weeks 70-156? (A) organic_following  (B) paid_video_ads  (C) retention_return  (D) homepage_promo. Answer with the option letter only.",
@@ -128,7 +128,7 @@
     "solution_note": "Trap: the initial view may not show late weeks, but rank constraints enforce paid_video_ads as rank 1 post-week 70."
   },
   {
-    "id": "stacked_area07_q17",
+    "id": "stacked_area_07_q17",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "What is the maximum visible primary plotted value in this stacked-area chart? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -136,7 +136,7 @@
     "solution_note": "Read the visible primary-metric extreme; this is an extremum question."
   },
   {
-    "id": "stacked_area07_q18",
+    "id": "stacked_area_07_q18",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "In the default chart view, what is the largest audience_reach value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -144,7 +144,7 @@
     "solution_note": "Hover the visible data points and compare their displayed audience_reach values; no metadata, hidden flag, internal ID, or implicit ordering is used."
   },
   {
-    "id": "stacked_area07_q19",
+    "id": "stacked_area_07_q19",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "The scenario states that organic_following never recovers its pre-incident share. Is this supported by comparing its mean audience_reach share before and after the event? (A) Yes  (B) No  (C) Cannot be determined  (D) Only partially. Answer with the option letter only.",
@@ -152,7 +152,7 @@
     "solution_note": "Trap: despite total reach recovery, organic_following's share remains much lower post-event, supporting the claim."
   },
   {
-    "id": "stacked_area07_q20",
+    "id": "stacked_area_07_q20",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "In the pre-incident phase (weeks 1-40), which channel ranks highest in audience_reach? (A) paid_video_ads  (B) organic_following  (C) retention_return  (D) homepage_promo. Answer with the option letter only.",

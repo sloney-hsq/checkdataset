@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-parallel03：data JSON -> parallel03_template.html 内联脚本注入 -> outputs/dataset（HTML + QA JSON，含 _show 变体）。
+parallel_03：data JSON -> parallel03_template.html 内联脚本注入 -> outputs/dataset（HTML + QA JSON，含 _show 变体）。
 QA_POOL 嵌入模式：20 道题库，每份 HTML 随机抽 10 道，exec(solution_code) 动态算答案。
 """
 
@@ -25,7 +25,7 @@ DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
 TEMPLATE_NAME = "parallel03_template.html"
 PACKAGE_NAME = "zzz_parallel_03_package_re.json"
 CHART_TYPE = "parallel"
-THEME_SLUG = "parallel03"
+THEME_SLUG = "parallel_03"
 QA_SAMPLE_SIZE = 4
 
 sys.path.insert(0, str(REPO_ROOT))
@@ -39,7 +39,7 @@ except ImportError:
 # QA 题库 — 共 20 道，每份 HTML 随机抽 QA_SAMPLE_SIZE 道
 # solution_code 在运行时由 eval_solution_code() 执行，上下文变量为 ds / pkg
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, str]] = [{'id': 'parallel03_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'parallel_03_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed? (A) Bar chart (B) Line chart (C) Parallel coordinates (D) Scatter '
@@ -54,7 +54,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'parallel03_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'parallel' in the package specification."},
- {'id': 'parallel03_q02',
+ {'id': 'parallel_03_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is used to group or color the lines in the parallel coordinates? (A) config_id (B) '
@@ -70,38 +70,38 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'parallel03_q01',
                    "    answer = 'D'",
   'solution_note': "The raw_field_roles specifies 'machine_family' as the group_by_field for coloring or grouping "
                    'lines.'},
- {'id': 'parallel03_q03',
+ {'id': 'parallel_03_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
-  'question': 'What is the mean throughput for alpha_actuator configurations A_0001 through A_0008 during before_rush '
-              '(8 points)?',
+  'question': 'What is the mean throughput for alpha_actuator configurations A_0001 through A_0008 during '
+              'before_rush (8 points)?',
   'solution_code': "vals=[float(r.get('throughput') or 0) for r in ds.get('_records', []) if "
                    "str(r.get('config_id','')) in {f'A_{i:04d}' for i in range(1,9)} and str(r.get('stage_code')) == "
                    "'before_rush']\n"
                    'answer=round(sum(vals)/len(vals),4) if vals else 0.0',
   'solution_note': 'Eight fixed alpha values.'},
- {'id': 'parallel03_q04',
+ {'id': 'parallel_03_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the maximum jam_rate observed in the dataset? Answer as a decimal rounded to 4 places (e.g. '
               '0.1234).',
   'solution_code': "answer = round(ds['multi_y_stats']['jam_rate']['max'], 4)",
   'solution_note': 'The maximum jam_rate is provided in the multi_y_stats for the jam_rate dimension.'},
- {'id': 'parallel03_q05',
- 'level': 'L1',
- 'question_type': 'proportion_calculation',
- 'question': 'What is the maximum visible primary plotted value in this parallel-coordinates chart? Answer as a '
-             'decimal rounded to 4 places (e.g. 0.1234).',
- 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
- 'solution_note': 'Read the visible primary-metric extreme; this is an extremum question.'},
- {'id': 'parallel03_q06',
- 'level': 'L1',
- 'question_type': 'rank_query',
- 'question': 'What is the maximum visible primary plotted value in this parallel-coordinates chart? Answer as a '
-             'decimal rounded to 4 places (e.g. 0.1234).',
- 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
- 'solution_note': 'Read the visible primary-metric extreme; this is an extremum question.'},
- {'id': 'parallel03_q07',
+ {'id': 'parallel_03_q05',
+  'level': 'L1',
+  'question_type': 'proportion_calculation',
+  'question': 'What is the maximum visible primary plotted value in this parallel-coordinates chart? Answer as a '
+              'decimal rounded to 4 places (e.g. 0.1234).',
+  'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
+  'solution_note': 'Read the visible primary-metric extreme; this is an extremum question.'},
+ {'id': 'parallel_03_q06',
+  'level': 'L1',
+  'question_type': 'rank_query',
+  'question': 'What is the maximum visible primary plotted value in this parallel-coordinates chart? Answer as a '
+              'decimal rounded to 4 places (e.g. 0.1234).',
+  'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
+  'solution_note': 'Read the visible primary-metric extreme; this is an extremum question.'},
+ {'id': 'parallel_03_q07',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'What is the mean calibration_margin for B_0001-B_0004 during before_rush minus the mean for '
@@ -114,14 +114,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'parallel03_q01',
                    "'before_rush']\n"
                    'answer=round((sum(a)/len(a) if a else 0.0)-(sum(b)/len(b) if b else 0.0),4)',
   'solution_note': 'Four fixed configs per family.'},
- {'id': 'parallel03_q08',
+ {'id': 'parallel_03_q08',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'How many configurations have throughput above 900? Answer as an integer.',
   'solution_code': "count = sum(1 for r in ds.get('_records', []) if float(r['throughput']) > 900)\nanswer = count",
   'solution_note': 'Counting records with throughput > 900 is feasible within interaction budget as it targets a '
                    'specific high-throughput subset.'},
- {'id': 'parallel03_q09',
+ {'id': 'parallel_03_q09',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'What is the minimum calibration_margin among alpha_actuator configurations with throughput above 900? '
@@ -135,45 +135,45 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'parallel03_q01',
                    '    answer = round(min(margins), 4)',
   'solution_note': 'This identifies the worst-case safety margin in the high-throughput alpha_actuator failure '
                    'regime.'},
- {'id': 'parallel03_q10',
- 'level': 'L2',
- 'question_type': 'trend_direction',
- 'question': 'Is the Pearson correlation coefficient between throughput and calibration_margin for alpha_actuator? '
-             'positive, negative, or exactly zero? (A) Positive (B) Negative (C) Zero. Answer with the option letter '
-             'only.',
- 'solution_code': 'import math\n'
-                  "records = [r for r in ds.get('_records', []) if r['machine_family'] == 'alpha_actuator']\n"
-                  'if len(records) < 2:\n'
-                  '    answer = 0.0\n'
-                  'else:\n'
-                  "    throughputs = [float(r['throughput']) for r in records]\n"
-                  "    margins = [float(r['calibration_margin']) for r in records]\n"
-                  '    n = len(throughputs)\n'
-                  '    mean_t = sum(throughputs) / n\n'
-                  '    mean_m = sum(margins) / n\n'
-                  '    num = sum((t - mean_t) * (m - mean_m) for t, m in zip(throughputs, margins))\n'
-                  '    den_t = sum((t - mean_t) ** 2 for t in throughputs)\n'
-                  '    den_m = sum((m - mean_m) ** 2 for m in margins)\n'
-                  '    if den_t == 0 or den_m == 0:\n'
-                  '        answer = 0.0\n'
-                  '    else:\n'
-                  '        r = num / math.sqrt(den_t * den_m)\n'
-                  '        answer = round(r, 4)\n'
-                  'correlation = float(answer)\n'
-                  'if correlation > 0:\n'
-                  "    answer = 'A'\n"
-                  'elif correlation < 0:\n'
-                  "    answer = 'B'\n"
-                  'else:\n'
-                  "    answer = 'C'",
- 'solution_note': 'Use the visible points in the named series/filter stated in the question, compute its Pearson r, '
-                  'then compare it with zero; no exact coefficient is requested.'},
- {'id': 'parallel03_q11',
+ {'id': 'parallel_03_q10',
+  'level': 'L2',
+  'question_type': 'trend_direction',
+  'question': 'Is the Pearson correlation coefficient between throughput and calibration_margin for alpha_actuator? '
+              'positive, negative, or exactly zero? (A) Positive (B) Negative (C) Zero. Answer with the option '
+              'letter only.',
+  'solution_code': 'import math\n'
+                   "records = [r for r in ds.get('_records', []) if r['machine_family'] == 'alpha_actuator']\n"
+                   'if len(records) < 2:\n'
+                   '    answer = 0.0\n'
+                   'else:\n'
+                   "    throughputs = [float(r['throughput']) for r in records]\n"
+                   "    margins = [float(r['calibration_margin']) for r in records]\n"
+                   '    n = len(throughputs)\n'
+                   '    mean_t = sum(throughputs) / n\n'
+                   '    mean_m = sum(margins) / n\n'
+                   '    num = sum((t - mean_t) * (m - mean_m) for t, m in zip(throughputs, margins))\n'
+                   '    den_t = sum((t - mean_t) ** 2 for t in throughputs)\n'
+                   '    den_m = sum((m - mean_m) ** 2 for m in margins)\n'
+                   '    if den_t == 0 or den_m == 0:\n'
+                   '        answer = 0.0\n'
+                   '    else:\n'
+                   '        r = num / math.sqrt(den_t * den_m)\n'
+                   '        answer = round(r, 4)\n'
+                   'correlation = float(answer)\n'
+                   'if correlation > 0:\n'
+                   "    answer = 'A'\n"
+                   'elif correlation < 0:\n'
+                   "    answer = 'B'\n"
+                   'else:\n'
+                   "    answer = 'C'",
+  'solution_note': 'Use the visible points in the named series/filter stated in the question, compute its Pearson r, '
+                   'then compare it with zero; no exact coefficient is requested.'},
+ {'id': 'parallel_03_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'After brushing the high-throughput range (above 900), which machine family shows the most stable '
-              'calibration_margin? (A) alpha_actuator (B) beta_actuator (C) gamma_actuator (D) All are equally stable. '
-              'Answer with the option letter only.',
+              'calibration_margin? (A) alpha_actuator (B) beta_actuator (C) gamma_actuator (D) All are equally '
+              'stable. Answer with the option letter only.',
   'solution_code': "families = ['alpha_actuator', 'beta_actuator', 'gamma_actuator']\n"
                    'spreads = {}\n'
                    'for family in families:\n'
@@ -192,7 +192,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'parallel03_q01',
                    "'gamma_actuator': 'C'}[leaders[0]]",
   'solution_note': 'Beta_actuator maintains the highest and most stable calibration_margin, especially in '
                    'high-throughput regimes.'},
- {'id': 'parallel03_q12',
+ {'id': 'parallel_03_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'Which machine family has the lowest mean jam_rate overall? (A) alpha_actuator (B) beta_actuator (C) '
@@ -207,22 +207,21 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'parallel03_q01',
                    "    answer = 'A'\n"
                    'else:\n'
                    "    answer = 'D'",
-  'solution_note': 'Beta_actuator has the lowest mean jam_rate according to multi_y_stats, reflecting its stability.'},
- {'id': 'parallel03_q13',
+  'solution_note': 'Beta_actuator has the lowest mean jam_rate according to multi_y_stats, reflecting its '
+                   'stability.'},
+ {'id': 'parallel_03_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
-  'question': 'The default view suggests alpha_actuator is the best overall performer. Is this true when considering '
-              'calibration_margin? (A) Yes (B) No (C) Only during rush (D) Depends on throughput. Answer with the '
-              'option letter only.',
-  'solution_code': "alpha_cal_mean = ds['multi_y_stats']['calibration_margin']['group_mean']['alpha_actuator']\n"
-                   "beta_cal_mean = ds['multi_y_stats']['calibration_margin']['group_mean']['beta_actuator']\n"
-                   'if alpha_cal_mean < beta_cal_mean:\n'
-                   "    answer = 'B'\n"
+  'question': 'Does alpha_actuator have the highest mean calibration_margin among all machine families? (A) Yes (B) '
+              'No (C) Data insufficient (D) It ties for first. Answer with the option letter only.',
+  'solution_code': "means=ds.get('multi_y_stats',{}).get('calibration_margin',{}).get('group_mean',{})\n"
+                   "if not means or 'alpha_actuator' not in means: answer='C'\n"
                    'else:\n'
-                   "    answer = 'A'",
-  'solution_note': 'Trap: Alpha appears best on efficiency axes but fails on safety (calibration_margin), where '
-                   'beta_actuator leads.'},
- {'id': 'parallel03_q14',
+                   '    best=max(means.values()); leaders=[name for name,value in means.items() if '
+                   'abs(value-best)<1e-12]\n'
+                   "    answer='A' if leaders==['alpha_actuator'] else ('D' if 'alpha_actuator' in leaders else 'B')",
+  'solution_note': 'Compares alpha_actuator with every family and handles ties explicitly.'},
+ {'id': 'parallel_03_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'Does the machine family that leads in throughput also lead in calibration_margin? (A) Yes (B) No (C) '
@@ -235,62 +234,62 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'parallel03_q01',
                    "    answer = 'B'",
   'solution_note': 'Trap: Alpha leads in throughput but beta leads in calibration_margin — a rank reversal exposing '
                    'hidden risk.'},
- {'id': 'parallel03_q15',
+ {'id': 'parallel_03_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
-  'question': 'In the default chart view, what is the largest jam_rate value shown in a data-point tooltip? Answer as '
-              'a decimal rounded to 4 places (e.g. 0.1234).',
+  'question': 'In the default chart view, what is the largest jam_rate value shown in a data-point tooltip? Answer '
+              'as a decimal rounded to 4 places (e.g. 0.1234).',
   'solution_code': "metric = 'jam_rate'\n"
                    "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed jam_rate values; no metadata, hidden '
                    'flag, internal ID, or implicit ordering is used.'},
- {'id': 'parallel03_q16',
+ {'id': 'parallel_03_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
-  'question': 'Are configurations with throughput above 900 generally safe based on calibration_margin? (A) Yes (B) No '
-              '(C) Only for alpha_actuator (D) Safety cannot be assessed. Answer with the option letter only.',
-  'solution_code': "high_tp_records = [r for r in ds.get('_records', []) if float(r['throughput']) > 900]\n"
-                   "unsafe_count = sum(1 for r in high_tp_records if float(r['calibration_margin']) < 15)\n"
-                   'if unsafe_count > len(high_tp_records) / 2:\n'
-                   "    answer = 'B'\n"
+  'question': 'Among configurations with throughput above 900, is the mean calibration_margin above 15? (A) Yes (B) '
+              'No (C) Data insufficient (D) It is exactly 15. Answer with the option letter only.',
+  'solution_code': "values=[float(r.get('calibration_margin') or 0) for r in ds.get('_records',[]) if "
+                   "float(r.get('throughput') or 0)>900]\n"
+                   "if not values: answer='C'\n"
                    'else:\n'
-                   "    answer = 'A'",
-  'solution_note': "Trap: Most high-throughput configs are unsafe due to alpha_actuator's collapse, contradicting "
-                   'surface efficiency impressions.'},
- {'id': 'parallel03_q17',
+                   '    mean=sum(values)/len(values)\n'
+                   "    answer='A' if mean>15 else ('B' if mean<15 else 'D')",
+  'solution_note': 'Replaces undefined safe/generally language with the stated mean calibration-margin threshold.'},
+ {'id': 'parallel_03_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
-  'question': 'In the default chart view, what is the largest jam_rate value shown in a data-point tooltip? Answer as '
-              'a decimal rounded to 4 places (e.g. 0.1234).',
+  'question': 'In the default chart view, what is the largest jam_rate value shown in a data-point tooltip? Answer '
+              'as a decimal rounded to 4 places (e.g. 0.1234).',
   'solution_code': "metric = 'jam_rate'\n"
                    "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed jam_rate values; no metadata, hidden '
                    'flag, internal ID, or implicit ordering is used.'},
- {'id': 'parallel03_q18',
+ {'id': 'parallel_03_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'What is the mean jam_rate for alpha_actuator A_0001-A_0008 during during_rush (8 points)?',
-  'solution_code': "vals=[float(r.get('jam_rate') or 0) for r in ds.get('_records', []) if str(r.get('config_id','')) "
-                   "in {f'A_{i:04d}' for i in range(1,9)} and str(r.get('stage_code')) == 'during_rush']\n"
+  'solution_code': "vals=[float(r.get('jam_rate') or 0) for r in ds.get('_records', []) if "
+                   "str(r.get('config_id','')) in {f'A_{i:04d}' for i in range(1,9)} and str(r.get('stage_code')) == "
+                   "'during_rush']\n"
                    'answer=round(sum(vals)/len(vals),4) if vals else 0.0',
   'solution_note': 'Eight fixed alpha values.'},
- {'id': 'parallel03_q19',
+ {'id': 'parallel_03_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
-  'question': 'In the default chart view, what is the largest jam_rate value shown in a data-point tooltip? Answer as '
-              'a decimal rounded to 4 places (e.g. 0.1234).',
+  'question': 'In the default chart view, what is the largest jam_rate value shown in a data-point tooltip? Answer '
+              'as a decimal rounded to 4 places (e.g. 0.1234).',
   'solution_code': "metric = 'jam_rate'\n"
                    "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed jam_rate values; no metadata, hidden '
                    'flag, internal ID, or implicit ordering is used.'},
- {'id': 'parallel03_q20',
+ {'id': 'parallel_03_q20',
   'level': 'L3',
   'question_type': 'structural_trap',
-  'question': 'In the default chart view, what is the largest jam_rate value shown in a data-point tooltip? Answer as '
-              'a decimal rounded to 4 places (e.g. 0.1234).',
+  'question': 'In the default chart view, what is the largest jam_rate value shown in a data-point tooltip? Answer '
+              'as a decimal rounded to 4 places (e.g. 0.1234).',
   'solution_code': "metric = 'jam_rate'\n"
                    "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
                    'answer = round(max(values), 4) if values else 0.0',
@@ -502,7 +501,7 @@ def build_ds_context(data: Dict[str, Any], records: List[Dict[str, Any]]) -> Dic
 
     theme_id = str(data.get("theme_id", ""))
     x_band_mid_count = 0
-    if theme_id == "parallel02" and x_key:
+    if theme_id == "parallel_02" and x_key:
         lo, hi = 85.3701, 92.1599
         x_band_mid_count = sum(1 for r in records if lo <= float(r.get(x_key, 0)) <= hi)
 
@@ -717,7 +716,7 @@ def find_data_files(data_path: Path) -> List[Path]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="parallel03: data JSON -> HTML + QA (template inject)")
+    ap = argparse.ArgumentParser(description="parallel_03: data JSON -> HTML + QA (template inject)")
     ap.add_argument("data_path", nargs="?", type=Path, help="single data JSON or directory")
     ap.add_argument("--data-dir", type=Path, default=None)
     ap.add_argument("--output-dir", type=Path, default=DEFAULT_OUT_DIR)

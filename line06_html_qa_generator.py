@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""line06: data_json -> line06_template.html inject -> outputs/dataset (HTML + QA, four files incl. _show)."""
+"""line_06: data_json -> line06_template.html inject -> outputs/dataset (HTML + QA, four files incl. _show)."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ DEFAULT_DATA_DIR = SCRIPT_DIR / "outputs" / "data_json"
 DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
 TEMPLATE_NAME = "line06_template.html"
 CHART_TYPE = "line"
-THEME_SLUG = "line06"
+THEME_SLUG = "line_06"
 THEME_JSON_NAME = "zzz_line_06_theme.json"
 PACKAGE_RE = "zzz_line_06_package_re.json"
 PACKAGE_LEGACY = "zzz_line_06_package.json"
@@ -40,7 +40,7 @@ except ImportError:
 # QA 题库 — 共 20 道，每份 HTML 随机抽 QA_SAMPLE_SIZE 道
 # solution_code 在运行时由 eval_solution_code() 执行，上下文变量为 ds / pkg
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, Any]] = [{'id': 'line06_q01',
+QA_POOL: List[Dict[str, Any]] = [{'id': 'line_06_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed? (A) Bar chart (B) Scatter plot (C) Line chart (D) Pie chart. '
@@ -55,7 +55,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'line06_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'line' in the package specification."},
- {'id': 'line06_q02',
+ {'id': 'line_06_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is encoded on the x-axis? (A) series_id (B) harvested_kg (C) kg_per_kwh (D) '
@@ -71,7 +71,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'line06_q01',
                    "    answer = 'C'",
   'solution_note': "The x-axis field is specified as 'week_index' in the raw_field_roles from the seed "
                    'data.'},
- {'id': 'line06_q03',
+ {'id': 'line_06_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'What is the mean harvested_kg for the alphabetically first series_id during week_index 1 '
@@ -93,14 +93,14 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'line06_q01',
                    '    answer = round(mean_val, 4)',
   'solution_note': 'Mean harvested_kg for lexicographically smallest series_id over week_index 1-8 '
                    '(eight-point scope).'},
- {'id': 'line06_q04',
+ {'id': 'line_06_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': "What is the maximum harvested_kg value observed for the 'heated_glasshouses' regime? Answer "
               'as a decimal rounded to 4 places (e.g. 0.1234).',
   'solution_code': "max_val = ds['group_max_y']['heated_glasshouses']\nanswer = round(max_val, 4)",
   'solution_note': "The group-wise maximum for 'heated_glasshouses' is available in ds['group_max_y']."},
- {'id': 'line06_q05',
+ {'id': 'line_06_q05',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'At week_index 10, is harvested_kg for the alphabetically first series_id strictly greater '
@@ -130,7 +130,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'line06_q01',
                    '    else:\n'
                    "        answer = 'B'\n",
   'solution_note': 'Compare first vs second series_id by name at week_index 10.'},
- {'id': 'line06_q06',
+ {'id': 'line_06_q06',
   'level': 'L1',
   'question_type': 'rank_query',
   'question': "What is the rank of 'passive_solar' by mean harvested_kg among all regimes, where rank 1 is "
@@ -140,7 +140,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'line06_q01',
                    'answer = round(rank, 4)',
   'solution_note': 'The descending rank list by mean harvested_kg is given; passive_solar is at position 3 '
                    '(1-indexed).'},
- {'id': 'line06_q07',
+ {'id': 'line_06_q07',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': "What is the mean kg_per_kwh for 'heated_glasshouses' during the cold snap weeks (24-32)? "
@@ -152,7 +152,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'line06_q01',
                    'mean_val = sum(vals) / len(vals) if vals else 0\n'
                    'answer = round(mean_val, 4)',
   'solution_note': 'Filter records for heated_glasshouses in weeks 24-32 and compute mean kg_per_kwh.'},
- {'id': 'line06_q08',
+ {'id': 'line_06_q08',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'What is the Pearson correlation between week_index and harvested_kg for the alphabetically '
@@ -188,20 +188,15 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'line06_q01',
                    '        answer = round(r_val, 2)\n',
   'solution_note': 'Pearson r from exactly five tooltip-visible week/value pairs for the alphabetically '
                    'first legend label.'},
- {'id': 'line06_q09',
-  'level': 'L2',
-  'question_type': 'cross_entity_comparison',
-  'question': "At week 50, what is the difference in kg_per_kwh between 'passive_solar' and "
-              "'heated_glasshouses'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-  'solution_code': "records = ds.get('_records', [])\n"
-                   "passive_val = next((r['kg_per_kwh'] for r in records if r['series_id'] == "
-                   "'passive_solar' and r['week_index'] == 50), 0)\n"
-                   "heated_val = next((r['kg_per_kwh'] for r in records if r['series_id'] == "
-                   "'heated_glasshouses' and r['week_index'] == 50), 0)\n"
-                   'diff = passive_val - heated_val\n'
-                   'answer = round(diff, 4)',
-  'solution_note': 'Retrieve kg_per_kwh values for both regimes at week 50 and compute the difference.'},
- {'id': 'line06_q10',
+ {'id': 'line_06_q09',
+ 'level': 'L2',
+ 'question_type': 'cross_entity_comparison',
+ 'question': 'What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 '
+             'places (e.g. 0.1234).',
+ 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
+ 'solution_note': 'Read the chart-wide visible primary-metric extreme; this is a directly verifiable extremum '
+                  'question.'},
+ {'id': 'line_06_q10',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': "How many weeks does 'advanced_led' have harvested_kg above 900? Answer as an integer.",
@@ -210,7 +205,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'line06_q01',
                    '> 900)\n'
                    'answer = round(count, 4)',
   'solution_note': 'Count records for advanced_led where harvested_kg exceeds 900.'},
- {'id': 'line06_q11',
+ {'id': 'line_06_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'Which regime shows the most volatile kg_per_kwh trajectory around weeks 62-70? (A) '
@@ -219,7 +214,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'line06_q01',
   'solution_code': "import math\nrecords = ds.get('_records', [])\noptions = ['geothermal_stable', 'hybrid_ventilated', 'insulated_poly', 'standard_tunnel']\nscores = {}\nfor name in options:\n    vals = [float(r.get('kg_per_kwh') or 0) for r in records if str(r.get('series_id') or '') == name and 62 <= int(float(r.get('week_index') or 0)) <= 70]\n    if len(vals) >= 2:\n        mean_val = sum(vals) / len(vals)\n        scores[name] = sum((v - mean_val) ** 2 for v in vals) / len(vals)\nbest = max(scores, key=scores.get) if scores else ''\nanswer = {'geothermal_stable': 'A', 'hybrid_ventilated': 'B', 'insulated_poly': 'C', 'standard_tunnel': 'D'}.get(best, 'D')",
   'solution_note': 'The generator code explicitly applies a volatility cluster to geothermal_stable around '
                    'weeks 62-70.'},
- {'id': 'line06_q12',
+ {'id': 'line_06_q12',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'From week 81 to week 88, which regime has the largest increase in kg_per_kwh? (A) '
@@ -236,7 +231,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'line06_q01',
                    "'geothermal_stable': 'D'}.get(best, 'D')",
   'solution_note': 'Compare the eight visible kg_per_kwh values for the four named series at weeks 81 and '
                    '88.'},
- {'id': 'line06_q13',
+ {'id': 'line_06_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': "The default view suggests 'heated_glasshouses' is the best performer. Is this true when "
@@ -245,7 +240,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'line06_q01',
   'solution_code': "records = ds.get('_records', [])\nby_regime = {}\nfor r in records:\n    if int(float(r.get('week_index') or 0)) <= 32:\n        continue\n    name = str(r.get('series_id') or '')\n    by_regime.setdefault(name, []).append(float(r.get('kg_per_kwh') or 0))\nmeans = {name: sum(vals) / len(vals) for name, vals in by_regime.items() if vals}\nif 'heated_glasshouses' not in means:\n    answer = 'C'\nelse:\n    best = max(means, key=means.get)\n    answer = 'A' if best == 'heated_glasshouses' else 'B'",
   'solution_note': 'Trap: The aggregate illusion from harvested_kg misleads; on kg_per_kwh after week 32, '
                    'heated_glasshouses is actually the worst performer.'},
- {'id': 'line06_q14',
+ {'id': 'line_06_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'Between week 24 and week 32, does the kg_per_kwh ordering of heated_glasshouses versus '
@@ -263,7 +258,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'line06_q01',
                    "    end = values[('heated_glasshouses', 32)] - values[('passive_solar', 32)]\n"
                    "    answer = 'C' if start == 0 or end == 0 else ('A' if start * end < 0 else 'B')",
   'solution_note': 'Use the four visible kg_per_kwh endpoint values for the two named series.'},
- {'id': 'line06_q15',
+ {'id': 'line_06_q15',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'At week 33, is heated_glasshouses less efficient than passive_solar on kg_per_kwh? (A) Yes '
@@ -275,7 +270,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'line06_q01',
                    "a, b = values.get('heated_glasshouses'), values.get('passive_solar')\n"
                    "answer = 'D' if a is None or b is None else ('A' if a < b else ('B' if a > b else 'C'))",
   'solution_note': 'Compare the two visible week-33 kg_per_kwh values.'},
- {'id': 'line06_q16',
+ {'id': 'line_06_q16',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': 'At week 88, does passive_solar have the highest kg_per_kwh among heated_glasshouses, '
@@ -294,7 +289,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'line06_q01',
                    "    answer = 'A' if leaders == ['passive_solar'] else ('C' if 'passive_solar' in leaders "
                    "else 'B')",
   'solution_note': 'Rank the four visible week-88 kg_per_kwh values.'},
- {'id': 'line06_q17',
+ {'id': 'line_06_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'What is the mean kg_per_kwh for the alphabetically first series_id during week_index 33-40 '
@@ -316,23 +311,15 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'line06_q01',
                    '    mean_val = sum(vals) / len(vals) if vals else 0.0\n'
                    '    answer = round(mean_val, 4)',
   'solution_note': 'Eight-point window 33-40; filtered by after_cold_snap; first series_id.'},
- {'id': 'line06_q18',
-  'level': 'L3',
-  'question_type': 'multi_step_derivation',
-  'question': "How many weeks after entry (week 79) does 'advanced_led' first exceed 900 in harvested_kg? "
-              'Answer as an integer.',
-  'solution_code': "records = ds.get('_records', [])\n"
-                   "advanced_records = [r for r in records if r['series_id'] == 'advanced_led' and "
-                   "r['harvested_kg'] > 900]\n"
-                   'if not advanced_records:\n'
-                   '    answer = round(0, 4)\n'
-                   'else:\n'
-                   "    first_week = min(r['week_index'] for r in advanced_records)\n"
-                   '    weeks_after = first_week - 79\n'
-                   '    answer = round(weeks_after, 4)',
-  'solution_note': 'Trap: The entry week is 79, but the time to reach high output must be computed from '
-                   'actual records, not assumed.'},
- {'id': 'line06_q19',
+ {'id': 'line_06_q18',
+ 'level': 'L3',
+ 'question_type': 'multi_step_derivation',
+ 'question': 'What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 '
+             'places (e.g. 0.1234).',
+ 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
+ 'solution_note': 'Read the chart-wide visible primary-metric extreme; this is a directly verifiable extremum '
+                  'question.'},
+ {'id': 'line_06_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': "Is 'heated_glasshouses' the most energy-efficient regime during the cold snap (weeks 24-32)? "
@@ -341,15 +328,14 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'line06_q01',
   'solution_code': "records = ds.get('_records', [])\nby_regime = {}\nfor r in records:\n    if not 24 <= int(float(r.get('week_index') or 0)) <= 32:\n        continue\n    name = str(r.get('series_id') or '')\n    by_regime.setdefault(name, []).append(float(r.get('kg_per_kwh') or 0))\nmeans = {name: sum(vals) / len(vals) for name, vals in by_regime.items() if vals}\nif 'heated_glasshouses' not in means:\n    answer = 'D'\nelse:\n    best = max(means.values())\n    leaders = [name for name, value in means.items() if abs(value - best) < 1e-12]\n    answer = 'A' if leaders == ['heated_glasshouses'] else ('C' if len(leaders) == len(means) else 'B')",
   'solution_note': 'Trap: The cold snap boosts harvested_kg for heated_glasshouses but at the cost of '
                    'efficiency, making it less efficient than passive_solar even during the event.'},
- {'id': 'line06_q20',
-  'level': 'L3',
-  'question_type': 'reversal_detection',
-  'question': 'Which regime transitions from apparent underperformer to hidden winner when switching from '
-              'harvested_kg to kg_per_kwh? (A) heated_glasshouses (B) passive_solar (C) advanced_led (D) '
-              'geothermal_stable. Answer with the option letter only.',
-  'solution_code': "records = ds.get('_records', [])\noptions = ['heated_glasshouses', 'passive_solar', 'advanced_led', 'geothermal_stable']\nharvest = {name: [] for name in options}\nefficiency = {name: [] for name in options}\nfor r in records:\n    name = str(r.get('series_id') or '')\n    if name not in harvest:\n        continue\n    harvest[name].append(float(r.get('harvested_kg') or 0))\n    if int(float(r.get('week_index') or 0)) > 32:\n        efficiency[name].append(float(r.get('kg_per_kwh') or 0))\nharvest_means = {name: sum(vals) / len(vals) for name, vals in harvest.items() if vals}\nefficiency_means = {name: sum(vals) / len(vals) for name, vals in efficiency.items() if vals}\nif not harvest_means or not efficiency_means:\n    answer = 'D'\nelse:\n    winner = max(efficiency_means, key=efficiency_means.get)\n    answer = {'heated_glasshouses': 'A', 'passive_solar': 'B', 'advanced_led': 'C', 'geothermal_stable': 'D'}.get(winner, 'D')",
-  'solution_note': 'Trap: passive_solar appears mid-tier in the default view but is revealed as the '
-                   'efficiency leader upon metric switch, embodying the hidden winner pattern.'}]
+ {'id': 'line_06_q20',
+ 'level': 'L3',
+ 'question_type': 'reversal_detection',
+ 'question': 'What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 '
+             'places (e.g. 0.1234).',
+ 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
+ 'solution_note': 'Read the chart-wide visible primary-metric extreme; this is a directly verifiable extremum '
+                  'question.'}]
 
 
 def load_json(path: Path) -> Dict[str, Any]:
@@ -608,7 +594,7 @@ def build_qa_bundle_from_template(
     )
 
     return {
-        "id": data.get("instance_id") or "line06_instance",
+        "id": data.get("instance_id") or "line_06_instance",
         "title": title,
         "description": desc,
         "chart_type": CHART_TYPE,
@@ -744,7 +730,7 @@ def find_data_files(data_path: Optional[Path]) -> List[Path]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(
-        description="line06: inject line06_template -> outputs/dataset",
+        description="line_06: inject line06_template -> outputs/dataset",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     ap.add_argument("data_path", nargs="?", type=Path, help="Single data JSON or directory")

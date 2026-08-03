@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-scatter02：数据 JSON → scatter02_template.html 注入 → outputs/dataset（HTML + QA JSON）
+scatter_02：数据 JSON → scatter02_template.html 注入 → outputs/dataset（HTML + QA JSON）
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
 TEMPLATE_NAME = "scatter02_template.html"
 THEME_JSON_NAME = "zzz_scatter_02_theme.json"
 CHART_TYPE = "scatter"
-THEME_SLUG = "scatter02"
+THEME_SLUG = "scatter_02"
 
 # === show_config 随机化常量 ===
 GROUP_FIELD = "renovation_cohort"
@@ -47,7 +47,7 @@ except ImportError:
 # ---------------------------------------------------------------------------
 # QA 题库 — 共 20 道，每份 HTML 随机抽 QA_SAMPLE_SIZE 道
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, str]] = [{'id': 'scatter02_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'scatter_02_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed? (A) Bar chart (B) Line chart (C) Scatter plot (D) Histogram. Answer '
@@ -62,7 +62,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter02_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'scatter' in the package specification."},
- {'id': 'scatter02_q02',
+ {'id': 'scatter_02_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is encoded by the color of the points? (A) facade_type (B) renovation_cohort (C) '
@@ -80,7 +80,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter02_q01',
                    "    answer = 'B'",
   'solution_note': "The 'renovation_cohort' field is used for grouping and thus color encoding, as per "
                    'raw_field_roles.'},
- {'id': 'scatter02_q03',
+ {'id': 'scatter_02_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'Among heritage_preserved buildings, sort records by record_id and use the first 8 records only. What is '
@@ -90,14 +90,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter02_q01',
                    "answer = round(sum(float(r.get('annual_energy_use_per_sq_m') or 0) for r in records) / "
                    'len(records), 4) if records else 0.0',
   'solution_note': 'The named cohort and explicit first-eight slice are tooltip-bounded.'},
- {'id': 'scatter02_q04',
+ {'id': 'scatter_02_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the maximum annual energy use per square meter observed in the post_retrofit cohort? Answer as '
               'a decimal rounded to 4 places (e.g. 0.1234).',
   'solution_code': "max_energy = ds['group_max_y']['post_retrofit']\nanswer = round(max_energy, 4)",
   'solution_note': 'The maximum y-value for the post_retrofit group is precomputed in group_max_y.'},
- {'id': 'scatter02_q05',
+ {'id': 'scatter_02_q05',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'Among the ten tooltip points labelled PRE-001, PRE-002, MID-001, MID-002, POST-001, POST-002, HER-001, '
@@ -108,7 +108,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter02_q01',
                    "answer = round(sum(1 for r in subset if str(r.get('renovation_cohort') or '') == 'pre_retrofit') / "
                    'len(subset), 4) if subset else 0.0',
   'solution_note': 'All ten record IDs and cohorts are visible in tooltips; the sample size is exactly ten.'},
- {'id': 'scatter02_q06',
+ {'id': 'scatter_02_q06',
   'level': 'L1',
   'question_type': 'rank_query',
   'question': 'For the nine visible mid_cycle points labelled MID-001 through MID-009, what is the median '
@@ -119,14 +119,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter02_q01',
                    'answer = round(vals[len(vals) // 2], 2) if vals else 0.0',
   'solution_note': 'Nine explicitly labelled tooltip points give an odd-sized median with no hidden sort or '
                    'full-cohort scan.'},
- {'id': 'scatter02_q07',
+ {'id': 'scatter_02_q07',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'How many buildings fall within the middle rent band (1500 ≤ monthly_rent_per_unit ≤ 2800)? Answer as an '
               'integer.',
   'solution_code': "count = ds['x_band_mid_count']\nanswer = int(count)",
   'solution_note': 'The count of buildings in the middle rent band is precomputed as x_band_mid_count.'},
- {'id': 'scatter02_q08',
+ {'id': 'scatter_02_q08',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'Among the ten visible points labelled PRE-001, PRE-002, MID-001, MID-002, POST-001, POST-002, HER-001, '
@@ -138,7 +138,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter02_q01',
                    "float(r.get('monthly_rent_per_unit') or 0) <= 2600)",
   'solution_note': 'This replaces the hidden boundary_case_flag with a displayed rent condition on ten explicitly '
                    'labelled points.'},
- {'id': 'scatter02_q09',
+ {'id': 'scatter_02_q09',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'For heritage_preserved and post_retrofit separately, sort records by record_id and take the first 4 of '
@@ -152,7 +152,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter02_q01',
                    "mb = sum(float(r.get('annual_energy_use_per_sq_m') or 0) for r in b) / len(b) if b else 0.0\n"
                    'answer = round(ma - mb, 4)',
   'solution_note': 'Four records per named cohort keep the total tooltip budget at eight.'},
- {'id': 'scatter02_q10',
+ {'id': 'scatter_02_q10',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'For the five visible pre_retrofit points labelled PRE-001 through PRE-005, what is the Pearson '
@@ -170,7 +170,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter02_q01',
                    'dy = sum((y - my) ** 2 for y in ys) ** 0.5\n'
                    'answer = round(num / (dx * dy), 4) if dx and dy else 0.0',
   'solution_note': 'Five labelled points provide five rent and five energy values: exactly ten tooltip numbers.'},
- {'id': 'scatter02_q11',
+ {'id': 'scatter_02_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'Which cohort shows the highest variance in annual energy use per square meter? (A) pre_retrofit (B) '
@@ -189,7 +189,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter02_q01',
                    "    answer = 'B'",
   'solution_note': 'Variance is proportional to standard deviation; heritage_preserved has the highest std_y among '
                    'cohorts.'},
- {'id': 'scatter02_q12',
+ {'id': 'scatter_02_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'Which cohort has the lowest mean monthly rent per unit? (A) heritage_preserved (B) transitional (C) '
@@ -207,7 +207,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter02_q01',
                    'else:\n'
                    "    answer = 'A'",
   'solution_note': 'Compare precomputed group_mean_x values to find the cohort with the lowest average rent.'},
- {'id': 'scatter02_q13',
+ {'id': 'scatter_02_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'The aggregate view suggests higher rent correlates with lower energy use. Is this also true within the '
@@ -229,7 +229,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter02_q01',
                    "high_corr < 0 else ('B' if all_corr is not None else 'C'))",
   'solution_note': 'Trap: The aggregate slope is negative, but mid_cycle has a positive within-cohort slope — a '
                    'reversal due to masking effect.'},
- {'id': 'scatter02_q14',
+ {'id': 'scatter_02_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'Does the pre_retrofit cohort follow the same rent-energy trend as the citywide aggregate? (A) Yes (B) '
@@ -247,7 +247,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter02_q01',
                    "    answer = 'C'",
   'solution_note': 'Trap: Citywide trend is negative, but pre_retrofit shows a strong positive correlation — classic '
                    "Simpson's paradox."},
- {'id': 'scatter02_q15',
+ {'id': 'scatter_02_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': 'In the default chart view, what is the largest annual_energy_use_per_sq_m value shown in a data-point '
@@ -257,7 +257,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter02_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed annual_energy_use_per_sq_m values; no '
                    'metadata, hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'scatter02_q16',
+ {'id': 'scatter_02_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'If you only consider buildings with monthly rent above 2400, which cohort dominates this high-rent '
@@ -284,7 +284,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter02_q01',
                    "        answer = 'C'",
   'solution_note': "Trap: While the aggregate view suggests efficiency at high rent, it's driven by post_retrofit "
                    'dominance above 2400, not inherent efficiency of high rent.'},
- {'id': 'scatter02_q17',
+ {'id': 'scatter_02_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'Among the ten visible points labelled PRE-001, PRE-002, MID-001, MID-002, POST-001, POST-002, HER-001, '
@@ -297,7 +297,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter02_q01',
                    '2800) / len(subset), 4) if subset else 0.0',
   'solution_note': 'This replaces the hidden dense_cluster_flag with the tooltip-visible rent-band condition on '
                    'exactly ten points.'},
- {'id': 'scatter02_q18',
+ {'id': 'scatter_02_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'For the five visible points labelled PRE-001, MID-001, POST-001, HER-001, and NEW-001, what is the '
@@ -316,7 +316,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter02_q01',
                    'answer = round(num / (dx * dy), 4) if dx and dy else 0.0',
   'solution_note': 'Five explicitly labelled points expose five rent and five energy values, for a ten-number '
                    'correlation.'},
- {'id': 'scatter02_q19',
+ {'id': 'scatter_02_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': "Is the transitional cohort's rent-energy relationship consistent with the citywide trend? (A) Yes (B) "
@@ -334,7 +334,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter02_q01',
                    "    answer = 'D'",
   'solution_note': 'Trap: Although weak, transitional has a positive slope while the aggregate is strongly negative — '
                    'another reversal masked in the full view.'},
- {'id': 'scatter02_q20',
+ {'id': 'scatter_02_q20',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'In the default chart view, what is the largest annual_energy_use_per_sq_m value shown in a data-point '
@@ -598,7 +598,7 @@ def build_qa_bundle_from_template(
     )
 
     return {
-        "id": data.get("instance_id") or "scatter02_instance",
+        "id": data.get("instance_id") or "scatter_02_instance",
         "title": title,
         "description": desc,
         "chart_type": CHART_TYPE,
@@ -751,7 +751,7 @@ def find_data_files(data_path: Optional[Path]) -> List[Path]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(
-        description="scatter02：inject scatter02_template → outputs/dataset",
+        description="scatter_02：inject scatter02_template → outputs/dataset",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     ap.add_argument("data_path", nargs="?", type=Path, help="Single data JSON or directory")

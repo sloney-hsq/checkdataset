@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
 从 bar 数据 JSON 生成可交互 HTML（bar08_template.html）与配套 QA JSON。
-输出命名对齐 AAA_Demo_Large/scatter：bar08_seed01_L01.html / bar08_seed01_L01.json
+输出命名对齐 AAA_Demo_Large/scatter：bar_08_seed01_L01.html / bar_08_seed01_L01.json
 默认输出目录：本文件同级的 outputs/dataset
-数据条数与 bar08_data_generator / package（默认 zzz_bar_08_package_re.json）的 default_seed_count（10 条 seed）一致。
+数据条数与 bar_08_data_generator / package（默认 zzz_bar_08_package_re.json）的 default_seed_count（10 条 seed）一致。
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ TEMPLATE_NAME = "bar08_template.html"
 PACKAGE_RE = "zzz_bar_08_package_re.json"
 PACKAGE_LEGACY = "zzz_bar_08_package.json"
 CHART_TYPE = "bar"
-THEME_SLUG = "bar08"
+THEME_SLUG = "bar_08"
 QA_SAMPLE_SIZE = 4
 
 sys.path.insert(0, str(REPO_ROOT))
@@ -41,7 +41,7 @@ except ImportError:
 # QA 题库 — 共 20 道，每份 HTML 随机抽 QA_SAMPLE_SIZE 道
 # solution_code 在运行时由 eval_solution_code() 执行，上下文变量为 ds / pkg
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, Any]] = [{'id': 'bar08_q01',
+QA_POOL: List[Dict[str, Any]] = [{'id': 'bar_08_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed in the visualization? (A) Line chart (B) Scatter plot (C) Bar chart (D) '
@@ -56,7 +56,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar08_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'bar' in the package specification."},
- {'id': 'bar08_q02',
+ {'id': 'bar_08_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is encoded on the x-axis of the chart? (A) applicant_channel (B) approved_loans (C) '
@@ -71,7 +71,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar08_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The x-axis encodes 'branch_name' as per the field mapping in derived stats."},
- {'id': 'bar08_q03',
+ {'id': 'bar_08_q03',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'How many applicant-channel series appear in the chart legend (one per channel)? (A) 6 (B) 7 (C) 8 (D) '
@@ -86,7 +86,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar08_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': 'Eight channels in package; group_mean_y has one entry per channel series.'},
- {'id': 'bar08_q04',
+ {'id': 'bar_08_q04',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'With the Approved loans metric active, for the legend series labeled agent assisted only, what is the '
@@ -102,21 +102,21 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar08_q01',
                    '        vals.append(float(r.get(val_f) or 0))\n'
                    'answer = round(statistics.mean(vals), 4) if vals else 0.0',
   'solution_note': 'Mean of approved_loans for agent_assisted at the six named branches only.'},
- {'id': 'bar08_q05',
+ {'id': 'bar_08_q05',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': "What is the maximum approved_loans value observed in the 'agent_assisted' channel? Answer as an "
               'integer.',
   'solution_code': "max_val = ds['group_max_y']['agent_assisted']\nanswer = int(round(max_val))",
   'solution_note': 'The group_max_y statistic provides the maximum approved_loans per channel.'},
- {'id': 'bar08_q06',
+ {'id': 'bar_08_q06',
   'level': 'L1',
   'question_type': 'rank_query',
   'question': "What is the rank of 'web_self' channel by mean approved_loans in ascending order (1 = lowest)? Answer "
               'as an integer.',
   'solution_code': "rank = ds['group_rank_by_mean_y_asc']['web_self']\nanswer = int(rank)",
   'solution_note': "The ascending rank list shows 'web_self' is first, so rank is 1."},
- {'id': 'bar08_q07',
+ {'id': 'bar_08_q07',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'After switching the metric to fraud_flags_per_1000_approvals, what is the value for Branch_EastMarket '
@@ -133,7 +133,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar08_q01',
                    'else:\n'
                    '    answer = 0.0',
   'solution_note': 'Retrieve the fraud rate for the specific branch-channel combination from raw records.'},
- {'id': 'bar08_q08',
+ {'id': 'bar_08_q08',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'What is the approved_loans value for Branch_A in the mobile_app legend series? Answer as an integer.',
@@ -143,13 +143,13 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar08_q01',
                    "'Branch_A'), 0.0)\n"
                    'answer = int(round(value))',
   'solution_note': 'One tooltip value: Branch_A in mobile_app.'},
- {'id': 'bar08_q09',
+ {'id': 'bar_08_q09',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': "In the 'walk_in' channel, what is the minimum approved_loans value? Answer as an integer.",
   'solution_code': "min_val = ds['group_min_y']['walk_in']\nanswer = int(round(min_val))",
   'solution_note': 'The group_min_y statistic gives the smallest approved_loans in each channel.'},
- {'id': 'bar08_q10',
+ {'id': 'bar_08_q10',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'What is the approved_loans value for Branch_A in the partner_referral legend series? Answer as an '
@@ -160,7 +160,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar08_q01',
                    "'Branch_A'), 0.0)\n"
                    'answer = int(round(value))',
   'solution_note': 'One tooltip value: Branch_A in partner_referral.'},
- {'id': 'bar08_q11',
+ {'id': 'bar_08_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'Among partner_referral, walk_in, mobile_app, and agent_assisted, which applicant channel has the '
@@ -174,7 +174,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar08_q01',
                    'means={k:sum(v)/len(v) for k,v in values.items() if v}\n'
                    'answer=choices[max(means,key=means.get)]',
   'solution_note': 'Compare only the four named channels.'},
- {'id': 'bar08_q12',
+ {'id': 'bar_08_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': "Does the 'kiosk' channel have a higher mean approved_loans than the 'assisted_digital' channel? (A) Yes "
@@ -190,7 +190,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar08_q01',
                    'else:\n'
                    "    answer = 'C'",
   'solution_note': 'Directly compare the precomputed mean values for the two channels.'},
- {'id': 'bar08_q13',
+ {'id': 'bar_08_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'Based on the default view (approved_loans), Branch_EastMarket appears to be a top performer. Does this '
@@ -206,7 +206,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar08_q01',
                    "    answer = 'A' if abs(risks['Branch_EastMarket'] - min(risks.values())) < 1e-12 else 'B'",
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'},
- {'id': 'bar08_q14',
+ {'id': 'bar_08_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': "For either of the two branches with highest total approved_loans, is any channel's "
@@ -230,7 +230,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar08_q01',
                    "    elif all(abs(v)<1e-12 for v in comparisons): answer='D'\n"
                    "    else: answer='B'",
   'solution_note': 'The former vague concentration claim is replaced by the exact stated within-branch comparison.'},
- {'id': 'bar08_q15',
+ {'id': 'bar_08_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': 'Which listed branch has the lowest mean fraud_flags_per_1000_approvals across all applicant channels? '
@@ -246,7 +246,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar08_q01',
                    'answer=choices[leader]',
   'solution_note': 'The question now uses all applicant channels, matching the shared QA bundle for normal and show '
                    'variants.'},
- {'id': 'bar08_q16',
+ {'id': 'bar_08_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'Among walk_in, mobile_app, assisted_digital, and web_self, which applicant channel has the highest '
@@ -259,7 +259,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar08_q01',
                    "    if k in maxima: maxima[k]=max(maxima[k],float(x.get('fraud_flags_per_1000_approvals') or 0))\n"
                    'answer=choices[max(maxima,key=maxima.get)]',
   'solution_note': 'The hidden narrative is removed; the answer comes from a visible metric and named channels.'},
- {'id': 'bar08_q17',
+ {'id': 'bar_08_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'What is the fraud_flags_per_1000_approvals value for Branch_Central in the assisted_digital channel? '
@@ -276,14 +276,14 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar08_q01',
                    '    answer = 0.0',
   'solution_note': 'Trap: While Branch_EastMarket spikes in fraud, Branch_Central maintains low risk (<20) in the same '
                    'channel — the hidden winner contrast.'},
- {'id': 'bar08_q18',
+ {'id': 'bar_08_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'How many vendor phases are present in the data? Answer as an integer.',
   'solution_code': "phases = ds['stage_counts']\nanswer = len(phases)",
   'solution_note': 'Trap: The timeline includes three phases (pre_vendor, vendor_launch, post_vendor), and the fraud '
                    'spike occurs only post-vendor for specific branches.'},
- {'id': 'bar08_q19',
+ {'id': 'bar_08_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'At Branch_EastMarket, which set of applicant channels ties for the highest observed '
@@ -297,7 +297,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar08_q01',
                    "    answer='B' if leaders=={'assisted_digital'} else ('C' if leaders=={'walk_in','phone_in'} else "
                    "'A')",
   'solution_note': 'This asks the visible maximum set rather than using an undefined fraud-issue threshold.'},
- {'id': 'bar08_q20',
+ {'id': 'bar_08_q20',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'Switching from approved_loans to fraud_flags_per_1000_approvals causes which reversal? (A) '
@@ -322,7 +322,7 @@ def load_json(path: Path) -> Dict[str, Any]:
 
 
 def resolve_default_bar_package_path() -> Path:
-    """与 bar08_data_generator 一致：优先 *_package_re.json，否则旧文件名。"""
+    """与 bar_08_data_generator 一致：优先 *_package_re.json，否则旧文件名。"""
     re_p = SCRIPT_DIR / PACKAGE_RE
     if re_p.is_file():
         return re_p
@@ -367,7 +367,7 @@ def pick_title(data: Dict[str, Any]) -> str:
 
 
 def parse_seed_layout_stem(source_path: Path, layout_id: str) -> str:
-    """bar08_seed01.json + L01 -> bar08_seed01_L01（与 scatter_seed01_L01 同构）。"""
+    """bar_08_seed01.json + L01 -> bar_08_seed01_L01（与 scatter_seed01_L01 同构）。"""
     return f"{source_path.stem}_{layout_id}"
 
 
@@ -694,7 +694,7 @@ def process_one(
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Generate bar08 HTML + QA JSON into outputs/dataset")
+    ap = argparse.ArgumentParser(description="Generate bar_08 HTML + QA JSON into outputs/dataset")
     ap.add_argument("data_path", nargs="?", type=Path, help="单个数据 JSON（默认扫描 --data-dir）")
     ap.add_argument("--data-dir", type=Path, default=None, help=f"数据目录（默认 {DEFAULT_DATA_DIR}）")
     ap.add_argument("--output-dir", type=Path, default=DEFAULT_OUT_DIR, help="输出目录")

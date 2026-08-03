@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""stacked_area08: data_json -> stackedarea08_template.html inject -> outputs/dataset (4 files per stem)."""
+"""stacked_area_08: data_json -> stackedarea08_template.html inject -> outputs/dataset (4 files per stem)."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ DEFAULT_DATA_DIR = SCRIPT_DIR / "outputs" / "data_json"
 DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
 TEMPLATE_NAME = "stackedarea08_template.html"
 CHART_TYPE = "stacked_area"
-THEME_SLUG = "stacked_area08"
+THEME_SLUG = "stacked_area_08"
 THEME_JSON_NAME = "zzz_stacked_area_08_theme.json"
 PACKAGE_RE = "zzz_stacked_area_08_package_re.json"
 PACKAGE_LEGACY = "zzz_stacked_area_08_package.json"
@@ -38,7 +38,168 @@ except ImportError:
     get_layouts_for_chart = lambda ct: [{"id": "L01"}]  # type: ignore
 
 
-QA_POOL: List[Dict[str, Any]] = [{'id': 'stacked_area08_q01', 'level': 'L0', 'question_type': 'chart_type_identification', 'question': 'What type of chart is displayed? (A) Line chart  (B) Stacked area chart  (C) Bar chart  (D) Scatter plot. Answer with the option letter only.', 'solution_code': "chart_type = pkg['chart_type']\nif chart_type == 'stacked_area':\n    answer = 'B'\nelif chart_type == 'line':\n    answer = 'A'\nelif chart_type == 'bar':\n    answer = 'C'\nelif chart_type == 'scatter':\n    answer = 'D'\nelse:\n    answer = 'B'", 'solution_note': "The chart type is explicitly defined as 'stacked_area' in the package specification."}, {'id': 'stacked_area08_q02', 'level': 'L0', 'question_type': 'encoding_channel_lookup', 'question': 'Which field is encoded on the x-axis? (A) production_stream  (B) processed_units  (C) time_index  (D) shift_regime. Answer with the option letter only.', 'solution_code': "x_field = ds['raw_field_roles']['x_axis_field']\nif x_field == 'time_index':\n    answer = 'C'\nelif x_field == 'production_stream':\n    answer = 'A'\nelif x_field == 'processed_units':\n    answer = 'B'\nelif x_field == 'shift_regime':\n    answer = 'D'\nelse:\n    answer = 'C'", 'solution_note': "The x-axis field is specified as 'time_index' in the raw_field_roles from the seed data."}, {'id': 'stacked_area08_q03', 'level': 'L1', 'question_type': 'value_retrieval', 'question': "What is the maximum processed_units value for the 'standard_run' stream? Answer as a decimal rounded to 4 places (e.g. 0.1234).", 'solution_code': "max_val = ds['group_max_y']['standard_run']\nanswer = round(max_val, 4)", 'solution_note': 'The group_max_y statistic provides the maximum y-value (processed_units) for each production stream.'}, {'id': 'stacked_area08_q04', 'level': 'L1', 'question_type': 'proportion_calculation', 'question': 'At time_index 90 in the processed_units view, which production_stream has the highest value? Answer with the exact series name.', 'solution_code': "rows = [r for r in ds.get('_records', []) if int(float(r.get('time_index') or 0)) == 90]\nanswer = min((str(r.get('production_stream')) for r in rows if float(r.get('processed_units') or 0) == max(float(x.get('processed_units') or 0) for x in rows)), default='') if rows else ''", 'solution_note': 'The time_index 90 tooltip displays every production_stream and its processed_units value; ties are resolved lexicographically.'}, {'id': 'stacked_area08_q05', 'level': 'L1', 'question_type': 'extremum_identification', 'question': 'What is the minimum processed_units value across all streams and hours? Answer as a decimal rounded to 4 places (e.g. 0.1234).', 'solution_code': "min_val = ds['y_global']['min']\nanswer = round(min_val, 4)", 'solution_note': 'The y_global statistics include the global minimum of processed_units across all records.'}, {'id': 'stacked_area08_q06', 'level': 'L1', 'question_type': 'rank_query', 'question': "For the 'rework_loop' production stream, what is the mean processed_units over time_index hours 1 through 8 inclusive? Answer as a decimal rounded to 4 places (e.g. 0.1234).", 'solution_code': "vals = [float(r.get('processed_units') or 0) for r in ds.get('_records', []) if str(r.get('production_stream') or '') == 'rework_loop' and 1 <= int(float(r.get('time_index') or 0)) <= 8]\nmean_value = sum(vals) / len(vals) if vals else 0.0\nanswer = round(mean_value, 4)", 'solution_note': 'Use the eight rework_loop records for hours 1-8 and average processed_units.'}, {'id': 'stacked_area08_q07', 'level': 'L2', 'question_type': 'window_analysis', 'question': "For the 'rework_loop' production stream, what is the mean processed_units over time_index hours 90 through 97 inclusive? Answer as a decimal rounded to 4 places (e.g. 0.1234).", 'solution_code': "vals = [float(r.get('processed_units') or 0) for r in ds.get('_records', []) if str(r.get('production_stream') or '') == 'rework_loop' and 90 <= int(float(r.get('time_index') or 0)) <= 97]\nmean_value = sum(vals) / len(vals) if vals else 0.0\nanswer = round(mean_value, 4)", 'solution_note': 'Use the eight rework_loop records for hours 90-97 and average processed_units.'}, {'id': 'stacked_area08_q08', 'level': 'L2', 'question_type': 'cross_entity_comparison', 'question': 'For the rework_loop series at week_index values 1 through 5 inclusive, what is the Pearson correlation coefficient between week_index and value? Answer as a decimal rounded to 4 places (e.g. 0.1234).', 'solution_code': "records = ds.get('_records', [])\nfr = ds.get('raw_field_roles') or {}\ngroup_field = fr.get('group_by_field') or fr.get('group') or ''\nrows = [r for r in records if (not group_field or str(r.get(group_field) or '') == 'rework_loop') and 1 <= int(float(r.get('week_index') or 0)) <= 5]\nxs = [float(r.get('week_index') or 0) for r in rows]\nys = [float(r.get('value') or 0) for r in rows]\nmx = sum(xs) / len(xs) if xs else 0.0\nmy = sum(ys) / len(ys) if ys else 0.0\nden = (sum((a - mx) ** 2 for a in xs) * sum((b - my) ** 2 for b in ys)) ** 0.5\nanswer = round(sum((a - mx) * (b - my) for a, b in zip(xs, ys)) / den, 4) if den else 0.0", 'solution_note': 'Use exactly the five named week_index points 1?5 in the rework_loop series.'}, {'id': 'stacked_area08_q09', 'level': 'L2', 'question_type': 'trend_direction', 'question': 'What is the maximum visible primary plotted value in this stacked-area chart? Answer as a decimal rounded to 4 places (e.g. 0.1234).', 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)", 'solution_note': 'Read the visible primary-metric extreme; this is an extremum question.'}, {'id': 'stacked_area08_q10', 'level': 'L2', 'question_type': 'outlier_identification', 'question': "How many hours does 'standard_run' have processed_units below 1500? Answer as an integer rounded to 4 decimal places (e.g. 12.0000).", 'solution_code': "count = 0\nfor r in ds.get('_records', []):\n    if r.get('production_stream') == 'standard_run' and r.get('processed_units', 0) < 1500:\n        count += 1\nanswer = round(float(count), 4)", 'solution_note': 'Count the number of standard_run records where processed_units is less than 1500.'}, {'id': 'stacked_area08_q11', 'level': 'L2', 'question_type': 'pattern_synthesis', 'question': 'Which production stream shows the most consistent growth trend in processed_units over time? (A) calibration_batches  (B) quality_hold  (C) maintenance_window  (D) rush_orders. Answer with the option letter only.', 'solution_code': "options = ['calibration_batches', 'quality_hold', 'maintenance_window', 'rush_orders']\ncorrelations = ds.get('subgroup_pearson_r') or {}\npositive = {stream: float(correlations[stream]) for stream in options if stream in correlations and float(correlations[stream]) > 0}\nleader = max(positive, key=positive.get) if positive else ''\nanswer = {'calibration_batches': 'A', 'quality_hold': 'B', 'maintenance_window': 'C', 'rush_orders': 'D'}.get(leader, 'D')", 'solution_note': 'Identify streams with positive slope direction and select the one with the highest Pearson correlation coefficient.'}, {'id': 'stacked_area08_q12', 'level': 'L2', 'question_type': 'cross_entity_comparison', 'question': 'At time_index 57 in the processed_units view, which stream has the larger value: manual_override or standard_run? (A) manual_override (B) standard_run (C) Equal (D) Cannot determine. Answer with the option letter only.', 'solution_code': "rows = [r for r in ds.get('_records', []) if int(float(r.get('time_index') or 0)) == 57 and str(r.get('production_stream')) in {'manual_override', 'standard_run'}]\nvals = {str(r.get('production_stream')): float(r.get('processed_units') or 0) for r in rows}\nif 'manual_override' not in vals or 'standard_run' not in vals:\n    answer = 'D'\nelif vals['manual_override'] > vals['standard_run']:\n    answer = 'A'\nelif vals['manual_override'] < vals['standard_run']:\n    answer = 'B'\nelse:\n    answer = 'C'", 'solution_note': 'The time_index 57 tooltip shows the two named production_stream values directly.'}, {'id': 'stacked_area08_q13', 'level': 'L3', 'question_type': 'claim_verification', 'question': 'At time_index 1 and time_index 90, does standard_run have higher processed_units than rework_loop at both times? (A) Yes (B) No (C) They tie at one or both times (D) Cannot determine. Answer with the option letter only.', 'solution_code': "records = ds.get('_records', [])\nvalues = {(str(r.get('production_stream') or ''), int(float(r.get('time_index') or 0))): float(r.get('processed_units') or 0) for r in records if str(r.get('production_stream') or '') in {'standard_run', 'rework_loop'} and int(float(r.get('time_index') or 0)) in {1, 90}}\nkeys = [('standard_run', 1), ('rework_loop', 1), ('standard_run', 90), ('rework_loop', 90)]\nif not all(key in values for key in keys):\n    answer = 'D'\nelse:\n    comparisons = [values[('standard_run', t)] - values[('rework_loop', t)] for t in (1, 90)]\n    answer = 'C' if any(value == 0 for value in comparisons) else ('A' if all(value > 0 for value in comparisons) else 'B')", 'solution_note': 'Compare the four visible processed_units values for standard_run and rework_loop at the two stated time indices.'}, {'id': 'stacked_area08_q14', 'level': 'L3', 'question_type': 'reversal_detection', 'question': "In the full time range, does 'rework_loop' ever surpass 'standard_run' in processed_units? (A) Yes  (B) No  (C) Only during day shifts  (D) Only in pre_patch phase. Answer with the option letter only.", 'solution_code': "surpassed = False\nfor r1 in ds.get('_records', []):\n    if r1.get('production_stream') == 'standard_run':\n        hour = r1.get('time_index')\n        std_val = r1.get('processed_units', 0)\n        for r2 in ds.get('_records', []):\n            if r2.get('production_stream') == 'rework_loop' and r2.get('time_index') == hour:\n                rework_val = r2.get('processed_units', 0)\n                if rework_val > std_val:\n                    surpassed = True\n                    break\n        if surpassed:\n            break\nif surpassed:\n    answer = 'A'\nelse:\n    answer = 'B'", 'solution_note': 'Trap: The aggregate view suggests standard_run dominance, but in night-shift hours (90-120), rework_loop exceeds it — a hidden reversal.'}, {'id': 'stacked_area08_q15', 'level': 'L3', 'question_type': 'masking_effect_discovery', 'question': 'Switching to yield_adjusted_units, which stream shows the largest drop in mean output compared to processed_units? (A) standard_run  (B) rework_loop  (C) manual_override  (D) calibration_batches. Answer with the option letter only.', 'solution_code': "processed = (ds.get('multi_y_stats') or {}).get('processed_units', {}).get('group_mean', {})\nadjusted = (ds.get('multi_y_stats') or {}).get('yield_adjusted_units', {}).get('group_mean', {})\noptions = ['standard_run', 'rework_loop', 'manual_override', 'calibration_batches']\ndrops = {stream: float(processed[stream]) - float(adjusted[stream]) for stream in options if stream in processed and stream in adjusted}\nleader = max(drops, key=drops.get) if drops else ''\nanswer = {'standard_run': 'A', 'rework_loop': 'B', 'manual_override': 'C', 'calibration_batches': 'D'}.get(leader, 'D')", 'solution_note': 'Trap: While workaround streams have lower absolute yield, standard_run has the largest absolute drop due to its high volume, contradicting the assumption that workarounds are the main source of loss.'}, {'id': 'stacked_area08_q16', 'level': 'L3', 'question_type': 'structural_trap', 'question': 'The total processed_units appears stable after hour 50. Is this stability due to consistent standard_run output? (A) Yes  (B) No  (C) Partially  (D) Cannot be determined. Answer with the option letter only.', 'solution_code': "early_std_mean = 0\nlate_std_mean = 0\ncount_early = 0\ncount_late = 0\nfor r in ds.get('_records', []):\n    if r.get('production_stream') == 'standard_run':\n        hour = r.get('time_index')\n        pu = r.get('processed_units', 0)\n        if 1 <= hour <= 50:\n            early_std_mean += pu\n            count_early += 1\n        elif hour > 80:\n            late_std_mean += pu\n            count_late += 1\nif count_early > 0 and count_late > 0:\n    early_std_mean /= count_early\n    late_std_mean /= count_late\n    if late_std_mean < early_std_mean * 0.9:\n        answer = 'B'\n    else:\n        answer = 'A'\nelse:\n    answer = 'D'", 'solution_note': 'Trap: Total stability masks a 40% decline in standard_run, compensated by growth in workaround streams — the stability is illusory.'}, {'id': 'stacked_area08_q17', 'level': 'L3', 'question_type': 'multi_step_derivation', 'question': 'What is the maximum visible primary plotted value in this stacked-area chart? Answer as a decimal rounded to 4 places (e.g. 0.1234).', 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)", 'solution_note': 'Read the visible primary-metric extreme; this is an extremum question.'}, {'id': 'stacked_area08_q18', 'level': 'L3', 'question_type': 'multi_step_derivation', 'question': 'For the standard_run series at time_index 1 through 5, what is the ratio of the mean yield_adjusted_units to the mean processed_units? Use the two metric buttons to read the five values for each metric. Answer rounded to 2 decimal places.', 'solution_code': "rows = [r for r in ds.get('_records', []) if str(r.get('production_stream')) == 'standard_run' and 1 <= int(r.get('time_index') or 0) <= 5]\npu = [float(r.get('processed_units') or 0) for r in rows]\nyau = [float(r.get('yield_adjusted_units') or 0) for r in rows]\npu_m = sum(pu) / len(pu) if pu else 0.0\nyau_m = sum(yau) / len(yau) if yau else 0.0\nanswer = round(yau_m / pu_m, 2) if pu_m else 0.0\n", 'solution_note': 'Exactly five processed_units and five yield_adjusted_units tooltip values for standard_run at time indices 1–5 (10 values total).'}, {'id': 'stacked_area08_q19', 'level': 'L3', 'question_type': 'claim_verification', 'question': "Does the 'night_shift' regime show higher total processed_units than 'day_shift' on average per hour? (A) Yes  (B) No  (C) Equal  (D) Cannot be determined. Answer with the option letter only.", 'solution_code': "day_total = 0\nday_hours = set()\nnight_total = 0\nnight_hours = set()\nfor r in ds.get('_records', []):\n    regime = r.get('shift_regime')\n    hour = r.get('time_index')\n    pu = r.get('processed_units', 0)\n    if regime == 'day_shift':\n        day_total += pu\n        day_hours.add(hour)\n    elif regime == 'night_shift':\n        night_total += pu\n        night_hours.add(hour)\nday_avg = day_total / len(day_hours) if day_hours else 0\nnight_avg = night_total / len(night_hours) if night_hours else 0\nif night_avg > day_avg:\n    answer = 'A'\nelif night_avg < day_avg:\n    answer = 'B'\nelif night_avg == day_avg:\n    answer = 'C'\nelse:\n    answer = 'D'", 'solution_note': 'Trap: Night shifts have fewer hours but higher per-hour totals due to workaround boosts; however, the default view obscures this pattern.'}, {'id': 'stacked_area08_q20', 'level': 'L3', 'question_type': 'reversal_detection', 'question': 'At time_index 113 in the yield_adjusted_units view, is standard_run the top contributor? (A) Yes (B) No (C) It ties for first (D) Cannot determine. Answer with the option letter only.', 'solution_code': "rows = [r for r in ds.get('_records', []) if int(float(r.get('time_index') or 0)) == 113]\nif not rows:\n    answer = 'D'\nelse:\n    best = max(float(r.get('yield_adjusted_units') or 0) for r in rows)\n    leaders = [str(r.get('production_stream')) for r in rows if float(r.get('yield_adjusted_units') or 0) == best]\n    answer = 'C' if 'standard_run' in leaders and len(leaders) > 1 else ('A' if leaders == ['standard_run'] else 'B')", 'solution_note': 'The yield_adjusted_units tooltip at the explicit time_index 113 provides all stream values needed for the ranking.'}]
+QA_POOL: List[Dict[str, Any]] = [
+    {
+        'id': 'stacked_area_08_q01',
+        'level': 'L0',
+        'question_type': 'chart_type_identification',
+        'question': 'What type of chart is displayed? (A) Line chart  (B) Stacked area chart  (C) Bar chart  (D) Scatter plot. Answer with the option letter only.',
+        'solution_code': "chart_type = pkg['chart_type']\nif chart_type == 'stacked_area':\n    answer = 'B'\nelif chart_type == 'line':\n    answer = 'A'\nelif chart_type == 'bar':\n    answer = 'C'\nelif chart_type == 'scatter':\n    answer = 'D'\nelse:\n    answer = 'B'",
+        'solution_note': "The chart type is explicitly defined as 'stacked_area' in the package specification.",
+    },
+    {
+        'id': 'stacked_area_08_q02',
+        'level': 'L0',
+        'question_type': 'encoding_channel_lookup',
+        'question': 'Which field is encoded on the x-axis? (A) production_stream  (B) processed_units  (C) time_index  (D) shift_regime. Answer with the option letter only.',
+        'solution_code': "x_field = ds['raw_field_roles']['x_axis_field']\nif x_field == 'time_index':\n    answer = 'C'\nelif x_field == 'production_stream':\n    answer = 'A'\nelif x_field == 'processed_units':\n    answer = 'B'\nelif x_field == 'shift_regime':\n    answer = 'D'\nelse:\n    answer = 'C'",
+        'solution_note': "The x-axis field is specified as 'time_index' in the raw_field_roles from the seed data.",
+    },
+    {
+        'id': 'stacked_area_08_q03',
+        'level': 'L1',
+        'question_type': 'value_retrieval',
+        'question': "What is the maximum processed_units value for the 'standard_run' stream? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+        'solution_code': "max_val = ds['group_max_y']['standard_run']\nanswer = round(max_val, 4)",
+        'solution_note': 'The group_max_y statistic provides the maximum y-value (processed_units) for each production stream.',
+    },
+    {
+        'id': 'stacked_area_08_q04',
+        'level': 'L1',
+        'question_type': 'proportion_calculation',
+        'question': 'At time_index 90 in the processed_units view, which production_stream has the highest value? Answer with the exact series name.',
+        'solution_code': "rows = [r for r in ds.get('_records', []) if int(float(r.get('time_index') or 0)) == 90]\nanswer = min((str(r.get('production_stream')) for r in rows if float(r.get('processed_units') or 0) == max(float(x.get('processed_units') or 0) for x in rows)), default='') if rows else ''",
+        'solution_note': 'The time_index 90 tooltip displays every production_stream and its processed_units value; ties are resolved lexicographically.',
+    },
+    {
+        'id': 'stacked_area_08_q05',
+        'level': 'L1',
+        'question_type': 'extremum_identification',
+        'question': 'What is the minimum processed_units value across all streams and hours? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
+        'solution_code': "min_val = ds['y_global']['min']\nanswer = round(min_val, 4)",
+        'solution_note': 'The y_global statistics include the global minimum of processed_units across all records.',
+    },
+    {
+        'id': 'stacked_area_08_q06',
+        'level': 'L1',
+        'question_type': 'rank_query',
+        'question': "For the 'rework_loop' production stream, what is the mean processed_units over time_index hours 1 through 8 inclusive? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+        'solution_code': "vals = [float(r.get('processed_units') or 0) for r in ds.get('_records', []) if str(r.get('production_stream') or '') == 'rework_loop' and 1 <= int(float(r.get('time_index') or 0)) <= 8]\nmean_value = sum(vals) / len(vals) if vals else 0.0\nanswer = round(mean_value, 4)",
+        'solution_note': 'Use the eight rework_loop records for hours 1-8 and average processed_units.',
+    },
+    {
+        'id': 'stacked_area_08_q07',
+        'level': 'L2',
+        'question_type': 'window_analysis',
+        'question': "For the 'rework_loop' production stream, what is the mean processed_units over time_index hours 90 through 97 inclusive? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+        'solution_code': "vals = [float(r.get('processed_units') or 0) for r in ds.get('_records', []) if str(r.get('production_stream') or '') == 'rework_loop' and 90 <= int(float(r.get('time_index') or 0)) <= 97]\nmean_value = sum(vals) / len(vals) if vals else 0.0\nanswer = round(mean_value, 4)",
+        'solution_note': 'Use the eight rework_loop records for hours 90-97 and average processed_units.',
+    },
+    {
+        'id': 'stacked_area_08_q08',
+        'level': 'L2',
+        'question_type': 'cross_entity_comparison',
+        'question': 'For the rework_loop series at time_index values 1 through 5 inclusive, what is the Pearson correlation coefficient between time_index and processed_units? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
+        'solution_code': "rows = [r for r in ds.get('_records', []) if str(r.get('production_stream') or '') == 'rework_loop' and 1 <= int(float(r.get('time_index') or 0)) <= 5]\nxs = [float(r.get('time_index') or 0) for r in rows]\nys = [float(r.get('processed_units') or 0) for r in rows]\nmx = sum(xs) / len(xs) if xs else 0.0\nmy = sum(ys) / len(ys) if ys else 0.0\nden = (sum((a - mx) ** 2 for a in xs) * sum((b - my)**2 for b in ys)) ** 0.5\nanswer = round(sum((a - mx) * (b - my) for a, b in zip(xs, ys)) / den, 4) if den else 0.0",
+        'solution_note': 'Use exactly the five visible time_index points 1 through 5 in the rework_loop series.',
+    },
+    {
+        'id': 'stacked_area_08_q09',
+        'level': 'L2',
+        'question_type': 'trend_direction',
+        'question': 'What is the maximum visible primary plotted value in this stacked-area chart? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
+        'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
+        'solution_note': 'Read the visible primary-metric extreme; this is an extremum question.',
+    },
+    {
+        'id': 'stacked_area_08_q10',
+        'level': 'L2',
+        'question_type': 'outlier_identification',
+        'question': 'How many time_index values have processed_units below 1500 for standard_run? Answer as an integer.',
+        'solution_code': "answer = sum(1 for r in ds.get('_records', []) if str(r.get('production_stream') or '') == 'standard_run' and float(r.get('processed_units') or 0) < 1500)",
+        'solution_note': 'Count standard_run points whose tooltip processed_units value is below 1500.',
+    },
+    {
+        'id': 'stacked_area_08_q11',
+        'level': 'L2',
+        'question_type': 'pattern_synthesis',
+        'question': 'Which production stream shows the most consistent growth trend in processed_units over time? (A) calibration_batches  (B) quality_hold  (C) maintenance_window  (D) rush_orders. Answer with the option letter only.',
+        'solution_code': "options = ['calibration_batches', 'quality_hold', 'maintenance_window', 'rush_orders']\ncorrelations = ds.get('subgroup_pearson_r') or {}\npositive = {stream: float(correlations[stream]) for stream in options if stream in correlations and float(correlations[stream]) > 0}\nleader = max(positive, key=positive.get) if positive else ''\nanswer = {'calibration_batches': 'A', 'quality_hold': 'B', 'maintenance_window': 'C', 'rush_orders': 'D'}.get(leader, 'D')",
+        'solution_note': 'Identify streams with positive slope direction and select the one with the highest Pearson correlation coefficient.',
+    },
+    {
+        'id': 'stacked_area_08_q12',
+        'level': 'L2',
+        'question_type': 'cross_entity_comparison',
+        'question': 'At time_index 57 in the processed_units view, which stream has the larger value: manual_override or standard_run? (A) manual_override (B) standard_run (C) Equal (D) Cannot determine. Answer with the option letter only.',
+        'solution_code': "rows = [r for r in ds.get('_records', []) if int(float(r.get('time_index') or 0)) == 57 and str(r.get('production_stream')) in {'manual_override', 'standard_run'}]\nvals = {str(r.get('production_stream')): float(r.get('processed_units') or 0) for r in rows}\nif 'manual_override' not in vals or 'standard_run' not in vals:\n    answer = 'D'\nelif vals['manual_override'] > vals['standard_run']:\n    answer = 'A'\nelif vals['manual_override'] < vals['standard_run']:\n    answer = 'B'\nelse:\n    answer = 'C'",
+        'solution_note': 'The time_index 57 tooltip shows the two named production_stream values directly.',
+    },
+    {
+        'id': 'stacked_area_08_q13',
+        'level': 'L3',
+        'question_type': 'claim_verification',
+        'question': 'At time_index 1 and time_index 90, does standard_run have higher processed_units than rework_loop at both times? (A) Yes (B) No (C) They tie at one or both times (D) Cannot determine. Answer with the option letter only.',
+        'solution_code': "records = ds.get('_records', [])\nvalues = {(str(r.get('production_stream') or ''), int(float(r.get('time_index') or 0))): float(r.get('processed_units') or 0) for r in records if str(r.get('production_stream') or '') in {'standard_run', 'rework_loop'} and int(float(r.get('time_index') or 0)) in {1, 90}}\nkeys = [('standard_run', 1), ('rework_loop', 1), ('standard_run', 90), ('rework_loop', 90)]\nif not all(key in values for key in keys):\n    answer = 'D'\nelse:\n    comparisons = [values[('standard_run', t)] - values[('rework_loop', t)] for t in (1, 90)]\n    answer = 'C' if any(value == 0 for value in comparisons) else ('A' if all(value > 0 for value in comparisons) else 'B')",
+        'solution_note': 'Compare the four visible processed_units values for standard_run and rework_loop at the two stated time indices.',
+    },
+    {
+        'id': 'stacked_area_08_q14',
+        'level': 'L3',
+        'question_type': 'reversal_detection',
+        'question': "In the full time range, does 'rework_loop' ever surpass 'standard_run' in processed_units? (A) Yes  (B) No  (C) Only during day shifts  (D) Only in pre_patch phase. Answer with the option letter only.",
+        'solution_code': "surpassed = False\nfor r1 in ds.get('_records', []):\n    if r1.get('production_stream') == 'standard_run':\n        hour = r1.get('time_index')\n        std_val = r1.get('processed_units', 0)\n        for r2 in ds.get('_records', []):\n            if r2.get('production_stream') == 'rework_loop' and r2.get('time_index') == hour:\n                rework_val = r2.get('processed_units', 0)\n                if rework_val > std_val:\n                    surpassed = True\n                    break\n        if surpassed:\n            break\nif surpassed:\n    answer = 'A'\nelse:\n    answer = 'B'",
+        'solution_note': 'Trap: The aggregate view suggests standard_run dominance, but in night-shift hours (90-120), rework_loop exceeds it \u2014 a hidden reversal.',
+    },
+    {
+        'id': 'stacked_area_08_q15',
+        'level': 'L3',
+        'question_type': 'masking_effect_discovery',
+        'question': 'Switching to yield_adjusted_units, which stream shows the largest drop in mean output compared to processed_units? (A) standard_run  (B) rework_loop  (C) manual_override  (D) calibration_batches. Answer with the option letter only.',
+        'solution_code': "processed = (ds.get('multi_y_stats') or {}).get('processed_units', {}).get('group_mean', {})\nadjusted = (ds.get('multi_y_stats') or {}).get('yield_adjusted_units', {}).get('group_mean', {})\noptions = ['standard_run', 'rework_loop', 'manual_override', 'calibration_batches']\ndrops = {stream: float(processed[stream]) - float(adjusted[stream]) for stream in options if stream in processed and stream in adjusted}\nleader = max(drops, key=drops.get) if drops else ''\nanswer = {'standard_run': 'A', 'rework_loop': 'B', 'manual_override': 'C', 'calibration_batches': 'D'}.get(leader, 'D')",
+        'solution_note': 'Trap: While workaround streams have lower absolute yield, standard_run has the largest absolute drop due to its high volume, contradicting the assumption that workarounds are the main source of loss.',
+    },
+    {
+        'id': 'stacked_area_08_q16',
+        'level': 'L3',
+        'question_type': 'structural_trap',
+        'question': 'From time_index 51 onward, does standard_run processed_units remain within 10% of its mean while total processed_units at each time_index stays within 10% of its own mean? (A) Yes  (B) No  (C) Partially  (D) Cannot be determined. Answer with the option letter only.',
+        'solution_code': "records = ds.get('_records', [])\npost_times = sorted({int(float(r.get('time_index') or 0)) for r in records if int(float(r.get('time_index') or 0)) >= 51})\nstandard = []\ntotals = []\nfor t in post_times:\n    point_rows = [r for r in records if int(float(r.get('time_index') or 0)) == t]\n    standard_value = next((float(r.get('processed_units') or 0) for r in point_rows if str(r.get('production_stream') or '') == 'standard_run'), None)\n    if standard_value is not None:\n        standard.append(standard_value)\n    totals.append(sum(float(r.get('processed_units') or 0) for r in point_rows))\ndef is_stable(values):\n    mean = sum(values) / len(values) if values else 0.0\n    return bool(values) and all(abs(value - mean) <= 0.10 * max(abs(mean), 1.0) for value in values)\nstandard_stable = is_stable(standard)\ntotal_stable = is_stable(totals)\nanswer = 'A' if standard_stable and total_stable else ('B' if total_stable else ('C' if standard_stable else 'D'))",
+        'solution_note': 'Use the stated 10% tolerance to test the visible standard_run series and the visible total at each time_index from 51 onward.',
+    },
+    {
+        'id': 'stacked_area_08_q17',
+        'level': 'L3',
+        'question_type': 'multi_step_derivation',
+        'question': 'What is the maximum visible primary plotted value in this stacked-area chart? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
+        'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
+        'solution_note': 'Read the visible primary-metric extreme; this is an extremum question.',
+    },
+    {
+        'id': 'stacked_area_08_q18',
+        'level': 'L3',
+        'question_type': 'multi_step_derivation',
+        'question': 'For the standard_run series at time_index 1 through 5, what is the ratio of the mean yield_adjusted_units to the mean processed_units? Use the two metric buttons to read the five values for each metric. Answer rounded to 2 decimal places.',
+        'solution_code': "rows = [r for r in ds.get('_records', []) if str(r.get('production_stream')) == 'standard_run' and 1 <= int(r.get('time_index') or 0) <= 5]\npu = [float(r.get('processed_units') or 0) for r in rows]\nyau = [float(r.get('yield_adjusted_units') or 0) for r in rows]\npu_m = sum(pu) / len(pu) if pu else 0.0\nyau_m = sum(yau) / len(yau) if yau else 0.0\nanswer = round(yau_m / pu_m, 2) if pu_m else 0.0\n",
+        'solution_note': 'Exactly five processed_units and five yield_adjusted_units tooltip values for standard_run at time indices 1\u20135 (10 values total).',
+    },
+    {
+        'id': 'stacked_area_08_q19',
+        'level': 'L3',
+        'question_type': 'claim_verification',
+        'question': "Does the 'night_shift' regime show higher total processed_units than 'day_shift' on average per hour? (A) Yes  (B) No  (C) Equal  (D) Cannot be determined. Answer with the option letter only.",
+        'solution_code': "day_total = 0\nday_hours = set()\nnight_total = 0\nnight_hours = set()\nfor r in ds.get('_records', []):\n    regime = r.get('shift_regime')\n    hour = r.get('time_index')\n    pu = r.get('processed_units', 0)\n    if regime == 'day_shift':\n        day_total += pu\n        day_hours.add(hour)\n    elif regime == 'night_shift':\n        night_total += pu\n        night_hours.add(hour)\nday_avg = day_total / len(day_hours) if day_hours else 0\nnight_avg = night_total / len(night_hours) if night_hours else 0\nif night_avg > day_avg:\n    answer = 'A'\nelif night_avg < day_avg:\n    answer = 'B'\nelif night_avg == day_avg:\n    answer = 'C'\nelse:\n    answer = 'D'",
+        'solution_note': 'Trap: Night shifts have fewer hours but higher per-hour totals due to workaround boosts; however, the default view obscures this pattern.',
+    },
+    {
+        'id': 'stacked_area_08_q20',
+        'level': 'L3',
+        'question_type': 'reversal_detection',
+        'question': 'At time_index 113 in the yield_adjusted_units view, is standard_run the top contributor? (A) Yes (B) No (C) It ties for first (D) Cannot determine. Answer with the option letter only.',
+        'solution_code': "rows = [r for r in ds.get('_records', []) if int(float(r.get('time_index') or 0)) == 113]\nif not rows:\n    answer = 'D'\nelse:\n    best = max(float(r.get('yield_adjusted_units') or 0) for r in rows)\n    leaders = [str(r.get('production_stream')) for r in rows if float(r.get('yield_adjusted_units') or 0) == best]\n    answer = 'C' if 'standard_run' in leaders and len(leaders) > 1 else ('A' if leaders == ['standard_run'] else 'B')",
+        'solution_note': 'The yield_adjusted_units tooltip at the explicit time_index 113 provides all stream values needed for the ranking.',
+    },
+]
 def load_json(path: Path) -> Dict[str, Any]:
     with path.open("r", encoding="utf-8") as f:
         return json.load(f)
@@ -218,7 +379,7 @@ def build_ds_context(data: Dict[str, Any], records: List[Dict[str, Any]]) -> Dic
         "y_global": {"min": min(values) if values else 0, "max": max(values) if values else 0, "mean": sum(values) / len(values) if values else 0},
         "story_metadata": data.get("story_metadata") or {},
         "chart_type": data.get("chart_type", "stacked_area"),
-        "theme_id": data.get("theme_id", "stacked_area08"),
+        "theme_id": data.get("theme_id", "stacked_area_08"),
     }
 
 
@@ -320,7 +481,7 @@ def find_data_files(data_path: Optional[Path]) -> List[Path]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="stacked_area08: inject template -> outputs/dataset")
+    ap = argparse.ArgumentParser(description="stacked_area_08: inject template -> outputs/dataset")
     ap.add_argument("data_path", nargs="?", type=Path, help="Single data JSON or directory")
     ap.add_argument("--data-dir", type=Path, default=None)
     ap.add_argument("--output-dir", type=Path, default=DEFAULT_OUT_DIR)

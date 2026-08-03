@@ -1,6 +1,6 @@
 [
   {
-    "id": "scatter05_q01",
+    "id": "scatter_05_q01",
     "level": "L0",
     "question_type": "chart_type_identification",
     "question": "What type of chart is displayed? (A) Bar chart (B) Line chart (C) Scatter plot (D) Histogram. Answer with the option letter only.",
@@ -8,7 +8,7 @@
     "solution_note": "The chart type is explicitly defined as 'scatter' in the package specification."
   },
   {
-    "id": "scatter05_q02",
+    "id": "scatter_05_q02",
     "level": "L0",
     "question_type": "encoding_channel_lookup",
     "question": "Which field is encoded by the size of the points? (A) on_time_delivery_rate (B) temperature_excursion_count (C) shipment_volume (D) trailer_unit_age. Answer with the option letter only.",
@@ -16,7 +16,7 @@
     "solution_note": "The size encoding is mapped to 'shipment_volume' in the series configuration."
   },
   {
-    "id": "scatter05_q03",
+    "id": "scatter_05_q03",
     "level": "L1",
     "question_type": "value_retrieval",
     "question": "Among the 8 records with the lowest transit_minutes (ties broken by ascending record_id), what is the median on_time_delivery_rate?",
@@ -24,7 +24,7 @@
     "solution_note": "Median y over the 8 lowest-x records (tie-break record_id); 8-point explicit scope fits the 6–8 aggregate window."
   },
   {
-    "id": "scatter05_q04",
+    "id": "scatter_05_q04",
     "level": "L1",
     "question_type": "proportion_calculation",
     "question": "How many records belong to the vehicle class that has the largest record count? Answer as an integer.",
@@ -32,7 +32,7 @@
     "solution_note": "Max group size (mode class count); avoids invisible proportion-of-total wording."
   },
   {
-    "id": "scatter05_q05",
+    "id": "scatter_05_q05",
     "level": "L1",
     "question_type": "extremum_identification",
     "question": "What is the maximum on_time_delivery_rate observed for the 'refrigerated_truck' vehicle class? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -40,7 +40,7 @@
     "solution_note": "The maximum y-value for refrigerated_truck is precomputed in group_max_y."
   },
   {
-    "id": "scatter05_q06",
+    "id": "scatter_05_q06",
     "level": "L1",
     "question_type": "count_or_existence",
     "question": "How many records are there in the 'in_event_1' stage? Answer as an integer.",
@@ -48,7 +48,7 @@
     "solution_note": "The count of records in each stage is provided in stage_counts."
   },
   {
-    "id": "scatter05_q07",
+    "id": "scatter_05_q07",
     "level": "L2",
     "question_type": "window_analysis",
     "question": "In the default chart view, what is the largest on_time_delivery_rate value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -56,15 +56,15 @@
     "solution_note": "Hover the visible data points and compare their displayed on_time_delivery_rate values; no metadata, hidden flag, internal ID, or implicit ordering is used."
   },
   {
-    "id": "scatter05_q08",
+    "id": "scatter_05_q08",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "For motorcycle_courier and ambient_van separately, sort records by record_id and take the first 4 of each. What is the mean on_time_delivery_rate difference (motorcycle_courier minus ambient_van)?",
-    "solution_code": "records = ds.get('_records', [])\na = sorted([r for r in records if str(r.get('vehicle_class') or '') == 'motorcycle_courier'], key=lambda r: str(r.get('record_id') or ''))[:4]\nb = sorted([r for r in records if str(r.get('vehicle_class') or '') == 'ambient_van'], key=lambda r: str(r.get('record_id') or ''))[:4]\nma = sum(float(r.get('on_time_delivery_rate') or 0) for r in a) / len(a) if a else 0.0\nmb = sum(float(r.get('on_time_delivery_rate') or 0) for r in b) / len(b) if b else 0.0",
+    "solution_code": "records=ds.get('_records',[])\na=sorted([r for r in records if str(r.get('vehicle_class') or '')=='motorcycle_courier'],key=lambda r:str(r.get('record_id') or ''))[:4]\nb=sorted([r for r in records if str(r.get('vehicle_class') or '')=='ambient_van'],key=lambda r:str(r.get('record_id') or ''))[:4]\nma=sum(float(r.get('on_time_delivery_rate') or 0) for r in a)/len(a) if a else 0.0\nmb=sum(float(r.get('on_time_delivery_rate') or 0) for r in b)/len(b) if b else 0.0\nanswer=round(ma-mb,4)",
     "solution_note": "Four records per named vehicle class keep the total tooltip budget at eight."
   },
   {
-    "id": "scatter05_q09",
+    "id": "scatter_05_q09",
     "level": "L2",
     "question_type": "trend_direction",
     "question": "Is the Pearson correlation coefficient between transit_minutes and on_time_delivery_rate for the 'refrigerated_van' subgroup? positive, negative, or exactly zero? (A) Positive (B) Negative (C) Zero. Answer with the option letter only.",
@@ -72,7 +72,7 @@
     "solution_note": "Use the visible points in the named series/filter stated in the question, compute its Pearson r, then compare it with zero; no exact coefficient is requested."
   },
   {
-    "id": "scatter05_q10",
+    "id": "scatter_05_q10",
     "level": "L2",
     "question_type": "outlier_identification",
     "question": "What is the minimum on_time_delivery_rate observed for the 'cargo_bike' vehicle class? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -80,7 +80,7 @@
     "solution_note": "The minimum y-value for cargo_bike is precomputed in group_min_y."
   },
   {
-    "id": "scatter05_q11",
+    "id": "scatter_05_q11",
     "level": "L2",
     "question_type": "pattern_synthesis",
     "question": "Which vehicle class shows the weakest (closest to zero) negative correlation between transit_minutes and on_time_delivery_rate? (A) refrigerated_van (B) ambient_van (C) motorcycle_courier (D) cargo_bike. Answer with the option letter only.",
@@ -88,7 +88,7 @@
     "solution_note": "Among all subgroups, motorcycle_courier has the Pearson r closest to zero (-0.2303), indicating weakest trend."
   },
   {
-    "id": "scatter05_q12",
+    "id": "scatter_05_q12",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "In the default chart view, what is the largest on_time_delivery_rate value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -96,7 +96,7 @@
     "solution_note": "Hover the visible data points and compare their displayed on_time_delivery_rate values; no metadata, hidden flag, internal ID, or implicit ordering is used."
   },
   {
-    "id": "scatter05_q13",
+    "id": "scatter_05_q13",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "In the default chart view, what is the largest on_time_delivery_rate value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -104,7 +104,7 @@
     "solution_note": "Hover the visible data points and compare their displayed on_time_delivery_rate values; no metadata, hidden flag, internal ID, or implicit ordering is used."
   },
   {
-    "id": "scatter05_q14",
+    "id": "scatter_05_q14",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "Does the vehicle class with the highest mean on_time_delivery_rate also have the lowest temperature excursion risk? (A) Yes (B) No (C) Cannot be determined (D) Risk is uniform across classes. Answer with the option letter only.",
@@ -112,7 +112,7 @@
     "solution_note": "Trap: motorcycle_courier has the highest punctuality mean, but ambient_van has lower temperature excursions (always <=1 vs up to 3), so it doesn't have the lowest risk."
   },
   {
-    "id": "scatter05_q15",
+    "id": "scatter_05_q15",
     "level": "L3",
     "question_type": "masking_effect_discovery",
     "question": "In the default view, the dense cluster of points with transit_minutes under 45 appears uniformly reliable. What interaction is necessary to reveal the hidden risk within this cluster? (A) Toggle legend to hide ambient vehicles (B) Brush the transit_minutes 25-45 range and switch y-axis to temperature_excursion_count (C) Hover over the largest points to inspect shipment_volume (D) Zoom out to see global trends. Answer with the option letter only.",
@@ -120,7 +120,7 @@
     "solution_note": "Trap: The default punctuality view masks the failure pocket; brushing the 25-45 window and switching to excursion count is required to expose the risk, as per the interaction justification."
   },
   {
-    "id": "scatter05_q16",
+    "id": "scatter_05_q16",
     "level": "L3",
     "question_type": "structural_trap",
     "question": "Which statement correctly describes the relationship between punctuality and cold-chain safety in the short-transit region? (A) Higher punctuality always indicates better cold-chain safety. (B) Cold-chain safety is independent of punctuality in this region. (C) High punctuality can coexist with poor cold-chain safety for refrigerated vehicles. (D) Only ambient vehicles show high punctuality in this region. Answer with the option letter only.",
@@ -128,7 +128,7 @@
     "solution_note": "Trap: The failure pocket demonstrates that refrigerated vehicles in 25-45 min transit have high punctuality (82-94%) but high excursions (>=3), showing punctuality does not guarantee safety."
   },
   {
-    "id": "scatter05_q17",
+    "id": "scatter_05_q17",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "In the default chart view, what is the largest on_time_delivery_rate value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -136,7 +136,7 @@
     "solution_note": "Hover the visible data points and compare their displayed on_time_delivery_rate values; no metadata, hidden flag, internal ID, or implicit ordering is used."
   },
   {
-    "id": "scatter05_q18",
+    "id": "scatter_05_q18",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "What is the aggregate Pearson correlation coefficient between transit_minutes and on_time_delivery_rate? Answer as a decimal rounded to 4 places (e.g. -0.1234).",
@@ -144,15 +144,15 @@
     "solution_note": "The strong negative global correlation (-0.9314) masks the local risk structure, creating a false sense of consistent trade-off."
   },
   {
-    "id": "scatter05_q19",
+    "id": "scatter_05_q19",
     "level": "L3",
     "question_type": "claim_verification",
-    "question": "Is it true that all vehicle classes exhibit a strong negative correlation between transit time and punctuality? (A) Yes (B) No (C) Only refrigerated classes do (D) Correlation is positive for all. Answer with the option letter only.",
+    "question": "Do all vehicle classes have a Pearson correlation below -0.5 between transit time and punctuality? (A) Yes (B) No (C) Only refrigerated classes do (D) Correlation is positive for all. Answer with the option letter only.",
     "solution_code": "r_vals = ds['subgroup_pearson_r']\n# Check if all are strongly negative (e.g., < -0.5)\nall_strong = all(r < -0.5 for r in r_vals.values())\nif all_strong:\n    answer = 'A'\nelse:\n    answer = 'B'",
     "solution_note": "Trap: While most classes have strong negative correlations, motorcycle_courier (-0.2303) and cargo_bike (-0.5337) are weaker, so the claim is false."
   },
   {
-    "id": "scatter05_q20",
+    "id": "scatter_05_q20",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "The default view suggests refrigerated vehicles dominate the high-punctuality short-transit region. After accounting for temperature excursions, which vehicle class is safest for cold-chain shipments in this region? (A) refrigerated_van (B) refrigerated_truck (C) ambient_van (D) None, all refrigerated vehicles show elevated risk. Answer with the option letter only.",

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""funnel04 — hospital patient funnel by channel; patient_count + survival_rate (stdlib only)."""
+"""funnel_04 — hospital patient funnel by channel; patient_count + survival_rate (stdlib only)."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ import random
 from pathlib import Path
 from typing import Any, Dict, List
 
-THEME_SLUG = "funnel04"
+THEME_SLUG = "funnel_04"
 CHART_TYPE = "funnel"
 DEFAULT_SEED_COUNT = 10
 PACKAGE_NAME = "zzz_funnel_04_package_re.json"
@@ -179,7 +179,7 @@ def build_payload(package: Dict[str, Any], seed_label: str, seed_idx: int, deriv
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Generate funnel04 tabular JSON seeds")
+    ap = argparse.ArgumentParser(description="Generate funnel_04 tabular JSON seeds")
     ap.add_argument("--package", type=str, default=None)
     ap.add_argument("--output", type=str, default=None)
     ap.add_argument("--seed", type=int, default=None)

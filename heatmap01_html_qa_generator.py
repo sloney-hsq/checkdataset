@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-heatmap01：数据 JSON -> heatmap01_template.html 注入 -> outputs/dataset（HTML + QA JSON）
+heatmap_01：数据 JSON -> heatmap01_template.html 注入 -> outputs/dataset（HTML + QA JSON）
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ TEMPLATE_NAME = "heatmap01_template.html"
 PACKAGE_NAME = "zzz_heatmap_01_package_re.json"
 THEME_JSON_NAME = "zzz_heatmap_01_theme.json"
 CHART_TYPE = "heatmap"
-THEME_SLUG = "heatmap01"
+THEME_SLUG = "heatmap_01"
 QA_SAMPLE_SIZE = 4
 
 sys.path.insert(0, str(REPO_ROOT))
@@ -38,7 +38,7 @@ except ImportError:
 # QA 题库 — 共 20 道，每份 HTML 随机抽 QA_SAMPLE_SIZE 道（与 heatmap01_qa.json 同步）
 # solution_code 由 eval_solution_code() 执行，上下文为 ds / pkg
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, str]] = [{'id': 'heatmap01_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'heatmap_01_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed? (A) Bar chart  (B) Line chart  (C) Heatmap  (D) Scatter plot. Answer '
@@ -53,7 +53,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'heatmap01_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'heatmap' in the package specification."},
- {'id': 'heatmap01_q02',
+ {'id': 'heatmap_01_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is encoded on the x-axis? (A) tutor_team  (B) session_slot  (C) average_wait_minutes  (D) '
@@ -68,7 +68,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'heatmap01_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The x-axis encodes 'session_slot' as per the raw_field_roles in derived stats."},
- {'id': 'heatmap01_q03',
+ {'id': 'heatmap_01_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'What is the average_wait_minutes for the juniper team in slot_fri_19_30? Answer as a decimal rounded to '
@@ -81,7 +81,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'heatmap01_q01',
                    'else:\n'
                    '    answer = 0.0',
   'solution_note': 'Direct lookup of the specific cell value from the dataset.'},
- {'id': 'heatmap01_q04',
+ {'id': 'heatmap_01_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the highest average_wait_minutes value among all records? Answer as a decimal rounded to 4 '
@@ -90,14 +90,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'heatmap01_q01',
                    "max_val = max(float(r.get('average_wait_minutes', 0)) for r in records)\n"
                    'answer = round(max_val, 4)',
   'solution_note': 'Compute the maximum value of average_wait_minutes across all records.'},
- {'id': 'heatmap01_q05',
- 'level': 'L1',
- 'question_type': 'proportion_calculation',
- 'question': 'Are any heatmap records labeled senior_weekday_priority? (A) Yes (B) No. Answer with the option letter '
-             'only.',
- 'solution_code': "answer = 'A' if int(ds.get('stage_counts', {}).get('senior_weekday_priority', 0)) > 0 else 'B'",
- 'solution_note': 'Check whether the named visible staffing-policy label occurs.'},
- {'id': 'heatmap01_q06',
+ {'id': 'heatmap_01_q05',
+  'level': 'L1',
+  'question_type': 'proportion_calculation',
+  'question': 'Are any heatmap records labeled senior_weekday_priority? (A) Yes (B) No. Answer with the option letter '
+              'only.',
+  'solution_code': "answer = 'A' if int(ds.get('stage_counts', {}).get('senior_weekday_priority', 0)) > 0 else 'B'",
+  'solution_note': 'Check whether the named visible staffing-policy label occurs.'},
+ {'id': 'heatmap_01_q06',
   'level': 'L1',
   'question_type': 'count_or_existence',
   'question': 'In the default chart view, what is the largest average wait time shown in a heatmap tooltip? Answer as '
@@ -105,7 +105,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'heatmap01_q01',
   'solution_code': "values = [float(r.get('average_wait_minutes') or 0) for r in ds.get('_records', [])]\n"
                    'answer = round(max(values), 2) if values else 0.0',
   'solution_note': 'Compare visible average-wait values in heatmap tooltips; no hotspot flag is required.'},
- {'id': 'heatmap01_q07',
+ {'id': 'heatmap_01_q07',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'What is the average_wait_minutes for the oak team in the weekend slots (slot_index 1 to 12)? Answer as '
@@ -116,7 +116,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'heatmap01_q01',
                    'avg = sum(oak_weekend) / len(oak_weekend) if oak_weekend else 0\n'
                    'answer = round(avg, 4)',
   'solution_note': 'Filter oak team records in weekend slots (1-12) and compute their average wait time.'},
- {'id': 'heatmap01_q08',
+ {'id': 'heatmap_01_q08',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'In slot_fri_20_00, what is the gap_to_oak value for the juniper team? Answer as a decimal rounded to 4 '
@@ -129,7 +129,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'heatmap01_q01',
                    'else:\n'
                    '    answer = 0.0',
   'solution_note': 'Retrieve the precomputed gap_to_oak value for juniper in the specified slot.'},
- {'id': 'heatmap01_q09',
+ {'id': 'heatmap_01_q09',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'What is the session_volume for the juniper team in slot_fri_18_30? Answer as an integer.',
@@ -141,7 +141,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'heatmap01_q01',
                    'else:\n'
                    '    answer = 0',
   'solution_note': 'Direct lookup of session_volume for juniper in the specified slot.'},
- {'id': 'heatmap01_q10',
+ {'id': 'heatmap_01_q10',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'How many consecutive weekend slots (slot_index 1 to 12) does juniper have average_wait_minutes above '
@@ -164,7 +164,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'heatmap01_q01',
                    'answer = best',
   'solution_note': "Count the longest streak of consecutive weekend slots where juniper's wait time exceeds 25 "
                    'minutes.'},
- {'id': 'heatmap01_q11',
+ {'id': 'heatmap_01_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'Which team has the lowest variance in average_wait_minutes across all slots? (A) juniper  (B) oak  (C) '
@@ -191,28 +191,19 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'heatmap01_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': 'Compute variance for each candidate team and identify the one with the lowest variance.'},
- {'id': 'heatmap01_q12',
+ {'id': 'heatmap_01_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'In the exam_peak season_phase, which team has the highest average_wait_minutes in slot_fri_19_30? (A) '
               'juniper  (B) oak  (C) pine  (D) cedar. Answer with the option letter only.',
-  'solution_code': "records = ds.get('_records', [])\n"
-                   "slot_records = [r for r in records if r.get('session_slot') == 'slot_fri_19_30' and "
-                   "r.get('season_phase') == 'exam_peak']\n"
-                   'if not slot_records:\n'
-                   "    slot_records = [r for r in records if r.get('session_slot') == 'slot_fri_19_30']\n"
-                   "best = max(slot_records, key=lambda r: float(r.get('average_wait_minutes', 0)))\n"
-                   "team = best.get('tutor_team', '')\n"
-                   "if team == 'juniper':\n"
-                   "    answer = 'A'\n"
-                   "elif team == 'oak':\n"
-                   "    answer = 'B'\n"
-                   "elif team == 'pine':\n"
-                   "    answer = 'C'\n"
+  'solution_code': "a=[x for x in ds.get('_records',[]) if x.get('session_slot')=='slot_fri_19_30' and "
+                   "x.get('season_phase')=='exam_peak']\n"
+                   "if not a:answer='D'\n"
                    'else:\n'
-                   "    answer = 'D'",
-  'solution_note': 'Find the team with the highest wait time in the specified slot during exam_peak phase.'},
- {'id': 'heatmap01_q13',
+                   " t=max(a,key=lambda x:float(x.get('average_wait_minutes')or 0)).get('tutor_team'); "
+                   "answer={'juniper':'A','oak':'B','pine':'C','cedar':'D'}.get(t,'D')",
+  'solution_note': 'Uses only exam_peak records; no all-phase fallback.'},
+ {'id': 'heatmap_01_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'The chart title suggests Team Juniper is hiding a failure pocket. Does Team Juniper have the lowest '
@@ -230,7 +221,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'heatmap01_q01',
                    "('B' if means else 'C')",
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'},
- {'id': 'heatmap01_q14',
+ {'id': 'heatmap_01_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'Team Juniper ranks first globally by average wait time. Does it also rank first in the weekend evening '
@@ -249,7 +240,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'heatmap01_q01',
                    "    answer = 'B'",
   'solution_note': 'Trap: Juniper ranks first globally but last (or near last) in the weekend submatrix due to high '
                    'wait times — a classic local-global reversal.'},
- {'id': 'heatmap01_q15',
+ {'id': 'heatmap_01_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': 'Switching to the long_wait_share metric would most likely reveal which team as having the highest risk '
@@ -271,7 +262,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'heatmap01_q01',
                    "    answer = 'D'",
   'solution_note': "Trap: The average_wait_minutes metric masks juniper's risk; switching to long_wait_share exposes "
                    'juniper as the highest-risk team in weekends.'},
- {'id': 'heatmap01_q16',
+ {'id': 'heatmap_01_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': "The staffing_policy 'senior_weekday_priority' is applied to which team in weekend slots with high wait "
@@ -292,7 +283,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'heatmap01_q01',
                    "    answer = 'D'",
   'solution_note': 'Trap: The policy is selectively applied only to juniper in high-wait weekend slots, causing the '
                    "failure pocket — other teams use 'standard'."},
- {'id': 'heatmap01_q17',
+ {'id': 'heatmap_01_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'When hovering a heatmap cell, which additional percentage is displayed below the main metric? (A) Long '
@@ -301,7 +292,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'heatmap01_q01',
   'solution_code': "answer = 'A'",
   'solution_note': 'Every current cell tooltip visibly shows Long Wait Share below the main metric; no metadata is '
                    'used.'},
- {'id': 'heatmap01_q18',
+ {'id': 'heatmap_01_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'When hovering a heatmap cell, which quantity is shown alongside Long Wait Share to describe the amount '
@@ -310,7 +301,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'heatmap01_q01',
   'solution_code': "answer = 'A'",
   'solution_note': 'The current tooltip visibly lists Volume together with the metric and Long Wait Share; no metadata '
                    'is used.'},
- {'id': 'heatmap01_q19',
+ {'id': 'heatmap_01_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': "Is Team Oak's maximum average_wait_minutes across all slots below 12 minutes? (A) Yes  (B) No  (C) "
@@ -324,7 +315,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'heatmap01_q01',
                    "    answer = 'B'",
   'solution_note': 'Trap: Oak is the hidden consistent winner with all values capped below 12 minutes, contradicting '
                    'any visual impression of variability.'},
- {'id': 'heatmap01_q20',
+ {'id': 'heatmap_01_q20',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'Does the team with the lowest global average wait time also have the highest weekend long-wait share? '
@@ -807,7 +798,7 @@ def find_data_files(data_path: Optional[Path]) -> List[Path]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(
-        description="heatmap01: data JSON -> template -> outputs/dataset",
+        description="heatmap_01: data JSON -> template -> outputs/dataset",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     ap.add_argument("data_path", nargs="?", type=Path, help="single data JSON (default: scan outputs/data_json)")

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package-driven data generator for line10 (stdlib only). Bookstore subscription accuracy theme."""
+"""Package-driven data generator for line_10 (stdlib only). Bookstore subscription accuracy theme."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
-THEME_SLUG = "line10"
+THEME_SLUG = "line_10"
 CHART_TYPE = "line"
 
 SERIES_META: List[Tuple[str, str, str]] = [
@@ -397,7 +397,7 @@ def generate_one(
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="line10 data generator (stdlib only)")
+    ap = argparse.ArgumentParser(description="line_10 data generator (stdlib only)")
     ap.add_argument("--package", type=str, default=None)
     ap.add_argument("--output", type=str, default=None)
     ap.add_argument("--seed", type=int, default=None)

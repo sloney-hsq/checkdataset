@@ -1,6 +1,6 @@
 [
   {
-    "id": "bar03_q01",
+    "id": "bar_03_q01",
     "level": "L0",
     "question_type": "chart_type_identification",
     "question": "What type of chart is displayed? (A) Line chart (B) Bar chart (C) Scatter plot (D) Pie chart. Answer with the option letter only.",
@@ -8,7 +8,7 @@
     "solution_note": "The chart type is explicitly defined as 'bar' in the package specification."
   },
   {
-    "id": "bar03_q02",
+    "id": "bar_03_q02",
     "level": "L0",
     "question_type": "encoding_channel_lookup",
     "question": "What does the bar height represent in the default view? (A) pass_margin_over_threshold (B) program_type (C) completed_learners (D) learner_status. Answer with the option letter only.",
@@ -16,7 +16,7 @@
     "solution_note": "The default value field used for bar height is 'completed_learners' as per raw_field_roles."
   },
   {
-    "id": "bar03_q03",
+    "id": "bar_03_q03",
     "level": "L1",
     "question_type": "value_retrieval",
     "question": "What is the total number of records in the dataset? Answer as an integer.",
@@ -24,7 +24,7 @@
     "solution_note": "The total record count is directly provided in the derived stats."
   },
   {
-    "id": "bar03_q04",
+    "id": "bar_03_q04",
     "level": "L1",
     "question_type": "proportion_calculation",
     "question": "What is the completed_learners value for Program_A in the returning legend series? Answer as an integer.",
@@ -32,7 +32,7 @@
     "solution_note": "Read the single Program_A bar in the returning legend series."
   },
   {
-    "id": "bar03_q05",
+    "id": "bar_03_q05",
     "level": "L1",
     "question_type": "extremum_identification",
     "question": "What is the maximum value of completed_learners across all records? Answer as an integer.",
@@ -40,7 +40,7 @@
     "solution_note": "The global maximum of the y_field (completed_learners) is stored in y_global['max']."
   },
   {
-    "id": "bar03_q06",
+    "id": "bar_03_q06",
     "level": "L1",
     "question_type": "count_or_existence",
     "question": "For the first time legend series only, what is the mean Completed learners over exactly these eight programs on the category axis: Program_A, Program_B, Program_C, Program_D, Program_E, Program_F, Program_G, and Program_H?",
@@ -48,7 +48,7 @@
     "solution_note": "One named legend series and eight named category bars; no global category count or mean is used."
   },
   {
-    "id": "bar03_q07",
+    "id": "bar_03_q07",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "In the post_rule_change period, what is returning completed_learners minus first_time completed_learners for Program_G? Answer as an integer.",
@@ -56,7 +56,7 @@
     "solution_note": "The period and subtraction direction are explicit; read the two named Program_G tooltip bars."
   },
   {
-    "id": "bar03_q08",
+    "id": "bar_03_q08",
     "level": "L2",
     "question_type": "window_analysis",
     "question": "How many distinct program names have program_type advanced_welding, counting a program once regardless of learner_status or rule_change_period? Answer as an integer.",
@@ -64,7 +64,7 @@
     "solution_note": "Count distinct visible program_name values, not raw records that can repeat for learner status or period."
   },
   {
-    "id": "bar03_q09",
+    "id": "bar_03_q09",
     "level": "L2",
     "question_type": "trend_direction",
     "question": "For Program_M in the first_time learner_status and post_rule_change period, what is pass_margin_over_threshold? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -72,7 +72,7 @@
     "solution_note": "All three visible dimensions—program, learner status, and assessment period—identify exactly one tooltip record."
   },
   {
-    "id": "bar03_q10",
+    "id": "bar_03_q10",
     "level": "L2",
     "question_type": "outlier_identification",
     "question": "What is the minimum completed_learners value among all 'first_time' learners? Answer as an integer.",
@@ -80,7 +80,7 @@
     "solution_note": "The group_min_y dictionary stores the minimum y-value per group, which is efficient and within interaction budget."
   },
   {
-    "id": "bar03_q11",
+    "id": "bar_03_q11",
     "level": "L2",
     "question_type": "pattern_synthesis",
     "question": "Among hvac_systems, advanced_welding, culinary_arts, and medical_assisting, which program_type has the highest count of distinct program names? If there is a tie, choose the alphabetically earliest program_type. (A) hvac_systems (B) advanced_welding (C) culinary_arts (D) medical_assisting. Answer with the option letter only.",
@@ -88,7 +88,7 @@
     "solution_note": "The aggregation unit is distinct program_name; the named tie rule makes the multiple-choice answer unique."
   },
   {
-    "id": "bar03_q12",
+    "id": "bar_03_q12",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "Does the 'returning' group have a higher mean completed_learners than the 'first_time' group? (A) Yes (B) No (C) Cannot be determined (D) They are equal. Answer with the option letter only.",
@@ -96,7 +96,7 @@
     "solution_note": "We compare the precomputed group means for the two learner_status categories."
   },
   {
-    "id": "bar03_q13",
+    "id": "bar_03_q13",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "After switching to pass_margin_over_threshold and selecting post_rule_change, is Program_G's first_time value lower than its returning value? (A) Yes (B) No (C) Data is insufficient (D) They are equal. Answer with the option letter only.",
@@ -104,7 +104,7 @@
     "solution_note": "The comparison now uses the selected metric, a visible period control, and exactly two identified Program_G bars."
   },
   {
-    "id": "bar03_q14",
+    "id": "bar_03_q14",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "After switching to pass_margin_over_threshold and selecting post_rule_change, does Program_G have the highest mean across its first_time and returning bars? (A) Yes (B) No (C) It ties for first (D) Data is insufficient. Answer with the option letter only.",
@@ -112,7 +112,7 @@
     "solution_note": "The selected period and mean aggregation are explicit, and the tie option is now reachable when applicable."
   },
   {
-    "id": "bar03_q15",
+    "id": "bar_03_q15",
     "level": "L3",
     "question_type": "masking_effect_discovery",
     "question": "In the post_rule_change period, which listed program has the highest total completed_learners across first_time and returning? If there is a tie, choose the alphabetically earliest program name. (A) Program_G (B) Program_M (C) Program_N (D) Program_O. Answer with the option letter only.",
@@ -120,7 +120,7 @@
     "solution_note": "Each option is evaluated as a stated post-period total across the two visible learner-status bars; no unrelated statement is used as a fallback."
   },
   {
-    "id": "bar03_q16",
+    "id": "bar_03_q16",
     "level": "L3",
     "question_type": "structural_trap",
     "question": "After switching to pass_margin_over_threshold, which listed program has the lowest mean value? (A) Program_G (B) Program_N (C) Program_O (D) Program_M. Answer with the option letter only.",
@@ -128,7 +128,7 @@
     "solution_note": "Recomputed only from ds['_records'] using visible fields and the scope stated in the question."
   },
   {
-    "id": "bar03_q17",
+    "id": "bar_03_q17",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "For Program_M in the returning learner_status and post_rule_change period, what is pass_margin_over_threshold? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -136,7 +136,7 @@
     "solution_note": "All three visible dimensions identify the returning Program_M post-period tooltip record."
   },
   {
-    "id": "bar03_q18",
+    "id": "bar_03_q18",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "In the post_rule_change period, by how many percentage points does Program_M's returning pass_margin_over_threshold exceed its first_time pass_margin_over_threshold? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -144,7 +144,7 @@
     "solution_note": "The period, both learner-status bars, and subtraction direction are explicit."
   },
   {
-    "id": "bar03_q19",
+    "id": "bar_03_q19",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "After switching to pass_margin_over_threshold and selecting post_rule_change, how many of Program_M, Program_N, and Program_O have a mean across first_time and returning below 3.0? (A) 0 (B) 1 (C) 2 (D) 3. Answer with the option letter only.",
@@ -152,7 +152,7 @@
     "solution_note": "The count unit is a program-level mean over exactly the two visible post-period learner-status bars, not an arbitrary number of raw records."
   },
   {
-    "id": "bar03_q20",
+    "id": "bar_03_q20",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "After switching to pass_margin_over_threshold and selecting post_rule_change, which listed program has the lowest mean across its first_time and returning bars? If there is a tie, choose the alphabetically earliest program name. (A) Program_G (B) Program_M (C) Program_N (D) Program_O. Answer with the option letter only.",

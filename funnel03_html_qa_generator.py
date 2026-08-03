@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""从 funnel03 数据 JSON 生成 HTML（funnel03_template.html）与 QA JSON，含 _show 四文件输出。"""
+"""从 funnel_03 数据 JSON 生成 HTML（funnel03_template.html）与 QA JSON，含 _show 四文件输出。"""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ TEMPLATE_NAME = "funnel03_template.html"
 PACKAGE_RE = "zzz_funnel_03_package_re.json"
 PACKAGE_LEGACY = "zzz_funnel_03_package.json"
 CHART_TYPE = "funnel"
-THEME_SLUG = "funnel03"
+THEME_SLUG = "funnel_03"
 QA_SAMPLE_SIZE = 4
 
 sys.path.insert(0, str(REPO_ROOT))
@@ -34,7 +34,7 @@ except ImportError:
 
 
 
-QA_POOL: List[Dict[str, Any]] = [{'id': 'funnel03_q01',
+QA_POOL: List[Dict[str, Any]] = [{'id': 'funnel_03_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed? (A) Bar chart  (B) Line chart  (C) Funnel chart  (D) Scatter plot. '
@@ -49,7 +49,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'funnel03_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'funnel' in the package specification."},
- {'id': 'funnel03_q02',
+ {'id': 'funnel_03_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is used to group the data series in the funnel? (A) pipeline_stage  (B) stage_order  (C) '
@@ -64,7 +64,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'funnel03_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The grouping field is specified as 'cohort_group' in the raw_field_roles from derived stats."},
- {'id': 'funnel03_q03',
+ {'id': 'funnel_03_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': "What is the conversion_count for the 'activation_focused' cohort at the 'subscription_started' stage? "
@@ -74,20 +74,23 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'funnel03_q01',
                    'answer = round(value, 4)',
   'solution_note': 'Direct lookup of the conversion count for a specific cohort and stage from precomputed '
                    'aggregates.'},
- {'id': 'funnel03_q04',
+ {'id': 'funnel_03_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the maximum conversion_count across all records? Answer as a decimal rounded to 4 places (e.g. '
               '0.1234).',
   'solution_code': "max_val = ds['y_global']['max']\nanswer = round(max_val, 4)",
   'solution_note': 'The global maximum conversion count is provided in the derived statistics.'},
- {'id': 'funnel03_q05',
+ {'id': 'funnel_03_q05',
   'level': 'L1',
   'question_type': 'proportion_calculation',
-  'question': 'For the paid_urgent cohort at stage_order 1, what is the conversion_count? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
-  'solution_code': "records = ds.get('_records', [])\nanswer = round(next((float(r['conversion_count']) for r in records if r.get('cohort_group') == 'paid_urgent' and int(r.get('stage_order', 0)) == 1), 0.0), 4)",
+  'question': 'For the paid_urgent cohort at stage_order 1, what is the conversion_count? Answer as a decimal rounded '
+              'to 4 places (e.g. 0.1234).',
+  'solution_code': "records = ds.get('_records', [])\n"
+                   "answer = round(next((float(r['conversion_count']) for r in records if r.get('cohort_group') == "
+                   "'paid_urgent' and int(r.get('stage_order', 0)) == 1), 0.0), 4)",
   'solution_note': 'Read the single paid_urgent funnel tooltip at stage_order 1.'},
- {'id': 'funnel03_q06',
+ {'id': 'funnel_03_q06',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'For the paid_urgent cohort only, what is the mean conversion_count across stage_order 1 through 8?',
@@ -98,7 +101,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'funnel03_q01',
                    'answer = round(sum(vals) / len(vals), 4) if len(vals) == 8 else 0.0',
   'solution_note': 'One named cohort and eight explicitly numbered funnel stages; exactly eight tooltip values are '
                    'averaged.'},
- {'id': 'funnel03_q07',
+ {'id': 'funnel_03_q07',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': "At the 'active_use_week_12' stage, how many more users does the 'direct_cautious' cohort retain "
@@ -109,7 +112,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'funnel03_q01',
                    'diff = dc_val - sa_val\n'
                    'answer = round(diff)',
   'solution_note': 'Compare final-stage retention between two cohorts using precomputed stage aggregates.'},
- {'id': 'funnel03_q08',
+ {'id': 'funnel_03_q08',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': "What is the sum of conversion_count values for the 'fast_converters' cohort across stages 10 to 12 "
@@ -119,7 +122,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'funnel03_q01',
                    'total = sum(fc_data[stage] for stage in stages)\n'
                    'answer = round(total, 4)',
   'solution_note': 'Sum conversion counts over a specific window of stages for a given cohort.'},
- {'id': 'funnel03_q09',
+ {'id': 'funnel_03_q09',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': "What is the churn_rate for the 'activation_focused' cohort at the 'active_use_week_12' stage? Answer as "
@@ -132,7 +135,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'funnel03_q01',
                    'else:\n'
                    '    answer = 0.0',
   'solution_note': 'Extract churn rate for a specific cohort and stage by scanning records.'},
- {'id': 'funnel03_q10',
+ {'id': 'funnel_03_q10',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': "What is the minimum conversion_count among all cohorts at the 'active_use_week_12' stage? Answer as a "
@@ -144,61 +147,43 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'funnel03_q01',
                    ')\n'
                    'answer = round(min_val, 4)',
   'solution_note': 'Find the smallest value at the final stage across all cohorts.'},
- {'id': 'funnel03_q11',
+ {'id': 'funnel_03_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
-  'question': "Which cohort shows the highest conversion_count at the 'trial_signup' stage? (A) fast_converters  (B) "
-              'activation_focused  (C) skipped_activation  (D) direct_cautious. Answer with the option letter only.',
-  'solution_code': "stage = 'trial_signup'\n"
-                   "gsa = ds['chart_specific']['group_stage_aggregates']\n"
-                   'best = max(gsa.keys(), key=lambda c: gsa[c][stage])\n'
-                   "if best == 'fast_converters':\n"
-                   "    answer = 'A'\n"
-                   "elif best == 'activation_focused':\n"
-                   "    answer = 'B'\n"
-                   "elif best == 'skipped_activation':\n"
-                   "    answer = 'C'\n"
-                   "elif best == 'direct_cautious':\n"
-                   "    answer = 'D'\n"
-                   'else:\n'
-                   "    answer = 'C'",
-  'solution_note': 'Identify the leading cohort at the initial stage by comparing precomputed aggregates.'},
- {'id': 'funnel03_q12',
+  'question': 'Among fast_converters, activation_focused, skipped_activation, and direct_cautious, which has the '
+              'highest conversion_count at trial_signup? (A) fast_converters (B) activation_focused (C) '
+              'skipped_activation (D) direct_cautious. Answer with the option letter only.',
+  'solution_code': "data=ds.get('chart_specific',{}).get('group_stage_aggregates',{})\n"
+                   "choices={'fast_converters':'A','activation_focused':'B','skipped_activation':'C','direct_cautious':'D'}\n"
+                   'leader=max(choices,key=lambda '
+                   "cohort:(float(data.get(cohort,{}).get('trial_signup',float('-inf'))),cohort))\n"
+                   'answer=choices[leader]',
+  'solution_note': 'Ranks only the four named cohorts, so no unlisted cohort can be mapped to an option.'},
+ {'id': 'funnel_03_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
-  'question': "At the 'feature_activation' stage, which cohort has the lowest conversion_count? (A) paid_urgent  (B) "
-              'referral_balanced  (C) organic_slow  (D) activation_focused. Answer with the option letter only.',
-  'solution_code': "stage = 'feature_activation'\n"
-                   "gsa = ds['chart_specific']['group_stage_aggregates']\n"
-                   'worst = min(gsa.keys(), key=lambda c: gsa[c][stage])\n'
-                   "if worst == 'paid_urgent':\n"
-                   "    answer = 'A'\n"
-                   "elif worst == 'referral_balanced':\n"
-                   "    answer = 'B'\n"
-                   "elif worst == 'organic_slow':\n"
-                   "    answer = 'C'\n"
-                   "elif worst == 'activation_focused':\n"
-                   "    answer = 'D'\n"
-                   'else:\n'
-                   "    answer = 'A'",
-  'solution_note': 'Determine the cohort with the smallest value at a mid-funnel stage.'},
- {'id': 'funnel03_q13',
+  'question': 'Among paid_urgent, referral_balanced, organic_slow, and activation_focused, which has the lowest '
+              'conversion_count at feature_activation? (A) paid_urgent (B) referral_balanced (C) organic_slow (D) '
+              'activation_focused. Answer with the option letter only.',
+  'solution_code': "data=ds.get('chart_specific',{}).get('group_stage_aggregates',{})\n"
+                   "choices={'paid_urgent':'A','referral_balanced':'B','organic_slow':'C','activation_focused':'D'}\n"
+                   'leader=min(choices,key=lambda '
+                   "cohort:(float(data.get(cohort,{}).get('feature_activation',float('inf'))),cohort))\n"
+                   'answer=choices[leader]',
+  'solution_note': 'Ranks only the four named cohorts, so no unlisted cohort can be mapped to an option.'},
+ {'id': 'funnel_03_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
-  'question': "The initial funnel view suggests that 'fast_converters' is the best-performing cohort. Is this claim "
-              "valid when considering long-term retention through 'active_use_week_12'? (A) Yes  (B) No  (C) Cannot be "
-              'determined  (D) Depends on conditions. Answer with the option letter only.',
-  'solution_code': 'fc_final = '
-                   "ds['chart_specific']['group_stage_aggregates']['fast_converters']['active_use_week_12']\n"
-                   'af_final = '
-                   "ds['chart_specific']['group_stage_aggregates']['activation_focused']['active_use_week_12']\n"
-                   'if af_final > fc_final:\n'
-                   "    answer = 'B'\n"
+  'question': 'At active_use_week_12, does fast_converters have the highest conversion_count among all cohorts? (A) '
+              'Yes (B) No (C) Cannot be determined (D) Depends on conditions. Answer with the option letter only.',
+  'solution_code': "data=ds.get('chart_specific',{}).get('group_stage_aggregates',{})\n"
+                   "values={cohort:stages.get('active_use_week_12') for cohort,stages in data.items()}\n"
+                   'if not values or any(value is None for value in values.values()):\n'
+                   "    answer='C'\n"
                    'else:\n'
-                   "    answer = 'A'",
-  'solution_note': "Trap: while 'fast_converters' leads early, 'activation_focused' surpasses it in final retention, "
-                   'contradicting the initial impression.'},
- {'id': 'funnel03_q14',
+                   "    answer='A' if abs(values['fast_converters']-max(values.values()))<1e-12 else 'B'",
+  'solution_note': 'Checks fast_converters against every cohort at the explicitly named final stage.'},
+ {'id': 'funnel_03_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': "Does the cohort ranking by conversion_count reverse between stage 9 ('subscription_started') and stage "
@@ -220,25 +205,24 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'funnel03_q01',
                    "    answer = 'B'",
   'solution_note': "Trap: the rank order reverses due to higher late-stage churn in 'fast_converters', a classic "
                    "Simpson's paradox scenario."},
- {'id': 'funnel03_q15',
+ {'id': 'funnel_03_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
-  'question': 'The aggregate funnel appears healthy through stage 10. Which cohort is primarily responsible for '
-              'masking severe late-stage churn? (A) fast_converters  (B) activation_focused  (C) skipped_activation  '
-              '(D) organic_slow. Answer with the option letter only.',
-  'solution_code': "sm = ds['story_metadata']\n"
-                   "high_churn = sm['high_churn_risk']\n"
-                   "if high_churn == 'skipped_activation':\n"
-                   "    answer = 'C'\n"
-                   "elif high_churn == 'fast_converters':\n"
-                   "    answer = 'A'\n"
-                   "elif high_churn == 'activation_focused':\n"
-                   "    answer = 'B'\n"
-                   'else:\n'
-                   "    answer = 'D'",
-  'solution_note': "Trap: 'skipped_activation' maintains decent volume early but collapses late, hiding its fragility "
-                   'in aggregate views.'},
- {'id': 'funnel03_q16',
+  'question': 'Among fast_converters, activation_focused, skipped_activation, and organic_slow, which has the highest '
+              'churn_rate at active_use_week_12? (A) fast_converters (B) activation_focused (C) skipped_activation (D) '
+              'organic_slow. Answer with the option letter only.',
+  'solution_code': "rows=ds.get('_records',[])\n"
+                   "choices={'fast_converters':'A','activation_focused':'B','skipped_activation':'C','organic_slow':'D'}\n"
+                   'values={}\n'
+                   'for r in rows:\n'
+                   "    cohort=str(r.get('cohort_group') or '')\n"
+                   "    if cohort in choices and str(r.get('pipeline_stage') or '') == 'active_use_week_12':\n"
+                   "        values[cohort]=float(r.get('churn_rate') or 0)\n"
+                   'leader=max(values,key=lambda cohort:(values[cohort],cohort)) if values else None\n'
+                   "answer=choices.get(leader,'D')",
+  'solution_note': 'Replaces the undefined masking attribution and hidden metadata with the visible final-stage '
+                   'churn-rate comparison.'},
+ {'id': 'funnel_03_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': "At the visible 'active_use_week_12' stage, which of these cohorts has the highest conversion_count? (A) "
@@ -253,11 +237,11 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'funnel03_q01',
                    'answer = max(candidates, key=lambda pair: values[pair[0]])[1]',
   'solution_note': 'Compare the four named, tooltip-visible cohort values at the explicitly named final stage; no '
                    'story metadata is used.'},
- {'id': 'funnel03_q17',
+ {'id': 'funnel_03_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
-  'question': "What is the difference in churn_rate between 'skipped_activation' and 'activation_focused' at the "
-              "'active_use_week_12' stage? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+  'question': "What is skipped_activation's churn_rate minus activation_focused's churn_rate at active_use_week_12? "
+              'Answer as a decimal rounded to 4 places.',
   'solution_code': "records = ds.get('_records', [])\n"
                    'sa_churn = None\n'
                    'af_churn = None\n'
@@ -272,9 +256,8 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'funnel03_q01',
                    '    answer = round(diff, 4)\n'
                    'else:\n'
                    '    answer = 0.0',
-  'solution_note': "Trap: the large churn gap reveals why 'skipped_activation' fails long-term despite strong early "
-                   'numbers.'},
- {'id': 'funnel03_q18',
+  'solution_note': 'Defines the subtraction direction.'},
+ {'id': 'funnel_03_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': "What is the ratio of 'activation_focused' to 'fast_converters' conversion_count at the "
@@ -286,44 +269,35 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'funnel03_q01',
                    'answer = round(ratio, 4)',
   'solution_note': "Trap: the ratio exceeds 1.0, proving 'activation_focused' outperforms 'fast_converters' in "
                    'retention despite lower initial conversion.'},
- {'id': 'funnel03_q19',
+ {'id': 'funnel_03_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': "Is the 'skipped_activation' cohort's churn_rate at 'active_use_week_12' higher than the global average "
               'churn_rate? (A) Yes  (B) No  (C) Equal  (D) Cannot be determined. Answer with the option letter only.',
-  'solution_code': "global_avg = ds['multi_y_stats']['churn_rate']['mean']\n"
-                   "records = ds.get('_records', [])\n"
-                   'sa_churn = None\n'
-                   'for r in records:\n'
-                   "    if r['cohort_group'] == 'skipped_activation' and r['pipeline_stage'] == 'active_use_week_12':\n"
-                   "        sa_churn = r['churn_rate']\n"
-                   '        break\n'
-                   'if sa_churn is not None and sa_churn > global_avg:\n'
-                   "    answer = 'A'\n"
+  'solution_code': "records=ds.get('_records',[])\n"
+                   "values=[float(r.get('churn_rate') or 0) for r in records]\n"
+                   "target=[float(r.get('churn_rate') or 0) for r in records if str(r.get('cohort_group') or '') == "
+                   "'skipped_activation' and str(r.get('pipeline_stage') or '') == 'active_use_week_12']\n"
+                   'if not values or not target:\n'
+                   "    answer='D'\n"
                    'else:\n'
-                   "    answer = 'B'",
-  'solution_note': "Trap: 'skipped_activation' has extremely high churn (0.6052) far above the global average "
-                   '(~0.2018), exposing hidden risk.'},
- {'id': 'funnel03_q20',
+                   '    global_avg=sum(values)/len(values)\n'
+                   '    value=target[0]\n'
+                   "    answer='A' if value > global_avg else ('B' if value < global_avg else 'C')",
+  'solution_note': 'Implements the stated higher/lower/equal/unavailable branches for the named cohort and stage.'},
+ {'id': 'funnel_03_q20',
   'level': 'L3',
   'question_type': 'reversal_detection',
-  'question': 'When comparing mean conversion_count across all stages, which cohort ranks highest? (A) '
-              'fast_converters  (B) skipped_activation  (C) direct_cautious  (D) activation_focused. Answer with the '
-              'option letter only.',
-  'solution_code': "rank_desc = ds['group_rank_by_mean_y_desc']\n"
-                   "top = rank_desc[0] if rank_desc else ''\n"
-                   "if top == 'fast_converters':\n"
-                   "    answer = 'A'\n"
-                   "elif top == 'skipped_activation':\n"
-                   "    answer = 'B'\n"
-                   "elif top == 'direct_cautious':\n"
-                   "    answer = 'C'\n"
-                   "elif top == 'activation_focused':\n"
-                   "    answer = 'D'\n"
-                   'else:\n'
-                   "    answer = 'A'",
-  'solution_note': "Trap: although 'activation_focused' wins at the end, 'fast_converters' has the highest overall "
-                   'mean due to strong early performance.'}]
+  'question': 'Among fast_converters, skipped_activation, direct_cautious, and activation_focused, which ranks highest '
+              'by mean conversion_count across all stages? (A) fast_converters (B) skipped_activation (C) '
+              'direct_cautious (D) activation_focused. Answer with the option letter only.',
+  'solution_code': "data=ds.get('chart_specific',{}).get('group_stage_aggregates',{})\n"
+                   "choices={'fast_converters':'A','skipped_activation':'B','direct_cautious':'C','activation_focused':'D'}\n"
+                   'means={cohort:sum(float(value) for value in data.get(cohort,{}).values())/len(data.get(cohort,{})) '
+                   "if data.get(cohort,{}) else float('-inf') for cohort in choices}\n"
+                   'leader=max(choices,key=lambda cohort:(means[cohort],cohort))\n'
+                   'answer=choices[leader]',
+  'solution_note': 'Limits the mean-conversion ranking to the four cohorts named in the options.'}]
 
 
 def load_json(path: Path) -> Dict[str, Any]:

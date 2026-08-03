@@ -1,6 +1,6 @@
 [
   {
-    "id": "bar05_q01",
+    "id": "bar_05_q01",
     "level": "L0",
     "question_type": "chart_type_identification",
     "question": "What type of chart is displayed? (A) Line chart (B) Scatter plot (C) Bar chart (D) Pie chart. Answer with the option letter only.",
@@ -8,7 +8,7 @@
     "solution_note": "The chart type is explicitly defined as 'bar' in the package specification."
   },
   {
-    "id": "bar05_q02",
+    "id": "bar_05_q02",
     "level": "L0",
     "question_type": "encoding_channel_lookup",
     "question": "Which field is encoded on the x-axis? (A) property_type_mix (B) neighborhood_id (C) regulation_phase (D) housing_units. Answer with the option letter only.",
@@ -16,7 +16,7 @@
     "solution_note": "The x-axis encodes 'neighborhood_id' as per the field mapping in derived stats."
   },
   {
-    "id": "bar05_q03",
+    "id": "bar_05_q03",
     "level": "L1",
     "question_type": "proportion_calculation",
     "question": "Among the 2 tower_block bars at Central_Quay, Harbor_Edge, what proportion are in post_regulation? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -24,7 +24,7 @@
     "solution_note": "Use exactly the 2 named tower_block tooltip records and their regulation_phase labels."
   },
   {
-    "id": "bar05_q04",
+    "id": "bar_05_q04",
     "level": "L1",
     "question_type": "value_retrieval",
     "question": "What is the maximum complaint_count value among all bars in the chart? Answer as an integer.",
@@ -32,7 +32,7 @@
     "solution_note": "The global maximum complaint_count is precomputed in y_global['max']."
   },
   {
-    "id": "bar05_q05",
+    "id": "bar_05_q05",
     "level": "L1",
     "question_type": "extremum_identification",
     "question": "What is the minimum complaint_count observed in the senior_housing group? Answer as an integer.",
@@ -40,7 +40,7 @@
     "solution_note": "The group_min_y dictionary provides the minimum complaint_count for each property type group."
   },
   {
-    "id": "bar05_q06",
+    "id": "bar_05_q06",
     "level": "L1",
     "question_type": "count_or_existence",
     "question": "How many distinct property_type_mix categories are present in the data? Answer as an integer.",
@@ -48,7 +48,7 @@
     "solution_note": "The group_counts dictionary keys represent all distinct property_type_mix categories."
   },
   {
-    "id": "bar05_q07",
+    "id": "bar_05_q07",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "What is Central_Quay's complaint_count minus Harbor_Edge's complaint_count in the tower_block series? Answer as an integer.",
@@ -56,7 +56,7 @@
     "solution_note": "The question now states the subtraction direction and the code reads the two named tower_block tooltip records."
   },
   {
-    "id": "bar05_q08",
+    "id": "bar_05_q08",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "What is the complaint_count difference at Central_Quay between the garden_apartment and townhouse_cluster bars (garden_apartment minus townhouse_cluster)? Answer as an integer.",
@@ -64,7 +64,7 @@
     "solution_note": "Subtract the two named Central_Quay tooltip values."
   },
   {
-    "id": "bar05_q09",
+    "id": "bar_05_q09",
     "level": "L2",
     "question_type": "trend_direction",
     "question": "What is the complaint_count value for Central_Quay in the mixed_use_mid legend series? Answer as an integer.",
@@ -72,7 +72,7 @@
     "solution_note": "One tooltip value: Central_Quay in mixed_use_mid."
   },
   {
-    "id": "bar05_q10",
+    "id": "bar_05_q10",
     "level": "L2",
     "question_type": "outlier_identification",
     "question": "After clicking the 'High-rise / mixed-use' filter button, how many property type series remain visible in the chart? Answer as an integer.",
@@ -80,7 +80,7 @@
     "solution_note": "HIGHRISE_MIXED contains tower_block, courtyard_complex, mixed_use_high, mixed_use_mid; count those present in the data."
   },
   {
-    "id": "bar05_q11",
+    "id": "bar_05_q11",
     "level": "L2",
     "question_type": "pattern_synthesis",
     "question": "Among tower_block, mixed_use_mid, senior_housing, and low_rise_walkup, which property type has the highest mean complaint_count? If there is a tie, choose the alphabetically earliest property type. (A) tower_block (B) mixed_use_mid (C) senior_housing (D) low_rise_walkup. Answer with the option letter only.",
@@ -88,7 +88,7 @@
     "solution_note": "The code compares only the four named property types and has an explicit visible tie rule."
   },
   {
-    "id": "bar05_q12",
+    "id": "bar_05_q12",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "Does the courtyard_complex group have a higher median complaint_count than garden_apartment? (A) Yes (B) No (C) Cannot be determined (D) They are equal. Answer with the option letter only.",
@@ -96,7 +96,7 @@
     "solution_note": "Compare precomputed median values for the two property type groups."
   },
   {
-    "id": "bar05_q13",
+    "id": "bar_05_q13",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "The chart title suggests that Central_Quay appears safe until normalized. Is Central_Quay the neighborhood with the highest complaint_count? (A) Yes (B) No (C) Cannot be determined (D) Only after normalization. Answer with the option letter only.",
@@ -104,7 +104,7 @@
     "solution_note": "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping stated in the formal question."
   },
   {
-    "id": "bar05_q14",
+    "id": "bar_05_q14",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "After switching to complaints_per_100_units, does Harbor_Edge become the worst performer? (A) Yes (B) No (C) Cannot be determined (D) Only in certain phases. Answer with the option letter only.",
@@ -112,15 +112,15 @@
     "solution_note": "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping stated in the formal question."
   },
   {
-    "id": "bar05_q15",
+    "id": "bar_05_q15",
     "level": "L3",
     "question_type": "masking_effect_discovery",
-    "question": "Which neighborhood is masked as low-risk in the default view but emerges as high-risk after normalization? (A) Central_Quay (B) Harbor_Edge (C) Northgate_District (D) Westend_Plaza. Answer with the option letter only.",
-    "solution_code": "rows = ds.get('_records', [])\nraw_totals, normalized_totals = {}, {}\nfor r in rows:\n    n = str(r.get('neighborhood_id') or '')\n    raw_totals[n] = raw_totals.get(n, 0.0) + float(r.get('complaint_count') or 0)\n    normalized_totals[n] = normalized_totals.get(n, 0.0) + float(r.get('complaints_per_100_units') or 0)\nchoices = {'Central_Quay': 'A', 'Harbor_Edge': 'B', 'Northgate_District': 'C', 'Westend_Plaza': 'D'}\nraw_rank = {n: i for i, n in enumerate(sorted(raw_totals, key=lambda k: (-raw_totals[k], k)), 1)}\nnorm_rank = {n: i for i, n in enumerate(sorted(normalized_totals, key=lambda k: (-normalized_totals[k], k)), 1)}\ncandidates = [n for n in choices if n in raw_rank and n in norm_rank]\ntarget = min(candidates, key=lambda n: (norm_rank[n] - raw_rank[n], norm_rank[n], n)) if candidates else ''\nanswer = choices.get(target, 'B')",
-    "solution_note": "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping stated in the formal question."
+    "question": "Among Central_Quay, Harbor_Edge, Northgate_District, and Westend_Plaza, which improves by the largest number of rank positions when neighborhoods are ranked from highest to lowest first by total complaint_count and then by total complaints_per_100_units? If tied, choose the alphabetically earliest neighborhood name. (A) Central_Quay (B) Harbor_Edge (C) Northgate_District (D) Westend_Plaza. Answer with the option letter only.",
+    "solution_code": "rows=ds.get('_records',[])\nchoices={'Central_Quay':'A','Harbor_Edge':'B','Northgate_District':'C','Westend_Plaza':'D'}\nraw={}; normalized={}\nfor r in rows:\n    neighborhood=str(r.get('neighborhood_id') or '')\n    raw[neighborhood]=raw.get(neighborhood,0.0)+float(r.get('complaint_count') or 0)\n    normalized[neighborhood]=normalized.get(neighborhood,0.0)+float(r.get('complaints_per_100_units') or 0)\nraw_rank={name:index for index,name in enumerate(sorted(raw,key=lambda name:(-raw[name],name)),1)}\nnorm_rank={name:index for index,name in enumerate(sorted(normalized,key=lambda name:(-normalized[name],name)),1)}\nleader=min(choices,key=lambda name:(norm_rank[name]-raw_rank[name],name))\nanswer=choices[leader]",
+    "solution_note": "Defines the masking effect as the largest upward rank movement under the stated normalized metric, with an explicit alphabetical tie break."
   },
   {
-    "id": "bar05_q16",
+    "id": "bar_05_q16",
     "level": "L3",
     "question_type": "structural_trap",
     "question": "After switching to complaints_per_100_units, what is Central_Quay's rank when neighborhoods are ordered from highest to lowest total displayed value? (A) 1st (B) 2nd–5th (C) 6th–10th (D) 11th or lower. Answer with the option letter only.",
@@ -128,7 +128,7 @@
     "solution_note": "The rank ranges are now mutually exclusive and exhaustive, with the same total-by-neighborhood ordering used by the visible sort."
   },
   {
-    "id": "bar05_q17",
+    "id": "bar_05_q17",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "What is the displayed complaints_per_100_units value for Central_Quay in the tower_block series? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -136,7 +136,7 @@
     "solution_note": "The question identifies one current tooltip bar and reads its displayed normalized metric; no hidden sample record or hardcoded inputs are used."
   },
   {
-    "id": "bar05_q18",
+    "id": "bar_05_q18",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "What is the housing_units count for Harbor_Edge as implied by its complaint intensity of 18.5 and complaint_count of 850? Answer as an integer.",
@@ -144,7 +144,7 @@
     "solution_note": "Trap: The raw complaint_count of 850 seems low, but the small housing_units (~460) causes high normalized intensity; this reveals the masking effect of absolute counts."
   },
   {
-    "id": "bar05_q19",
+    "id": "bar_05_q19",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "Does Harbor_Edge have a higher mean complaints_per_100_units than Central_Quay? (A) Yes (B) No (C) Only if tenant_response_rate is high (D) Cannot be determined. Answer with the option letter only.",
@@ -152,7 +152,7 @@
     "solution_note": "Recomputed only from ds['_records'] using visible fields and the scope stated in the question."
   },
   {
-    "id": "bar05_q20",
+    "id": "bar_05_q20",
     "level": "L3",
     "question_type": "structural_trap",
     "question": "Which visible interaction sequence in this chart lets a user compare complaints_per_100_units rather than complaint_count? (A) hover then zoom (B) switch metric then brush (C) click legend then pan (D) drag axis then select. Answer with the option letter only.",

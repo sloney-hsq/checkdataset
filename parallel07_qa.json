@@ -1,6 +1,6 @@
 [
   {
-    "id": "parallel07_q01",
+    "id": "parallel_07_q01",
     "level": "L0",
     "question_type": "chart_type_identification",
     "question": "What type of chart is displayed? (A) Bar chart  (B) Line chart  (C) Parallel coordinates  (D) Scatter plot. Answer with the option letter only.",
@@ -8,7 +8,7 @@
     "solution_note": "The chart type is explicitly defined as 'parallel' in the package specification."
   },
   {
-    "id": "parallel07_q02",
+    "id": "parallel_07_q02",
     "level": "L0",
     "question_type": "encoding_channel_lookup",
     "question": "Which field is used to group or color the lines in the parallel coordinates? (A) content_genre  (B) stage_code  (C) promotion_strategy  (D) campaign_id. Answer with the option letter only.",
@@ -16,7 +16,7 @@
     "solution_note": "The raw_field_roles specifies 'promotion_strategy' as the group_by_field for coloring lines."
   },
   {
-    "id": "parallel07_q03",
+    "id": "parallel_07_q03",
     "level": "L1",
     "question_type": "proportion_calculation",
     "question": "Which promotion_strategy has the most records (largest row count per strategy)? (A) organic_push  (B) influencer_collab  (C) provocative_thumbnail  (D) email_blast or another strategy not listed in A–C.",
@@ -24,7 +24,7 @@
     "solution_note": "Unique argmax of group_counts → A/B/C for three named strategies; ties or other top strategy → D."
   },
   {
-    "id": "parallel07_q04",
+    "id": "parallel_07_q04",
     "level": "L1",
     "question_type": "value_retrieval",
     "question": "Sort records with non-null ad_yield by the tooltip-visible pair (campaign_id, displayed Stage label) and use the first 8 records. What is their mean ad_yield? Answer rounded to 2 decimal places.",
@@ -32,7 +32,7 @@
     "solution_note": "The eight-record window is defined by campaign_id and displayed Stage label, both visible in the tooltip, rather than payload order."
   },
   {
-    "id": "parallel07_q05",
+    "id": "parallel_07_q05",
     "level": "L1",
     "question_type": "extremum_identification",
     "question": "What is the minimum 'complaint_ratio' observed among all 'organic_push' records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -40,7 +40,7 @@
     "solution_note": "Filter all records by 'organic_push' strategy and find the minimum complaint_ratio value."
   },
   {
-    "id": "parallel07_q06",
+    "id": "parallel_07_q06",
     "level": "L1",
     "question_type": "count_or_existence",
     "question": "In the default chart view, what is the largest complaint_ratio value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -48,7 +48,7 @@
     "solution_note": "Hover the visible data points and compare their displayed complaint_ratio values; no metadata, hidden flag, internal ID, or implicit ordering is used."
   },
   {
-    "id": "parallel07_q07",
+    "id": "parallel_07_q07",
     "level": "L2",
     "question_type": "window_analysis",
     "question": "After brushing to select only campaigns with 'ad_yield' above 3.5, how many of those belong to the 'provocative_thumbnail' strategy? Answer as an integer.",
@@ -56,7 +56,7 @@
     "solution_note": "Filter records with ad_yield > 3.5 and count those using the 'provocative_thumbnail' strategy."
   },
   {
-    "id": "parallel07_q08",
+    "id": "parallel_07_q08",
     "level": "L2",
     "question_type": "outlier_identification",
     "question": "What is the maximum visible primary plotted value in this parallel-coordinates chart? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -64,7 +64,7 @@
     "solution_note": "Read the visible primary-metric extreme; this is an extremum question."
   },
   {
-    "id": "parallel07_q09",
+    "id": "parallel_07_q09",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "Using the first four organic_push and first four provocative_thumbnail campaigns in sorted campaign_id order during before_incident, what is the mean repeat_view_rate difference (organic minus provocative)? (8 points total.)",
@@ -72,7 +72,7 @@
     "solution_note": "Four fixed sorted campaigns per strategy."
   },
   {
-    "id": "parallel07_q10",
+    "id": "parallel_07_q10",
     "level": "L2",
     "question_type": "trend_direction",
     "question": "What is the maximum visible primary plotted value in this parallel-coordinates chart? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -80,15 +80,15 @@
     "solution_note": "Read the visible primary-metric extreme; this is an extremum question."
   },
   {
-    "id": "parallel07_q11",
+    "id": "parallel_07_q11",
     "level": "L2",
     "question_type": "pattern_synthesis",
-    "question": "When inspecting campaigns with high 'ad_yield' (above 3.0), which strategy consistently shows elevated 'complaint_ratio' and 'moderation_flags'? (A) organic_push  (B) influencer_collab  (C) provocative_thumbnail  (D) cross_platform_boost. Answer with the option letter only.",
-    "solution_code": "options = ['organic_push', 'influencer_collab', 'provocative_thumbnail', 'cross_platform_boost']\nrows = [r for r in ds.get('_records', []) if float(r.get('ad_yield') or 0) > 3.0]\nmeans = {}\nfor strategy in options:\n    subset = [r for r in rows if str(r.get('promotion_strategy')) == strategy]\n    if subset:\n        means[strategy] = (sum(float(r.get('complaint_ratio') or 0) for r in subset) / len(subset), sum(float(r.get('moderation_flags') or 0) for r in subset) / len(subset))\nif not means:\n    answer = 'D'\nelse:\n    comp_values = [value[0] for value in means.values()]\n    flag_values = [value[1] for value in means.values()]\n    def score(strategy):\n        comp, flags = means[strategy]\n        comp_score = (comp - min(comp_values)) / (max(comp_values) - min(comp_values)) if max(comp_values) > min(comp_values) else 0.0\n        flag_score = (flags - min(flag_values)) / (max(flag_values) - min(flag_values)) if max(flag_values) > min(flag_values) else 0.0\n        return comp_score + flag_score\n    leader = max(means, key=score)\n    answer = {'organic_push': 'A', 'influencer_collab': 'B', 'provocative_thumbnail': 'C', 'cross_platform_boost': 'D'}[leader]",
-    "solution_note": "Among high ad_yield campaigns, 'provocative_thumbnail' shows the highest combined complaint_ratio and moderation_flags."
+    "question": "Among campaigns with 'ad_yield' above 3.0, which listed promotion strategy has the highest mean 'complaint_ratio'? (A) organic_push (B) influencer_collab (C) provocative_thumbnail (D) cross_platform_boost. Answer with the option letter only.",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if float(r.get('ad_yield') or 0) > 3.0]\nchoices = {'A': 'organic_push', 'B': 'influencer_collab', 'C': 'provocative_thumbnail', 'D': 'cross_platform_boost'}\nmeans = {}\nfor letter, name in choices.items():\n    values = [float(r.get('complaint_ratio') or 0) for r in rows if r.get('promotion_strategy') == name]\n    if values:\n        means[letter] = sum(values) / len(values)\nanswer = min((letter for letter, value in means.items() if value == max(means.values())), default='D')",
+    "solution_note": "Filter by the stated ad_yield threshold, then select the largest mean complaint_ratio among the four named strategies; ties use the earliest option letter."
   },
   {
-    "id": "parallel07_q12",
+    "id": "parallel_07_q12",
     "level": "L2",
     "question_type": "window_analysis",
     "question": "After filtering to show only the 'during_incident' stage, which promotion strategy has the highest mean 'complaint_ratio'? (A) email_blast  (B) provocative_thumbnail  (C) influencer_collab  (D) homepage_feature. Answer with the option letter only.",
@@ -96,7 +96,7 @@
     "solution_note": "During the incident stage, 'provocative_thumbnail' exhibits the highest average complaint_ratio due to the reputational incident effect."
   },
   {
-    "id": "parallel07_q13",
+    "id": "parallel_07_q13",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "In the default chart view, what is the largest complaint_ratio value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -104,7 +104,7 @@
     "solution_note": "Hover the visible data points and compare their displayed complaint_ratio values; no metadata, hidden flag, internal ID, or implicit ordering is used."
   },
   {
-    "id": "parallel07_q14",
+    "id": "parallel_07_q14",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "Does the strategy with the highest mean 'ad_yield' also have the lowest mean 'complaint_ratio'? (A) Yes  (B) No  (C) They are the same strategy  (D) Data is insufficient. Answer with the option letter only.",
@@ -112,23 +112,23 @@
     "solution_note": "Trap: 'provocative_thumbnail' has highest ad_yield but worst (highest) complaint_ratio, while 'organic_push' has lowest complaint_ratio."
   },
   {
-    "id": "parallel07_q15",
+    "id": "parallel_07_q15",
     "level": "L3",
     "question_type": "masking_effect_discovery",
-    "question": "In the unfiltered view, trust-safety risks appear evenly distributed. After brushing high 'ad_yield' campaigns, where is the risk concentrated? (A) Across all genres  (B) In 'organic_push' strategy  (C) In 'provocative_thumbnail' strategy  (D) Only in 'gaming' genre. Answer with the option letter only.",
-    "solution_code": "high_ad = [r for r in ds.get('_records', []) if r.get('ad_yield', 0) > 3.5]\nif not high_ad:\n    answer = 'A'\nelse:\n    # Count by strategy\n    strat_count = {}\n    for r in high_ad:\n        s = r['promotion_strategy']\n        strat_count[s] = strat_count.get(s, 0) + 1\n    dominant = max(strat_count, key=strat_count.get)\n    if dominant == 'provocative_thumbnail':\n        answer = 'C'\n    else:\n        answer = 'A'",
-    "solution_note": "Trap: The dense overlap masks that high ad_yield risk is concentrated in 'provocative_thumbnail', not spread across genres or strategies."
+    "question": "Among campaigns with 'ad_yield' above 3.5, which listed promotion strategy has the highest mean 'moderation_flags'? (A) organic_push (B) influencer_collab (C) provocative_thumbnail (D) cross_platform_boost. Answer with the option letter only.",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if float(r.get('ad_yield') or 0) > 3.5]\nchoices = {'A': 'organic_push', 'B': 'influencer_collab', 'C': 'provocative_thumbnail', 'D': 'cross_platform_boost'}\nmeans = {}\nfor letter, name in choices.items():\n    values = [float(r.get('moderation_flags') or 0) for r in rows if r.get('promotion_strategy') == name]\n    if values:\n        means[letter] = sum(values) / len(values)\nanswer = min((letter for letter, value in means.items() if value == max(means.values())), default='D')",
+    "solution_note": "Filter by the stated ad_yield threshold, then select the largest mean moderation_flags among the four named strategies; ties use the earliest option letter."
   },
   {
-    "id": "parallel07_q16",
+    "id": "parallel_07_q16",
     "level": "L3",
     "question_type": "structural_trap",
-    "question": "Based on commercial metrics alone (ad_yield and subscription_lift), which strategy appears optimal? (A) organic_push  (B) influencer_collab  (C) provocative_thumbnail  (D) cross_platform_boost. Answer with the option letter only.",
-    "solution_code": "options = ['organic_push', 'influencer_collab', 'provocative_thumbnail', 'cross_platform_boost']\nad = (ds.get('multi_y_stats') or {}).get('ad_yield', {}).get('group_mean', {})\nsubscription = (ds.get('multi_y_stats') or {}).get('subscription_lift', {}).get('group_mean', {})\ndef scale(values, strategy):\n    available = [float(values[item]) for item in options if item in values]\n    return (float(values[strategy]) - min(available)) / (max(available) - min(available)) if available and max(available) > min(available) else 0.0\nscores = {strategy: scale(ad, strategy) + scale(subscription, strategy) for strategy in options if strategy in ad and strategy in subscription}\nleader = max(scores, key=scores.get) if scores else ''\nanswer = {'organic_push': 'A', 'influencer_collab': 'B', 'provocative_thumbnail': 'C', 'cross_platform_boost': 'D'}.get(leader, 'D')",
-    "solution_note": "Trap: 'provocative_thumbnail' appears best on commercial metrics but carries hidden trust-safety risks revealed only after interaction."
+    "question": "Which listed promotion strategy has the highest mean 'ad_yield'? (A) organic_push (B) influencer_collab (C) provocative_thumbnail (D) cross_platform_boost. Answer with the option letter only.",
+    "solution_code": "means = (ds.get('multi_y_stats') or {}).get('ad_yield', {}).get('group_mean', {})\nchoices = {'A': 'organic_push', 'B': 'influencer_collab', 'C': 'provocative_thumbnail', 'D': 'cross_platform_boost'}\npresent = {letter: float(means[name]) for letter, name in choices.items() if name in means}\nanswer = min((letter for letter, value in present.items() if value == max(present.values())), default='D')",
+    "solution_note": "Compare mean ad_yield for the four named strategies; ties use the earliest option letter."
   },
   {
-    "id": "parallel07_q17",
+    "id": "parallel_07_q17",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "In the default chart view, what is the largest complaint_ratio value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -136,7 +136,7 @@
     "solution_note": "Hover the visible data points and compare their displayed complaint_ratio values; no metadata, hidden flag, internal ID, or implicit ordering is used."
   },
   {
-    "id": "parallel07_q18",
+    "id": "parallel_07_q18",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "Among records with 'ad_yield' in the top 10% globally (above 3.3), what fraction have 'complaint_ratio' above 2.5? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -144,7 +144,7 @@
     "solution_note": "Trap: The top ad_yield campaigns include a significant fraction with high complaint_ratio, contradicting the safe appearance in the default view."
   },
   {
-    "id": "parallel07_q19",
+    "id": "parallel_07_q19",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "Using the visible ad_yield and complaint_ratio dimensions, is organic_push both above the overall ad_yield average and below the overall complaint_ratio average? (A) Yes (B) No (C) Only below the complaint_ratio average (D) Only above the ad_yield average. Answer with the option letter only.",
@@ -152,11 +152,11 @@
     "solution_note": "The strategy and both displayed dimensions are named directly; no hidden safe-strategy narrative is used."
   },
   {
-    "id": "parallel07_q20",
+    "id": "parallel_07_q20",
     "level": "L3",
     "question_type": "structural_trap",
-    "question": "Which strategy dominates the top quartile of 'ad_yield' but simultaneously occupies the bottom quartile of safety (highest 'complaint_ratio')? (A) organic_push  (B) influencer_collab  (C) provocative_thumbnail  (D) email_blast. Answer with the option letter only.",
-    "solution_code": "ad_ranks = ds['multi_y_stats']['ad_yield']['group_rank_asc']  # worst to best\ncomplaint_ranks = ds['multi_y_stats']['complaint_ratio']['group_rank_asc']  # best (lowest) to worst (highest)\n\n# Top quartile in ad_yield: best performers, so last in asc list\n# Bottom quartile in safety (complaint_ratio): worst performers, so last in complaint_ranks\n\n# For ad_yield, top strategy is last in ad_ranks\n# For complaint_ratio, worst strategy is last in complaint_ranks\n\nbest_ad = ad_ranks[-1]\nworst_complaint = complaint_ranks[-1]\n\nif best_ad == worst_complaint == 'provocative_thumbnail':\n    answer = 'C'\nelif best_ad == worst_complaint == 'organic_push':\n    answer = 'A'\nelif best_ad == worst_complaint == 'influencer_collab':\n    answer = 'B'\nelse:\n    answer = 'D'",
-    "solution_note": "Trap: 'provocative_thumbnail' leads in ad_yield but is worst in complaint_ratio, embodying the commercial-risk tradeoff hidden in the default view."
+    "question": "Which listed promotion strategy has the most records that are in both the global top quartile of 'ad_yield' and the global top quartile of 'complaint_ratio'? (A) organic_push (B) influencer_collab (C) provocative_thumbnail (D) email_blast. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\ndef pct(values, p):\n    values = sorted(values)\n    if not values:\n        return None\n    pos = (len(values) - 1) * p\n    lo, hi = int(pos), min(int(pos) + 1, len(values) - 1)\n    return values[lo] + (values[hi] - values[lo]) * (pos - lo)\nad_cut = pct([float(r.get('ad_yield') or 0) for r in records], 0.75)\ncomplaint_cut = pct([float(r.get('complaint_ratio') or 0) for r in records], 0.75)\nchoices = {'A': 'organic_push', 'B': 'influencer_collab', 'C': 'provocative_thumbnail', 'D': 'email_blast'}\ncounts = {letter: sum(1 for r in records if r.get('promotion_strategy') == name and float(r.get('ad_yield') or 0) >= ad_cut and float(r.get('complaint_ratio') or 0) >= complaint_cut) for letter, name in choices.items()} if ad_cut is not None and complaint_cut is not None else {}\nanswer = min((letter for letter, value in counts.items() if value == max(counts.values())), default='D')",
+    "solution_note": "Use the global 75th-percentile cutoffs for both visible metrics, count matching records for each named strategy, and use the earliest option letter for a tie."
   }
 ]

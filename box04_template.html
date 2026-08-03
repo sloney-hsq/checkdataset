@@ -254,7 +254,7 @@
     const SESSION_QUARTER_ORDER = ["q1", "q2", "q3", "q4"];
 
     function normalizeBundle(raw) {
-      /* 与 box05 一致：优先非空的顶层 records，避免 payload.records 为空数组时吞掉真实数据 */
+      /* 与 box_05 一致：优先非空的顶层 records，避免 payload.records 为空数组时吞掉真实数据 */
       const pl = raw.payload || {};
       const pr = pl.records;
       const tr = raw.records;

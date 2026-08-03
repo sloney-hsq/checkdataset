@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-box09 — fabrication recipe yield loss (zzz_box_09_package_re.json).
+box_09 — fabrication recipe yield loss (zzz_box_09_package_re.json).
 Recipe_Alpha: tight aggregate box + catastrophic tail in humidity_crossover.
 Recipe_Charlie: zero extremes, tail-safe.
 
@@ -25,7 +25,7 @@ try:
 except ImportError:
     _LAYOUT = False
 
-THEME_ID = "box09"
+THEME_ID = "box_09"
 RECOMMENDED_SEEDS = [101, 211, 307, 401, 503, 601, 709, 809, 907, 1009]
 
 RECIPES = [
@@ -339,7 +339,7 @@ def emit(
         "scenario_mode": scenario_mode,
         "seed_id": seed_label,
         "derived_seed": int(derived_seed),
-        "variation_profile": {"seed_id": seed_label, "generator": "box09"},
+        "variation_profile": {"seed_id": seed_label, "generator": "box_09"},
         "applied_mechanisms": mechanisms_for_mode(scenario_mode, spec),
         "applied_events": applied_events_for_mode(scenario_mode),
         "field_roles": {
@@ -384,7 +384,7 @@ def _build_seed_batches(seed_plan: bool, count: int, base_seed: int, instance_in
 
 def main() -> None:
     here = Path(__file__).resolve().parent
-    ap = argparse.ArgumentParser(description="box09 data generator (fabrication recipe yield loss)")
+    ap = argparse.ArgumentParser(description="box_09 data generator (fabrication recipe yield loss)")
     ap.add_argument("--package", type=str, default=str(here / "zzz_box_09_package_re.json"))
     ap.add_argument("--output", type=str, default=None)
     ap.add_argument("--seed", type=int, default=101)

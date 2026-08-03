@@ -1,6 +1,6 @@
 [
   {
-    "id": "bar07_q01",
+    "id": "bar_07_q01",
     "level": "L0",
     "question_type": "chart_type_identification",
     "question": "What type of chart is displayed? (A) Bar chart  (B) Line chart  (C) Scatter plot  (D) Pie chart. Answer with the option letter only.",
@@ -8,7 +8,7 @@
     "solution_note": "The chart type is explicitly defined as 'bar' in the package specification."
   },
   {
-    "id": "bar07_q02",
+    "id": "bar_07_q02",
     "level": "L0",
     "question_type": "encoding_channel_lookup",
     "question": "Which field is encoded on the y-axis? (A) route_class  (B) temperature_band  (C) completed_deliveries  (D) damage_free_rate. Answer with the option letter only.",
@@ -16,7 +16,7 @@
     "solution_note": "The y-axis encodes 'completed_deliveries' as per the field mapping in derived stats."
   },
   {
-    "id": "bar07_q03",
+    "id": "bar_07_q03",
     "level": "L1",
     "question_type": "value_retrieval",
     "question": "What is the maximum value of completed_deliveries across all records? Answer as an integer.",
@@ -24,7 +24,7 @@
     "solution_note": "The global maximum of completed_deliveries is directly available in derived stats."
   },
   {
-    "id": "bar07_q04",
+    "id": "bar_07_q04",
     "level": "L1",
     "question_type": "proportion_calculation",
     "question": "Among the 6 ambient bars at Route_A, Route_B, Route_C, Route_D, Route_E, Route_F, what proportion are in post_switch? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -32,7 +32,7 @@
     "solution_note": "Use exactly the 6 named ambient tooltip records and their packaging_phase labels."
   },
   {
-    "id": "bar07_q05",
+    "id": "bar_07_q05",
     "level": "L1",
     "question_type": "extremum_identification",
     "question": "What is the minimum completed_deliveries value in the frozen_urgent temperature band? Answer as an integer.",
@@ -40,7 +40,7 @@
     "solution_note": "The group-specific minimum for frozen_urgent is precomputed in derived stats."
   },
   {
-    "id": "bar07_q06",
+    "id": "bar_07_q06",
     "level": "L1",
     "question_type": "rank_query",
     "question": "Use the ambient legend series only. What is the mean Completed deliveries for Route_A, Route_B, Route_C, Route_D, Route_E, and Route_F?",
@@ -48,7 +48,7 @@
     "solution_note": "One named legend series and six named route classes; exactly six tooltip values are averaged."
   },
   {
-    "id": "bar07_q07",
+    "id": "bar_07_q07",
     "level": "L2",
     "question_type": "window_analysis",
     "question": "What is the completed_deliveries value for Route_A in the ambient legend series? Answer as an integer.",
@@ -56,7 +56,7 @@
     "solution_note": "One tooltip value: Route_A in ambient."
   },
   {
-    "id": "bar07_q08",
+    "id": "bar_07_q08",
     "level": "L2",
     "question_type": "outlier_identification",
     "question": "What is the completed_deliveries value for Route_A in the chilled_priority legend series? Answer as an integer.",
@@ -64,7 +64,7 @@
     "solution_note": "One tooltip value: Route_A in chilled_priority."
   },
   {
-    "id": "bar07_q09",
+    "id": "bar_07_q09",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "Using **Completed deliveries**, take Route_A, Route_B, Route_C, and Route_D in the **ambient** legend series and the same four route classes in the **refrigerated** legend series. What is the mean of the ambient four bars minus the mean of the refrigerated four bars?",
@@ -72,7 +72,7 @@
     "solution_note": "Exactly four named bars in each of two named legend series (eight tooltip values total)."
   },
   {
-    "id": "bar07_q10",
+    "id": "bar_07_q10",
     "level": "L2",
     "question_type": "pattern_synthesis",
     "question": "For **completed_deliveries**, is the mean bar height pooled across all route classes in **ambient** strictly greater than that in **frozen**? (A) Yes  (B) No  (C) They are equal  (D) Cannot be determined (missing band in aggregates).",
@@ -80,7 +80,7 @@
     "solution_note": "Compare two precomputed band means; no multi-band hover sweep required."
   },
   {
-    "id": "bar07_q11",
+    "id": "bar_07_q11",
     "level": "L2",
     "question_type": "trend_direction",
     "question": "Among ambient, ambient_express, frozen_urgent, and deep_freeze, which temperature band has the highest mean completed_deliveries? (A) ambient (B) ambient_express (C) frozen_urgent (D) deep_freeze. Answer with the option letter only.",
@@ -88,7 +88,7 @@
     "solution_note": "Compare only the four named temperature bands."
   },
   {
-    "id": "bar07_q12",
+    "id": "bar_07_q12",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "Does the ambient temperature band have a higher mean completed_deliveries than the frozen_urgent band? (A) Yes  (B) No  (C) Cannot be determined  (D) They are equal. Answer with the option letter only.",
@@ -96,7 +96,7 @@
     "solution_note": "Compare the precomputed means of two temperature bands directly."
   },
   {
-    "id": "bar07_q13",
+    "id": "bar_07_q13",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "The chart title states that one route type leads on deliveries but loses on damage-free performance. Is Urban Loop the route class that fits this description? (A) Yes  (B) No  (C) Cannot be determined  (D) Only in some temperature bands. Answer with the option letter only.",
@@ -104,7 +104,7 @@
     "solution_note": "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping stated in the formal question."
   },
   {
-    "id": "bar07_q14",
+    "id": "bar_07_q14",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "In the default view ranked by completed_deliveries, Urban Loop appears strongest. Does Rural Relay outperform Urban Loop on damage_free_rate in every temperature band? (A) Yes  (B) No  (C) Cannot be determined  (D) Only in frozen bands. Answer with the option letter only.",
@@ -112,7 +112,7 @@
     "solution_note": "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping stated in the formal question."
   },
   {
-    "id": "bar07_q15",
+    "id": "bar_07_q15",
     "level": "L3",
     "question_type": "masking_effect_discovery",
     "question": "After switching to damage_free_rate, among Urban Loop, Rural Relay, Route_A, and Frozen Express, which route class has the highest mean value? (A) Urban Loop (B) Rural Relay (C) Route_A (D) Frozen Express. Answer with the option letter only.",
@@ -120,7 +120,7 @@
     "solution_note": "An unlisted route can no longer be misreported as Route_A."
   },
   {
-    "id": "bar07_q16",
+    "id": "bar_07_q16",
     "level": "L3",
     "question_type": "structural_trap",
     "question": "When route classes are ordered by mean damage_free_rate, what is Urban Loop's rank? (A) 1st (B) 4th or lower (C) 2nd (D) 3rd. Answer with the option letter only.",
@@ -128,7 +128,7 @@
     "solution_note": "The previously undefined 'lower tier' is replaced by an exact rank range."
   },
   {
-    "id": "bar07_q17",
+    "id": "bar_07_q17",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "With the Damage-free rate metric selected and the Frozen focus filter active, which route class has the higher displayed damage-free rate in the frozen_urgent band? (A) Rural Relay (B) Urban Loop (C) They are equal. Answer with the option letter only.",
@@ -136,7 +136,7 @@
     "solution_note": "Two explicitly named route-class tooltips in one visible temperature band; no file order or hidden constraints."
   },
   {
-    "id": "bar07_q18",
+    "id": "bar_07_q18",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "How many temperature bands show a reversal where Rural Relay outperforms Urban Loop on damage_free_rate? Answer as an integer.",
@@ -144,7 +144,7 @@
     "solution_note": "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping stated in the formal question."
   },
   {
-    "id": "bar07_q19",
+    "id": "bar_07_q19",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "With the Damage-free rate metric selected and the Frozen focus filter active, is Urban Loop's displayed damage-free rate in the frozen_urgent band below 80%? (A) Yes (B) No (C) No such displayed record. Answer with the option letter only.",
@@ -152,7 +152,7 @@
     "solution_note": "One explicitly named visible route-class tooltip; no file order or data-constraint lookup."
   },
   {
-    "id": "bar07_q20",
+    "id": "bar_07_q20",
     "level": "L3",
     "question_type": "structural_trap",
     "question": "After switching to damage_free_rate, which listed route class has the highest mean rate? (A) Urban Loop (B) Rural Relay (C) Metro Link (D) Express Freight. Answer with the option letter only.",

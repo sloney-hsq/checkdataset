@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package-driven data generator for line08 (stdlib only). Learning curves, 7 groups, 150 sessions."""
+"""Package-driven data generator for line_08 (stdlib only). Learning curves, 7 groups, 150 sessions."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-THEME_SLUG = "line08"
+THEME_SLUG = "line_08"
 CHART_TYPE = "line"
 
 GROUPS: Tuple[str, ...] = (
@@ -415,7 +415,7 @@ def generate_one(
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="line08 data generator")
+    ap = argparse.ArgumentParser(description="line_08 data generator")
     ap.add_argument("--package", type=str, default=None)
     ap.add_argument("--output", type=str, default=None)
     ap.add_argument("--seed", type=int, default=None)

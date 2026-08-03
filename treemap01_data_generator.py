@@ -32,7 +32,7 @@ try:
 except ImportError:
     _LAYOUT = False
 
-THEME_ID          = "treemap01"
+THEME_ID          = "treemap_01"
 CHART_TYPE        = "treemap"
 _THEME_DIR        = Path(__file__).resolve().parent
 DEFAULT_PACKAGE   = "zzz_treemap_01_package_re.json"
@@ -1003,7 +1003,7 @@ def ensure_writable(path: Path, overwrite: bool) -> None:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Generate treemap01 data JSON files.")
+    ap = argparse.ArgumentParser(description="Generate treemap_01 data JSON files.")
     ap.add_argument("--package",       default=str(_THEME_DIR / DEFAULT_PACKAGE),
                     help="path to zzz_treemap_01_package_re.json")
     ap.add_argument("--output",        default=str(DEFAULT_OUT_DIR),

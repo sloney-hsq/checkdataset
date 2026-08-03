@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-parallel08：data JSON -> parallel08_template.html 内联脚本注入 -> outputs/dataset（HTML + QA JSON，含 _show 变体）。
+parallel_08：data JSON -> parallel08_template.html 内联脚本注入 -> outputs/dataset（HTML + QA JSON，含 _show 变体）。
 QA_POOL 嵌入模式：20 道题库，每份 HTML 随机抽 10 道，exec(solution_code) 动态算答案。
 """
 
@@ -25,7 +25,7 @@ DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
 TEMPLATE_NAME = "parallel08_template.html"
 PACKAGE_NAME = "zzz_parallel_08_package_re.json"
 CHART_TYPE = "parallel"
-THEME_SLUG = "parallel08"
+THEME_SLUG = "parallel_08"
 QA_SAMPLE_SIZE = 4
 
 sys.path.insert(0, str(REPO_ROOT))
@@ -39,260 +39,14 @@ except ImportError:
 # QA 题库 — 共 20 道，每份 HTML 随机抽 QA_SAMPLE_SIZE 道
 # solution_code 在运行时由 eval_solution_code() 执行，上下文变量为 ds / pkg
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, str]] = [{'id': 'parallel08_q01',
-  'level': 'L0',
-  'question_type': 'chart_type_identification',
-  'question': 'What type of chart is displayed? (A) Bar chart  (B) Line chart  (C) Parallel coordinates  (D) Scatter '
-              'plot. Answer with the option letter only.',
-  'solution_code': "chart_type = pkg.get('chart_type', ds.get('chart_type', 'parallel'))\n"
-                   "if chart_type == 'parallel':\n"
-                   "    answer = 'C'\n"
-                   "elif chart_type == 'bar':\n"
-                   "    answer = 'A'\n"
-                   "elif chart_type == 'line':\n"
-                   "    answer = 'B'\n"
-                   'else:\n'
-                   "    answer = 'D'",
-  'solution_note': "The chart type is explicitly defined as 'parallel' in the package specification."},
- {'id': 'parallel08_q02',
-  'level': 'L0',
-  'question_type': 'encoding_channel_lookup',
-  'question': 'How are different treatment protocols visually distinguished in the chart? (A) By position along the '
-              'x-axis  (B) By color encoding  (C) By line thickness  (D) By marker shape. Answer with the option '
-              'letter only.',
-  'solution_code': "group_field = ds['raw_field_roles']['group_by_field']\n"
-                   "if group_field == 'treatment_protocol':\n"
-                   "    answer = 'B'\n"
-                   'else:\n'
-                   "    answer = 'A'",
-  'solution_note': 'In parallel coordinates, categorical groups like treatment_protocol are typically encoded by '
-                   'color.'},
- {'id': 'parallel08_q03',
-  'level': 'L1',
-  'question_type': 'value_retrieval',
-  'question': 'What is the mean yield_index over the first six table rows (skip rows where yield_index is missing)?',
-  'solution_code': 'ys = []\n'
-                   "for r in ds.get('_records', [])[:6]:\n"
-                   "    if r.get('yield_index') is None:\n"
-                   '        continue\n'
-                   "    ys.append(float(r['yield_index']))\n"
-                   'answer = round(sum(ys) / len(ys), 4) if ys else 0.0',
-  'solution_note': 'Mean over up to six named row positions (first six rows) fits the 6–8 point rule; uses embedded '
-                   'table order.'},
- {'id': 'parallel08_q04',
-  'level': 'L1',
-  'question_type': 'extremum_identification',
-  'question': 'What is the maximum yield_index value observed in the alpha treatment group? Answer as a decimal '
-              'rounded to 4 places (e.g. 0.1234).',
-  'solution_code': "max_val = ds['group_max_y']['alpha']\nanswer = round(max_val, 4)",
-  'solution_note': 'The group_max_y dictionary contains the maximum yield_index for each treatment group.'},
- {'id': 'parallel08_q05',
-  'level': 'L1',
-  'question_type': 'proportion_calculation',
-  'question': 'Among the first 10 table rows, does the alphabetically smallest group label appear strictly more than '
-              'half the time? (A) Yes (B) No.',
-  'solution_code': "gf = str((ds.get('raw_field_roles') or {}).get('group_by_field') or 'treatment_protocol')\n"
-                   "labels = sorted({str(r.get(gf)) for r in ds.get('_records', []) if gf and r.get(gf) is not None "
-                   'and str(r.get(gf)).strip()})\n'
-                   "g0 = labels[0] if labels else ''\n"
-                   "recs = ds.get('_records', [])[:10]\n"
-                   'if not recs or not g0:\n'
-                   "    answer = 'B'\n"
-                   'else:\n'
-                   '    hit = sum(1 for r in recs if str(r.get(gf)) == g0)\n'
-                   "    answer = 'A' if hit > len(recs) / 2 else 'B'",
-  'solution_note': 'Visual-friendly MCQ: majority check for smallest label in first 10 rows.'},
- {'id': 'parallel08_q06',
- 'level': 'L1',
- 'question_type': 'rank_query',
- 'question': 'What is the maximum visible primary plotted value in this parallel-coordinates chart? Answer as a '
-             'decimal rounded to 4 places (e.g. 0.1234).',
- 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
- 'solution_note': 'Read the visible primary-metric extreme; this is an extremum question.'},
- {'id': 'parallel08_q07',
-  'level': 'L2',
-  'question_type': 'cross_entity_comparison',
-  'question': 'During before_water_cut, what is the mean heat_tolerance for gamma PT_G_0001-0004 minus alpha '
-              'PT_A_0001-0004? (8 points total.)',
-  'solution_code': "a=[float(r['heat_tolerance']) for r in ds.get('_records',[]) if str(r.get('plot_treatment_id')) in "
-                   "{f'PT_G_{i:04d}' for i in range(1,5)} and r.get('stage_code')=='before_water_cut']\n"
-                   "b=[float(r['heat_tolerance']) for r in ds.get('_records',[]) if str(r.get('plot_treatment_id')) in "
-                   "{f'PT_A_{i:04d}' for i in range(1,5)} and r.get('stage_code')=='before_water_cut']\n"
-                   'answer=round((sum(a)/len(a) if a else 0)-(sum(b)/len(b) if b else 0),4)',
-  'solution_note': 'Four fixed plots per treatment.'},
- {'id': 'parallel08_q08',
-  'level': 'L2',
-  'question_type': 'window_analysis',
-  'question': 'How many records have irrigation_range between 40 and 60 inclusive? Answer as an integer.',
-  'solution_code': "records = ds.get('_records', [])\n"
-                   "count = sum(1 for r in records if 40 <= r['irrigation_range'] <= 60)\n"
-                   'answer = count',
-  'solution_note': 'We count records where irrigation_range falls within the critical 40-60 window mentioned in the '
-                   'story metadata.'},
- {'id': 'parallel08_q09',
-  'level': 'L2',
-  'question_type': 'outlier_identification',
-  'question': 'What is the minimum harvest_variability value observed in the gamma treatment group? Answer as a '
-              'decimal rounded to 4 places (e.g. 0.1234).',
-  'solution_code': "min_val = min(r['harvest_variability'] for r in ds.get('_records', []) if r['treatment_protocol'] "
-                   "== 'gamma')\n"
-                   'answer = round(min_val, 4)',
-  'solution_note': 'Gamma is known to have low harvest_variability; we find the minimum value among its records.'},
- {'id': 'parallel08_q10',
- 'level': 'L2',
- 'question_type': 'pattern_synthesis',
- 'question': 'What is the maximum visible primary plotted value in this parallel-coordinates chart? Answer as a '
-             'decimal rounded to 4 places (e.g. 0.1234).',
- 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
- 'solution_note': 'Read the visible primary-metric extreme; this is an extremum question.'},
- {'id': 'parallel08_q11',
-  'level': 'L2',
-  'question_type': 'trend_direction',
-  'question': 'When comparing root_depth and nutrient_uptake, which treatment shows the strongest positive association '
-              'in the aggregate view? (A) alpha  (B) beta  (C) gamma  (D) delta. Answer with the option letter only.',
-  'solution_code': "root_rank = ds['multi_y_stats']['root_depth']['group_rank_asc']\n"
-                   "nutrient_rank = ds['multi_y_stats']['nutrient_uptake']['group_rank_asc']\n"
-                   '# Both metrics higher is better, so top rank is last in asc list\n'
-                   "if root_rank[-1] == 'alpha' and nutrient_rank[-1] == 'alpha':\n"
-                   "    answer = 'A'\n"
-                   "elif root_rank[-1] == 'beta' and nutrient_rank[-1] == 'beta':\n"
-                   "    answer = 'B'\n"
-                   "elif root_rank[-1] == 'gamma' and nutrient_rank[-1] == 'gamma':\n"
-                   "    answer = 'C'\n"
-                   'else:\n'
-                   "    answer = 'D'",
-  'solution_note': 'Alpha leads both root_depth and nutrient_uptake in the aggregate view, showing the strongest '
-                   'positive association.'},
- {'id': 'parallel08_q12',
-  'level': 'L2',
-  'question_type': 'cross_entity_comparison',
-  'question': 'Which soil class has the highest count of records? (A) sandy_loam  (B) clay_loam  (C) silt_loam  (D) '
-              'loamy_sand. Answer with the option letter only.',
-  'solution_code': "stage_counts = ds['stage_counts']\n"
-                   'max_soil = max(stage_counts, key=stage_counts.get)\n'
-                   "if max_soil == 'clay_loam':\n"
-                   "    answer = 'B'\n"
-                   "elif max_soil == 'sandy_loam':\n"
-                   "    answer = 'A'\n"
-                   "elif max_soil == 'silt_loam':\n"
-                   "    answer = 'C'\n"
-                   'else:\n'
-                   "    answer = 'D'",
-  'solution_note': 'The stage_counts dictionary shows clay_loam has the highest record count (126).'},
- {'id': 'parallel08_q13',
-  'level': 'L3',
-  'question_type': 'claim_verification',
-  'question': 'In the default chart view, what is the largest heat_tolerance value shown in a data-point tooltip? '
-              'Answer as a decimal rounded to 4 places (e.g. 0.1234).',
-  'solution_code': "metric = 'heat_tolerance'\n"
-                   "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
-                   'answer = round(max(values), 4) if values else 0.0',
-  'solution_note': 'Hover the visible data points and compare their displayed heat_tolerance values; no metadata, '
-                   'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'parallel08_q14',
-  'level': 'L3',
-  'question_type': 'reversal_detection',
-  'question': 'Does the treatment that ranks first in yield_index also rank first in drought_resistance_score in the '
-              'full dataset? (A) Yes  (B) No  (C) They are the same treatment  (D) Rankings are identical. Answer with '
-              'the option letter only.',
-  'solution_code': "yield_rank_desc = ds['group_rank_by_mean_y_desc']\n"
-                   "drought_stats = ds['multi_y_stats']['drought_resistance_score']\n"
-                   "drought_rank_asc = drought_stats['group_rank_asc']\n"
-                   '# yield_rank_desc[0] is top yield, drought_rank_asc[-1] is top drought\n'
-                   'if yield_rank_desc[0] == drought_rank_asc[-1]:\n'
-                   "    answer = 'A'\n"
-                   'else:\n'
-                   "    answer = 'B'",
-  'solution_note': 'Trap: Alpha ranks first in yield_index but gamma ranks first in drought_resistance_score, showing '
-                   'a reversal.'},
- {'id': 'parallel08_q15',
-  'level': 'L3',
-  'question_type': 'masking_effect_discovery',
-  'question': 'In the default chart view, what is the largest heat_tolerance value shown in a data-point tooltip? '
-              'Answer as a decimal rounded to 4 places (e.g. 0.1234).',
-  'solution_code': "metric = 'heat_tolerance'\n"
-                   "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
-                   'answer = round(max(values), 4) if values else 0.0',
-  'solution_note': 'Hover the visible data points and compare their displayed heat_tolerance values; no metadata, '
-                   'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'parallel08_q16',
-  'level': 'L3',
-  'question_type': 'structural_trap',
-  'question': 'Which statement is true about harvest_variability? (A) Alpha has the lowest mean harvest_variability '
-              'overall  (B) Gamma has the highest mean harvest_variability in clay_loam  (C) Gamma has the lowest mean '
-              'harvest_variability overall  (D) All treatments have similar harvest_variability. Answer with the '
-              'option letter only.',
-  'solution_code': "hv_stats = ds['multi_y_stats']['harvest_variability']\n"
-                   "gamma_mean = hv_stats['group_mean']['gamma']\n"
-                   "alpha_mean = hv_stats['group_mean']['alpha']\n"
-                   '# Gamma has the lowest mean harvest_variability overall\n'
-                   "if gamma_mean < alpha_mean and gamma_mean == min(hv_stats['group_mean'].values()):\n"
-                   "    answer = 'C'\n"
-                   'else:\n'
-                   "    answer = 'A'",
-  'solution_note': 'Trap: Alpha appears strong in aggregate but actually has the highest (worst) harvest_variability, '
-                   'while gamma has the lowest (best).'},
- {'id': 'parallel08_q17',
-  'level': 'L3',
-  'question_type': 'multi_step_derivation',
-  'question': 'In the default chart view, what is the largest heat_tolerance value shown in a data-point tooltip? '
-              'Answer as a decimal rounded to 4 places (e.g. 0.1234).',
-  'solution_code': "metric = 'heat_tolerance'\n"
-                   "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
-                   'answer = round(max(values), 4) if values else 0.0',
-  'solution_note': 'Hover the visible data points and compare their displayed heat_tolerance values; no metadata, '
-                   'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'parallel08_q18',
-  'level': 'L3',
-  'question_type': 'multi_step_derivation',
-  'question': 'What is the mean yield_index for gamma plots PT_G_0001 through PT_G_0008 during before_water_cut (8 '
-              'points)?',
-  'solution_code': "v=[float(r['yield_index']) for r in ds.get('_records',[]) if str(r.get('plot_treatment_id')) in "
-                   "{f'PT_G_{i:04d}' for i in range(1,9)} and r.get('stage_code')=='before_water_cut']\n"
-                   'answer=round(sum(v)/len(v),4) if v else 0.0',
-  'solution_note': 'Eight fixed gamma plot-stage values.'},
- {'id': 'parallel08_q19',
-  'level': 'L3',
-  'question_type': 'claim_verification',
-  'question': 'Is the visible_leader_treatment (alpha) also the leader in lodging_resistance? (A) Yes  (B) No  (C) It '
-              'ties with gamma  (D) It depends on the stage. Answer with the option letter only.',
-  'solution_code': "means = (ds.get('multi_y_stats') or {}).get('lodging_resistance', {}).get('group_mean', {})\n"
-                   "if not means or 'alpha' not in means:\n"
-                   "    answer = 'D'\n"
-                   'else:\n'
-                   '    maximum = max(means.values())\n'
-                   '    leaders = [group for group, value in means.items() if abs(value - maximum) < 1e-12]\n'
-                   "    answer = 'A' if leaders == ['alpha'] else ('C' if 'alpha' in leaders and 'gamma' in leaders "
-                   "else 'B')",
-  'solution_note': 'Trap: Alpha is the visible leader in yield but has the lowest (worst) lodging_resistance, while '
-                   'gamma leads in this metric.'},
- {'id': 'parallel08_q20',
-  'level': 'L3',
-  'question_type': 'structural_trap',
-  'question': 'Which treatment has the highest mean water_use? (A) alpha  (B) beta  (C) delta  (D) epsilon. Answer '
-              'with the option letter only.',
-  'solution_code': "water_stats = ds['multi_y_stats']['water_use']\n"
-                   "group_means = water_stats['group_mean']\n"
-                   'top_treatment = max(group_means, key=group_means.get)\n'
-                   "if top_treatment == 'delta':\n"
-                   "    answer = 'C'\n"
-                   "elif top_treatment == 'alpha':\n"
-                   "    answer = 'A'\n"
-                   "elif top_treatment == 'beta':\n"
-                   "    answer = 'B'\n"
-                   'else:\n'
-                   "    answer = 'D'",
-  'solution_note': 'Trap: Although alpha appears efficient in some dimensions, delta actually has the highest (worst) '
-                   'water_use, contradicting initial impressions.'}]
-
-
+QA_POOL: List[Dict[str, str]] = [{'id': 'parallel_08_q01', 'level': 'L0', 'question_type': 'chart_type_identification', 'question': 'What type of chart is displayed? (A) Bar chart  (B) Line chart  (C) Parallel coordinates  (D) Scatter plot. Answer with the option letter only.', 'solution_code': "chart_type = pkg.get('chart_type', ds.get('chart_type', 'parallel'))\nif chart_type == 'parallel':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'", 'solution_note': "The chart type is explicitly defined as 'parallel' in the package specification."}, {'id': 'parallel_08_q02', 'level': 'L0', 'question_type': 'encoding_channel_lookup', 'question': 'How are different treatment protocols visually distinguished in the chart? (A) By position along the x-axis  (B) By color encoding  (C) By line thickness  (D) By marker shape. Answer with the option letter only.', 'solution_code': "group_field = ds['raw_field_roles']['group_by_field']\nif group_field == 'treatment_protocol':\n    answer = 'B'\nelse:\n    answer = 'A'", 'solution_note': 'In parallel coordinates, categorical groups like treatment_protocol are typically encoded by color.'}, {'id': 'parallel_08_q03', 'level': 'L1', 'question_type': 'value_retrieval', 'question': 'What is the mean yield_index over the first six table rows (skip rows where yield_index is missing)?', 'solution_code': "ys = []\nfor r in ds.get('_records', [])[:6]:\n    if r.get('yield_index') is None:\n        continue\n    ys.append(float(r['yield_index']))\nanswer = round(sum(ys) / len(ys), 4) if ys else 0.0", 'solution_note': 'Mean over up to six named row positions (first six rows) fits the 6–8 point rule; uses embedded table order.'}, {'id': 'parallel_08_q04', 'level': 'L1', 'question_type': 'extremum_identification', 'question': 'What is the maximum yield_index value observed in the alpha treatment group? Answer as a decimal rounded to 4 places (e.g. 0.1234).', 'solution_code': "max_val = ds['group_max_y']['alpha']\nanswer = round(max_val, 4)", 'solution_note': 'The group_max_y dictionary contains the maximum yield_index for each treatment group.'}, {'id': 'parallel_08_q05', 'level': 'L1', 'question_type': 'proportion_calculation', 'question': 'Among the first 10 table rows, does the alphabetically smallest group label appear strictly more than half the time? (A) Yes (B) No.', 'solution_code': "gf = str((ds.get('raw_field_roles') or {}).get('group_by_field') or 'treatment_protocol')\nlabels = sorted({str(r.get(gf)) for r in ds.get('_records', []) if gf and r.get(gf) is not None and str(r.get(gf)).strip()})\ng0 = labels[0] if labels else ''\nrecs = ds.get('_records', [])[:10]\nif not recs or not g0:\n    answer = 'B'\nelse:\n    hit = sum(1 for r in recs if str(r.get(gf)) == g0)\n    answer = 'A' if hit > len(recs) / 2 else 'B'", 'solution_note': 'Visual-friendly MCQ: majority check for smallest label in first 10 rows.'}, {'id': 'parallel_08_q06', 'level': 'L1', 'question_type': 'rank_query', 'question': 'What is the maximum visible primary plotted value in this parallel-coordinates chart? Answer as a decimal rounded to 4 places (e.g. 0.1234).', 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)", 'solution_note': 'Read the visible primary-metric extreme; this is an extremum question.'}, {'id': 'parallel_08_q07', 'level': 'L2', 'question_type': 'cross_entity_comparison', 'question': 'During before_water_cut, what is the mean heat_tolerance for gamma PT_G_0001-0004 minus alpha PT_A_0001-0004? (8 points total.)', 'solution_code': "a=[float(r['heat_tolerance']) for r in ds.get('_records',[]) if str(r.get('plot_treatment_id')) in {f'PT_G_{i:04d}' for i in range(1,5)} and r.get('stage_code')=='before_water_cut']\nb=[float(r['heat_tolerance']) for r in ds.get('_records',[]) if str(r.get('plot_treatment_id')) in {f'PT_A_{i:04d}' for i in range(1,5)} and r.get('stage_code')=='before_water_cut']\nanswer=round((sum(a)/len(a) if a else 0)-(sum(b)/len(b) if b else 0),4)", 'solution_note': 'Four fixed plots per treatment.'}, {'id': 'parallel_08_q08', 'level': 'L2', 'question_type': 'window_analysis', 'question': 'How many records have irrigation_range between 40 and 60 inclusive? Answer as an integer.', 'solution_code': "records = ds.get('_records', [])\ncount = sum(1 for r in records if 40 <= r['irrigation_range'] <= 60)\nanswer = count", 'solution_note': 'We count records where irrigation_range falls within the critical 40-60 window mentioned in the story metadata.'}, {'id': 'parallel_08_q09', 'level': 'L2', 'question_type': 'outlier_identification', 'question': 'What is the minimum harvest_variability value observed in the gamma treatment group? Answer as a decimal rounded to 4 places (e.g. 0.1234).', 'solution_code': "min_val = min(r['harvest_variability'] for r in ds.get('_records', []) if r['treatment_protocol'] == 'gamma')\nanswer = round(min_val, 4)", 'solution_note': 'Gamma is known to have low harvest_variability; we find the minimum value among its records.'}, {'id': 'parallel_08_q10', 'level': 'L2', 'question_type': 'pattern_synthesis', 'question': 'What is the maximum visible primary plotted value in this parallel-coordinates chart? Answer as a decimal rounded to 4 places (e.g. 0.1234).', 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)", 'solution_note': 'Read the visible primary-metric extreme; this is an extremum question.'}, {'id': 'parallel_08_q11', 'level': 'L2', 'question_type': 'trend_direction', 'question': "Which listed treatment has the strongest positive Pearson correlation between 'root_depth' and 'nutrient_uptake'? (A) alpha (B) beta (C) gamma (D) delta. Answer with the option letter only.", 'solution_code': "records = ds.get('_records', [])\nchoices = {'A': 'alpha', 'B': 'beta', 'C': 'gamma', 'D': 'delta'}\ncorrs = {}\nfor letter, name in choices.items():\n    pairs = [(float(r.get('root_depth') or 0), float(r.get('nutrient_uptake') or 0)) for r in records if r.get('treatment_protocol') == name]\n    if len(pairs) >= 2:\n        xs, ys = zip(*pairs)\n        mx, my = sum(xs) / len(xs), sum(ys) / len(ys)\n        den = (sum((x - mx) ** 2 for x in xs) * sum((y - my) ** 2 for y in ys)) ** 0.5\n        if den:\n            corrs[letter] = sum((x - mx) * (y - my) for x, y in pairs) / den\nanswer = min((letter for letter, value in corrs.items() if value == max(corrs.values())), default='D')", 'solution_note': 'Compute Pearson correlation within each named treatment_protocol and select the largest positive association; ties use the earliest option letter.'}, {'id': 'parallel_08_q12', 'level': 'L2', 'question_type': 'cross_entity_comparison', 'question': 'Which soil class has the highest count of records? (A) sandy_loam  (B) clay_loam  (C) silt_loam  (D) loamy_sand. Answer with the option letter only.', 'solution_code': "stage_counts = ds['stage_counts']\nmax_soil = max(stage_counts, key=stage_counts.get)\nif max_soil == 'clay_loam':\n    answer = 'B'\nelif max_soil == 'sandy_loam':\n    answer = 'A'\nelif max_soil == 'silt_loam':\n    answer = 'C'\nelse:\n    answer = 'D'", 'solution_note': 'The stage_counts dictionary shows clay_loam has the highest record count (126).'}, {'id': 'parallel_08_q13', 'level': 'L3', 'question_type': 'claim_verification', 'question': 'In the default chart view, what is the largest heat_tolerance value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).', 'solution_code': "metric = 'heat_tolerance'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0", 'solution_note': 'Hover the visible data points and compare their displayed heat_tolerance values; no metadata, hidden flag, internal ID, or implicit ordering is used.'}, {'id': 'parallel_08_q14', 'level': 'L3', 'question_type': 'reversal_detection', 'question': "Are the treatments with the highest mean 'yield_index' and the highest mean 'drought_resistance_score' the same unique treatment? (A) Yes (B) No (C) A tie occurs for first in at least one metric (D) Data unavailable. Answer with the option letter only.", 'solution_code': "stats = ds.get('multi_y_stats') or {}\nyield_means = stats.get('yield_index', {}).get('group_mean', {})\ndrought_means = stats.get('drought_resistance_score', {}).get('group_mean', {})\nif not yield_means or not drought_means:\n    answer = 'D'\nelse:\n    top_yield = {name for name, value in yield_means.items() if value == max(yield_means.values())}\n    top_drought = {name for name, value in drought_means.items() if value == max(drought_means.values())}\n    answer = 'C' if len(top_yield) != 1 or len(top_drought) != 1 else ('A' if top_yield == top_drought else 'B')", 'solution_note': 'Compare the two explicitly defined mean leaders; report a first-place tie separately.'}, {'id': 'parallel_08_q15', 'level': 'L3', 'question_type': 'masking_effect_discovery', 'question': 'In the default chart view, what is the largest heat_tolerance value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).', 'solution_code': "metric = 'heat_tolerance'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0", 'solution_note': 'Hover the visible data points and compare their displayed heat_tolerance values; no metadata, hidden flag, internal ID, or implicit ordering is used.'}, {'id': 'parallel_08_q16', 'level': 'L3', 'question_type': 'structural_trap', 'question': "Which listed treatment has the lowest mean 'harvest_variability'? (A) alpha (B) beta (C) gamma (D) delta. Answer with the option letter only.", 'solution_code': "means = (ds.get('multi_y_stats') or {}).get('harvest_variability', {}).get('group_mean', {})\nchoices = {'A': 'alpha', 'B': 'beta', 'C': 'gamma', 'D': 'delta'}\npresent = {letter: float(means[name]) for letter, name in choices.items() if name in means}\nanswer = min((letter for letter, value in present.items() if value == min(present.values())), default='D')", 'solution_note': 'Compare mean harvest_variability for the four named treatments; ties use the earliest option letter.'}, {'id': 'parallel_08_q17', 'level': 'L3', 'question_type': 'multi_step_derivation', 'question': 'In the default chart view, what is the largest heat_tolerance value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).', 'solution_code': "metric = 'heat_tolerance'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0", 'solution_note': 'Hover the visible data points and compare their displayed heat_tolerance values; no metadata, hidden flag, internal ID, or implicit ordering is used.'}, {'id': 'parallel_08_q18', 'level': 'L3', 'question_type': 'multi_step_derivation', 'question': 'What is the mean yield_index for gamma plots PT_G_0001 through PT_G_0008 during before_water_cut (8 points)?', 'solution_code': "v=[float(r['yield_index']) for r in ds.get('_records',[]) if str(r.get('plot_treatment_id')) in {f'PT_G_{i:04d}' for i in range(1,9)} and r.get('stage_code')=='before_water_cut']\nanswer=round(sum(v)/len(v),4) if v else 0.0", 'solution_note': 'Eight fixed gamma plot-stage values.'}, {'id': 'parallel_08_q19', 'level': 'L3', 'question_type': 'claim_verification', 'question': 'Is the visible_leader_treatment (alpha) also the leader in lodging_resistance? (A) Yes  (B) No  (C) It ties with gamma  (D) It depends on the stage. Answer with the option letter only.', 'solution_code': "means = (ds.get('multi_y_stats') or {}).get('lodging_resistance', {}).get('group_mean', {})\nif not means or 'alpha' not in means:\n    answer = 'D'\nelse:\n    maximum = max(means.values())\n    leaders = [group for group, value in means.items() if abs(value - maximum) < 1e-12]\n    answer = 'A' if leaders == ['alpha'] else ('C' if 'alpha' in leaders and 'gamma' in leaders else 'B')", 'solution_note': 'Trap: Alpha is the visible leader in yield but has the lowest (worst) lodging_resistance, while gamma leads in this metric.'}, {'id': 'parallel_08_q20', 'level': 'L3', 'question_type': 'structural_trap', 'question': 'Which treatment has the highest mean water_use? (A) alpha  (B) beta  (C) delta  (D) epsilon. Answer with the option letter only.', 'solution_code': "water_stats = ds['multi_y_stats']['water_use']\ngroup_means = water_stats['group_mean']\ntop_treatment = max(group_means, key=group_means.get)\nif top_treatment == 'delta':\n    answer = 'C'\nelif top_treatment == 'alpha':\n    answer = 'A'\nelif top_treatment == 'beta':\n    answer = 'B'\nelse:\n    answer = 'D'", 'solution_note': 'Trap: Although alpha appears efficient in some dimensions, delta actually has the highest (worst) water_use, contradicting initial impressions.'}]
 # ---------------------------------------------------------------------------
 # Infrastructure
 # ---------------------------------------------------------------------------
 
 DEFAULT_SERIES_NAMES = ["alpha", "beta", "gamma", "delta", "epsilon"]
 # QA_POOL 与 package 约定的数值轴；与 dimension_fields 求并集写入 multi_y_stats，避免字段列表缺失时 KeyError
-PARALLEL08_MULTI_Y_DIMS: Tuple[str, ...] = (
+PARALLEL_08_MULTI_Y_DIMS: Tuple[str, ...] = (
     "yield_index",
     "water_use",
     "disease_pressure",
@@ -483,7 +237,7 @@ def build_ds_context(data: Dict[str, Any], records: List[Dict[str, Any]]) -> Dic
     group_field = str(fr.get("group_by_field") or fr.get("series") or "")
     dim_fields: List[str] = list(fr.get("dimension_fields") or [])
     primary = dim_fields[0] if dim_fields else "yield_index"
-    multi_dims = sorted(set(dim_fields) | set(PARALLEL08_MULTI_Y_DIMS))
+    multi_dims = sorted(set(dim_fields) | set(PARALLEL_08_MULTI_Y_DIMS))
 
     group_counts: Dict[str, int] = {}
     for r in records:
@@ -737,7 +491,7 @@ def find_data_files(data_path: Path) -> List[Path]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="parallel08: data JSON -> HTML + QA (template inject)")
+    ap = argparse.ArgumentParser(description="parallel_08: data JSON -> HTML + QA (template inject)")
     ap.add_argument("data_path", nargs="?", type=Path, help="single data JSON or directory")
     ap.add_argument("--data-dir", type=Path, default=None)
     ap.add_argument("--output-dir", type=Path, default=DEFAULT_OUT_DIR)

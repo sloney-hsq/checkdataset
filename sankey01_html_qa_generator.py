@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
-THEME_ID = "sankey01"
+THEME_ID = "sankey_01"
 CHART_TYPE = "sankey"
 TEMPLATE_NAME = "sankey01_template.html"
 PACKAGE_RE = "zzz_sankey_01_package_re.json"
@@ -33,7 +33,7 @@ except ImportError:
 # QA 题库 — 共 20 道，每份 HTML 随机抽 QA_SAMPLE_SIZE 道
 # solution_code 在运行时由 eval_solution_code() 执行，上下文变量为 ds / pkg
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, str]] = [{'id': 'sankey01_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'sankey_01_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed? (A) Bar chart (B) Line chart (C) Sankey diagram (D) Scatter plot. '
@@ -48,7 +48,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'sankey01_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'sankey' in the package specification."},
- {'id': 'sankey01_q02',
+ {'id': 'sankey_01_q02',
   'level': 'L0',
   'question_type': 'label_or_legend_lookup',
   'question': 'What is the title of the chart? (A) Patient Flow Through Regional Care Network (B) Largest Intake Route '
@@ -64,7 +64,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'sankey01_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': 'The exact title is provided in the seed context and matches option B.'},
- {'id': 'sankey01_q03',
+ {'id': 'sankey_01_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': "What is the flow_volume of the link from source_node 'H-REF-01' to target_node 'ND2-01-101'? Answer as "
@@ -77,20 +77,20 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'sankey01_q01',
                    'else:\n'
                    '    answer = 0.0',
   'solution_note': "Direct lookup of a specific link's flow_volume from the records."},
- {'id': 'sankey01_q04',
+ {'id': 'sankey_01_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the maximum flow_volume among all records? Answer as a decimal rounded to 4 places (e.g. '
               '0.1234).',
   'solution_code': "max_val = ds['y_global']['max']\nanswer = round(max_val, 4)",
   'solution_note': 'The global maximum flow_volume is precomputed in derived stats.'},
- {'id': 'sankey01_q05',
+ {'id': 'sankey_01_q05',
  'level': 'L1',
  'question_type': 'proportion_calculation',
  'question': 'Are any links labeled hospital_referral? (A) Yes (B) No. Answer with the option letter only.',
  'solution_code': "answer = 'A' if int(ds.get('stage_counts', {}).get('hospital_referral', 0)) > 0 else 'B'",
  'solution_note': 'Check whether the named referral-channel label occurs.'},
- {'id': 'sankey01_q06',
+ {'id': 'sankey_01_q06',
   'level': 'L1',
   'question_type': 'rank_query',
   'question': 'In the default chart view, what is the largest flow_volume value shown in a data-point tooltip? Answer '
@@ -100,17 +100,16 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'sankey01_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed flow_volume values; no metadata, hidden '
                    'flag, internal ID, or implicit ordering is used.'},
- {'id': 'sankey01_q07',
+ {'id': 'sankey_01_q07',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
-  'question': "What is the difference in total outflow between node 'H-REF-01' and node 'CS-REF-02'? Answer as a "
-              'decimal rounded to 4 places (e.g. 0.1234).',
+  'question': 'What is total outflow of H-REF-01 minus total outflow of CS-REF-02? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
   'solution_code': "h_out = ds['chart_specific']['node_outflow'].get('H-REF-01', 0)\n"
                    "cs_out = ds['chart_specific']['node_outflow'].get('CS-REF-02', 0)\n"
                    'diff = h_out - cs_out\n'
                    'answer = round(diff, 4)',
   'solution_note': 'Compare precomputed outflows of two primary referral nodes.'},
- {'id': 'sankey01_q08',
+ {'id': 'sankey_01_q08',
  'level': 'L2',
  'question_type': 'window_analysis',
  'question': 'What is the maximum visible flow_volume on a link in stage_id 2? Answer as a decimal rounded to 4 places '
@@ -120,7 +119,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'sankey01_q01',
                   "'2']\n"
                   'answer = round(max(values), 4) if values else 0.0',
  'solution_note': 'Use the visible extreme among links in the named stage.'},
- {'id': 'sankey01_q09',
+ {'id': 'sankey_01_q09',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'How many records have flow_volume greater than 50000? Answer as an integer.',
@@ -129,14 +128,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'sankey01_q01',
                    'answer = count',
   'solution_note': 'Count records exceeding 50000 in flow_volume; interaction cost is low since only extreme values '
                    'are few.'},
- {'id': 'sankey01_q10',
+ {'id': 'sankey_01_q10',
  'level': 'L2',
  'question_type': 'pattern_synthesis',
  'question': 'What is the maximum visible flow_volume for the moderate_risk severity cohort? Answer as a decimal '
              'rounded to 4 places (e.g. 0.1234).',
  'solution_code': "answer = round(float(ds.get('group_max_y', {}).get('moderate_risk', 0.0)), 4)",
  'solution_note': "Use the named cohort's visible extreme."},
- {'id': 'sankey01_q11',
+ {'id': 'sankey_01_q11',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'When comparing severity cohorts by mean flow_volume, which cohort has the highest value? (A) low_risk '
@@ -152,7 +151,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'sankey01_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': 'Identify the cohort with highest mean flow_volume using precomputed ranking.'},
- {'id': 'sankey01_q12',
+ {'id': 'sankey_01_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'Which node has the highest total outflow? (A) H-REF-01 (B) CS-REF-02 (C) FT-TREAT-03 (D) RELAPSE-05. '
@@ -167,7 +166,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'sankey01_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': 'Use precomputed top outflow node from chart-specific stats.'},
- {'id': 'sankey01_q13',
+ {'id': 'sankey_01_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'In the default chart view, what is the largest flow_volume value shown in a data-point tooltip? Answer '
@@ -177,7 +176,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'sankey01_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed flow_volume values; no metadata, hidden '
                    'flag, internal ID, or implicit ordering is used.'},
- {'id': 'sankey01_q14',
+ {'id': 'sankey_01_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'In the default chart view, what is the largest flow_volume value shown in a data-point tooltip? Answer '
@@ -187,7 +186,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'sankey01_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed flow_volume values; no metadata, hidden '
                    'flag, internal ID, or implicit ordering is used.'},
- {'id': 'sankey01_q15',
+ {'id': 'sankey_01_q15',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'Based on the default view (stages 1-3), which referral channel appears most effective? (A) '
@@ -206,7 +205,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'sankey01_q01',
                    "'emergency_intake': 'D'}[leader]",
   'solution_note': 'Trap: the default view hides stages 4-6 where outcomes diverge; hospital_referral appears best '
                    'initially but is worst in completion.'},
- {'id': 'sankey01_q16',
+ {'id': 'sankey_01_q16',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': "When filtering to the 'moderate_risk' cohort, which referral channel shows higher path_efficiency? (A) "
@@ -230,7 +229,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'sankey01_q01',
                    "    answer = 'C' ",
   'solution_note': 'Trap: aggregate view masks the fact that community_screening is superior for the largest subgroup '
                    '(moderate_risk).'},
- {'id': 'sankey01_q17',
+ {'id': 'sankey_01_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': "What is the path_efficiency value for links originating from 'H-REF-01'? Answer as a decimal rounded to "
@@ -245,7 +244,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'sankey01_q01',
                    '    answer = 0.0',
   'solution_note': 'All H-REF-01 links share path_efficiency=0.32 as per generator code; trap is that this low '
                    'efficiency contradicts its visual dominance.'},
- {'id': 'sankey01_q18',
+ {'id': 'sankey_01_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': "What is the path_efficiency value for links originating from 'CS-REF-02'? Answer as a decimal rounded "
@@ -259,11 +258,10 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'sankey01_q01',
                    '    answer = 0.0',
   'solution_note': 'All CS-REF-02 links share path_efficiency=0.74; this high efficiency makes it the hidden winner '
                    'despite smaller volume.'},
- {'id': 'sankey01_q19',
+ {'id': 'sankey_01_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
-  'question': 'Is FT-TREAT-03 a bottleneck node that concentrates hospital-referral flow? (A) Yes (B) No (C) It '
-              'concentrates community flow (D) It has balanced inflow. Answer with the option letter only.',
+  'question': 'Does FT-TREAT-03 receive more than half of the hospital-referral outflow from H-REF-01? (A) Yes (B) No (C) It receives more than half of community flow (D) The hospital-referral outflow is evenly split. Answer with the option letter only.',
   'solution_code': "rows = [r for r in ds.get('_records', []) if str(r.get('source_node')) == 'H-REF-01']\n"
                    "total = sum(float(r.get('flow_volume') or 0) for r in rows)\n"
                    "to_bottleneck = sum(float(r.get('flow_volume') or 0) for r in rows if str(r.get('target_node')) == "
@@ -272,7 +270,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'sankey01_q01',
                    "answer = 'A' if share > 0.5 else ('D' if total else 'B')",
   'solution_note': "Trap: FT-TREAT-03 appears as a major treatment node, but it's actually a failure point causing "
                    'high relapse for the dominant route.'},
- {'id': 'sankey01_q20',
+ {'id': 'sankey_01_q20',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'In the default chart view, what is the largest flow_volume value shown in a data-point tooltip? Answer '

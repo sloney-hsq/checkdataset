@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""stacked_area03: data_json -> stackedarea03_template.html -> outputs/dataset (HTML + QA, four files per stem)."""
+"""stacked_area_03: data_json -> stackedarea03_template.html -> outputs/dataset (HTML + QA, four files per stem)."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ DEFAULT_DATA_DIR = SCRIPT_DIR / "outputs" / "data_json"
 DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
 TEMPLATE_NAME = "stackedarea03_template.html"
 CHART_TYPE = "stacked_area"
-THEME_SLUG = "stacked_area03"
+THEME_SLUG = "stacked_area_03"
 THEME_JSON_NAME = "zzz_stacked_area_03_theme.json"
 PACKAGE_RE = "zzz_stacked_area_03_package_re.json"
 PACKAGE_LEGACY = "zzz_stacked_area_03_package.json"
@@ -40,7 +40,7 @@ except ImportError:
 # ---------------------------------------------------------------------------
 # QA 题库 — 共 20 道，每份 HTML 随机抽 QA_SAMPLE_SIZE 道
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area03_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area_03_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed? (A) Line chart (B) Bar chart (C) Stacked area chart (D) Scatter plot. '
@@ -55,7 +55,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area03_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'stacked_area' in the package specification."},
- {'id': 'stacked_area03_q02',
+ {'id': 'stacked_area_03_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is encoded on the x-axis? (A) shipping_mode (B) fulfilled_orders (C) day_index (D) '
@@ -70,7 +70,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area03_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The x-axis field is specified as 'day_index' in the raw_field_roles from the derived stats."},
- {'id': 'stacked_area03_q03',
+ {'id': 'stacked_area_03_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'At day index 1 in the absolute stacked view, which shipping mode has the largest displayed '
@@ -80,14 +80,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area03_q01',
                    "or '') if rows else ''",
   'solution_note': 'One explicitly named visible day; compare tooltip-visible series values without tabular row '
                    'order.'},
- {'id': 'stacked_area03_q04',
+ {'id': 'stacked_area_03_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': "What is the maximum fulfilled_orders value recorded for the 'expedited' shipping mode? Answer as a "
               'decimal rounded to 4 places (e.g. 0.1234).',
   'solution_code': "max_value = ds['group_max_y']['expedited']\nanswer = round(max_value, 4)",
   'solution_note': "The group-wise maximum for 'expedited' is precomputed in group_max_y."},
- {'id': 'stacked_area03_q05',
+ {'id': 'stacked_area_03_q05',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'At day_index 30 in the fulfilled_orders view, which shipping mode has the larger value: replacement or '
@@ -106,7 +106,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area03_q01',
                    "    answer = 'C'",
   'solution_note': 'Both named series and their fulfilled_orders values are displayed together in the day_index 30 '
                    'axis tooltip.'},
- {'id': 'stacked_area03_q06',
+ {'id': 'stacked_area_03_q06',
   'level': 'L1',
   'question_type': 'rank_query',
   'question': "What is the rank of 'replacement' shipping mode by mean fulfilled_orders, from highest (1) to lowest? "
@@ -116,7 +116,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area03_q01',
                    'answer = rank',
   'solution_note': "The descending rank list by mean fulfilled_orders is provided; replacement's position gives its "
                    'rank.'},
- {'id': 'stacked_area03_q07',
+ {'id': 'stacked_area_03_q07',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'Take the first four economy and first four expedited records ordered by day_index. What is the mean '
@@ -133,7 +133,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area03_q01',
                    'answer = round(economy_mean - expedited_mean, 4)',
   'solution_note': 'Uses at most eight raw tooltip values: the first four economy and first four expedited '
                    'fulfilled_orders records by day_index.'},
- {'id': 'stacked_area03_q08',
+ {'id': 'stacked_area_03_q08',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'For economy on day_index 90 through 97, what is the mean fulfilled_orders?',
@@ -142,7 +142,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area03_q01',
                    'answer = round(sum(values) / len(values) if values else 0.0, 4)',
   'solution_note': 'To satisfy the eight-point raw-tooltip limit, this replaces the aggregate share with economy '
                    'fulfilled_orders from day_index 90 through 97.'},
- {'id': 'stacked_area03_q09',
+ {'id': 'stacked_area_03_q09',
  'level': 'L2',
  'question_type': 'trend_direction',
  'question': 'For the expedited series at day_index values 1 through 5 inclusive, what is the Pearson correlation '
@@ -160,7 +160,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area03_q01',
                   'den = (sum((a - mx) ** 2 for a in xs) * sum((b - my) ** 2 for b in ys)) ** 0.5\n'
                   'answer = round(sum((a - mx) * (b - my) for a, b in zip(xs, ys)) / den, 4) if den else 0.0',
  'solution_note': 'Use exactly the five named day_index points 1?5 in the expedited series.'},
- {'id': 'stacked_area03_q10',
+ {'id': 'stacked_area_03_q10',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'How many shipping modes have a standard deviation of fulfilled_orders greater than 500? Answer as an '
@@ -171,7 +171,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area03_q01',
                    '        count += 1\n'
                    'answer = count',
   'solution_note': 'Counting modes with std > 500 using the precomputed group_std_y values.'},
- {'id': 'stacked_area03_q11',
+ {'id': 'stacked_area_03_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'Which shipping mode shows the most consistent decline in fulfilled_orders over time based on its '
@@ -185,7 +185,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area03_q01',
                    "'D'}.get(worst, 'D')",
   'solution_note': 'Only store_transfer and warehouse_direct have negative slopes; store_transfer is listed first in '
                    'options.'},
- {'id': 'stacked_area03_q12',
+ {'id': 'stacked_area_03_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'When comparing median fulfilled_orders, which statement is true? (A) economy > expedited (B) expedited '
@@ -201,7 +201,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area03_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': 'Expedited has a higher median than economy (2339.81 vs 1350.0), so option B is correct.'},
- {'id': 'stacked_area03_q13',
+ {'id': 'stacked_area_03_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'In the default chart view, what is the largest fulfilled_orders value shown in a data-point tooltip? '
@@ -211,7 +211,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area03_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed fulfilled_orders values; no metadata, '
                    'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'stacked_area03_q14',
+ {'id': 'stacked_area_03_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'Does the visually dominant shipping mode in the post-fix period have the highest profitability? (A) Yes '
@@ -239,7 +239,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area03_q01',
                    "'C')",
   'solution_note': 'Trap: Expedited is visually dominant but has negative margin_impact, while economy has the highest '
                    'profitability.'},
- {'id': 'stacked_area03_q15',
+ {'id': 'stacked_area_03_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': 'In the default chart view, what is the largest fulfilled_orders value shown in a data-point tooltip? '
@@ -249,7 +249,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area03_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed fulfilled_orders values; no metadata, '
                    'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'stacked_area03_q16',
+ {'id': 'stacked_area_03_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'If you only viewed the default stacked area chart without interactions, which false conclusion might '
@@ -274,7 +274,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area03_q01',
                    "'D') if pre_leader and pre_leader in post_rank[-2:] else 'D' ",
   'solution_note': 'Trap: The default view shows total recovery, hiding the structural imbalance and profitability '
                    'issues.'},
- {'id': 'stacked_area03_q17',
+ {'id': 'stacked_area_03_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'For economy, what is the mean fulfilled_orders for day_index 1 through 4 minus the mean for day_index '
@@ -289,7 +289,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area03_q01',
                    'answer = round(early_mean - late_mean, 4)',
   'solution_note': 'To satisfy the eight-point raw-tooltip limit, this replaces the aggregate share with economy '
                    'fulfilled_orders from two fixed four-day windows.'},
- {'id': 'stacked_area03_q18',
+ {'id': 'stacked_area_03_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'For expedited on day_index 1 through 8, what is the mean margin_impact?',
@@ -297,7 +297,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area03_q01',
                    "r.get('shipping_mode') == 'expedited' and 1 <= int(float(r.get('day_index') or 0)) <= 8]\n"
                    'answer = round(sum(values) / len(values) if values else 0.0, 4)',
   'solution_note': 'Mean margin_impact from the eight expedited raw tooltip records for day_index 1 through 8.'},
- {'id': 'stacked_area03_q19',
+ {'id': 'stacked_area_03_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'For replacement, is the mean fulfilled_orders over day_index 28 through 32 higher than the mean over '
@@ -315,7 +315,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area03_q01',
                    '    em = sum(earlier) / len(earlier)\n'
                    "    answer = 'A' if lm > em else ('B' if lm < em else 'C')",
   'solution_note': 'The comparison uses exactly ten replacement tooltip values from two explicit five-day windows.'},
- {'id': 'stacked_area03_q20',
+ {'id': 'stacked_area_03_q20',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'Which shipping mode transitions from being the largest pre-incident to one of the smallest '
@@ -682,7 +682,7 @@ def build_qa_bundle_from_template(
     )
 
     return {
-        "id": data.get("instance_id") or "stacked_area03_instance",
+        "id": data.get("instance_id") or "stacked_area_03_instance",
         "title": title,
         "description": desc,
         "chart_type": CHART_TYPE,
@@ -808,7 +808,7 @@ def find_data_files(data_path: Optional[Path]) -> List[Path]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="stacked_area03 data JSON -> HTML + QA (four files per stem)")
+    ap = argparse.ArgumentParser(description="stacked_area_03 data JSON -> HTML + QA (four files per stem)")
     ap.add_argument("data_path", nargs="?", type=Path, help="single data JSON or directory")
     ap.add_argument("--data-dir", type=Path, default=None)
     ap.add_argument("--output-dir", type=Path, default=DEFAULT_OUT_DIR)

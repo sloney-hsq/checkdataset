@@ -1,6 +1,6 @@
 [
   {
-    "id": "bar08_q01",
+    "id": "bar_08_q01",
     "level": "L0",
     "question_type": "chart_type_identification",
     "question": "What type of chart is displayed in the visualization? (A) Line chart (B) Scatter plot (C) Bar chart (D) Pie chart. Answer with the option letter only.",
@@ -8,7 +8,7 @@
     "solution_note": "The chart type is explicitly defined as 'bar' in the package specification."
   },
   {
-    "id": "bar08_q02",
+    "id": "bar_08_q02",
     "level": "L0",
     "question_type": "encoding_channel_lookup",
     "question": "Which field is encoded on the x-axis of the chart? (A) applicant_channel (B) approved_loans (C) branch_name (D) fraud_flags_per_1000_approvals. Answer with the option letter only.",
@@ -16,7 +16,7 @@
     "solution_note": "The x-axis encodes 'branch_name' as per the field mapping in derived stats."
   },
   {
-    "id": "bar08_q03",
+    "id": "bar_08_q03",
     "level": "L1",
     "question_type": "proportion_calculation",
     "question": "How many applicant-channel series appear in the chart legend (one per channel)? (A) 6 (B) 7 (C) 8 (D) 9. Answer with the option letter only.",
@@ -24,7 +24,7 @@
     "solution_note": "Eight channels in package; group_mean_y has one entry per channel series."
   },
   {
-    "id": "bar08_q04",
+    "id": "bar_08_q04",
     "level": "L1",
     "question_type": "value_retrieval",
     "question": "With the Approved loans metric active, for the legend series labeled agent assisted only, what is the mean of the bar values at these six branches on the category axis: Branch_A, Branch_B, Branch_C, Branch_D, Branch_E, and Branch_F?",
@@ -32,7 +32,7 @@
     "solution_note": "Mean of approved_loans for agent_assisted at the six named branches only."
   },
   {
-    "id": "bar08_q05",
+    "id": "bar_08_q05",
     "level": "L1",
     "question_type": "extremum_identification",
     "question": "What is the maximum approved_loans value observed in the 'agent_assisted' channel? Answer as an integer.",
@@ -40,7 +40,7 @@
     "solution_note": "The group_max_y statistic provides the maximum approved_loans per channel."
   },
   {
-    "id": "bar08_q06",
+    "id": "bar_08_q06",
     "level": "L1",
     "question_type": "rank_query",
     "question": "What is the rank of 'web_self' channel by mean approved_loans in ascending order (1 = lowest)? Answer as an integer.",
@@ -48,7 +48,7 @@
     "solution_note": "The ascending rank list shows 'web_self' is first, so rank is 1."
   },
   {
-    "id": "bar08_q07",
+    "id": "bar_08_q07",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "After switching the metric to fraud_flags_per_1000_approvals, what is the value for Branch_EastMarket in the assisted_digital channel? Assume it is among the top-2 highest. Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -56,7 +56,7 @@
     "solution_note": "Retrieve the fraud rate for the specific branch-channel combination from raw records."
   },
   {
-    "id": "bar08_q08",
+    "id": "bar_08_q08",
     "level": "L2",
     "question_type": "window_analysis",
     "question": "What is the approved_loans value for Branch_A in the mobile_app legend series? Answer as an integer.",
@@ -64,7 +64,7 @@
     "solution_note": "One tooltip value: Branch_A in mobile_app."
   },
   {
-    "id": "bar08_q09",
+    "id": "bar_08_q09",
     "level": "L2",
     "question_type": "outlier_identification",
     "question": "In the 'walk_in' channel, what is the minimum approved_loans value? Answer as an integer.",
@@ -72,7 +72,7 @@
     "solution_note": "The group_min_y statistic gives the smallest approved_loans in each channel."
   },
   {
-    "id": "bar08_q10",
+    "id": "bar_08_q10",
     "level": "L2",
     "question_type": "trend_direction",
     "question": "What is the approved_loans value for Branch_A in the partner_referral legend series? Answer as an integer.",
@@ -80,7 +80,7 @@
     "solution_note": "One tooltip value: Branch_A in partner_referral."
   },
   {
-    "id": "bar08_q11",
+    "id": "bar_08_q11",
     "level": "L2",
     "question_type": "pattern_synthesis",
     "question": "Among partner_referral, walk_in, mobile_app, and agent_assisted, which applicant channel has the highest mean approved_loans? (A) partner_referral (B) walk_in (C) mobile_app (D) agent_assisted. Answer with the option letter only.",
@@ -88,7 +88,7 @@
     "solution_note": "Compare only the four named channels."
   },
   {
-    "id": "bar08_q12",
+    "id": "bar_08_q12",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "Does the 'kiosk' channel have a higher mean approved_loans than the 'assisted_digital' channel? (A) Yes (B) No (C) Cannot be determined (D) They are equal. Answer with the option letter only.",
@@ -96,7 +96,7 @@
     "solution_note": "Directly compare the precomputed mean values for the two channels."
   },
   {
-    "id": "bar08_q13",
+    "id": "bar_08_q13",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "Based on the default view (approved_loans), Branch_EastMarket appears to be a top performer. Does this remain true when evaluating by fraud risk in the assisted_digital channel? (A) Yes (B) No (C) Cannot be determined (D) Only in pre_vendor phase. Answer with the option letter only.",
@@ -104,7 +104,7 @@
     "solution_note": "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping stated in the formal question."
   },
   {
-    "id": "bar08_q14",
+    "id": "bar_08_q14",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "For either of the two branches with highest total approved_loans, is any channel's fraud_flags_per_1000_approvals strictly above that branch's mean channel fraud rate? (A) Yes (B) No (C) Data is insufficient (D) All channel rates are equal. Answer with the option letter only.",
@@ -112,7 +112,7 @@
     "solution_note": "The former vague concentration claim is replaced by the exact stated within-branch comparison."
   },
   {
-    "id": "bar08_q15",
+    "id": "bar_08_q15",
     "level": "L3",
     "question_type": "masking_effect_discovery",
     "question": "Which listed branch has the lowest mean fraud_flags_per_1000_approvals across all applicant channels? If tied, choose the alphabetically earliest branch. (A) Branch_Riverside (B) Branch_Northgate (C) Branch_Central (D) Branch_EastMarket. Answer with the option letter only.",
@@ -120,7 +120,7 @@
     "solution_note": "The question now uses all applicant channels, matching the shared QA bundle for normal and show variants."
   },
   {
-    "id": "bar08_q16",
+    "id": "bar_08_q16",
     "level": "L3",
     "question_type": "structural_trap",
     "question": "Among walk_in, mobile_app, assisted_digital, and web_self, which applicant channel has the highest observed fraud_flags_per_1000_approvals value? (A) walk_in (B) mobile_app (C) assisted_digital (D) web_self. Answer with the option letter only.",
@@ -128,7 +128,7 @@
     "solution_note": "The hidden narrative is removed; the answer comes from a visible metric and named channels."
   },
   {
-    "id": "bar08_q17",
+    "id": "bar_08_q17",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "What is the fraud_flags_per_1000_approvals value for Branch_Central in the assisted_digital channel? (It should be below 20.) Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -136,7 +136,7 @@
     "solution_note": "Trap: While Branch_EastMarket spikes in fraud, Branch_Central maintains low risk (<20) in the same channel — the hidden winner contrast."
   },
   {
-    "id": "bar08_q18",
+    "id": "bar_08_q18",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "How many vendor phases are present in the data? Answer as an integer.",
@@ -144,7 +144,7 @@
     "solution_note": "Trap: The timeline includes three phases (pre_vendor, vendor_launch, post_vendor), and the fraud spike occurs only post-vendor for specific branches."
   },
   {
-    "id": "bar08_q19",
+    "id": "bar_08_q19",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "At Branch_EastMarket, which set of applicant channels ties for the highest observed fraud_flags_per_1000_approvals? (A) A set other than the two named below (B) Only assisted_digital (C) Only walk_in and phone_in (D) Data unavailable. Answer with the option letter only.",
@@ -152,7 +152,7 @@
     "solution_note": "This asks the visible maximum set rather than using an undefined fraud-issue threshold."
   },
   {
-    "id": "bar08_q20",
+    "id": "bar_08_q20",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "Switching from approved_loans to fraud_flags_per_1000_approvals causes which reversal? (A) Branch_Central becomes highest volume (B) Branch_EastMarket shifts from top performer to highest risk (C) All branches show increased fraud (D) No ranking change occurs. Answer with the option letter only.",

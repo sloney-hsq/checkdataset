@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-scatter03：数据 JSON → scatter03_template.html 注入 → outputs/dataset（HTML + QA JSON）
+scatter_03：数据 JSON → scatter03_template.html 注入 → outputs/dataset（HTML + QA JSON）
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
 TEMPLATE_NAME = "scatter03_template.html"
 THEME_JSON_NAME = "zzz_scatter_03_theme.json"
 CHART_TYPE = "scatter"
-THEME_SLUG = "scatter03"
+THEME_SLUG = "scatter_03"
 
 QA_SAMPLE_SIZE = 4
 
@@ -45,9 +45,9 @@ except ImportError:
 
 # Keep the generated QA pool aligned with the bounded canonical source entries.
 _BOUNDED_SCATTER_03 = {
-    "scatter03_q03": ("Among kaolin_base batches, sort records by record_id and use the first 8 records only. What is their mean cooling_time_minutes?", "records = sorted([r for r in ds.get('_records', []) if str(r.get('clay_blend') or '') == 'kaolin_base'], key=lambda r: str(r.get('record_id') or ''))[:8]\nanswer = round(sum(float(r.get('cooling_time_minutes') or 0) for r in records) / len(records), 4) if records else 0.0", "The named blend and explicit first-eight slice are tooltip-bounded."),
-    "scatter03_q08": ("For kaolin_base and silica_rich separately, sort records by record_id and take the first 4 of each. What is the mean cooling_time_minutes difference (kaolin_base minus silica_rich)?", "records = ds.get('_records', [])\na = sorted([r for r in records if str(r.get('clay_blend') or '') == 'kaolin_base'], key=lambda r: str(r.get('record_id') or ''))[:4]\nb = sorted([r for r in records if str(r.get('clay_blend') or '') == 'silica_rich'], key=lambda r: str(r.get('record_id') or ''))[:4]\nma = sum(float(r.get('cooling_time_minutes') or 0) for r in a) / len(a) if a else 0.0\nmb = sum(float(r.get('cooling_time_minutes') or 0) for r in b) / len(b) if b else 0.0\nanswer = round(ma - mb, 4)", "Four records per named blend keep the total tooltip budget at eight."),
-    "scatter03_q17": ("Among silica_rich batches with humidity_stage 'in_critical_band', sort records by record_id and use the first 8 records only. What is their mean crack_rate?", "records = [r for r in ds.get('_records', []) if str(r.get('clay_blend') or '') == 'silica_rich' and str(r.get('humidity_stage') or '') == 'in_critical_band']\nrecords.sort(key=lambda r: str(r.get('record_id') or ''))\nrecords = records[:8]\nanswer = round(sum(float(r.get('crack_rate') or 0) for r in records) / len(records), 4) if records else 0.0", "The visible named blend/stage filter is explicitly restricted to eight records."),
+    "scatter_03_q03": ("Among kaolin_base batches, sort records by record_id and use the first 8 records only. What is their mean cooling_time_minutes?", "records = sorted([r for r in ds.get('_records', []) if str(r.get('clay_blend') or '') == 'kaolin_base'], key=lambda r: str(r.get('record_id') or ''))[:8]\nanswer = round(sum(float(r.get('cooling_time_minutes') or 0) for r in records) / len(records), 4) if records else 0.0", "The named blend and explicit first-eight slice are tooltip-bounded."),
+    "scatter_03_q08": ("For kaolin_base and silica_rich separately, sort records by record_id and take the first 4 of each. What is the mean cooling_time_minutes difference (kaolin_base minus silica_rich)?", "records = ds.get('_records', [])\na = sorted([r for r in records if str(r.get('clay_blend') or '') == 'kaolin_base'], key=lambda r: str(r.get('record_id') or ''))[:4]\nb = sorted([r for r in records if str(r.get('clay_blend') or '') == 'silica_rich'], key=lambda r: str(r.get('record_id') or ''))[:4]\nma = sum(float(r.get('cooling_time_minutes') or 0) for r in a) / len(a) if a else 0.0\nmb = sum(float(r.get('cooling_time_minutes') or 0) for r in b) / len(b) if b else 0.0\nanswer = round(ma - mb, 4)", "Four records per named blend keep the total tooltip budget at eight."),
+    "scatter_03_q17": ("Among silica_rich batches with humidity_stage 'in_critical_band', sort records by record_id and use the first 8 records only. What is their mean crack_rate?", "records = [r for r in ds.get('_records', []) if str(r.get('clay_blend') or '') == 'silica_rich' and str(r.get('humidity_stage') or '') == 'in_critical_band']\nrecords.sort(key=lambda r: str(r.get('record_id') or ''))\nrecords = records[:8]\nanswer = round(sum(float(r.get('crack_rate') or 0) for r in records) / len(records), 4) if records else 0.0", "The visible named blend/stage filter is explicitly restricted to eight records."),
 }
 def load_json(path: Path) -> Dict[str, Any]:
     with path.open("r", encoding="utf-8") as f:
@@ -129,7 +129,7 @@ def render_html(template: str, title: str, demo_payload: Dict[str, Any], tools_e
     return out
 
 
-QA_POOL: List[Dict[str, str]] = [{'id': 'scatter03_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'scatter_03_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed? (A) Bar chart (B) Line chart (C) Scatter plot (D) Histogram. Answer '
@@ -144,7 +144,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter03_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'scatter' in the package specification."},
- {'id': 'scatter03_q02',
+ {'id': 'scatter_03_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is encoded by the size of the points? (A) crack_rate (B) batch_size (C) '
@@ -159,7 +159,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter03_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The size encoding is mapped to 'batch_size' in the raw_field_roles from the seed data."},
- {'id': 'scatter03_q03',
+ {'id': 'scatter_03_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'Among kaolin_base batches, sort records by record_id and use the first 8 records only. What is their '
@@ -169,14 +169,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter03_q01',
                    "answer = round(sum(float(r.get('cooling_time_minutes') or 0) for r in records) / len(records), 4) "
                    'if records else 0.0',
   'solution_note': 'The named blend and explicit first-eight slice are tooltip-bounded.'},
- {'id': 'scatter03_q04',
+ {'id': 'scatter_03_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the maximum cooling time in minutes observed for the silica_rich clay blend? Answer as a '
               'decimal rounded to 4 places (e.g. 0.1234).',
   'solution_code': "max_cooling_silica = ds['group_max_y']['silica_rich']\nanswer = round(max_cooling_silica, 4)",
   'solution_note': 'The group_max_y dictionary provides the maximum cooling time per clay blend.'},
- {'id': 'scatter03_q05',
+ {'id': 'scatter_03_q05',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'What is the largest number of batches (points) belonging to any single clay blend? Answer as an '
@@ -184,14 +184,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter03_q01',
   'solution_code': "gc = ds.get('group_counts') or {}\nanswer = int(max(gc.values())) if gc else 0\n",
   'solution_note': 'Max group_counts (largest batch count per blend); record proportions are not chart-visible; max '
                    'count is a bounded aggregate.'},
- {'id': 'scatter03_q06',
+ {'id': 'scatter_03_q06',
  'level': 'L1',
  'question_type': 'rank_query',
  'question': 'What is the maximum visible plotted y-value for the grog_heavy subgroup? Answer as a decimal rounded to '
              '4 places (e.g. 0.1234).',
  'solution_code': "answer = round(float(ds.get('group_max_y', {}).get('grog_heavy', 0.0)), 4)",
  'solution_note': "Use the named grog_heavy subgroup's visible extreme."},
- {'id': 'scatter03_q07',
+ {'id': 'scatter_03_q07',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'How many records fall within the critical humidity band [27.19, 32.23]? Answer as an integer.',
@@ -199,7 +199,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter03_q01',
                    'or 0) <= 32.23]\n'
                    'answer = len(records_in_band)',
   'solution_note': 'Count current records whose chamber_humidity lies in the stated inclusive interval.'},
- {'id': 'scatter03_q08',
+ {'id': 'scatter_03_q08',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'For kaolin_base and silica_rich separately, sort records by record_id and take the first 4 of each. '
@@ -213,7 +213,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter03_q01',
                    "mb = sum(float(r.get('cooling_time_minutes') or 0) for r in b) / len(b) if b else 0.0\n"
                    'answer = round(ma - mb, 4)',
   'solution_note': 'Four records per named blend keep the total tooltip budget at eight.'},
- {'id': 'scatter03_q09',
+ {'id': 'scatter_03_q09',
  'level': 'L2',
  'question_type': 'trend_direction',
  'question': 'Is the Pearson correlation coefficient between chamber_humidity and cooling_time_minutes for the '
@@ -230,7 +230,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter03_q01',
                   "    answer = 'C'",
  'solution_note': 'Use the visible points in the named series/filter stated in the question, compute its Pearson r, '
                   'then compare it with zero; no exact coefficient is requested.'},
- {'id': 'scatter03_q10',
+ {'id': 'scatter_03_q10',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'How many clay blends have a standard deviation of cooling time greater than 26 minutes? Answer as an '
@@ -241,7 +241,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter03_q01',
                    '        count += 1\n'
                    'answer = count',
   'solution_note': 'Iterate over group_std_y to count blends with cooling time std dev exceeding 26.'},
- {'id': 'scatter03_q11',
+ {'id': 'scatter_03_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'Which clay blend shows the most consistent negative relationship between humidity and cooling time '
@@ -256,7 +256,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter03_q01',
                    "'D'}.get(best, 'D')",
   'solution_note': 'Compare the subgroup correlations for the listed blends and select the strongest negative '
                    'relationship.'},
- {'id': 'scatter03_q12',
+ {'id': 'scatter_03_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'When comparing the median cooling times of all blends, which blend has the lowest median? (A) '
@@ -272,7 +272,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter03_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': 'Find the blend with the minimum median cooling time from group_median_y.'},
- {'id': 'scatter03_q13',
+ {'id': 'scatter_03_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'The title states that a stable cooling trend hides a short humidity band where scrap spikes. Does the '
@@ -281,26 +281,16 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter03_q01',
   'solution_code': "roles=ds.get('raw_field_roles') or {}; y=str(roles.get('y_field') or (ds.get('field_mapping') or {}).get('y_field') or '')\nanswer='B' if y=='cooling_time_minutes' else ('A' if y=='crack_rate' else 'C')",
   'solution_note': 'Trap: The default view shows cooling_time, not crack_rate; the scrap (crack) spike is invisible '
                    'until switching y-axis to crack_rate.'},
- {'id': 'scatter03_q14',
+ {'id': 'scatter_03_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'The aggregate data shows a strong negative correlation between humidity and cooling time. Does the '
               'silica_rich blend follow this same negative trend within the critical humidity band [27.19, 32.23]? (A) '
               'Yes (B) No (C) Cannot be determined (D) Only outside the band. Answer with the option letter only.',
-  'solution_code': "rows = [r for r in ds.get('_records', []) if str(r.get('clay_blend')) == 'silica_rich' and 27.19 "
-                   "<= float(r.get('chamber_humidity') or 0) <= 32.23]\n"
-                   "xs = [float(r['chamber_humidity']) for r in rows]\n"
-                   "ys = [float(r['cooling_time']) for r in rows]\n"
-                   'n = len(xs)\n'
-                   'mx = sum(xs) / n if n else 0.0\n'
-                   'my = sum(ys) / n if n else 0.0\n'
-                   'num = sum((x - mx) * (y - my) for x, y in zip(xs, ys))\n'
-                   'den = (sum((x - mx) ** 2 for x in xs) * sum((y - my) ** 2 for y in ys)) ** 0.5\n'
-                   'corr = num / den if den else 0.0\n'
-                   "answer = 'A' if corr < 0 else ('B' if n >= 2 else 'C')",
+  'solution_code': "rows=[r for r in ds.get('_records',[]) if str(r.get('clay_blend') or '')=='silica_rich' and 27.19<=float(r.get('chamber_humidity') or 0)<=32.23]\nx=[float(r.get('chamber_humidity') or 0) for r in rows]; y=[float(r.get('cooling_time_minutes') or 0) for r in rows]; mx=sum(x)/len(x) if x else 0; my=sum(y)/len(y) if y else 0; den=(sum((a-mx)**2 for a in x)*sum((b-my)**2 for b in y))**.5; corr=sum((a-mx)*(b-my) for a,b in zip(x,y))/den if den else 0\nanswer='A' if corr<0 else ('B' if len(rows)>=2 else 'C')",
   'solution_note': "Trap: Although silica_rich's overall correlation is negative, within the critical band it reverses "
                    'to positive — a local failure masked by global trend.'},
- {'id': 'scatter03_q15',
+ {'id': 'scatter_03_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': 'Based on the initial scatter plot of cooling time vs humidity, which clay blend appears most efficient '
@@ -318,16 +308,16 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter03_q01',
                    "    answer = 'D'",
   'solution_note': 'Trap: feldspar_mix has the lowest mean cooling time globally, but this masks its poor performance '
                    "in risk (crack_rate) which isn't visible initially."},
- {'id': 'scatter03_q16',
+ {'id': 'scatter_03_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'If a manager concludes that higher humidity always reduces cooling time based on the full chart, is '
               'this conclusion valid for all operating conditions? (A) Yes (B) No (C) Only for silica_rich (D) Only '
               'outside critical band. Answer with the option letter only.',
-  'solution_code': "rows=ds.get('_records',[])\ndef corr(g):\n x=[float(r.get('chamber_humidity') or 0) for r in g]; y=[float(r.get('cooling_time_minutes') or 0) for r in g]; mx=sum(x)/len(x) if x else 0; my=sum(y)/len(y) if y else 0; d=(sum((a-mx)**2 for a in x)*sum((b-my)**2 for b in y))**.5; return sum((a-mx)*(b-my) for a,b in zip(x,y))/d if d else 0\nband=[r for r in rows if r.get('clay_blend')=='silica_rich' and 38<=float(r.get('chamber_humidity') or 0)<=55]\nanswer='B' if corr(rows)<0 and corr(band)>0 else 'A'",
+  'solution_code': "rows=ds.get('_records',[])\ndef corr(g):\n x=[float(r.get('chamber_humidity') or 0) for r in g]; y=[float(r.get('cooling_time_minutes') or 0) for r in g]; mx=sum(x)/len(x) if x else 0; my=sum(y)/len(y) if y else 0; d=(sum((a-mx)**2 for a in x)*sum((b-my)**2 for b in y))**.5; return sum((a-mx)*(b-my) for a,b in zip(x,y))/d if d else 0\nband=[r for r in rows if r.get('clay_blend')=='silica_rich' and 27.19<=float(r.get('chamber_humidity') or 0)<=32.23]\nanswer='B' if corr(rows)<0 and corr(band)>0 else 'A'",
   'solution_note': 'Trap: The conclusion fails within the critical humidity band for silica_rich, where higher '
                    "humidity increases cooling time — a Simpson's paradox scenario."},
- {'id': 'scatter03_q17',
+ {'id': 'scatter_03_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': "Among silica_rich batches with humidity_stage 'in_critical_band', sort records by record_id and use the "
@@ -339,14 +329,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter03_q01',
                    "answer = round(sum(float(r.get('crack_rate') or 0) for r in records) / len(records), 4) if records "
                    'else 0.0',
   'solution_note': 'The visible named blend/stage filter is explicitly restricted to eight records.'},
- {'id': 'scatter03_q18',
+ {'id': 'scatter_03_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'What percentage of the total humidity range (52-8=44 units) does the critical band occupy? Answer as a '
               'decimal rounded to 4 places (e.g. 0.1234).',
   'solution_code': 'band_width = 32.23 - 27.19\ntotal_range = 52.0 - 8.0\nanswer = round(band_width / total_range, 4)',
   'solution_note': 'Divide the stated critical-band width by the stated total humidity range.'},
- {'id': 'scatter03_q19',
+ {'id': 'scatter_03_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'The package states that non-silica_rich blends have crack rates below 8% in the critical band. Is this '
@@ -361,7 +351,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter03_q01',
                    "    answer = 'A' if all(under) else ('D' if any(under) else 'B')",
   'solution_note': 'Trap: The validation logic in the generator ensures non-silica_rich crack rates in-band stay below '
                    '8%, so the claim holds despite the aggregate illusion.'},
- {'id': 'scatter03_q20',
+ {'id': 'scatter_03_q20',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'After switching the y-axis to crack_rate, which clay blend becomes the highest-risk performer in the '
@@ -585,7 +575,7 @@ def build_qa_bundle_from_template(
     )
 
     return {
-        "id": data.get("instance_id") or "scatter03_instance",
+        "id": data.get("instance_id") or "scatter_03_instance",
         "title": title,
         "description": desc,
         "chart_type": CHART_TYPE,
@@ -733,7 +723,7 @@ def find_data_files(data_path: Optional[Path]) -> List[Path]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(
-        description="scatter03：inject scatter03_template → outputs/dataset",
+        description="scatter_03：inject scatter03_template → outputs/dataset",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     ap.add_argument("data_path", nargs="?", type=Path, help="Single data JSON or directory")

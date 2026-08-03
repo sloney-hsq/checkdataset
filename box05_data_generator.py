@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-box05 — claims_team × settlement_days × case_complexity (zzz_box_05_package_re.json).
+box_05 — claims_team × settlement_days × case_complexity (zzz_box_05_package_re.json).
 
 输出：``outputs/data_json/{theme_id}_seedNN.json``
 HTML/QA：``box05_html_qa_generator.py`` + ``box05_template.html`` → ``outputs/dataset/``
@@ -23,7 +23,7 @@ try:
 except ImportError:
     _LAYOUT = False
 
-THEME_ID = "box05"
+THEME_ID = "box_05"
 RECOMMENDED_SEEDS = [101, 211, 307, 401, 503, 601, 709, 809, 907, 1009]
 
 TEAMS = [
@@ -169,7 +169,7 @@ def emit(
         "scenario_mode": scenario_mode,
         "seed_id": seed_label,
         "derived_seed": int(derived_seed),
-        "variation_profile": {"seed_id": seed_label, "generator": "box05"},
+        "variation_profile": {"seed_id": seed_label, "generator": "box_05"},
         "applied_mechanisms": mechanisms_for_mode(scenario_mode, spec),
         "applied_events": applied_events_for_mode(scenario_mode),
         "field_roles": {
@@ -220,7 +220,7 @@ def _build_seed_batches(seed_plan: bool, count: int, base_seed: int, instance_in
 
 def main() -> None:
     here = Path(__file__).resolve().parent
-    ap = argparse.ArgumentParser(description="box05 data generator")
+    ap = argparse.ArgumentParser(description="box_05 data generator")
     ap.add_argument("--package", type=str, default=str(here / "zzz_box_05_package_re.json"))
     ap.add_argument("--output", type=str, default=None)
     ap.add_argument("--seed", type=int, default=101)

@@ -13,7 +13,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-THEME_ID = "calendar04"
+THEME_ID = "calendar_04"
 CHART_TYPE = "calendar"
 TEMPLATE_NAME = "calendar04_template.html"
 PACKAGE_NAME = "zzz_calendar_04_package_re.json"
@@ -30,7 +30,7 @@ except ImportError:
     get_layouts_for_chart = lambda chart_type: [{"id": "L01"}]  # type: ignore
 
 
-QA_POOL: List[Dict[str, Any]] = [{'id': 'calendar04_q01',
+QA_POOL: List[Dict[str, Any]] = [{'id': 'calendar_04_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is used to display the data? (A) Line chart (B) Bar chart (C) Calendar heatmap (D) '
@@ -41,7 +41,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'calendar04_q01',
                    'else:\n'
                    "    answer = 'D'  # fallback, though not expected",
   'solution_note': "The chart type is explicitly defined as 'calendar' in the package and seed context."},
- {'id': 'calendar04_q02',
+ {'id': 'calendar_04_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is encoded by the color intensity of each calendar cell? (A) transaction_volume (B) '
@@ -57,7 +57,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'calendar04_q01',
                    "    answer = 'D'",
   'solution_note': 'The primary metric visualized via color in the calendar heatmap is backlog_age_hours, as per '
                    'raw_field_roles.'},
- {'id': 'calendar04_q03',
+ {'id': 'calendar_04_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'What is the median backlog_age_hours over the first 8 calendar days in the dataset when records are '
@@ -82,7 +82,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'calendar04_q01',
                    'answer = round(float(statistics.median(first8)), 4) if first8 else 0.0',
   'solution_note': 'Median backlog on the earliest 8 dated rows (6–8 point window); uses backlog_val fallback to '
                    'encoded metric.'},
- {'id': 'calendar04_q04',
+ {'id': 'calendar_04_q04',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'In the default chart view, what is the largest backlog_age_hours value shown in a data-point tooltip? '
@@ -92,20 +92,20 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'calendar04_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed backlog_age_hours values; no metadata, '
                    'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'calendar04_q05',
+ {'id': 'calendar_04_q05',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the maximum observed value of backlog_age_hours in the dataset? Answer as a decimal rounded to '
               '4 places (e.g. 0.1234).',
   'solution_code': "max_val = ds['y_global']['max']\nanswer = round(max_val, 4)",
   'solution_note': 'The maximum value is provided in the precomputed y_global statistics.'},
- {'id': 'calendar04_q06',
+ {'id': 'calendar_04_q06',
   'level': 'L1',
   'question_type': 'count_or_existence',
   'question': 'How many Sundays are present in the two-year dataset? Answer as an integer.',
   'solution_code': "sundays = ds['stage_counts'].get('Sunday', 0)\nanswer = int(sundays)",
   'solution_note': 'The count of each weekday is precomputed in stage_counts.'},
- {'id': 'calendar04_q07',
+ {'id': 'calendar_04_q07',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'In the default chart view, what is the largest backlog_age_hours value shown in a data-point tooltip? '
@@ -115,7 +115,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'calendar04_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed backlog_age_hours values; no metadata, '
                    'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'calendar04_q08',
+ {'id': 'calendar_04_q08',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'How many days have backlog_age_hours exceeding 75 hours? Answer as an integer.',
@@ -123,7 +123,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'calendar04_q01',
                    "count = sum(1 for r in records if r['backlog_age_hours'] > 75)\n"
                    'answer = int(count)',
   'solution_note': 'Count records where backlog_age_hours is above 75, which corresponds to severe weekend bursts.'},
- {'id': 'calendar04_q09',
+ {'id': 'calendar_04_q09',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'In the default chart view, what is the largest backlog_age_hours value shown in a data-point tooltip? '
@@ -133,7 +133,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'calendar04_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed backlog_age_hours values; no metadata, '
                    'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'calendar04_q10',
+ {'id': 'calendar_04_q10',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'In the default chart view, what is the largest backlog_age_hours value shown in a data-point tooltip? '
@@ -143,7 +143,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'calendar04_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed backlog_age_hours values; no metadata, '
                    'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'calendar04_q11',
+ {'id': 'calendar_04_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'In the default chart view, what is the largest backlog_age_hours value shown in a data-point tooltip? '
@@ -153,7 +153,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'calendar04_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed backlog_age_hours values; no metadata, '
                    'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'calendar04_q12',
+ {'id': 'calendar_04_q12',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'In the default chart view, what is the largest backlog_age_hours value shown in a data-point tooltip? '
@@ -163,7 +163,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'calendar04_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed backlog_age_hours values; no metadata, '
                    'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'calendar04_q13',
+ {'id': 'calendar_04_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'Across all displayed dates, is the largest weekend backlog_age_hours value higher than the largest '
@@ -187,7 +187,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'calendar04_q01',
                    'else:\n'
                    "    answer = 'C'",
   'solution_note': 'Compare the visible backlog_age_hours maxima for weekend and weekday dates.'},
- {'id': 'calendar04_q14',
+ {'id': 'calendar_04_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'In the default chart view, what is the largest backlog_age_hours value shown in a data-point tooltip? '
@@ -197,7 +197,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'calendar04_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed backlog_age_hours values; no metadata, '
                    'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'calendar04_q15',
+ {'id': 'calendar_04_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': 'Why do monthly summaries fail to reveal operational risk? (A) They exclude weekends (B) Monday recovery '
@@ -214,7 +214,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'calendar04_q01',
                    "else 'A'",
   'solution_note': 'Compare visible Monday and weekend backlog_age_hours means; Monday recovery lowers the monthly '
                    'aggregate.'},
- {'id': 'calendar04_q16',
+ {'id': 'calendar_04_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'In the default Aggregate view, what backlog_age_hours value is displayed in the tooltip for 2023-01-01? '
@@ -227,7 +227,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'calendar04_q01',
                    'answer = round(sum(vals) / len(vals), 2) if vals else 0.0',
   'solution_note': 'The calendar tooltip shows the date and the aggregate backlog_age_hours value rounded to two '
                    'decimals; no generator guardrail is required.'},
- {'id': 'calendar04_q17',
+ {'id': 'calendar_04_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'In the default chart view, what is the largest backlog_age_hours value shown in a data-point tooltip? '
@@ -237,7 +237,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'calendar04_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed backlog_age_hours values; no metadata, '
                    'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'calendar04_q18',
+ {'id': 'calendar_04_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'In the default chart view, what is the largest backlog_age_hours value shown in a data-point tooltip? '
@@ -247,7 +247,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'calendar04_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed backlog_age_hours values; no metadata, '
                    'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'calendar04_q19',
+ {'id': 'calendar_04_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'In the default chart view, what is the largest backlog_age_hours value shown in a data-point tooltip? '
@@ -257,7 +257,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'calendar04_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed backlog_age_hours values; no metadata, '
                    'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'calendar04_q20',
+ {'id': 'calendar_04_q20',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'In the default chart view, what is the largest backlog_age_hours value shown in a data-point tooltip? '
@@ -617,7 +617,7 @@ def build_qa_bundle_from_template(
 
 
 def _theme_has_calendar_data_zoom(data: Dict[str, Any]) -> bool:
-    """calendar04 template includes a calendar-range slider; honor opt-out via chart_config."""
+    """calendar_04 template includes a calendar-range slider; honor opt-out via chart_config."""
     tid = str(data.get("theme_id") or THEME_ID)
     if tid != THEME_ID:
         return False
@@ -730,7 +730,7 @@ def process_one(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate calendar04 html/qa dataset artifacts.")
+    parser = argparse.ArgumentParser(description="Generate calendar_04 html/qa dataset artifacts.")
     parser.add_argument("data_path", nargs="?")
     parser.add_argument("--data-dir", default="")
     parser.add_argument("--output-dir", default="")

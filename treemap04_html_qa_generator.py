@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
-THEME_ID = "treemap04"
+THEME_ID = "treemap_04"
 CHART_TYPE = "treemap"
 TEMPLATE_NAME = "treemap04_template.html"
 PACKAGE_NAME = "zzz_treemap_04_package_re.json"
@@ -35,11 +35,11 @@ except ImportError:
 # QA 题库 — 共 20 道，每份 HTML 随机抽 QA_SAMPLE_SIZE 道；solution_code 上下文 ds / pkg
 # ---------------------------------------------------------------------------
 
-QA_POOL: List[Dict[str, str]] = [{'id': 'treemap04_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'treemap_04_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
-  'question': 'What type of chart is displayed? (A) Bar chart (B) Line chart (C) Treemap (D) Scatter plot. Answer with '
-              'the option letter only.',
+  'question': 'What type of chart is displayed? (A) Bar chart (B) Line chart (C) Treemap (D) Scatter plot. Answer '
+              'with the option letter only.',
   'solution_code': "chart_type = pkg.get('chart_type', 'treemap')\n"
                    "if chart_type == 'treemap':\n"
                    "    answer = 'C'\n"
@@ -50,54 +50,51 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'treemap04_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'treemap' in the package specification."},
- {'id': 'treemap04_q02',
+ {'id': 'treemap_04_q02',
   'level': 'L0',
   'question_type': 'label_or_legend_lookup',
   'question': 'In the default chart view, what is the largest allocation_2043 value shown in a data-point tooltip? '
               'Answer as a decimal rounded to 4 places (e.g. 0.1234).',
-  'solution_code': "metric = 'allocation_2043'\n"
-                   "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
-                   'answer = round(max(values), 4) if values else 0.0',
-  'solution_note': 'Hover the visible data points and compare their displayed allocation_2043 values; no metadata, '
-                   'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'treemap04_q03',
+  'solution_code': "values=[float(r.get('allocation_2043') or 0) for r in ds.get('_records',[]) if "
+                   "str(r.get('hierarchy_level') or '') == 'division']\n"
+                   'answer=round(max(values),4) if values else 0.0',
+  'solution_note': 'The default treemap view shows division tiles, so root, program, and cell records are excluded.'},
+ {'id': 'treemap_04_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'In the default chart view, what is the largest allocation_2043 value shown in a data-point tooltip? '
               'Answer as a decimal rounded to 4 places (e.g. 0.1234).',
-  'solution_code': "metric = 'allocation_2043'\n"
-                   "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
-                   'answer = round(max(values), 4) if values else 0.0',
-  'solution_note': 'Hover the visible data points and compare their displayed allocation_2043 values; no metadata, '
-                   'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'treemap04_q04',
+  'solution_code': "values=[float(r.get('allocation_2043') or 0) for r in ds.get('_records',[]) if "
+                   "str(r.get('hierarchy_level') or '') == 'division']\n"
+                   'answer=round(max(values),4) if values else 0.0',
+  'solution_note': 'The default treemap view shows division tiles, so root, program, and cell records are excluded.'},
+ {'id': 'treemap_04_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the maximum growth_pct value among all records? Answer as a decimal rounded to 4 places (e.g. '
               '0.1234).',
   'solution_code': "max_growth = ds['multi_y_stats']['growth_pct']['max']\nanswer = round(max_growth, 4)",
   'solution_note': 'The maximum growth percentage is precomputed in multi_y_stats for growth_pct.'},
- {'id': 'treemap04_q05',
- 'level': 'L1',
- 'question_type': 'proportion_calculation',
- 'question': 'Are any treemap records at the cell hierarchy level? (A) Yes (B) No. Answer with the option letter only.',
- 'solution_code': "answer = 'A' if int(ds.get('stage_counts', {}).get('cell', 0)) > 0 else 'B'",
- 'solution_note': 'Check the named visible hierarchy level.'},
- {'id': 'treemap04_q06',
+ {'id': 'treemap_04_q05',
+  'level': 'L1',
+  'question_type': 'proportion_calculation',
+  'question': 'Are any treemap records at the cell hierarchy level? (A) Yes (B) No. Answer with the option letter '
+              'only.',
+  'solution_code': "answer = 'A' if int(ds.get('stage_counts', {}).get('cell', 0)) > 0 else 'B'",
+  'solution_note': 'Check the named visible hierarchy level.'},
+ {'id': 'treemap_04_q06',
   'level': 'L1',
   'question_type': 'rank_query',
   'question': 'In the default chart view, what is the largest allocation_2043 value shown in a data-point tooltip? '
               'Answer as a decimal rounded to 4 places (e.g. 0.1234).',
-  'solution_code': "metric = 'allocation_2043'\n"
-                   "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
-                   'answer = round(max(values), 4) if values else 0.0',
-  'solution_note': 'Hover the visible data points and compare their displayed allocation_2043 values; no metadata, '
-                   'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'treemap04_q07',
+  'solution_code': "values=[float(r.get('allocation_2043') or 0) for r in ds.get('_records',[]) if "
+                   "str(r.get('hierarchy_level') or '') == 'division']\n"
+                   'answer=round(max(values),4) if values else 0.0',
+  'solution_note': 'The default treemap view shows division tiles, so root, program, and cell records are excluded.'},
+ {'id': 'treemap_04_q07',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
-  'question': "What is the difference in allocation_2043 between 'Aurora Transit Grid' and 'Canopy Water Mesh'? Answer "
-              'as a decimal rounded to 4 places (e.g. 0.1234).',
+  'question': 'What is allocation_2043 for Aurora Transit Grid minus allocation_2043 for Canopy Water Mesh? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
   'solution_code': 'aurora_alloc = 0\n'
                    'canopy_alloc = 0\n'
                    "for r in ds.get('_records', []):\n"
@@ -109,27 +106,26 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'treemap04_q01',
                    'diff = aurora_alloc - canopy_alloc\n'
                    'answer = round(diff, 4)',
   'solution_note': 'Retrieve allocation_2043 for both divisions and compute their difference.'},
- {'id': 'treemap04_q08',
- 'level': 'L2',
- 'question_type': 'window_analysis',
- 'question': 'What is the maximum allocation_2043 among program-level records under Helio Health Array? Answer as a '
-             'decimal rounded to 4 places (e.g. 0.1234).',
- 'solution_code': "records = ds.get('_records', [])\n"
-                  "values = [float(r.get('allocation_2043') or 0) for r in records if str(r.get('hierarchy_level') or "
-                  "'') == 'program' and str(r.get('parent_name') or '') == 'Helio Health Array']\n"
-                  'answer = round(max(values), 4) if values else 0.0',
- 'solution_note': 'Use the visible extreme in the named treemap branch.'},
- {'id': 'treemap04_q09',
+ {'id': 'treemap_04_q08',
+  'level': 'L2',
+  'question_type': 'window_analysis',
+  'question': 'What is the maximum allocation_2043 among program-level records under Helio Health Array? Answer as a '
+              'decimal rounded to 4 places (e.g. 0.1234).',
+  'solution_code': "records=ds.get('_records',[])\n"
+                   "values=[float(r.get('allocation_2043') or 0) for r in records if str(r.get('hierarchy_level') or "
+                   "'') == 'program' and str(r.get('division_name') or '') == 'Helio Health Array']\n"
+                   'answer=round(max(values),4) if values else 0.0',
+  'solution_note': 'Uses division_name, the actual parent-division field on program records.'},
+ {'id': 'treemap_04_q09',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'In the default chart view, what is the largest allocation_2043 value shown in a data-point tooltip? '
               'Answer as a decimal rounded to 4 places (e.g. 0.1234).',
-  'solution_code': "metric = 'allocation_2043'\n"
-                   "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
-                   'answer = round(max(values), 4) if values else 0.0',
-  'solution_note': 'Hover the visible data points and compare their displayed allocation_2043 values; no metadata, '
-                   'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'treemap04_q10',
+  'solution_code': "values=[float(r.get('allocation_2043') or 0) for r in ds.get('_records',[]) if "
+                   "str(r.get('hierarchy_level') or '') == 'division']\n"
+                   'answer=round(max(values),4) if values else 0.0',
+  'solution_note': 'The default treemap view shows division tiles, so root, program, and cell records are excluded.'},
+ {'id': 'treemap_04_q10',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'How many divisions have negative growth_pct? Answer as an integer.',
@@ -139,57 +135,52 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'treemap04_q01',
                    '        count += 1\n'
                    'answer = count',
   'solution_note': 'Count divisions with negative growth_pct by iterating through division-level records.'},
- {'id': 'treemap04_q11',
+ {'id': 'treemap_04_q11',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'In the default chart view, what is the largest allocation_2043 value shown in a data-point tooltip? '
               'Answer as a decimal rounded to 4 places (e.g. 0.1234).',
-  'solution_code': "metric = 'allocation_2043'\n"
-                   "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
-                   'answer = round(max(values), 4) if values else 0.0',
-  'solution_note': 'Hover the visible data points and compare their displayed allocation_2043 values; no metadata, '
-                   'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'treemap04_q12',
+  'solution_code': "values=[float(r.get('allocation_2043') or 0) for r in ds.get('_records',[]) if "
+                   "str(r.get('hierarchy_level') or '') == 'division']\n"
+                   'answer=round(max(values),4) if values else 0.0',
+  'solution_note': 'The default treemap view shows division tiles, so root, program, and cell records are excluded.'},
+ {'id': 'treemap_04_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'In the default chart view, what is the largest allocation_2043 value shown in a data-point tooltip? '
               'Answer as a decimal rounded to 4 places (e.g. 0.1234).',
-  'solution_code': "metric = 'allocation_2043'\n"
-                   "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
-                   'answer = round(max(values), 4) if values else 0.0',
-  'solution_note': 'Hover the visible data points and compare their displayed allocation_2043 values; no metadata, '
-                   'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'treemap04_q13',
+  'solution_code': "values=[float(r.get('allocation_2043') or 0) for r in ds.get('_records',[]) if "
+                   "str(r.get('hierarchy_level') or '') == 'division']\n"
+                   'answer=round(max(values),4) if values else 0.0',
+  'solution_note': 'The default treemap view shows division tiles, so root, program, and cell records are excluded.'},
+ {'id': 'treemap_04_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'In the default chart view, what is the largest allocation_2043 value shown in a data-point tooltip? '
               'Answer as a decimal rounded to 4 places (e.g. 0.1234).',
-  'solution_code': "metric = 'allocation_2043'\n"
-                   "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
-                   'answer = round(max(values), 4) if values else 0.0',
-  'solution_note': 'Hover the visible data points and compare their displayed allocation_2043 values; no metadata, '
-                   'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'treemap04_q14',
+  'solution_code': "values=[float(r.get('allocation_2043') or 0) for r in ds.get('_records',[]) if "
+                   "str(r.get('hierarchy_level') or '') == 'division']\n"
+                   'answer=round(max(values),4) if values else 0.0',
+  'solution_note': 'The default treemap view shows division tiles, so root, program, and cell records are excluded.'},
+ {'id': 'treemap_04_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'In the default chart view, what is the largest allocation_2043 value shown in a data-point tooltip? '
               'Answer as a decimal rounded to 4 places (e.g. 0.1234).',
-  'solution_code': "metric = 'allocation_2043'\n"
-                   "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
-                   'answer = round(max(values), 4) if values else 0.0',
-  'solution_note': 'Hover the visible data points and compare their displayed allocation_2043 values; no metadata, '
-                   'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'treemap04_q15',
+  'solution_code': "values=[float(r.get('allocation_2043') or 0) for r in ds.get('_records',[]) if "
+                   "str(r.get('hierarchy_level') or '') == 'division']\n"
+                   'answer=round(max(values),4) if values else 0.0',
+  'solution_note': 'The default treemap view shows division tiles, so root, program, and cell records are excluded.'},
+ {'id': 'treemap_04_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': 'In the default chart view, what is the largest allocation_2043 value shown in a data-point tooltip? '
               'Answer as a decimal rounded to 4 places (e.g. 0.1234).',
-  'solution_code': "metric = 'allocation_2043'\n"
-                   "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
-                   'answer = round(max(values), 4) if values else 0.0',
-  'solution_note': 'Hover the visible data points and compare their displayed allocation_2043 values; no metadata, '
-                   'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'treemap04_q16',
+  'solution_code': "values=[float(r.get('allocation_2043') or 0) for r in ds.get('_records',[]) if "
+                   "str(r.get('hierarchy_level') or '') == 'division']\n"
+                   'answer=round(max(values),4) if values else 0.0',
+  'solution_note': 'The default treemap view shows division tiles, so root, program, and cell records are excluded.'},
+ {'id': 'treemap_04_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': "Is the root node's growth_pct equal to the average of all division growth_pct values? (A) Yes (B) No "
@@ -205,39 +196,38 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'treemap04_q01',
                    "    answer = 'A' if abs(root_values[0] - average) < 1e-9 else 'B' ",
   'solution_note': 'Trap: Root growth is a weighted average based on allocations, not a simple mean of division '
                    'growths.'},
- {'id': 'treemap04_q17',
+ {'id': 'treemap_04_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'In the default chart view, what is the largest allocation_2043 value shown in a data-point tooltip? '
               'Answer as a decimal rounded to 4 places (e.g. 0.1234).',
-  'solution_code': "metric = 'allocation_2043'\n"
-                   "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
-                   'answer = round(max(values), 4) if values else 0.0',
-  'solution_note': 'Hover the visible data points and compare their displayed allocation_2043 values; no metadata, '
-                   'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'treemap04_q18',
+  'solution_code': "values=[float(r.get('allocation_2043') or 0) for r in ds.get('_records',[]) if "
+                   "str(r.get('hierarchy_level') or '') == 'division']\n"
+                   'answer=round(max(values),4) if values else 0.0',
+  'solution_note': 'The default treemap view shows division tiles, so root, program, and cell records are excluded.'},
+ {'id': 'treemap_04_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'In the default chart view, what is the largest allocation_2043 value shown in a data-point tooltip? '
               'Answer as a decimal rounded to 4 places (e.g. 0.1234).',
-  'solution_code': "metric = 'allocation_2043'\n"
-                   "values = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\n"
-                   'answer = round(max(values), 4) if values else 0.0',
-  'solution_note': 'Hover the visible data points and compare their displayed allocation_2043 values; no metadata, '
-                   'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'treemap04_q19',
+  'solution_code': "values=[float(r.get('allocation_2043') or 0) for r in ds.get('_records',[]) if "
+                   "str(r.get('hierarchy_level') or '') == 'division']\n"
+                   'answer=round(max(values),4) if values else 0.0',
+  'solution_note': 'The default treemap view shows division tiles, so root, program, and cell records are excluded.'},
+ {'id': 'treemap_04_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
-  'question': 'All divisions with negative growth_pct are smaller than the median division size in 2043. Is this true? '
-              '(A) Yes (B) No (C) Cannot be determined (D) Only for baseline mode. Answer with the option letter only.',
+  'question': 'All divisions with negative growth_pct are smaller than the median division size in 2043. Is this '
+              'true? (A) Yes (B) No (C) Cannot be determined (D) Only for baseline mode. Answer with the option '
+              'letter only.',
   'solution_code': "div_allocs = sorted(float(r.get('allocation_2043') or 0) for r in ds.get('_records', []) if "
                    "r.get('hierarchy_level') == 'division')\n"
                    'n = len(div_allocs)\n'
                    'if n == 0:\n'
                    "    answer = 'C'\n"
                    'else:\n'
-                   '    median_2043 = div_allocs[n // 2] if n % 2 else (div_allocs[n // 2 - 1] + div_allocs[n // 2]) / '
-                   '2.0\n'
+                   '    median_2043 = div_allocs[n // 2] if n % 2 else (div_allocs[n // 2 - 1] + div_allocs[n // 2]) '
+                   '/ 2.0\n'
                    '    negative_divisions = []\n'
                    "    for r in ds.get('_records', []):\n"
                    "        if r.get('hierarchy_level') == 'division' and float(r.get('growth_pct') or 0) < 0:\n"
@@ -249,7 +239,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'treemap04_q01',
                    "        answer = 'A' if all_smaller else 'B'",
   'solution_note': 'Trap: A large division like Verdant Habitat Ring may have negative growth but still be above '
                    'median size.'},
- {'id': 'treemap04_q20',
+ {'id': 'treemap_04_q20',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': "Does the program with the highest allocation_2043 in 'Aurora Transit Grid' also have the highest "
@@ -257,7 +247,8 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'treemap04_q01',
               'with the option letter only.',
   'solution_code': 'aurora_programs = []\n'
                    "for r in ds.get('_records', []):\n"
-                   "    if r.get('division_name') == 'Aurora Transit Grid' and r.get('hierarchy_level') == 'program':\n"
+                   "    if r.get('division_name') == 'Aurora Transit Grid' and r.get('hierarchy_level') == "
+                   "'program':\n"
                    '        aurora_programs.append(r)\n'
                    'if not aurora_programs:\n'
                    "    answer = 'C'\n"
@@ -265,8 +256,8 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'treemap04_q01',
                    "    max_alloc_prog = max(aurora_programs, key=lambda x: x['allocation_2043'])\n"
                    "    max_growth_prog = max(aurora_programs, key=lambda x: x['growth_pct'])\n"
                    "    answer = 'A' if max_alloc_prog['node_name'] == max_growth_prog['node_name'] else 'B'",
-  'solution_note': 'Trap: Magrail Flow has highest allocation in Aurora but may not have the highest growth within the '
-                   'division.'}]
+  'solution_note': 'Trap: Magrail Flow has highest allocation in Aurora but may not have the highest growth within '
+                   'the division.'}]
 
 def _deterministic_seed(stem: str) -> int:
     return int(hashlib.md5(stem.encode("utf-8")).hexdigest()[:8], 16)
@@ -635,7 +626,7 @@ def scan_data_files(data_path: Path | None, data_dir: Path) -> List[Path]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate treemap04 HTML and QA artifacts from template.")
+    parser = argparse.ArgumentParser(description="Generate treemap_04 HTML and QA artifacts from template.")
     parser.add_argument("data_path", nargs="?", type=Path, help="single data JSON or directory")
     parser.add_argument("--data-dir", type=Path, default=DEFAULT_DATA_DIR, help="data json directory")
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUT_DIR, help="output dataset directory")

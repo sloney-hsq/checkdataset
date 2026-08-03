@@ -1,6 +1,6 @@
 [
   {
-    "id": "box05_q01",
+    "id": "box_05_q01",
     "level": "L0",
     "question_type": "chart_type_identification",
     "question": "What type of chart is displayed in the visualization? (A) Bar chart (B) Line chart (C) Box plot (D) Scatter plot. Answer with the option letter only.",
@@ -8,7 +8,7 @@
     "solution_note": "The chart type is explicitly defined as 'box' in the package specification."
   },
   {
-    "id": "box05_q02",
+    "id": "box_05_q02",
     "level": "L0",
     "question_type": "encoding_channel_lookup",
     "question": "Which field is encoded on the x-axis of the chart? (A) settlement_days (B) case_complexity (C) claims_team (D) document_count_band. Answer with the option letter only.",
@@ -16,7 +16,7 @@
     "solution_note": "The x-axis encodes 'claims_team' as per the field mapping in derived stats."
   },
   {
-    "id": "box05_q03",
+    "id": "box_05_q03",
     "level": "L1",
     "question_type": "proportion_calculation",
     "question": "Which case complexity group has the highest median settlement days? (A) routine (B) moderate (C) complex (D) Two or more tie for highest.",
@@ -24,7 +24,7 @@
     "solution_note": "Argmax group_median_y; visual median line height; ties → D."
   },
   {
-    "id": "box05_q04",
+    "id": "box_05_q04",
     "level": "L1",
     "question_type": "value_retrieval",
     "question": "What is the maximum visible settlement_days value in the moderate box-plot group? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -32,7 +32,7 @@
     "solution_note": "Read the maximum whisker/visible extreme for the named moderate group; this is an extremum question."
   },
   {
-    "id": "box05_q05",
+    "id": "box_05_q05",
     "level": "L1",
     "question_type": "extremum_identification",
     "question": "What is the maximum settlement_days value observed in the 'routine' case complexity group? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -40,7 +40,7 @@
     "solution_note": "Use the precomputed maximum for the 'routine' group from group_max_y."
   },
   {
-    "id": "box05_q06",
+    "id": "box_05_q06",
     "level": "L1",
     "question_type": "proportion_calculation",
     "question": "In the default chart view, what is the largest settlement_days value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -48,7 +48,7 @@
     "solution_note": "Hover the visible data points and compare their displayed settlement_days values; no metadata, hidden flag, internal ID, or implicit ordering is used."
   },
   {
-    "id": "box05_q07",
+    "id": "box_05_q07",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "Which named box-plot group has the larger maximum settlement_days value: (A) complex (B) routine (C) They are equal. Answer with the option letter only.",
@@ -56,7 +56,7 @@
     "solution_note": "Compare the two named groups' visible maximum whisker values."
   },
   {
-    "id": "box05_q08",
+    "id": "box_05_q08",
     "level": "L2",
     "question_type": "window_analysis",
     "question": "What is the interquartile range (IQR) of settlement_days for the 'moderate' case complexity group? Compute as Q3 - Q1 using the provided statistics. Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -64,7 +64,7 @@
     "solution_note": "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping stated in the formal question."
   },
   {
-    "id": "box05_q09",
+    "id": "box_05_q09",
     "level": "L2",
     "question_type": "outlier_identification",
     "question": "For Team_Beta in the complex series, what is the IQR of settlement_days using the Q1 and Q3 values displayed in the boxplot tooltip? Answer rounded to 2 decimal places.",
@@ -72,7 +72,7 @@
     "solution_note": "Team_Beta, complex, Q1, and Q3 are all visible in one boxplot tooltip; no global percentile or record count is required."
   },
   {
-    "id": "box05_q10",
+    "id": "box_05_q10",
     "level": "L2",
     "question_type": "trend_direction",
     "question": "What is the maximum visible settlement_days value in the complex box-plot group? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -80,7 +80,7 @@
     "solution_note": "Read the maximum whisker/visible extreme for the named complex group; this is an extremum question."
   },
   {
-    "id": "box05_q11",
+    "id": "box_05_q11",
     "level": "L2",
     "question_type": "pattern_synthesis",
     "question": "Which case complexity group has the highest mean settlement_days? (A) routine (B) moderate (C) complex (D) All are equal. Answer with the option letter only.",
@@ -88,7 +88,7 @@
     "solution_note": "Compare precomputed group means to identify the highest."
   },
   {
-    "id": "box05_q12",
+    "id": "box_05_q12",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "Does the 'moderate' case complexity group have a lower median than the 'routine' group? (A) Yes (B) No (C) Cannot be determined (D) They are equal. Answer with the option letter only.",
@@ -96,7 +96,7 @@
     "solution_note": "Compare precomputed medians of 'moderate' and 'routine' groups directly."
   },
   {
-    "id": "box05_q13",
+    "id": "box_05_q13",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "For Team_Beta, how does the median settlement_days for complex claims compare with routine claims? (A) Complex is lower (B) Complex is higher (C) Equal (D) Data unavailable. Answer with the option letter only.",
@@ -104,7 +104,7 @@
     "solution_note": "Recomputed from the fields, scope, aggregation, and option definitions stated in the revised question."
   },
   {
-    "id": "box05_q14",
+    "id": "box_05_q14",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "Team_Beta is said to rank better than Team_Gamma overall on median settlement_days. Does the ranking reverse for complex claims? (A) Yes (B) No (C) Data unavailable (D) They tie on complex claims. Answer with the option letter only.",
@@ -112,23 +112,23 @@
     "solution_note": "Recomputed from the fields, scope, aggregation, and option definitions stated in the revised question."
   },
   {
-    "id": "box05_q15",
+    "id": "box_05_q15",
     "level": "L3",
     "question_type": "masking_effect_discovery",
-    "question": "Which listed team has the largest difference between its median routine and median complex settlement_days? If tied, choose the alphabetically earliest team. (A) Team_Omega (B) Team_Alpha (C) Team_Beta (D) Team_Gamma. Answer with the option letter only.",
-    "solution_code": "def med(v):\n s=sorted(v); n=len(s); return s[n//2] if n%2 else (s[n//2-1]+s[n//2])/2\nchoices={'Team_Omega':'A','Team_Alpha':'B','Team_Beta':'C','Team_Gamma':'D'}; by={t:{'routine':[],'complex':[]} for t in choices}\nfor x in ds.get('_records',[]):\n t=str(x.get('claims_team') or ''); c=str(x.get('case_complexity') or '');\n if t in by and c in by[t]: by[t][c].append(float(x.get('settlement_days') or 0))\ngaps={t:abs(med(v['routine'])-med(v['complex'])) for t,v in by.items() if v['routine'] and v['complex']}\nleader=min(t for t,v in gaps.items() if v==max(gaps.values())); answer=choices[leader]",
+    "question": "Which listed team has the largest difference between its median routine and median complex settlement_days? If tied, choose the alphabetically earliest team. (A) Team_Omega (B) Team_Alpha (C) Team_Beta (D) Team_Gamma (E) Data unavailable. Answer with the option letter only.",
+    "solution_code": "def med(v):\n s=sorted(v); n=len(s); return s[n//2] if n%2 else (s[n//2-1]+s[n//2])/2\nchoices={'Team_Omega':'A','Team_Alpha':'B','Team_Beta':'C','Team_Gamma':'D'}; by={t:{'routine':[],'complex':[]} for t in choices}\nfor x in ds.get('_records',[]):\n t=str(x.get('claims_team') or ''); c=str(x.get('case_complexity') or '');\n if t in by and c in by[t]: by[t][c].append(float(x.get('settlement_days') or 0))\ngaps={t:abs(med(v['routine'])-med(v['complex'])) for t,v in by.items() if v['routine'] and v['complex']}\nif len(gaps) != len(choices):\n answer='E'\nelse:\n leader=min(t for t,v in gaps.items() if v==max(gaps.values())); answer=choices[leader]",
     "solution_note": "Recomputed from the fields, scope, aggregation, and option definitions stated in the revised question."
   },
   {
-    "id": "box05_q16",
+    "id": "box_05_q16",
     "level": "L3",
     "question_type": "structural_trap",
-    "question": "Which listed team has the smallest range of median settlement_days across routine, moderate, and complex claims? If tied, choose the alphabetically earliest team. (A) Team_Beta (B) Team_Omega (C) Team_Gamma (D) Team_Alpha. Answer with the option letter only.",
-    "solution_code": "def med(v):\n s=sorted(v); n=len(s); return s[n//2] if n%2 else (s[n//2-1]+s[n//2])/2\nchoices={'Team_Beta':'A','Team_Omega':'B','Team_Gamma':'C','Team_Alpha':'D'}; by={t:{} for t in choices}\nfor x in ds.get('_records',[]):\n t=str(x.get('claims_team') or ''); c=str(x.get('case_complexity') or '');\n if t in by: by[t].setdefault(c,[]).append(float(x.get('settlement_days') or 0))\nspread={t:max(med(v) for v in groups.values())-min(med(v) for v in groups.values()) for t,groups in by.items() if len(groups)==3}\nleader=min(t for t,v in spread.items() if v==min(spread.values())); answer=choices[leader]",
+    "question": "Which listed team has the smallest range of median settlement_days across routine, moderate, and complex claims? If tied, choose the alphabetically earliest team. (A) Team_Beta (B) Team_Omega (C) Team_Gamma (D) Team_Alpha (E) Data unavailable. Answer with the option letter only.",
+    "solution_code": "def med(v):\n s=sorted(v); n=len(s); return s[n//2] if n%2 else (s[n//2-1]+s[n//2])/2\nchoices={'Team_Beta':'A','Team_Omega':'B','Team_Gamma':'C','Team_Alpha':'D'}; by={t:{} for t in choices}\nfor x in ds.get('_records',[]):\n t=str(x.get('claims_team') or ''); c=str(x.get('case_complexity') or '');\n if t in by: by[t].setdefault(c,[]).append(float(x.get('settlement_days') or 0))\nspread={t:max(med(v) for v in groups.values())-min(med(v) for v in groups.values()) for t,groups in by.items() if len(groups)==3}\nif len(spread) != len(choices):\n answer='E'\nelse:\n leader=min(t for t,v in spread.items() if v==min(spread.values())); answer=choices[leader]",
     "solution_note": "Recomputed from the fields, scope, aggregation, and option definitions stated in the revised question."
   },
   {
-    "id": "box05_q17",
+    "id": "box_05_q17",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "What is the maximum settlement_days value for Team_Beta's complex claims? Answer as an integer.",
@@ -136,7 +136,7 @@
     "solution_note": "Use the visible extreme for the named Team_Beta complex claim subset; this is an extremum question."
   },
   {
-    "id": "box05_q18",
+    "id": "box_05_q18",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "What is the maximum settlement_days value for Team_Beta's routine claims? Answer as an integer.",
@@ -144,7 +144,7 @@
     "solution_note": "Use the visible extreme for the named Team_Beta routine claim subset; this is an extremum question."
   },
   {
-    "id": "box05_q19",
+    "id": "box_05_q19",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "For each case complexity, is Team_Omega's median settlement_days higher than the combined peer median? (A) Yes, for all complexities (B) No (C) Data unavailable (D) Equal for at least one complexity. Answer with the option letter only.",
@@ -152,7 +152,7 @@
     "solution_note": "Recomputed from the fields, scope, aggregation, and option definitions stated in the revised question."
   },
   {
-    "id": "box05_q20",
+    "id": "box_05_q20",
     "level": "L3",
     "question_type": "structural_trap",
     "question": "Which statement best describes the analytical challenge posed by the data? (A) Identifying the team with the lowest overall median (B) Finding teams with consistent reliability across complexities (C) Counting outliers in high-variance teams (D) Comparing document bands. Answer with the option letter only.",

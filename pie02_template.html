@@ -381,7 +381,7 @@
     }
 
     function buildInnerRingData() {
-      /* All families with data — full totals; legend.selected toggles visibility (same as donut01 / inner plans) */
+      /* All families with data — full totals; legend.selected toggles visibility (same as donut_01 / inner plans) */
       return FAMILY_ORDER
         .filter(fam => aggregateLeaves().some(l => l.repair_family === fam))
         .map(fam => ({

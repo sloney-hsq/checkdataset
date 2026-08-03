@@ -12,7 +12,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
-THEME_ID = "calendar01"
+THEME_ID = "calendar_01"
 CHART_TYPE = "calendar"
 TEMPLATE_NAME = "calendar01_template.html"
 PACKAGE_NAME = "zzz_calendar_01_package_re.json"
@@ -31,7 +31,7 @@ except ImportError:
 # QA 题库 — 共 20 道，每份 HTML 随机抽 QA_SAMPLE_SIZE 道
 # solution_code 在运行时由 eval_solution_code() 执行，上下文变量为 ds / pkg
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, str]] = [{'id': 'calendar01_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'calendar_01_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is used to display the dispatch completion rates over time? (A) Line chart  (B) '
@@ -46,7 +46,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'calendar01_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'calendar' in the package specification."},
- {'id': 'calendar01_q02',
+ {'id': 'calendar_01_q02',
   'level': 'L0',
   'question_type': 'label_or_legend_lookup',
   'question': 'Which field is used to color the cells in the default view of the chart? (A) order_volume  (B) '
@@ -62,20 +62,20 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'calendar01_q01',
                    "    answer = 'D'",
   'solution_note': "The 'value' role in raw_field_roles maps to 'dispatch_completion_rate', which drives cell "
                    'coloring.'},
- {'id': 'calendar01_q03',
- 'level': 'L1',
- 'question_type': 'proportion_calculation',
- 'question': 'Are any calendar days labeled post_promotion? (A) Yes (B) No. Answer with the option letter only.',
- 'solution_code': "answer = 'A' if int(ds.get('stage_counts', {}).get('post_promotion', 0)) > 0 else 'B'",
- 'solution_note': 'Check whether the named visible stage occurs; this is a comparison/existence question.'},
- {'id': 'calendar01_q04',
+ {'id': 'calendar_01_q03',
+  'level': 'L1',
+  'question_type': 'proportion_calculation',
+  'question': 'Are any calendar days labeled post_promotion? (A) Yes (B) No. Answer with the option letter only.',
+  'solution_code': "answer = 'A' if int(ds.get('stage_counts', {}).get('post_promotion', 0)) > 0 else 'B'",
+  'solution_note': 'Check whether the named visible stage occurs; this is a comparison/existence question.'},
+ {'id': 'calendar_01_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the lowest dispatch completion rate observed on any Friday? Answer as a decimal rounded to 4 '
               'places (e.g. 0.1234).',
   'solution_code': "min_friday = ds['group_min_y'].get('Friday', 0)\nanswer = round(min_friday, 4)",
   'solution_note': 'Retrieved directly from the precomputed group-wise minimum for Friday.'},
- {'id': 'calendar01_q05',
+ {'id': 'calendar_01_q05',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'What is the mean dispatch completion rate over the first eight daily observations in chronological '
@@ -91,7 +91,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'calendar01_q01',
                    '    answer = round(sum(float(r.get(vf) or 0) for r in slice_r) / len(slice_r), 4)',
   'solution_note': 'Sorts records by the configured date field, takes the first eight value-field entries, and '
                    'averages them.'},
- {'id': 'calendar01_q06',
+ {'id': 'calendar_01_q06',
   'level': 'L1',
   'question_type': 'count_or_existence',
   'question': 'In the default chart view, what is the largest dispatch completion rate shown in a calendar tooltip? '
@@ -103,7 +103,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'calendar01_q01',
                    'values = [round(sum(vals) / len(vals), 2) for vals in by_date.values() if vals]\n'
                    'answer = max(values) if values else 0.0',
   'solution_note': 'Compare visible dispatch-completion values in calendar tooltips; no anomaly flag is required.'},
- {'id': 'calendar01_q07',
+ {'id': 'calendar_01_q07',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': "What is the mean dispatch completion rate on Fridays in the 'post_promotion' window, using only the "
@@ -122,7 +122,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'calendar01_q01',
                    '    answer = 0.0',
   'solution_note': 'Filters to post-promotion Fridays, sorts by date, takes the first eight rows, then averages the '
                    'value field.'},
- {'id': 'calendar01_q08',
+ {'id': 'calendar_01_q08',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'Take the first four Tuesday observations and the first four Friday observations in chronological order. '
@@ -135,7 +135,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'calendar01_q01',
                    "fri = [float(r.get(vf) or 0) for r in chron if r.get(gf) == 'Friday'][:4]\n"
                    'answer = round(sum(tue) / 4 - sum(fri) / 4, 4) if len(tue) == 4 and len(fri) == 4 else 0.0',
   'solution_note': 'Uses four chronological Tuesday tooltip values and four chronological Friday tooltip values only.'},
- {'id': 'calendar01_q09',
+ {'id': 'calendar_01_q09',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'How many Fridays have a dispatch completion rate below 65.0? Answer as an integer.',
@@ -145,16 +145,16 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'calendar01_q01',
                    "count = sum(1 for r in records if r.get(gf) == 'Friday' and float(r.get(vf, 0) or 0) < 65.0)\n"
                    'answer = int(count)',
   'solution_note': 'Counts Fridays with completion rates under 65.0 by scanning all records.'},
- {'id': 'calendar01_q10',
- 'level': 'L2',
- 'question_type': 'cross_entity_comparison',
- 'question': 'Which weekday has the higher visible maximum dispatch completion rate: (A) Saturday (B) Friday (C) They '
-             'are equal. Answer with the option letter only.',
- 'solution_code': "sat = float(ds.get('group_max_y', {}).get('Saturday', 0.0))\n"
-                  "fri = float(ds.get('group_max_y', {}).get('Friday', 0.0))\n"
-                  "answer = 'A' if sat > fri else ('B' if fri > sat else 'C')",
- 'solution_note': 'Compare the two named weekday maxima.'},
- {'id': 'calendar01_q11',
+ {'id': 'calendar_01_q10',
+  'level': 'L2',
+  'question_type': 'cross_entity_comparison',
+  'question': 'Which weekday has the higher visible maximum dispatch completion rate: (A) Saturday (B) Friday (C) They '
+              'are equal. Answer with the option letter only.',
+  'solution_code': "sat = float(ds.get('group_max_y', {}).get('Saturday', 0.0))\n"
+                   "fri = float(ds.get('group_max_y', {}).get('Friday', 0.0))\n"
+                   "answer = 'A' if sat > fri else ('B' if fri > sat else 'C')",
+  'solution_note': 'Compare the two named weekday maxima.'},
+ {'id': 'calendar_01_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'Which weekday shows the greatest standard deviation in dispatch completion rates, indicating highest '
@@ -170,7 +170,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'calendar01_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': 'Friday has the highest standard deviation due to recurring post-promotion slumps.'},
- {'id': 'calendar01_q12',
+ {'id': 'calendar_01_q12',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'Does the mean dispatch completion rate increase or decrease from Monday to Friday? (A) Increases  (B) '
@@ -186,22 +186,19 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'calendar01_q01',
                    'else:\n'
                    "    answer = 'C'",
   'solution_note': 'The sequence of means shows a general decline from Monday to Friday.'},
- {'id': 'calendar01_q13',
+ {'id': 'calendar_01_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
-  'question': 'The title states that strong seasonal throughput masks a Friday slump after promotions. Is this claim '
-              'supported by the data when isolating post-promotion Fridays? (A) Yes  (B) No  (C) Cannot be determined  '
-              '(D) Only during certain months. Answer with the option letter only.',
-  'solution_code': "friday_mean = ds['group_mean_y'].get('Friday', 100)\n"
-                   "overall_mean = ds['y_global']['mean']\n"
-                   '# Post-promotion Fridays are much lower than overall\n'
-                   'if friday_mean < overall_mean - 2.0:\n'
-                   "    answer = 'A'\n"
-                   'else:\n'
-                   "    answer = 'B'",
-  'solution_note': 'Trap: The aggregate view suggests stability, but Friday’s mean (83.48) is significantly below the '
-                   'overall mean (85.91), confirming the masking effect.'},
- {'id': 'calendar01_q14',
+  'question': 'Is the mean dispatch completion rate for post-promotion Fridays lower than the mean for other '
+              'post-promotion dates? (A) Yes (B) No (C) No data (D) Equal. Answer with the option letter only.',
+  'solution_code': "rows=ds.get('_records',[]); "
+                   "v=(ds.get('raw_field_roles')or{}).get('value','dispatch_completion_rate'); post=[r for r in rows "
+                   "if r.get('promotion_cycle')=='post_promotion']; a=[float(r.get(v)or 0) for r in post if "
+                   "r.get('weekday')=='Friday']; b=[float(r.get(v)or 0) for r in post if r.get('weekday')!='Friday']; "
+                   "answer='C' if not a or not b else ('A' if sum(a)/len(a)<sum(b)/len(b) else ('D' if "
+                   "sum(a)/len(a)==sum(b)/len(b) else 'B'))",
+  'solution_note': 'Compares Fridays with the other dates within the same post-promotion window.'},
+ {'id': 'calendar_01_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'In the default view, promotion days appear as the worst performers. Are post-promotion Fridays actually '
@@ -224,7 +221,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'calendar01_q01',
                    "    answer = 'C'",
   'solution_note': 'Trap: Promotion days look bad visually, but post-promotion Fridays have lower average completion '
                    'rates, revealing a reversal.'},
- {'id': 'calendar01_q15',
+ {'id': 'calendar_01_q15',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'Monthly averages suggest stable performance above 85%. Does this hold true for every individual Friday '
@@ -239,14 +236,18 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'calendar01_q01',
                    "answer = 'B' if not all_above_85 else 'A'",
   'solution_note': 'Trap: Monthly averages mask that many post-promotion Fridays fall well below 85%, some even below '
                    '65%.'},
- {'id': 'calendar01_q16',
+ {'id': 'calendar_01_q16',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
-  'question': 'Does the full-calendar view accurately represent the operational risk associated with Fridays after '
-              'promotions? (A) Yes  (B) No  (C) Partially  (D) Only with tooltips. Answer with the option letter only.',
-  'solution_code': "rows = ds['_records']; fr = ds.get('raw_field_roles') or {}\nweekday = fr.get('group', 'weekday'); value = fr.get('value', 'dispatch_completion_rate')\nfridays = [float(r.get(value) or 0) for r in rows if str(r.get(weekday) or '') == 'Friday' and str(r.get('promotion_cycle') or '') == 'post_promotion']\nall_values = [float(r.get(value) or 0) for r in rows]\nanswer = 'B' if fridays and all_values and sum(fridays) / len(fridays) < sum(all_values) / len(all_values) else 'A'",
-  'solution_note': 'Compare the visible post-promotion Friday completion rate with the full-calendar rate.'},
- {'id': 'calendar01_q17',
+  'question': 'Is the mean dispatch completion rate for post-promotion Fridays lower than the full-calendar mean? (A) '
+              'Yes (B) No (C) No data (D) Equal. Answer with the option letter only.',
+  'solution_code': "rows=ds.get('_records',[]); "
+                   "v=(ds.get('raw_field_roles')or{}).get('value','dispatch_completion_rate'); a=[float(r.get(v)or 0) "
+                   "for r in rows if r.get('weekday')=='Friday' and r.get('promotion_cycle')=='post_promotion']; "
+                   "b=[float(r.get(v)or 0) for r in rows]; answer='C' if not a or not b else ('A' if "
+                   "sum(a)/len(a)<sum(b)/len(b) else ('D' if sum(a)/len(a)==sum(b)/len(b) else 'B'))",
+  'solution_note': 'Defines the comparison as the post-promotion Friday mean versus the full-calendar mean.'},
+ {'id': 'calendar_01_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'What is the mean dispatch completion rate for the eight consecutive calendar dates from 2023-01-09 '
@@ -259,26 +260,34 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'calendar01_q01',
                    "rows = [r for r in records if str(r.get(df) or '') in want]\n"
                    'answer = round(sum(float(r.get(vf) or 0) for r in rows) / len(rows), 4) if len(rows) == 8 else 0.0',
   'solution_note': 'An explicit eight-date range; no value-dependent selection is required.'},
- {'id': 'calendar01_q18',
- 'level': 'L3',
- 'question_type': 'multi_step_derivation',
- 'question': 'What is the maximum visible dispatch completion rate among post_promotion Fridays? Answer as a decimal '
-             'rounded to 4 places (e.g. 0.1234).',
- 'solution_code': "records = ds.get('_records', [])\n"
-                  "fr = ds.get('raw_field_roles') or {}\n"
-                  "gf, vf = fr.get('group', 'weekday'), fr.get('value', 'dispatch_completion_rate')\n"
-                  "values = [float(r.get(vf) or 0) for r in records if str(r.get(gf) or '') == 'Friday' and "
-                  "str(r.get('promotion_cycle') or '') == 'post_promotion']\n"
-                  'answer = round(max(values), 4) if values else 0.0',
- 'solution_note': 'Use the visible extreme in the named post_promotion Friday subset.'},
- {'id': 'calendar01_q19',
+ {'id': 'calendar_01_q18',
+  'level': 'L3',
+  'question_type': 'multi_step_derivation',
+  'question': 'What is the maximum visible dispatch completion rate among post_promotion Fridays? Answer as a decimal '
+              'rounded to 4 places (e.g. 0.1234).',
+  'solution_code': "records = ds.get('_records', [])\n"
+                   "fr = ds.get('raw_field_roles') or {}\n"
+                   "gf, vf = fr.get('group', 'weekday'), fr.get('value', 'dispatch_completion_rate')\n"
+                   "values = [float(r.get(vf) or 0) for r in records if str(r.get(gf) or '') == 'Friday' and "
+                   "str(r.get('promotion_cycle') or '') == 'post_promotion']\n"
+                   'answer = round(max(values), 4) if values else 0.0',
+  'solution_note': 'Use the visible extreme in the named post_promotion Friday subset.'},
+ {'id': 'calendar_01_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
-  'question': 'Is the Friday slump pattern consistent across all six promotion cycles? (A) Yes  (B) No  (C) Only in '
-              '2023  (D) Data insufficient. Answer with the option letter only.',
-  'solution_code': "rows = ds['_records']; fr = ds.get('raw_field_roles') or {}\nweekday = fr.get('group', 'weekday'); value = fr.get('value', 'dispatch_completion_rate')\nby_cycle = {}\nfor r in rows:\n    cycle = str(r.get('promotion_cycle') or ''); by_cycle.setdefault(cycle, {'fri': [], 'other': []})\n    by_cycle[cycle]['fri' if str(r.get(weekday) or '') == 'Friday' else 'other'].append(float(r.get(value) or 0))\nslumps = [v['fri'] and v['other'] and sum(v['fri']) / len(v['fri']) < sum(v['other']) / len(v['other']) for v in by_cycle.values()]\nanswer = 'A' if slumps and all(slumps) else 'B'",
-  'solution_note': 'Evaluate the visible Friday-versus-other-day completion rate separately for every promotion cycle.'},
- {'id': 'calendar01_q20',
+  'question': 'Across all six after-event windows, is the mean Friday dispatch completion rate lower than the mean for '
+              'other dates within every window? (A) Yes (B) No (C) No data (D) Fewer than six windows. Answer with the '
+              'option letter only.',
+  'solution_code': "rows=ds.get('_records',[]); "
+                   "v=(ds.get('raw_field_roles')or{}).get('value','dispatch_completion_rate'); w={};\n"
+                   'for r in rows:\n'
+                   " s=str(r.get('stage_code')or'');\n"
+                   " if s.startswith('after_event_'): w.setdefault(s,[[],[]])[0 if r.get('weekday')=='Friday' else "
+                   '1].append(float(r.get(v)or 0))\n'
+                   "answer='D' if len(w)!=6 else ('C' if any(not x[0] or not x[1] for x in w.values()) else ('A' if "
+                   "all(sum(x[0])/len(x[0])<sum(x[1])/len(x[1]) for x in w.values()) else 'B'))",
+  'solution_note': 'Uses the six event-specific after-event windows.'},
+ {'id': 'calendar_01_q20',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'When comparing weekdays by mean dispatch completion rate, does Friday rank last both in the full '
@@ -705,7 +714,7 @@ def process_one(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate calendar01 html/qa dataset artifacts.")
+    parser = argparse.ArgumentParser(description="Generate calendar_01 html/qa dataset artifacts.")
     parser.add_argument("data_path", nargs="?")
     parser.add_argument("--data-dir", default="")
     parser.add_argument("--output-dir", default="")

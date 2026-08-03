@@ -1,6 +1,6 @@
 [
   {
-    "id": "heatmap02_q01",
+    "id": "heatmap_02_q01",
     "level": "L0",
     "question_type": "chart_type_identification",
     "question": "What type of chart is displayed? (A) Bar chart (B) Line chart (C) Heatmap (D) Scatter plot. Answer with the option letter only.",
@@ -8,7 +8,7 @@
     "solution_note": "The chart type is explicitly defined as 'heatmap' in the package specification."
   },
   {
-    "id": "heatmap02_q02",
+    "id": "heatmap_02_q02",
     "level": "L0",
     "question_type": "encoding_channel_lookup",
     "question": "Which field determines the color intensity in the heatmap? (A) shipment_volume (B) spoilage_rate (C) normalized_spoilage_index (D) chamber_profile. Answer with the option letter only.",
@@ -16,7 +16,7 @@
     "solution_note": "The 'value' role in raw_field_roles maps to 'spoilage_rate', which drives color encoding."
   },
   {
-    "id": "heatmap02_q03",
+    "id": "heatmap_02_q03",
     "level": "L1",
     "question_type": "proportion_calculation",
     "question": "For leaf_lettuce in chamber_01 through chamber_10, what proportion of the total shipment_volume comes from chamber_01 through chamber_05? Answer as a decimal rounded to 3 places.",
@@ -24,7 +24,7 @@
     "solution_note": "Exactly ten named heatmap cells are used. Each tooltip identifies the produce and chamber and shows Shipment kg."
   },
   {
-    "id": "heatmap02_q04",
+    "id": "heatmap_02_q04",
     "level": "L1",
     "question_type": "count_or_existence",
     "question": "How many distinct produce types are present in the dataset? Answer as an integer.",
@@ -32,7 +32,7 @@
     "solution_note": "The group_counts dictionary contains one entry per produce type; its length gives the count."
   },
   {
-    "id": "heatmap02_q05",
+    "id": "heatmap_02_q05",
     "level": "L1",
     "question_type": "value_retrieval",
     "question": "What is the spoilage rate for 'leaf_lettuce' in 'chamber_01'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -40,7 +40,7 @@
     "solution_note": "Direct lookup of the specific cell value from the record list."
   },
   {
-    "id": "heatmap02_q06",
+    "id": "heatmap_02_q06",
     "level": "L1",
     "question_type": "proportion_calculation",
     "question": "For leaf_lettuce in chamber_01 through chamber_10, what proportion of the total shipment_volume comes from cells whose tooltip shows the pickup delay band delayed_2day? Answer as a decimal rounded to 3 places.",
@@ -48,7 +48,7 @@
     "solution_note": "Exactly ten named cells are used; the tooltip shows both Shipment kg and the pickup-delay label."
   },
   {
-    "id": "heatmap02_q07",
+    "id": "heatmap_02_q07",
     "level": "L2",
     "question_type": "window_analysis",
     "question": "Does the low_vent_mid_humid chamber profile occur for potato? (A) Yes (B) No. Answer with the option letter only.",
@@ -56,7 +56,7 @@
     "solution_note": "Check the named potato/profile subset rather than averaging a broad range."
   },
   {
-    "id": "heatmap02_q08",
+    "id": "heatmap_02_q08",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "Across chamber_01, chamber_02, chamber_03, and chamber_04 only, what is the mean spoilage_rate for leaf_lettuce minus the mean spoilage_rate for potato?",
@@ -64,7 +64,7 @@
     "solution_note": "Two named produce rows and four named chambers each: eight tooltip values total."
   },
   {
-    "id": "heatmap02_q09",
+    "id": "heatmap_02_q09",
     "level": "L2",
     "question_type": "outlier_identification",
     "question": "How many chambers show a spoilage rate above 40.0 for any produce type? Answer as an integer.",
@@ -72,7 +72,7 @@
     "solution_note": "Collect unique chambers where any produce exceeds 40% spoilage rate."
   },
   {
-    "id": "heatmap02_q10",
+    "id": "heatmap_02_q10",
     "level": "L2",
     "question_type": "pattern_synthesis",
     "question": "Across potato in chamber_01 through chamber_10 only, what is the total shipment_volume from cells whose spoilage_rate is above 35.0? Answer as an integer.",
@@ -80,7 +80,7 @@
     "solution_note": "At most ten named potato cells are inspected; each tooltip shows both spoilage rate and Shipment kg."
   },
   {
-    "id": "heatmap02_q11",
+    "id": "heatmap_02_q11",
     "level": "L2",
     "question_type": "trend_direction",
     "question": "For potato in chamber_14 through chamber_21, are all eight displayed spoilage_rate values above 35.0? (A) Yes (B) No (C) Cannot be determined. Answer with the option letter only.",
@@ -88,15 +88,15 @@
     "solution_note": "Eight named, visible potato cells are checked directly; no reorder or hidden-block metadata is used."
   },
   {
-    "id": "heatmap02_q12",
+    "id": "heatmap_02_q12",
     "level": "L2",
     "question_type": "cross_entity_comparison",
-    "question": "Which produce type has the highest spoilage rate in the 'low_vent_mid_humid' chamber profile? (A) leaf_lettuce (B) potato (C) carrot (D) beet. Answer with the option letter only.",
+    "question": "Which produce type has the highest individual-cell spoilage_rate in low_vent_mid_humid? (A) leaf_lettuce (B) potato (C) carrot (D) beet. Answer with the option letter only.",
     "solution_code": "records = ds.get('_records', [])\nmax_spoilage = -1\nbest_produce = None\nfor r in records:\n    if r.get('chamber_profile') == 'low_vent_mid_humid':\n        if r['spoilage_rate'] > max_spoilage:\n            max_spoilage = r['spoilage_rate']\n            best_produce = r['produce_type']\nif best_produce == 'potato':\n    answer = 'B'\nelif best_produce == 'leaf_lettuce':\n    answer = 'A'\nelif best_produce == 'carrot':\n    answer = 'C'\nelif best_produce == 'beet':\n    answer = 'D'\nelse:\n    answer = 'A'",
-    "solution_note": "Scan all low_vent_mid_humid records to find the produce with maximum spoilage rate."
+    "solution_note": "Defines the aggregation as an individual-cell maximum."
   },
   {
-    "id": "heatmap02_q13",
+    "id": "heatmap_02_q13",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "Based on row averages alone, root vegetables appear more stable than leafy greens. Does this hold true within the 'low_vent_mid_humid' chamber block? (A) Yes (B) No (C) Only for some root vegetables (D) Cannot be determined. Answer with the option letter only.",
@@ -104,7 +104,7 @@
     "solution_note": "Trap: Row averages suggest root veggies are stable, but within the risk block, their spoilage exceeds leafy greens."
   },
   {
-    "id": "heatmap02_q14",
+    "id": "heatmap_02_q14",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "At chamber_17, which has the highest displayed spoilage_rate among leaf_lettuce, potato, carrot, and beet? (A) leaf_lettuce (B) potato (C) carrot (D) beet. Answer with the option letter only.",
@@ -112,7 +112,7 @@
     "solution_note": "Four named cells at one visible chamber are compared directly."
   },
   {
-    "id": "heatmap02_q15",
+    "id": "heatmap_02_q15",
     "level": "L3",
     "question_type": "masking_effect_discovery",
     "question": "For potato, is the displayed spoilage_rate at chamber_14 higher than at chamber_13? (A) Yes (B) No (C) They are equal. Answer with the option letter only.",
@@ -120,7 +120,7 @@
     "solution_note": "A direct two-cell comparison replaces the unavailable reorder interaction."
   },
   {
-    "id": "heatmap02_q16",
+    "id": "heatmap_02_q16",
     "level": "L3",
     "question_type": "structural_trap",
     "question": "For potato, is the mean displayed spoilage_rate in chamber_14 through chamber_17 higher than the mean in chamber_18 through chamber_21? (A) First four higher (B) Last four higher (C) Equal. Answer with the option letter only.",
@@ -128,7 +128,7 @@
     "solution_note": "Two explicitly named four-cell windows are compared using eight visible tooltip values."
   },
   {
-    "id": "heatmap02_q17",
+    "id": "heatmap_02_q17",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "For potato, carrot, beet, and turnip, what is the mean spoilage_rate across chamber_08 and chamber_17 only?",
@@ -136,7 +136,7 @@
     "solution_note": "Four named root-vegetable rows times two fixed low_vent_mid_humid chambers: eight tooltip values."
   },
   {
-    "id": "heatmap02_q18",
+    "id": "heatmap_02_q18",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "How many root vegetable records (potato, carrot, beet, turnip) have spoilage_rate above 35.0? Answer as an integer.",
@@ -144,19 +144,19 @@
     "solution_note": "Trap: Despite low row averages, many root veg records exceed 35% spoilage in the hidden block."
   },
   {
-    "id": "heatmap02_q19",
+    "id": "heatmap_02_q19",
     "level": "L3",
     "question_type": "claim_verification",
-    "question": "Does switching to the 'normalized_spoilage_index' metric confirm that root vegetables show anomalous spoilage in the risk block beyond their baseline fragility? (A) Yes (B) No (C) Normalized index is lower (D) Cannot be determined. Answer with the option letter only.",
-    "solution_code": "metrics = (ds.get('raw_field_roles') or {}).get('metrics') or []\nhas_normalized = 'normalized_spoilage_index' in metrics\nif has_normalized:\n    answer = 'A'\nelse:\n    answer = 'B'",
-    "solution_note": "Trap: The normalized metric is designed to reveal condition-specific anomalies for root vegetables in the block."
+    "question": "In low_vent_mid_humid, does every root vegetable's mean normalized_spoilage_index exceed its mean across other profiles? (A) Yes (B) No (C) No data (D) No root data. Answer with the option letter only.",
+    "solution_code": "r=ds.get('_records',[]); roots={'potato','carrot','beet'}\ndef m(p,risk):\n a=[float(x.get('normalized_spoilage_index')or 0) for x in r if x.get('produce_type')==p and (x.get('chamber_profile')=='low_vent_mid_humid')==risk]; return sum(a)/len(a) if a else None\na=[(m(p,True),m(p,False)) for p in roots]; answer='C' if any(x is None or y is None for x,y in a) else ('A' if all(x>y for x,y in a) else 'B')",
+    "solution_note": "Compares each root vegetable with its own cross-profile baseline."
   },
   {
-    "id": "heatmap02_q20",
+    "id": "heatmap_02_q20",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "In the default view, which produce type appears most stable by row average? (A) potato (B) leaf_lettuce (C) carrot (D) beet. Answer with the option letter only.",
-    "solution_code": "group_ranks = ds.get('group_rank_by_mean_y_asc', [])\nif group_ranks:\n    most_stable = group_ranks[0]\n    if most_stable == 'potato':\n        answer = 'A'\n    elif most_stable == 'carrot':\n        answer = 'C'\n    elif most_stable == 'beet':\n        answer = 'D'\n    else:\n        answer = 'A'\nelse:\n    answer = 'A'",
-    "solution_note": "Trap: Potato appears most stable globally (lowest row average), but is worst in the hidden block."
+    "solution_code": "d={}\nfor x in ds.get('_records',[]):d.setdefault(x.get('produce_type'),[]).append(float(x.get('spoilage_rate')or 0))\np=min(d,key=lambda k:sum(d[k])/len(d[k])) if d else ''; answer={'potato':'A','leaf_lettuce':'B','carrot':'C','beet':'D'}.get(p,'D')",
+    "solution_note": "Uses correct option mapping for all four produce types."
   }
 ]

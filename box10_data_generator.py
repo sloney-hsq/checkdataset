@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-box10 — tutoring_model × score_gain × readiness_band (zzz_box_10_package_re.json).
+box_10 — tutoring_model × score_gain × readiness_band (zzz_box_10_package_re.json).
 
 输出：``outputs/data_json/{theme_id}_seedNN.json``
 HTML/QA：``box10_html_qa_generator.py`` → ``outputs/dataset/``
@@ -31,7 +31,7 @@ try:
 except ImportError:
     _LAYOUT = False
 
-THEME_ID = "box10"
+THEME_ID = "box_10"
 RECOMMENDED_SEEDS = [101, 211, 307, 401, 503, 601, 709, 809, 907, 1009]
 
 MODELS = [
@@ -316,7 +316,7 @@ def emit(
         "scenario_mode": scenario_mode,
         "seed_id": seed_label,
         "derived_seed": int(derived_seed),
-        "variation_profile": {"seed_id": seed_label, "generator": "box10"},
+        "variation_profile": {"seed_id": seed_label, "generator": "box_10"},
         "applied_mechanisms": mechanisms_for_mode(scenario_mode, spec),
         "applied_events": applied_events_for_mode(scenario_mode),
         "field_roles": {
@@ -364,7 +364,7 @@ def _build_seed_batches(seed_plan: bool, count: int, base_seed: int, instance_in
 
 def main() -> None:
     here = Path(__file__).resolve().parent
-    ap = argparse.ArgumentParser(description="box10 data generator")
+    ap = argparse.ArgumentParser(description="box_10 data generator")
     ap.add_argument("--package", type=str, default=str(here / "zzz_box_10_package_re.json"))
     ap.add_argument("--output", type=str, default=None)
     ap.add_argument("--seed", type=int, default=101)

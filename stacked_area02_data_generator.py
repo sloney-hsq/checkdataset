@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package-driven data generator for stacked_area02 (stdlib only)."""
+"""Package-driven data generator for stacked_area_02 (stdlib only)."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
-THEME_SLUG = "stacked_area02"
+THEME_SLUG = "stacked_area_02"
 CHART_TYPE = "stacked_area"
 
 CHANNELS: Tuple[str, ...] = (

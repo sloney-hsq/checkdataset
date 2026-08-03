@@ -1,6 +1,6 @@
 [
   {
-    "id": "treemap04_q01",
+    "id": "treemap_04_q01",
     "level": "L0",
     "question_type": "chart_type_identification",
     "question": "What type of chart is displayed? (A) Bar chart (B) Line chart (C) Treemap (D) Scatter plot. Answer with the option letter only.",
@@ -8,23 +8,23 @@
     "solution_note": "The chart type is explicitly defined as 'treemap' in the package specification."
   },
   {
-    "id": "treemap04_q02",
+    "id": "treemap_04_q02",
     "level": "L0",
     "question_type": "label_or_legend_lookup",
     "question": "In the default chart view, what is the largest allocation_2043 value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-    "solution_code": "metric = 'allocation_2043'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
-    "solution_note": "Hover the visible data points and compare their displayed allocation_2043 values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+    "solution_code": "values=[float(r.get('allocation_2043') or 0) for r in ds.get('_records',[]) if str(r.get('hierarchy_level') or '') == 'division']\nanswer=round(max(values),4) if values else 0.0",
+    "solution_note": "The default treemap view shows division tiles, so root, program, and cell records are excluded."
   },
   {
-    "id": "treemap04_q03",
+    "id": "treemap_04_q03",
     "level": "L1",
     "question_type": "value_retrieval",
     "question": "In the default chart view, what is the largest allocation_2043 value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-    "solution_code": "metric = 'allocation_2043'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
-    "solution_note": "Hover the visible data points and compare their displayed allocation_2043 values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+    "solution_code": "values=[float(r.get('allocation_2043') or 0) for r in ds.get('_records',[]) if str(r.get('hierarchy_level') or '') == 'division']\nanswer=round(max(values),4) if values else 0.0",
+    "solution_note": "The default treemap view shows division tiles, so root, program, and cell records are excluded."
   },
   {
-    "id": "treemap04_q04",
+    "id": "treemap_04_q04",
     "level": "L1",
     "question_type": "extremum_identification",
     "question": "What is the maximum growth_pct value among all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -32,7 +32,7 @@
     "solution_note": "The maximum growth percentage is precomputed in multi_y_stats for growth_pct."
   },
   {
-    "id": "treemap04_q05",
+    "id": "treemap_04_q05",
     "level": "L1",
     "question_type": "proportion_calculation",
     "question": "Are any treemap records at the cell hierarchy level? (A) Yes (B) No. Answer with the option letter only.",
@@ -40,39 +40,39 @@
     "solution_note": "Check the named visible hierarchy level."
   },
   {
-    "id": "treemap04_q06",
+    "id": "treemap_04_q06",
     "level": "L1",
     "question_type": "rank_query",
     "question": "In the default chart view, what is the largest allocation_2043 value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-    "solution_code": "metric = 'allocation_2043'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
-    "solution_note": "Hover the visible data points and compare their displayed allocation_2043 values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+    "solution_code": "values=[float(r.get('allocation_2043') or 0) for r in ds.get('_records',[]) if str(r.get('hierarchy_level') or '') == 'division']\nanswer=round(max(values),4) if values else 0.0",
+    "solution_note": "The default treemap view shows division tiles, so root, program, and cell records are excluded."
   },
   {
-    "id": "treemap04_q07",
+    "id": "treemap_04_q07",
     "level": "L2",
     "question_type": "cross_entity_comparison",
-    "question": "What is the difference in allocation_2043 between 'Aurora Transit Grid' and 'Canopy Water Mesh'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "question": "What is allocation_2043 for Aurora Transit Grid minus allocation_2043 for Canopy Water Mesh? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
     "solution_code": "aurora_alloc = 0\ncanopy_alloc = 0\nfor r in ds.get('_records', []):\n    if r.get('hierarchy_level') == 'division':\n        if r.get('node_name') == 'Aurora Transit Grid':\n            aurora_alloc = r['allocation_2043']\n        elif r.get('node_name') == 'Canopy Water Mesh':\n            canopy_alloc = r['allocation_2043']\ndiff = aurora_alloc - canopy_alloc\nanswer = round(diff, 4)",
     "solution_note": "Retrieve allocation_2043 for both divisions and compute their difference."
   },
   {
-    "id": "treemap04_q08",
+    "id": "treemap_04_q08",
     "level": "L2",
     "question_type": "window_analysis",
     "question": "What is the maximum allocation_2043 among program-level records under Helio Health Array? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-    "solution_code": "records = ds.get('_records', [])\nvalues = [float(r.get('allocation_2043') or 0) for r in records if str(r.get('hierarchy_level') or '') == 'program' and str(r.get('parent_name') or '') == 'Helio Health Array']\nanswer = round(max(values), 4) if values else 0.0",
-    "solution_note": "Use the visible extreme in the named treemap branch."
+    "solution_code": "records=ds.get('_records',[])\nvalues=[float(r.get('allocation_2043') or 0) for r in records if str(r.get('hierarchy_level') or '') == 'program' and str(r.get('division_name') or '') == 'Helio Health Array']\nanswer=round(max(values),4) if values else 0.0",
+    "solution_note": "Uses division_name, the actual parent-division field on program records."
   },
   {
-    "id": "treemap04_q09",
+    "id": "treemap_04_q09",
     "level": "L2",
     "question_type": "outlier_identification",
     "question": "In the default chart view, what is the largest allocation_2043 value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-    "solution_code": "metric = 'allocation_2043'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
-    "solution_note": "Hover the visible data points and compare their displayed allocation_2043 values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+    "solution_code": "values=[float(r.get('allocation_2043') or 0) for r in ds.get('_records',[]) if str(r.get('hierarchy_level') or '') == 'division']\nanswer=round(max(values),4) if values else 0.0",
+    "solution_note": "The default treemap view shows division tiles, so root, program, and cell records are excluded."
   },
   {
-    "id": "treemap04_q10",
+    "id": "treemap_04_q10",
     "level": "L2",
     "question_type": "pattern_synthesis",
     "question": "How many divisions have negative growth_pct? Answer as an integer.",
@@ -80,47 +80,47 @@
     "solution_note": "Count divisions with negative growth_pct by iterating through division-level records."
   },
   {
-    "id": "treemap04_q11",
+    "id": "treemap_04_q11",
     "level": "L2",
     "question_type": "trend_direction",
     "question": "In the default chart view, what is the largest allocation_2043 value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-    "solution_code": "metric = 'allocation_2043'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
-    "solution_note": "Hover the visible data points and compare their displayed allocation_2043 values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+    "solution_code": "values=[float(r.get('allocation_2043') or 0) for r in ds.get('_records',[]) if str(r.get('hierarchy_level') or '') == 'division']\nanswer=round(max(values),4) if values else 0.0",
+    "solution_note": "The default treemap view shows division tiles, so root, program, and cell records are excluded."
   },
   {
-    "id": "treemap04_q12",
+    "id": "treemap_04_q12",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "In the default chart view, what is the largest allocation_2043 value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-    "solution_code": "metric = 'allocation_2043'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
-    "solution_note": "Hover the visible data points and compare their displayed allocation_2043 values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+    "solution_code": "values=[float(r.get('allocation_2043') or 0) for r in ds.get('_records',[]) if str(r.get('hierarchy_level') or '') == 'division']\nanswer=round(max(values),4) if values else 0.0",
+    "solution_note": "The default treemap view shows division tiles, so root, program, and cell records are excluded."
   },
   {
-    "id": "treemap04_q13",
+    "id": "treemap_04_q13",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "In the default chart view, what is the largest allocation_2043 value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-    "solution_code": "metric = 'allocation_2043'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
-    "solution_note": "Hover the visible data points and compare their displayed allocation_2043 values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+    "solution_code": "values=[float(r.get('allocation_2043') or 0) for r in ds.get('_records',[]) if str(r.get('hierarchy_level') or '') == 'division']\nanswer=round(max(values),4) if values else 0.0",
+    "solution_note": "The default treemap view shows division tiles, so root, program, and cell records are excluded."
   },
   {
-    "id": "treemap04_q14",
+    "id": "treemap_04_q14",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "In the default chart view, what is the largest allocation_2043 value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-    "solution_code": "metric = 'allocation_2043'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
-    "solution_note": "Hover the visible data points and compare their displayed allocation_2043 values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+    "solution_code": "values=[float(r.get('allocation_2043') or 0) for r in ds.get('_records',[]) if str(r.get('hierarchy_level') or '') == 'division']\nanswer=round(max(values),4) if values else 0.0",
+    "solution_note": "The default treemap view shows division tiles, so root, program, and cell records are excluded."
   },
   {
-    "id": "treemap04_q15",
+    "id": "treemap_04_q15",
     "level": "L3",
     "question_type": "masking_effect_discovery",
     "question": "In the default chart view, what is the largest allocation_2043 value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-    "solution_code": "metric = 'allocation_2043'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
-    "solution_note": "Hover the visible data points and compare their displayed allocation_2043 values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+    "solution_code": "values=[float(r.get('allocation_2043') or 0) for r in ds.get('_records',[]) if str(r.get('hierarchy_level') or '') == 'division']\nanswer=round(max(values),4) if values else 0.0",
+    "solution_note": "The default treemap view shows division tiles, so root, program, and cell records are excluded."
   },
   {
-    "id": "treemap04_q16",
+    "id": "treemap_04_q16",
     "level": "L3",
     "question_type": "structural_trap",
     "question": "Is the root node's growth_pct equal to the average of all division growth_pct values? (A) Yes (B) No (C) Only if weights are equal (D) Cannot be computed. Answer with the option letter only.",
@@ -128,23 +128,23 @@
     "solution_note": "Trap: Root growth is a weighted average based on allocations, not a simple mean of division growths."
   },
   {
-    "id": "treemap04_q17",
+    "id": "treemap_04_q17",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "In the default chart view, what is the largest allocation_2043 value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-    "solution_code": "metric = 'allocation_2043'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
-    "solution_note": "Hover the visible data points and compare their displayed allocation_2043 values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+    "solution_code": "values=[float(r.get('allocation_2043') or 0) for r in ds.get('_records',[]) if str(r.get('hierarchy_level') or '') == 'division']\nanswer=round(max(values),4) if values else 0.0",
+    "solution_note": "The default treemap view shows division tiles, so root, program, and cell records are excluded."
   },
   {
-    "id": "treemap04_q18",
+    "id": "treemap_04_q18",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "In the default chart view, what is the largest allocation_2043 value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
-    "solution_code": "metric = 'allocation_2043'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0",
-    "solution_note": "Hover the visible data points and compare their displayed allocation_2043 values; no metadata, hidden flag, internal ID, or implicit ordering is used."
+    "solution_code": "values=[float(r.get('allocation_2043') or 0) for r in ds.get('_records',[]) if str(r.get('hierarchy_level') or '') == 'division']\nanswer=round(max(values),4) if values else 0.0",
+    "solution_note": "The default treemap view shows division tiles, so root, program, and cell records are excluded."
   },
   {
-    "id": "treemap04_q19",
+    "id": "treemap_04_q19",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "All divisions with negative growth_pct are smaller than the median division size in 2043. Is this true? (A) Yes (B) No (C) Cannot be determined (D) Only for baseline mode. Answer with the option letter only.",
@@ -152,7 +152,7 @@
     "solution_note": "Trap: A large division like Verdant Habitat Ring may have negative growth but still be above median size."
   },
   {
-    "id": "treemap04_q20",
+    "id": "treemap_04_q20",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "Does the program with the highest allocation_2043 in 'Aurora Transit Grid' also have the highest growth_pct within that division? (A) Yes (B) No (C) Cannot be determined (D) They are equal. Answer with the option letter only.",

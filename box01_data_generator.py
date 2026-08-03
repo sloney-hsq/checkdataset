@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-box01 — industrial stress: 31 trading days × 28 stocks (zzz_box_01_package_re.json).
+box_01 — industrial stress: 31 trading days × 28 stocks (zzz_box_01_package_re.json).
 
-输出：``outputs/data_json/{THEME_FOLDER}_seedNN.json``（与 box06 一致，用目录 slug 命名文件）
+输出：``outputs/data_json/{THEME_FOLDER}_seedNN.json``（与 box_06 一致，用目录 slug 命名文件）
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ try:
 except ImportError:
     _LAYOUT = False
 
-THEME_FOLDER = "box01"
+THEME_FOLDER = "box_01"
 RECOMMENDED_SEEDS = [101, 211, 307, 401, 503, 601, 709, 809, 907, 1009]
 
 TRADING_DAYS = [f"D{i:02d}" for i in range(1, 32)]
@@ -342,7 +342,7 @@ def _build_seed_batches(seed_plan: bool, count: int, base_seed: int, instance_in
 
 def main() -> None:
     here = Path(__file__).resolve().parent
-    ap = argparse.ArgumentParser(description="box01 data generator")
+    ap = argparse.ArgumentParser(description="box_01 data generator")
     ap.add_argument("--package", type=str, default=str(here / "zzz_box_01_package_re.json"))
     ap.add_argument("--output", type=str, default=None)
     ap.add_argument("--seed", type=int, default=101)

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-从 box03 数据 JSON 生成可交互 HTML（box03_template.html）与配套 QA JSON。
+从 box_03 数据 JSON 生成可交互 HTML（box03_template.html）与配套 QA JSON。
 
-目录约定（与 box06 一致）：
-  - 输入：Box/box03/outputs/data_json/*.json（建议 stem 为 box03_seedNN）
-  - 输出：Box/box03/outputs/dataset/{stem}_{layout}.html|.json 及 _show 变体
+目录约定（与 box_06 一致）：
+  - 输入：Box/box_03/outputs/data_json/*.json（建议 stem 为 box_03_seedNN）
+  - 输出：Box/box_03/outputs/dataset/{stem}_{layout}.html|.json 及 _show 变体
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
 TEMPLATE_NAME = "box03_template.html"
 PACKAGE_NAME = "zzz_box_03_package_re.json"
 CHART_TYPE = "box"
-THEME_SLUG = "box03"
+THEME_SLUG = "box_03"
 QA_SAMPLE_SIZE = 4
 
 sys.path.insert(0, str(REPO_ROOT))
@@ -48,7 +48,7 @@ CLUSTER_SERIES_ORDER = ["north_atlantic", "pacific_east", "mediterranean", "asia
 # QA 题库 — 共 20 道，每份 HTML 随机抽 QA_SAMPLE_SIZE 道
 # solution_code 在运行时由 eval_solution_code() 执行，上下文变量为 ds / pkg
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, str]] = [{'id': 'box03_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'box_03_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is used to display the shipping rate data? (A) Line chart (B) Bar chart (C) Box plot '
@@ -63,7 +63,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box03_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'box' in the package specification."},
- {'id': 'box03_q02',
+ {'id': 'box_03_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is encoded on the x-axis of the chart? (A) daily_rate (B) route_cluster (C) route_id (D) '
@@ -78,7 +78,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box03_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The x-axis encodes 'route_id' as per the raw_field_roles in derived stats."},
- {'id': 'box03_q03',
+ {'id': 'box_03_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'What is the maximum visible daily_rate value in the north_atlantic box-plot group? Answer as a decimal '
@@ -86,14 +86,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box03_q01',
   'solution_code': "answer = round(float(ds.get('group_max_y', {}).get('north_atlantic', 0.0)), 4)",
   'solution_note': 'Read the maximum whisker/visible extreme for the named north_atlantic group; this is an extremum '
                    'question.'},
- {'id': 'box03_q04',
+ {'id': 'box_03_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the maximum daily_rate observed in the entire dataset? Answer as a decimal rounded to 4 places '
               '(e.g. 0.1234).',
   'solution_code': "answer = round(ds['y_global']['max'], 4)",
   'solution_note': 'The global maximum value of daily_rate is provided in y_global stats.'},
- {'id': 'box03_q05',
+ {'id': 'box_03_q05',
   'level': 'L1',
   'question_type': 'count_or_existence',
   'question': 'In the default chart view, what is the largest daily_rate value shown in a data-point tooltip? Answer '
@@ -103,7 +103,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box03_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed daily_rate values; no metadata, hidden '
                    'flag, internal ID, or implicit ordering is used.'},
- {'id': 'box03_q06',
+ {'id': 'box_03_q06',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'Which route cluster reaches the highest maximum daily rate (top of the whisker range)? (A) '
@@ -120,7 +120,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box03_q01',
                    '    top = [k for k, v in present.items() if v == mx]\n'
                    "    answer = 'E' if len(top) != 1 else letters.get(top[0], 'E')",
   'solution_note': 'Visual proxy for top of range: argmax group_max_y per cluster; ties yield E.'},
- {'id': 'box03_q07',
+ {'id': 'box_03_q07',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'In the default chart view, what is the largest daily_rate value shown in a data-point tooltip? Answer '
@@ -130,7 +130,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box03_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed daily_rate values; no metadata, hidden '
                    'flag, internal ID, or implicit ordering is used.'},
- {'id': 'box03_q08',
+ {'id': 'box_03_q08',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'What is the maximum visible daily_rate value in the asian_corridor box-plot group? Answer as a decimal '
@@ -138,7 +138,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box03_q01',
   'solution_code': "answer = round(float(ds.get('group_max_y', {}).get('asian_corridor', 0.0)), 4)",
   'solution_note': 'Read the maximum whisker/visible extreme for the named asian_corridor group; this is an extremum '
                    'question.'},
- {'id': 'box03_q09',
+ {'id': 'box_03_q09',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'In the default chart view, what is the largest daily_rate value shown in a data-point tooltip? Answer '
@@ -148,7 +148,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box03_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed daily_rate values; no metadata, hidden '
                    'flag, internal ID, or implicit ordering is used.'},
- {'id': 'box03_q10',
+ {'id': 'box_03_q10',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'What is the interquartile range (IQR) of daily_rate for route R03? Answer as a decimal rounded to 4 '
@@ -168,7 +168,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box03_q01',
                    '    answer = round(iqr_val, 4)',
   'solution_note': 'Compute IQR manually from R03 records; feasible within interaction budget due to single route '
                    'focus.'},
- {'id': 'box03_q11',
+ {'id': 'box_03_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'Which route cluster has the highest group mean daily_rate? (A) north_atlantic (B) pacific_east (C) '
@@ -184,7 +184,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box03_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': 'Identify cluster with max mean using precomputed group_mean_y.'},
- {'id': 'box03_q12',
+ {'id': 'box_03_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'Does the pacific_east cluster have a higher group median daily_rate than the mediterranean cluster? (A) '
@@ -200,7 +200,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box03_q01',
                    'else:\n'
                    "    answer = 'C'",
   'solution_note': 'Compare precomputed group medians for two clusters.'},
- {'id': 'box03_q13',
+ {'id': 'box_03_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'Does R03 have the unique lowest IQR of daily_rate among all routes? (A) Yes (B) No (C) It ties for '
@@ -221,7 +221,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box03_q01',
                    "leaders=={'R03'} else ('C' if 'R03' in leaders else 'B')",
   'solution_note': 'Recomputed from the fields, scope, aggregation, and option definitions stated in the revised '
                    'question.'},
- {'id': 'box03_q14',
+ {'id': 'box_03_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'In the default chart view, what is the largest daily_rate value shown in a data-point tooltip? Answer '
@@ -231,7 +231,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box03_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed daily_rate values; no metadata, hidden '
                    'flag, internal ID, or implicit ordering is used.'},
- {'id': 'box03_q15',
+ {'id': 'box_03_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': 'In the default chart view, what is the largest daily_rate value shown in a data-point tooltip? Answer '
@@ -241,7 +241,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box03_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed daily_rate values; no metadata, hidden '
                    'flag, internal ID, or implicit ordering is used.'},
- {'id': 'box03_q16',
+ {'id': 'box_03_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': "Are both R14 and R19 IQRs more than twice R03's IQR, while all three route medians are within 10 of one "
@@ -264,7 +264,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box03_q01',
                    "w['R19']>2*w['R03'] and max(m.values())-min(m.values())<=10 else 'B')",
   'solution_note': 'Recomputed from the fields, scope, aggregation, and option definitions stated in the revised '
                    'question.'},
- {'id': 'box03_q17',
+ {'id': 'box_03_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'In the default chart view, what is the largest daily_rate value shown in a data-point tooltip? Answer '
@@ -274,7 +274,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box03_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed daily_rate values; no metadata, hidden '
                    'flag, internal ID, or implicit ordering is used.'},
- {'id': 'box03_q18',
+ {'id': 'box_03_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'Which route has the larger visible daily_rate maximum: (A) R14 (B) R03 (C) They are equal. Answer with '
@@ -287,7 +287,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box03_q01',
                    "a, b = mx('R14'), mx('R03')\n"
                    "answer = 'A' if a > b else ('B' if b > a else 'C')",
   'solution_note': 'Compare the two named route extremes.'},
- {'id': 'box03_q19',
+ {'id': 'box_03_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'Is the route with the highest median daily_rate also the most volatile? (A) Yes (B) No (C) Volatility '
@@ -323,7 +323,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box03_q01',
                    'else:\n'
                    "    answer = 'B'",
   'solution_note': 'Trap: R05 has the highest median but is not the most volatile; R19 or R14 have higher spread.'},
- {'id': 'box03_q20',
+ {'id': 'box_03_q20',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'For route R19, what is the IQR of daily_rate using the Q1 and Q3 values displayed in its boxplot '
@@ -704,7 +704,7 @@ def process_one(
 def main() -> int:
     ap = argparse.ArgumentParser(
         description=(
-            "Generate box03 HTML + QA JSON (box03_template.html). "
+            "Generate box_03 HTML + QA JSON (box03_template.html). "
             "Template exposes window.hover/click/zoom_data/brush_data/in_context_click/getChartState; "
             "drag_node returns a fixed not-supported string (no Sankey-style dragging)."
         )

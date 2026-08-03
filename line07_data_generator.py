@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package-driven data generator for line07 (stdlib only). Home-appliance support hubs, 160 weeks."""
+"""Package-driven data generator for line_07 (stdlib only). Home-appliance support hubs, 160 weeks."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ import statistics
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
-THEME_SLUG = "line07"
+THEME_SLUG = "line_07"
 CHART_TYPE = "line"
 
 HUBS: Tuple[str, ...] = (
@@ -419,7 +419,7 @@ def generate_one(package: Dict[str, Any], profile: Dict[str, Any], instance_inde
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="line07 data generator")
+    ap = argparse.ArgumentParser(description="line_07 data generator")
     ap.add_argument("--package", type=str, default=None)
     ap.add_argument("--output", type=str, default=None)
     ap.add_argument("--seed", type=int, default=None)

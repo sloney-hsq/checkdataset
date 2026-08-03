@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""parallel01 — package-driven parallel coordinates data (stdlib only)."""
+"""parallel_01 — package-driven parallel coordinates data (stdlib only)."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 _JSON_COMPACT_SEP = (",", ":")
 
-THEME_SLUG = "parallel01"
+THEME_SLUG = "parallel_01"
 CHART_TYPE = "parallel"
 
 CONFIG_COUNT_MIN = 60
@@ -574,7 +574,7 @@ def generate_one(
 
 def main() -> None:
     ap = argparse.ArgumentParser(
-        description="parallel01: package-driven data generator (cold-chain logistics)",
+        description="parallel_01: package-driven data generator (cold-chain logistics)",
     )
     ap.add_argument("--package", type=str, default=None)
     ap.add_argument("--output", type=str, default=None)

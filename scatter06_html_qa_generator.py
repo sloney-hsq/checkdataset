@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-scatter06：数据 JSON → scatter06_template.html 注入 → outputs/dataset（HTML + QA JSON）
+scatter_06：数据 JSON → scatter06_template.html 注入 → outputs/dataset（HTML + QA JSON）
 """
 
 from __future__ import annotations
@@ -24,11 +24,11 @@ DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
 TEMPLATE_NAME = "scatter06_template.html"
 THEME_JSON_NAME = "zzz_scatter_06_theme.json"
 CHART_TYPE = "scatter"
-THEME_SLUG = "scatter06"
+THEME_SLUG = "scatter_06"
 QA_SAMPLE_SIZE = 4
 PACKAGE_NAME = "zzz_scatter_06_package_re.json"
 
-QA_POOL: List[Dict[str, Any]] = [{'id': 'scatter06_q01',
+QA_POOL: List[Dict[str, Any]] = [{'id': 'scatter_06_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What is the chart type of the visualization? (A) Bar chart (B) Line chart (C) Scatter plot (D) Heatmap. '
@@ -43,7 +43,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'scatter06_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'scatter' in the package specification."},
- {'id': 'scatter06_q02',
+ {'id': 'scatter_06_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is encoded on the x-axis? (A) tumor_response_change (B) neutropenia_risk (C) dose_intensity '
@@ -58,27 +58,27 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'scatter06_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The x-axis field is 'dose_intensity' as per the raw_field_roles in derived stats."},
- {'id': 'scatter06_q03',
+ {'id': 'scatter_06_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'What is the aggregate Pearson correlation coefficient between dose_intensity and tumor_response_change? '
               'Answer as a decimal rounded to 4 places (e.g. 0.1234).',
   'solution_code': "answer = round(ds['aggregate_xy_r'], 4)",
   'solution_note': "The aggregate correlation is pre-computed in ds as 'aggregate_xy_r'."},
- {'id': 'scatter06_q04',
+ {'id': 'scatter_06_q04',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'Are there more than three distinct biomarker_panel values with at least one record? (A) Yes (B) No.',
   'solution_code': "answer = 'A' if len(ds['group_counts']) > 3 else 'B'",
   'solution_note': 'Distinct panel count from group_counts; no per-point chart reads required.'},
- {'id': 'scatter06_q05',
+ {'id': 'scatter_06_q05',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the maximum tumor_response_change value observed in the MP3 biomarker panel? Answer as a '
               'decimal rounded to 4 places (e.g. 0.1234).',
   'solution_code': "answer = round(ds['group_max_y']['MP3'], 4)",
   'solution_note': 'The maximum y-value for MP3 is directly available in group_max_y.'},
- {'id': 'scatter06_q06',
+ {'id': 'scatter_06_q06',
   'level': 'L1',
   'question_type': 'count_or_existence',
   'question': 'In the default chart view, what is the largest tumor response change shown in a data-point tooltip? '
@@ -86,7 +86,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'scatter06_q01',
   'solution_code': "values = [float(r.get('tumor_response_change') or 0) for r in ds.get('_records', [])]\n"
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Compare visible tumor-response values in data-point tooltips; no outlier flag is required.'},
- {'id': 'scatter06_q07',
+ {'id': 'scatter_06_q07',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'In the default chart view, what is the largest neutropenia_risk value shown in a data-point tooltip? '
@@ -96,7 +96,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'scatter06_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed neutropenia_risk values; no metadata, '
                    'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'scatter06_q08',
+ {'id': 'scatter_06_q08',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'In the default chart view, what is the largest neutropenia_risk value shown in a data-point tooltip? '
@@ -106,7 +106,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'scatter06_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed neutropenia_risk values; no metadata, '
                    'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'scatter06_q09',
+ {'id': 'scatter_06_q09',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'In the default chart view, what is the largest neutropenia_risk value shown in a data-point tooltip? '
@@ -116,14 +116,14 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'scatter06_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed neutropenia_risk values; no metadata, '
                    'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'scatter06_q10',
+ {'id': 'scatter_06_q10',
   'level': 'L2',
   'question_type': 'rank_query',
   'question': 'What is the rank of MP4 when biomarker panels are ordered by mean tumor_response_change from highest to '
               'lowest? (Rank 1 = highest). Answer as an integer.',
   'solution_code': "rank_list = ds['group_rank_by_mean_y_desc']\nanswer = rank_list.index('MP4') + 1",
   'solution_note': "The descending rank list is available; find MP4's position (1-indexed)."},
- {'id': 'scatter06_q11',
+ {'id': 'scatter_06_q11',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'What is the direction of the dose-response relationship within the MP4 subgroup? (A) Positive (B) '
@@ -136,23 +136,14 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'scatter06_q01',
                    'else:\n'
                    "    answer = 'C'",
   'solution_note': "The subgroup slope direction for MP4 is stored as 'negative' in derived stats."},
- {'id': 'scatter06_q12',
+ {'id': 'scatter_06_q12',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'Which biomarker panel has the highest standard deviation in tumor_response_change? (A) MP1 (B) MP4 (C) '
               'MP6 (D) MP7. Answer with the option letter only.',
-  'solution_code': "stds = ds['group_std_y']\n"
-                   'max_panel = max(stds, key=stds.get)\n'
-                   "if max_panel == 'MP6':\n"
-                   "    answer = 'C'\n"
-                   "elif max_panel == 'MP7':\n"
-                   "    answer = 'D'\n"
-                   "elif max_panel == 'MP4':\n"
-                   "    answer = 'B'\n"
-                   'else:\n'
-                   "    answer = 'A'",
+  'solution_code': "opts={'A':'MP1','B':'MP4','C':'MP6','D':'MP7'}\nstds=ds.get('group_std_y') or {}\nanswer=max(opts,key=lambda letter:float(stds.get(opts[letter],float('-inf'))) )",
   'solution_note': 'Compare group_std_y values; MP6 has the highest standard deviation (6.8487).'},
- {'id': 'scatter06_q13',
+ {'id': 'scatter_06_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'The default view suggests that higher dose_intensity generally leads to better tumor response. Does '
@@ -165,7 +156,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'scatter06_q01',
                    "    answer = 'A'",
   'solution_note': 'Trap: aggregate trend is positive, but MP4 subgroup shows a negative slope — a reversal masked in '
                    'the default view.'},
- {'id': 'scatter06_q14',
+ {'id': 'scatter_06_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'Is the biomarker panel with the highest mean tumor_response_change also the one with the highest '
@@ -185,7 +176,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'scatter06_q01',
                    "and risk_leader else 'C')",
   'solution_note': 'Trap: MP3 has highest mean response, but MP4 has highest risk in the critical band — different '
                    'panels.'},
- {'id': 'scatter06_q15',
+ {'id': 'scatter_06_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': 'In the default view, points from which biomarker panel are visually masked within the central response '
@@ -194,16 +185,16 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'scatter06_q01',
   'solution_code': "rows=ds.get('_records',[]); opts={'A':'MP1','B':'MP2','C':'MP4','D':'MP5'}\ndef risk(p):\n g=[r for r in rows if r.get('biomarker_panel')==p and 20<=float(r.get('tumor_response_change') or 0)<=55]; return sum(float(r.get('neutropenia_risk') or 0) for r in g)/len(g) if g else float('-inf')\nanswer=max(opts,key=lambda x:risk(opts[x]))",
   'solution_note': 'Trap: MP4 is hidden in the central cloud but has elevated risk; the default view masks this '
                    'minority toxicity pocket.'},
- {'id': 'scatter06_q16',
+ {'id': 'scatter_06_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'Which dose_intensity range appears optimal for efficacy in the default view but contains a concentrated '
               'toxicity pocket for a specific subgroup? (A) 15-20 (B) 22-31 (C) 32-35 (D) 8-14. Answer with the option '
               'letter only.',
-  'solution_code': "rows=ds.get('_records',[]); opts={'A':(15,20),'B':(22,31),'C':(32,35),'D':(8,14)}\ndef count(b): return sum(1 for r in rows if b[0]<=float(r.get('dose_intensity') or 0)<=b[1] and float(r.get('neutropenia_risk') or 0)>=.45)\nanswer=max(opts,key=lambda x:count(opts[x]))",
+  'solution_code': "rows=ds.get('_records',[]); opts={'A':(15,20),'B':(22,31),'C':(32,35),'D':(8,14)}\ndef score(bounds):\n g=[r for r in rows if bounds[0]<=float(r.get('dose_intensity') or 0)<=bounds[1]]\n efficacy=sum(float(r.get('tumor_response_change') or 0) for r in g)/len(g) if g else float('-inf')\n toxic=sum(1 for r in g if float(r.get('neutropenia_risk') or 0)>=.45)\n return (toxic>0,efficacy,toxic)\nanswer=max(opts,key=lambda letter:score(opts[letter]))",
   'solution_note': "Trap: 22-31 looks like a high-efficacy zone but hides MP4's toxicity pocket — safe for majority, "
                    'risky for minority.'},
- {'id': 'scatter06_q17',
+ {'id': 'scatter_06_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'In the default chart view, what is the largest neutropenia_risk value shown in a data-point tooltip? '
@@ -213,7 +204,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'scatter06_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed neutropenia_risk values; no metadata, '
                    'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'scatter06_q18',
+ {'id': 'scatter_06_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'In the default chart view, what is the largest neutropenia_risk value shown in a data-point tooltip? '
@@ -223,7 +214,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'scatter06_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed neutropenia_risk values; no metadata, '
                    'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'scatter06_q19',
+ {'id': 'scatter_06_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'Does switching the y-axis to neutropenia_risk reveal a clear separation between MP4 and other panels in '
@@ -241,12 +232,10 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'scatter06_q01',
                    "    answer = 'A' if separation else ('C' if mean_gap > 0 else 'B')",
   'solution_note': 'Trap: default view shows no separation on tumor_response_change, but switching metrics exposes '
                    'stark risk differences.'},
- {'id': 'scatter06_q20',
+ {'id': 'scatter_06_q20',
   'level': 'L3',
   'question_type': 'structural_trap',
-  'question': 'Which mechanism explains why the default view gives a misleading impression of uniform safety across '
-              'biomarker panels? (A) Heteroskedastic variance (B) Masking effect (C) Threshold effect (D) Sparse '
-              'high-risk minority. Answer with the option letter only.',
+  'question': 'Which mechanism describes a high-risk MP4 subgroup that overlaps other panels in the central tumor-response cloud? (A) Heteroskedastic variance (B) Masking effect (C) Threshold effect (D) Sparse high-risk minority. Answer with the option letter only.',
   'solution_code': "rows=ds.get('_records',[]); a=[r for r in rows if r.get('biomarker_panel')=='MP4' and 20<=float(r.get('tumor_response_change') or 0)<=55]; b=[r for r in rows if r.get('biomarker_panel')!='MP4' and 20<=float(r.get('tumor_response_change') or 0)<=55]\ndef avg(g): return sum(float(r.get('neutropenia_risk') or 0) for r in g)/len(g) if g else 0\nanswer='B' if a and b and avg(a)>avg(b) else 'D'",
   'solution_note': "Trap: the masking effect causes MP4's high risk to be hidden by visual overlap in "
                    'tumor_response_change space.'}]
@@ -632,7 +621,7 @@ def build_qa_bundle_from_template(
     )
 
     return {
-        "id": data.get("instance_id") or "scatter06_instance",
+        "id": data.get("instance_id") or "scatter_06_instance",
         "title": title,
         "description": desc,
         "chart_type": CHART_TYPE,
@@ -788,7 +777,7 @@ def find_data_files(data_path: Optional[Path]) -> List[Path]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(
-        description="scatter06：inject scatter06_template → outputs/dataset",
+        description="scatter_06：inject scatter06_template → outputs/dataset",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     ap.add_argument("data_path", nargs="?", type=Path, help="Single data JSON or directory")

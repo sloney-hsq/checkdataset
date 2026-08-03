@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# bar01 — package-driven bar chart tabular data generator (stdlib only).
+# bar_01 — package-driven bar chart tabular data generator (stdlib only).
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 # 与 package（默认优先 zzz_bar_01_package_re.json）内 theme_spec.seed_strategy.default_seed_count 一致（整包批量默认条数）
-BAR01_DEFAULT_SEED_BUNDLE = 10
+BAR_01_DEFAULT_SEED_BUNDLE = 10
 
 
 def resolve_default_package_json(root: Path) -> Path:
@@ -174,7 +174,7 @@ def resolve_seed_profiles(theme_spec: Dict[str, Any]) -> Tuple[str, int, int, st
     ss = theme_spec.get("seed_strategy") or {}
     plan_id = str(ss.get("default_seed_plan_id") or "default_10")
     base_default = int(ss.get("base_seed_default") or 20260320)
-    count = int(ss.get("default_seed_count") or BAR01_DEFAULT_SEED_BUNDLE)
+    count = int(ss.get("default_seed_count") or BAR_01_DEFAULT_SEED_BUNDLE)
     rule = str(ss.get("seed_derivation_rule") or "derived_seed = base_seed + seed_offset")
     profiles = list(ss.get("seed_profiles") or [])
     if not profiles and count > 0:
@@ -1053,7 +1053,7 @@ def main() -> None:
         "--count",
         type=int,
         default=None,
-        help=f"生成条数（默认取 package 内 default_seed_count，即 {BAR01_DEFAULT_SEED_BUNDLE}）；单条时可传 --count 1",
+        help=f"生成条数（默认取 package 内 default_seed_count，即 {BAR_01_DEFAULT_SEED_BUNDLE}）；单条时可传 --count 1",
     )
     ap.add_argument("--instance-index", type=int, default=0)
     ap.add_argument("--overwrite", action="store_true")
@@ -1065,7 +1065,7 @@ def main() -> None:
     package = load_spec(pkg_path)
     theme_spec = package.get("theme_spec") or {}
     _, base_default, plan_count, _, profiles = resolve_seed_profiles(theme_spec)
-    gen_n = int(args.count) if args.count is not None else (int(plan_count) or BAR01_DEFAULT_SEED_BUNDLE)
+    gen_n = int(args.count) if args.count is not None else (int(plan_count) or BAR_01_DEFAULT_SEED_BUNDLE)
     gen_n = max(1, gen_n)
     base_seed = int(args.seed) if args.seed is not None else base_default
 

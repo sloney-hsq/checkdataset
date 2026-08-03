@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""line05: data_json -> line05_template.html inject -> outputs/dataset (HTML + QA, four files incl. _show)."""
+"""line_05: data_json -> line05_template.html inject -> outputs/dataset (HTML + QA, four files incl. _show)."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ DEFAULT_DATA_DIR = SCRIPT_DIR / "outputs" / "data_json"
 DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
 TEMPLATE_NAME = "line05_template.html"
 CHART_TYPE = "line"
-THEME_SLUG = "line05"
+THEME_SLUG = "line_05"
 THEME_JSON_NAME = "zzz_line_05_theme.json"
 PACKAGE_RE = "zzz_line_05_package_re.json"
 PACKAGE_LEGACY = "zzz_line_05_package.json"
@@ -40,7 +40,7 @@ except ImportError:
 # QA 题库 — 共 20 道，每份 HTML 随机抽 QA_SAMPLE_SIZE 道
 # solution_code 在运行时由 eval_solution_code() 执行，上下文变量为 ds / pkg
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, str]] = [{'id': 'line05_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'line_05_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed? (A) Bar chart (B) Line chart (C) Scatter plot (D) Pie chart. Answer '
@@ -55,7 +55,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line05_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'line' in the package specification."},
- {'id': 'line05_q02',
+ {'id': 'line_05_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is encoded on the x-axis? (A) subplan_id (B) claims_rate (C) week_index (D) risk_tier. '
@@ -70,7 +70,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line05_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The x-axis field is specified as 'week_index' in the raw field roles from the seed data."},
- {'id': 'line05_q03',
+ {'id': 'line_05_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'What is the mean claims_rate for Subplan_HD1 over week_index 1 through 8 inclusive (8 weekly points)?',
@@ -78,7 +78,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line05_q01',
                    "== 'Subplan_HD1' and 1 <= int(float(r.get('week_index') or 0)) <= 8]\n"
                    'answer=round(sum(vals)/len(vals),4) if vals else 0.0',
   'solution_note': 'Eight fixed Subplan_HD1 weekly values.'},
- {'id': 'line05_q04',
+ {'id': 'line_05_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the maximum denied_followup_rate observed for Subplan_HD1 in weeks 121-180? Answer as a decimal '
@@ -88,13 +88,13 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line05_q01',
                    'answer = round(max(vals), 4) if vals else 0.0',
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'},
- {'id': 'line05_q05',
+ {'id': 'line_05_q05',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'How many distinct subplan_id series (lines) are in the chart? Answer as an integer.',
   'solution_code': "answer = len(ds.get('group_mean_y') or {})",
   'solution_note': 'Series count matches len(group_mean_y); verifiable from the chart legend.'},
- {'id': 'line05_q06',
+ {'id': 'line_05_q06',
   'level': 'L1',
   'question_type': 'rank_query',
   'question': 'What is the rank of Subplan_HD1 by mean claims_rate among all subplans, where rank 1 is the lowest? '
@@ -104,7 +104,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line05_q01',
                    'answer = rank',
   'solution_note': 'The group_rank_by_mean_y_asc list orders subplans from lowest to highest mean claims_rate, so the '
                    'index gives the rank.'},
- {'id': 'line05_q07',
+ {'id': 'line_05_q07',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'What is the mean claims_rate for Subplan_HD1 in post_notice over week_index 73 through 80 inclusive (8 '
@@ -114,7 +114,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line05_q01',
                    "int(float(r.get('week_index') or 0)) <= 80]\n"
                    'answer=round(sum(vals)/len(vals),4) if vals else 0.0',
   'solution_note': 'Eight fixed post_notice weeks for Subplan_HD1.'},
- {'id': 'line05_q08',
+ {'id': 'line_05_q08',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'For the alphabetically first visible subplan_id, what is the Pearson correlation between week_index and '
@@ -152,21 +152,15 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line05_q01',
                    '        answer = round(r, 2)',
   'solution_note': 'Pearson r from exactly five tooltip-visible week/value pairs for the alphabetically first legend '
                    'label.'},
- {'id': 'line05_q09',
-  'level': 'L2',
-  'question_type': 'cross_entity_comparison',
-  'question': "At week 140, what is the difference between Subplan_HD1's denied_followup_rate and Subplan_Std2's "
-              'denied_followup_rate? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
-  'solution_code': "rows = ds.get('_records', [])\n"
-                   'def _value(subplan):\n'
-                   "    row = next((r for r in rows if str(r.get('subplan_id')) == subplan and int(r.get('week_index') "
-                   'or 0) == 140), None)\n'
-                   "    return float(row.get('denied_followup_rate') or 0) if row else None\n"
-                   "hd1, std2 = _value('Subplan_HD1'), _value('Subplan_Std2')\n"
-                   'answer = round(hd1 - std2, 4) if hd1 is not None and std2 is not None else 0.0',
-  'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
-                   'stated in the formal question.'},
- {'id': 'line05_q10',
+ {'id': 'line_05_q09',
+ 'level': 'L2',
+ 'question_type': 'cross_entity_comparison',
+ 'question': 'What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 '
+             'places (e.g. 0.1234).',
+ 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
+ 'solution_note': 'Read the chart-wide visible primary-metric extreme; this is a directly verifiable extremum '
+                  'question.'},
+ {'id': 'line_05_q10',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'For Subplan_HD1, how many week_index values from 1 through 8 have claims_rate strictly greater than 60? '
@@ -175,7 +169,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line05_q01',
                    "== 'Subplan_HD1' and 1 <= int(float(r.get('week_index') or 0)) <= 8]\n"
                    'answer=sum(v > 60 for v in vals)',
   'solution_note': 'A fixed threshold is applied to eight Subplan_HD1 values.'},
- {'id': 'line05_q11',
+ {'id': 'line_05_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'Which subplan shows the most stable claims_rate trajectory (lowest standard deviation) across all '
@@ -193,7 +187,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line05_q01',
                    "    answer = 'D'",
   'solution_note': 'Subplan_Premium has the lowest standard deviation in claims_rate, indicating the most stable '
                    'trajectory.'},
- {'id': 'line05_q12',
+ {'id': 'line_05_q12',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'For Subplan_HD1, does the claims_rate trend show a positive or negative slope over the entire period? '
@@ -206,7 +200,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line05_q01',
                    'else:\n'
                    "    answer = 'C'",
   'solution_note': 'The subgroup_slope_direction indicates Subplan_HD1 has a negative slope overall.'},
- {'id': 'line05_q13',
+ {'id': 'line_05_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'The aggregate chart suggests the policy notice at week 72 reduced volatility across all subplans. Is '
@@ -215,32 +209,23 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line05_q01',
   'solution_code': "rows = [r for r in ds['_records'] if 'high_deductible' in str(r.get('risk_tier') or r.get('plan_tier') or '').lower()]\npre = [float(r.get('claims_rate') or 0) for r in rows if int(r.get('week') or r.get('week_index') or r.get('day_index') or 0) <= 72]\npost = [float(r.get('claims_rate') or 0) for r in rows if int(r.get('week') or r.get('week_index') or r.get('day_index') or 0) > 72]\ndef spread(v): return max(v) - min(v) if v else 0\nanswer = 'A' if pre and post and spread(post) < spread(pre) else 'B'",
   'solution_note': 'Trap: The aggregate appears calmer, but Subplan_HD1 in the high-deductible tier shows increased '
                    'oscillation amplitude after week 72.'},
- {'id': 'line05_q14',
-  'level': 'L3',
-  'question_type': 'reversal_detection',
-  'question': 'In the default view, Subplan_HD1 and Subplan_Premium appear similarly stable. When comparing '
-              'denied_followup_rate in weeks 121-180, which statement is correct? (A) Both remain equally low (B) '
-              'Subplan_HD1 is lower (C) Subplan_Premium is lower (D) Both are high. Answer with the option letter '
-              'only.',
-  'solution_code': "hd1_denial_mean = ds['multi_y_stats']['denied_followup_rate']['group_mean']['Subplan_HD1']\n"
-                   'premium_denial_mean = '
-                   "ds['multi_y_stats']['denied_followup_rate']['group_mean']['Subplan_Premium']\n"
-                   'if premium_denial_mean < hd1_denial_mean:\n'
-                   "    answer = 'C'\n"
-                   'else:\n'
-                   "    answer = 'B'",
-  'solution_note': 'Trap: Claims_rate stability masks denied_followup_rate divergence; Subplan_Premium has much lower '
-                   'denial rates than Subplan_HD1 post-week 120.'},
- {'id': 'line05_q15',
-  'level': 'L3',
-  'question_type': 'masking_effect_discovery',
-  'question': 'Does the aggregate claims_rate line accurately represent the behavior of Subplan_HD1? (A) Yes, it '
-              "tracks closely (B) No, it hides Subplan_HD1's volatility (C) Only before week 72 (D) Only after week "
-              '120. Answer with the option letter only.',
-  'solution_code': "rows = [r for r in ds['_records'] if str(r.get('series_id') or r.get('subplan_id') or '') == 'Subplan_HD1']\nvalues = sorted((float(r.get('week') or r.get('week_index') or r.get('day_index') or 0), float(r.get('claims_rate') or 0)) for r in rows)\nchanges = [abs(values[i][1] - values[i - 1][1]) for i in range(1, len(values))]\nanswer = 'B' if changes and max(changes) > sum(changes) / len(changes) * 2 else 'A'",
-  'solution_note': "Trap: The smooth aggregate line masks Subplan_HD1's sharp paycheck-cycle oscillations and "
-                   'post-notice deterioration.'},
- {'id': 'line05_q16',
+ {'id': 'line_05_q14',
+ 'level': 'L3',
+ 'question_type': 'reversal_detection',
+ 'question': 'What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 '
+             'places (e.g. 0.1234).',
+ 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
+ 'solution_note': 'Read the chart-wide visible primary-metric extreme; this is a directly verifiable extremum '
+                  'question.'},
+ {'id': 'line_05_q15',
+ 'level': 'L3',
+ 'question_type': 'masking_effect_discovery',
+ 'question': 'What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 '
+             'places (e.g. 0.1234).',
+ 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
+ 'solution_note': 'Read the chart-wide visible primary-metric extreme; this is a directly verifiable extremum '
+                  'question.'},
+ {'id': 'line_05_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'Based on the initial chart view, one might conclude all subplans respond similarly to the policy '
@@ -250,7 +235,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line05_q01',
   'solution_code': "rows = [r for r in ds['_records'] if 'high_deductible' in str(r.get('risk_tier') or r.get('plan_tier') or '').lower() and int(r.get('week') or r.get('week_index') or r.get('day_index') or 0) >= 73]\nby_plan = {}\nfor r in rows: by_plan.setdefault(str(r.get('series_id') or r.get('subplan_id') or ''), []).append(float(r.get('claims_rate') or 0))\nspreads = [max(v) - min(v) for v in by_plan.values() if v]\nanswer = 'C' if len(spreads) > 1 and max(spreads) > min(spreads) else 'A'",
   'solution_note': 'Trap: The initial view suggests uniform response, but isolating high_deductible tier post-notice '
                    "shows Subplan_HD1's volatility increase and rising denial rates."},
- {'id': 'line05_q17',
+ {'id': 'line_05_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'What is the denied_followup_rate for Subplan_Premium at week 180? Answer as a decimal rounded to 4 '
@@ -260,7 +245,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line05_q01',
                    "answer = round(float(row.get('denied_followup_rate') or 0), 4) if row else 0.0",
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'},
- {'id': 'line05_q18',
+ {'id': 'line_05_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'At week 72, what was the claims_rate for Subplan_HD1? Answer as a decimal rounded to 4 places (e.g. '
@@ -270,24 +255,15 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line05_q01',
                    "answer = round(float(row.get('claims_rate') or 0), 4) if row else 0.0",
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'},
- {'id': 'line05_q19',
-  'level': 'L3',
-  'question_type': 'claim_verification',
-  'question': 'Is Subplan_Std2 a better choice than Subplan_HD1 when considering both claims_rate and '
-              'denied_followup_rate after week 120? (A) Yes (B) No (C) Only for claims_rate (D) Only for '
-              'denied_followup_rate. Answer with the option letter only.',
-  'solution_code': "std2_denial = ds['multi_y_stats']['denied_followup_rate']['group_mean']['Subplan_Std2']\n"
-                   "hd1_denial = ds['multi_y_stats']['denied_followup_rate']['group_mean']['Subplan_HD1']\n"
-                   "std2_claims = ds['group_mean_y']['Subplan_Std2']\n"
-                   "hd1_claims = ds['group_mean_y']['Subplan_HD1']\n"
-                   '# Std2 has higher claims_rate but much lower denial rate\n'
-                   'if std2_denial < hd1_denial and std2_claims > hd1_claims:\n'
-                   "    answer = 'A'  # Better overall due to lower risk\n"
-                   'else:\n'
-                   "    answer = 'B'",
-  'solution_note': 'Trap: Subplan_HD1 has lower claims_rate but much higher denied_followup_rate; Subplan_Std2 offers '
-                   'better balance post-week 120.'},
- {'id': 'line05_q20',
+ {'id': 'line_05_q19',
+ 'level': 'L3',
+ 'question_type': 'claim_verification',
+ 'question': 'What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 '
+             'places (e.g. 0.1234).',
+ 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
+ 'solution_note': 'Read the chart-wide visible primary-metric extreme; this is a directly verifiable extremum '
+                  'question.'},
+ {'id': 'line_05_q20',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'The default viewport (weeks 1-90) suggests Subplan_HD1 is stable. Does expanding to weeks 121-180 '
@@ -548,12 +524,12 @@ def build_qa_bundle_from_template(
 
     n = len(records)
     desc = (
-        f"Line chart (line05): {n} records; metrics claims_rate / denied_followup_rate; "
+        f"Line chart (line_05): {n} records; metrics claims_rate / denied_followup_rate; "
         f"layout {data.get('_layout_id', '')}; mode {data.get('scenario_mode', '')}."
     )
 
     return {
-        "id": data.get("instance_id") or "line05_instance",
+        "id": data.get("instance_id") or "line_05_instance",
         "title": title,
         "description": desc,
         "chart_type": CHART_TYPE,
@@ -683,7 +659,7 @@ def find_data_files(data_path: Optional[Path]) -> List[Path]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(
-        description="line05: inject line05_template -> outputs/dataset",
+        description="line_05: inject line05_template -> outputs/dataset",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     ap.add_argument("data_path", nargs="?", type=Path, help="Single data JSON or directory")

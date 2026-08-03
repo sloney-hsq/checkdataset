@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-treemap02 warehouse network hierarchy generator.
+treemap_02 warehouse network hierarchy generator.
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ try:
 except ImportError:
     _LAYOUT = False
 
-THEME_ID = "treemap02"
+THEME_ID = "treemap_02"
 CHART_TYPE = "treemap"
 _THEME_DIR = Path(__file__).resolve().parent
 DEFAULT_PACKAGE = "zzz_treemap_02_package_re.json"
@@ -756,7 +756,7 @@ def build_instance(package: Dict[str, Any], seed: int, seed_id: str, instance_in
     scenario_mode = choose_scenario_mode(package, rng, seed=seed)
     records, hierarchy_root = generate_with_retries(package, seed, scenario_mode)
     if not isinstance(hierarchy_root, dict) or not hierarchy_root.get("children"):
-        raise RuntimeError("treemap02: internal error — empty hierarchy_root after generation")
+        raise RuntimeError("treemap_02: internal error — empty hierarchy_root after generation")
     title = package.get("theme", {}).get("title") or THEME_ID
     story = build_story_metadata(records, scenario_mode)
 
@@ -809,7 +809,7 @@ def ensure_writable(path: Path, overwrite: bool) -> None:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="treemap02 data generator (package_re)")
+    ap = argparse.ArgumentParser(description="treemap_02 data generator (package_re)")
     ap.add_argument("--package", default=str(_THEME_DIR / DEFAULT_PACKAGE), help="path to zzz_treemap_02_package_re.json")
     ap.add_argument("--output", default=str(DEFAULT_OUTPUT_DIR), help="output directory or single .json file")
     ap.add_argument("--seed", type=int, default=101)

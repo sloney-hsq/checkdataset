@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""stacked_area01: data_json -> template inject -> outputs/dataset (HTML + QA, four files incl. _show)."""
+"""stacked_area_01: data_json -> template inject -> outputs/dataset (HTML + QA, four files incl. _show)."""
 
 from __future__ import annotations
 
@@ -19,9 +19,9 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 SCRIPT_DIR = Path(__file__).resolve().parent
 DEFAULT_DATA_DIR = SCRIPT_DIR / "outputs" / "data_json"
 DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
-TEMPLATE_NAME = "stacked_area01_template.html"
+TEMPLATE_NAME = "stacked_area_01_template.html"
 CHART_TYPE = "stacked_area"
-THEME_SLUG = "stacked_area01"
+THEME_SLUG = "stacked_area_01"
 THEME_JSON_NAME = "zzz_stacked_area_01_theme.json"
 PACKAGE_RE = "zzz_stacked_area_01_package_re.json"
 PACKAGE_LEGACY = "zzz_stacked_area_01_package.json"
@@ -44,7 +44,7 @@ except ImportError:
 # ---------------------------------------------------------------------------
 QA_POOL: List[Dict[str, Any]] = [
     {
-        'id': 'stacked_area01_q01',
+        'id': 'stacked_area_01_q01',
         'level': 'L0',
         'question_type': 'chart_type_identification',
         'question': 'What type of chart is displayed? (A) Line chart (B) Bar chart (C) Stacked area chart (D) Scatter plot. Answer with the option letter only.',
@@ -52,7 +52,7 @@ QA_POOL: List[Dict[str, Any]] = [
         'solution_note': "The chart type is explicitly defined as 'stacked_area' in the package specification.",
     },
     {
-        'id': 'stacked_area01_q02',
+        'id': 'stacked_area_01_q02',
         'level': 'L0',
         'question_type': 'encoding_channel_lookup',
         'question': 'Which field is encoded on the x-axis? (A) generation_source (B) megawatt_hours (C) day_index (D) share_value. Answer with the option letter only.',
@@ -60,7 +60,7 @@ QA_POOL: List[Dict[str, Any]] = [
         'solution_note': "The x-axis field is specified as 'day_index' in the raw_field_roles from the seed data.",
     },
     {
-        'id': 'stacked_area01_q03',
+        'id': 'stacked_area_01_q03',
         'level': 'L1',
         'question_type': 'value_retrieval',
         'question': 'For coal_baseload on day_index 1 through 8, what is the mean megawatt_hours?',
@@ -68,7 +68,7 @@ QA_POOL: List[Dict[str, Any]] = [
         'solution_note': 'Mean megawatt_hours from the eight coal_baseload raw tooltip records for day_index 1 through 8.',
     },
     {
-        'id': 'stacked_area01_q04',
+        'id': 'stacked_area_01_q04',
         'level': 'L1',
         'question_type': 'extremum_identification',
         'question': 'What is the maximum megawatt_hours value recorded for any source on any day? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
@@ -76,7 +76,7 @@ QA_POOL: List[Dict[str, Any]] = [
         'solution_note': 'Uses the global maximum megawatt_hours value from derived stats.',
     },
     {
-        'id': 'stacked_area01_q05',
+        'id': 'stacked_area_01_q05',
         'level': 'L1',
         'question_type': 'proportion_calculation',
         'question': 'Is the total stacked height (sum of megawatt_hours across all series) at day_index 10 greater than at day_index 20? (A) Yes (B) No (C) Equal (D) Cannot determine',
@@ -84,7 +84,7 @@ QA_POOL: List[Dict[str, Any]] = [
         'solution_note': 'Compare summed megawatt_hours across all series at two x positions; D if both totals are zero.',
     },
     {
-        'id': 'stacked_area01_q06',
+        'id': 'stacked_area_01_q06',
         'level': 'L1',
         'question_type': 'rank_query',
         'question': 'What is the rank of hydro_reserve by mean megawatt_hours among all sources, where rank 1 is highest? Answer as an integer.',
@@ -92,7 +92,7 @@ QA_POOL: List[Dict[str, Any]] = [
         'solution_note': "Finds hydro_reserve's position in the descending mean megawatt_hours ranking list.",
     },
     {
-        'id': 'stacked_area01_q07',
+        'id': 'stacked_area_01_q07',
         'level': 'L2',
         'question_type': 'window_analysis',
         'question': 'For hydro_reserve from day_index 300 through 307 inclusive, what is the mean share_value? Answer to four decimal places.',
@@ -100,7 +100,7 @@ QA_POOL: List[Dict[str, Any]] = [
         'solution_note': 'Mean of the eight hydro_reserve share_value values, each rounded to the two decimals displayed by the tooltip, at day_index 300 through 307.',
     },
     {
-        'id': 'stacked_area01_q08',
+        'id': 'stacked_area_01_q08',
         'level': 'L2',
         'question_type': 'window_analysis',
         'question': 'For day_index 300 through 303 inclusive, add the share_value values for gas_peaker and imported_power each day. What is the mean of those four daily combined shares? Answer to four decimal places.',
@@ -108,7 +108,7 @@ QA_POOL: List[Dict[str, Any]] = [
         'solution_note': 'Uses eight visible tooltip values, rounded to their displayed two decimals: gas_peaker and imported_power share_value for day_index 300 through 303.',
     },
     {
-        'id': 'stacked_area01_q09',
+        'id': 'stacked_area_01_q09',
         'level': 'L2',
         'question_type': 'trend_direction',
         'question': 'For the hydro_reserve series at day_index values 1 through 5 inclusive, what is the Pearson correlation coefficient between day_index and megawatt_hours? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
@@ -116,7 +116,7 @@ QA_POOL: List[Dict[str, Any]] = [
         'solution_note': 'Use exactly the five named day_index points 1?5 in the hydro_reserve series.',
     },
     {
-        'id': 'stacked_area01_q10',
+        'id': 'stacked_area_01_q10',
         'level': 'L2',
         'question_type': 'outlier_identification',
         'question': 'In the default chart view, what is the largest megawatt_hours value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
@@ -124,7 +124,7 @@ QA_POOL: List[Dict[str, Any]] = [
         'solution_note': 'Hover the visible data points and compare their displayed megawatt_hours values; no metadata, hidden flag, internal ID, or implicit ordering is used.',
     },
     {
-        'id': 'stacked_area01_q11',
+        'id': 'stacked_area_01_q11',
         'level': 'L2',
         'question_type': 'cross_entity_comparison',
         'question': 'During the drought window (days 300-420), which source has the highest mean megawatt_hours? (A) coal_baseload (B) hydro_reserve (C) gas_peaker (D) imported_power. Answer with the option letter only.',
@@ -132,7 +132,7 @@ QA_POOL: List[Dict[str, Any]] = [
         'solution_note': 'Although hydro drops during drought, coal_baseload remains the highest contributor as it is less affected by drought conditions.',
     },
     {
-        'id': 'stacked_area01_q12',
+        'id': 'stacked_area_01_q12',
         'level': 'L2',
         'question_type': 'pattern_synthesis',
         'question': 'Which source shows the most negative correlation between day_index and megawatt_hours? (A) solar (B) wind (C) hydro_reserve (D) coal_baseload. Answer with the option letter only.',
@@ -140,7 +140,7 @@ QA_POOL: List[Dict[str, Any]] = [
         'solution_note': 'Identifies the source with the smallest (most negative) Pearson correlation coefficient over time.',
     },
     {
-        'id': 'stacked_area01_q13',
+        'id': 'stacked_area_01_q13',
         'level': 'L3',
         'question_type': 'claim_verification',
         'question': "The title states 'Stable Grid Load Concealing a Risky Fuel Mix Flip'. Does the absolute megawatt_hours view alone confirm this risky flip? (A) Yes (B) No (C) Cannot be determined (D) Only partially. Answer with the option letter only.",
@@ -148,7 +148,7 @@ QA_POOL: List[Dict[str, Any]] = [
         'solution_note': 'Trap: the absolute view shows stability, masking the underlying risky composition shift that requires normalized view to reveal.',
     },
     {
-        'id': 'stacked_area01_q14',
+        'id': 'stacked_area_01_q14',
         'level': 'L3',
         'question_type': 'reversal_detection',
         'question': 'In the default absolute view, hydro_reserve appears dominant throughout. Does hydro_reserve maintain a top-2 rank during the drought window (days 300-420)? (A) Yes (B) No (C) Only early in drought (D) Cannot be determined. Answer with the option letter only.',
@@ -156,7 +156,7 @@ QA_POOL: List[Dict[str, Any]] = [
         'solution_note': 'Trap: hydro_reserve appears dominant in the full view, but actually drops to rank 5 or lower during drought, a reversal hidden by the aggregate stability.',
     },
     {
-        'id': 'stacked_area01_q15',
+        'id': 'stacked_area_01_q15',
         'level': 'L3',
         'question_type': 'masking_effect_discovery',
         'question': 'In the default chart view, what is the largest megawatt_hours value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
@@ -164,7 +164,7 @@ QA_POOL: List[Dict[str, Any]] = [
         'solution_note': 'Hover the visible data points and compare their displayed megawatt_hours values; no metadata, hidden flag, internal ID, or implicit ordering is used.',
     },
     {
-        'id': 'stacked_area01_q16',
+        'id': 'stacked_area_01_q16',
         'level': 'L3',
         'question_type': 'structural_trap',
         'question': "Which mechanism explains why the grid appears stable despite hydro_reserve's decline? (A) Solar spikes compensate fully (B) Coal increases output (C) Gas and imported power compensate (D) Battery storage scales up. Answer with the option letter only.",
@@ -172,7 +172,7 @@ QA_POOL: List[Dict[str, Any]] = [
         'solution_note': 'Trap: the stability is due to emergency sources (gas and imported power) compensating, not renewable or storage scaling, which creates fragility.',
     },
     {
-        'id': 'stacked_area01_q17',
+        'id': 'stacked_area_01_q17',
         'level': 'L3',
         'question_type': 'multi_step_derivation',
         'question': 'For hydro_reserve, what is the mean share_value over day_index 296 through 299 minus the mean over day_index 300 through 303? Answer to four decimal places.',
@@ -180,7 +180,7 @@ QA_POOL: List[Dict[str, Any]] = [
         'solution_note': 'Uses eight hydro_reserve share_value tooltip values, each rounded to the displayed two decimals, across two explicit four-day windows.',
     },
     {
-        'id': 'stacked_area01_q18',
+        'id': 'stacked_area_01_q18',
         'level': 'L3',
         'question_type': 'multi_step_derivation',
         'question': 'For day_index 298-299 and 300-301, add gas_peaker and imported_power share_value on each day. What is the mean for days 300-301 minus the mean for days 298-299? Answer to four decimal places.',
@@ -188,7 +188,7 @@ QA_POOL: List[Dict[str, Any]] = [
         'solution_note': 'Uses eight visible share_value tooltip values, each rounded to the displayed two decimals, across the two explicit two-day windows.',
     },
     {
-        'id': 'stacked_area01_q19',
+        'id': 'stacked_area_01_q19',
         'level': 'L3',
         'question_type': 'claim_verification',
         'question': 'The default viewport (days 1-360) includes part of the drought window (300-360). Does this partial inclusion make the composition shift obvious? (A) Yes (B) No (C) Only if zoomed (D) Depends on normalization. Answer with the option letter only.',
@@ -196,7 +196,7 @@ QA_POOL: List[Dict[str, Any]] = [
         'solution_note': "Trap: even with partial drought inclusion, the absolute view's stability and incomplete window conceal the full severity of the composition shift.",
     },
     {
-        'id': 'stacked_area01_q20',
+        'id': 'stacked_area_01_q20',
         'level': 'L3',
         'question_type': 'reversal_detection',
         'question': 'In the wet season (days 1-180), hydro_reserve is a top-2 contributor. During drought, which source overtakes hydro_reserve to become a top-2 contributor? (A) solar (B) wind (C) gas_peaker (D) battery_storage. Answer with the option letter only.',
@@ -551,7 +551,7 @@ def build_qa_bundle_from_template(
     )
 
     return {
-        "id": data.get("instance_id") or "stacked_area01_instance",
+        "id": data.get("instance_id") or "stacked_area_01_instance",
         "title": title,
         "description": desc,
         "chart_type": "StackedArea",
@@ -714,7 +714,7 @@ def find_data_files(data_path: Optional[Path]) -> List[Path]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(
-        description="stacked_area01: inject template -> outputs/dataset",
+        description="stacked_area_01: inject template -> outputs/dataset",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     ap.add_argument("data_path", nargs="?", type=Path, help="Single data JSON or directory")

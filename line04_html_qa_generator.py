@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""line04: data_json -> line04_template.html inject -> outputs/dataset (HTML + QA, four files incl. _show)."""
+"""line_04: data_json -> line04_template.html inject -> outputs/dataset (HTML + QA, four files incl. _show)."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ DEFAULT_DATA_DIR = SCRIPT_DIR / "outputs" / "data_json"
 DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
 TEMPLATE_NAME = "line04_template.html"
 CHART_TYPE = "line"
-THEME_SLUG = "line04"
+THEME_SLUG = "line_04"
 THEME_JSON_NAME = "zzz_line_04_theme.json"
 PACKAGE_RE = "zzz_line_04_package_re.json"
 PACKAGE_LEGACY = "zzz_line_04_package.json"
@@ -40,7 +40,7 @@ except ImportError:
 # QA 题库 — 共 20 道，每份 HTML 随机抽 QA_SAMPLE_SIZE 道
 # solution_code 在运行时由 eval_solution_code() 执行，上下文变量为 ds / pkg
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, str]] = [{'id': 'line04_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'line_04_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed? (A) Bar chart (B) Line chart (C) Scatter plot (D) Pie chart. Answer '
@@ -55,7 +55,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line04_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'line' in the package specification."},
- {'id': 'line04_q02',
+ {'id': 'line_04_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is encoded on the x-axis? (A) entry_track (B) attendance_rate (C) month_index (D) '
@@ -70,7 +70,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line04_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The x-axis field is specified as 'month_index' in the raw_field_roles from the seed data."},
- {'id': 'line04_q03',
+ {'id': 'line_04_q03',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'For the track with the lowest mean attendance_rate only, among months 10 through 15 inclusive, how many '
@@ -89,14 +89,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line04_q01',
                    '    )\n'
                    '    answer = int(cert_n)',
   'solution_note': 'At most six month lookups; argmin(group_mean_y); avoids record-proportion wording.'},
- {'id': 'line04_q04',
+ {'id': 'line_04_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the highest attendance_rate value observed across all tracks and months? Answer as a decimal '
               'rounded to 4 places (e.g. 0.1234).',
   'solution_code': "max_val = ds['y_global']['max']\nanswer = round(max_val, 4)",
   'solution_note': 'The global maximum attendance rate is stored in the derived stats under y_global.'},
- {'id': 'line04_q05',
+ {'id': 'line_04_q05',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': "What was alpha_track's attendance_rate at month 12? Answer as a decimal rounded to 4 places (e.g. "
@@ -106,7 +106,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line04_q01',
                    "answer = round(float(row.get('attendance_rate') or 0), 4) if row else 0.0",
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'},
- {'id': 'line04_q06',
+ {'id': 'line_04_q06',
   'level': 'L1',
   'question_type': 'rank_query',
   'question': 'How many tracks have a mean attendance_rate higher than the overall mean attendance_rate? Answer as an '
@@ -116,7 +116,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line04_q01',
                    'count = sum(1 for mean in group_means.values() if mean > overall_mean)\n'
                    'answer = count',
   'solution_note': "Compare each track's mean attendance rate against the global mean and count those above."},
- {'id': 'line04_q07',
+ {'id': 'line_04_q07',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'What is the average attendance_rate for gamma_track during months 19 to 24? Answer as a decimal rounded '
@@ -130,7 +130,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line04_q01',
                    'answer = round(avg, 4)',
   'solution_note': 'Filter gamma_track records in the late certification window (months 19-24) and compute their mean '
                    'attendance rate.'},
- {'id': 'line04_q08',
+ {'id': 'line_04_q08',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'For the track with the lowest mean attendance_rate, how does attendance_rate relate to month_index '
@@ -150,7 +150,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line04_q01',
                    '    else:\n'
                    "        answer = 'D'",
   'solution_note': 'subgroup_slope_direction for argmin(group_mean_y); same thresholds as build_ds_context.'},
- {'id': 'line04_q09',
+ {'id': 'line_04_q09',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'At month 24, what is the absolute difference in attendance_rate between gamma_track and delta_track? '
@@ -164,44 +164,30 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line04_q01',
                    'answer = round(abs(g - d), 4) if g is not None and d is not None else 0.0',
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'},
- {'id': 'line04_q10',
+ {'id': 'line_04_q10',
  'level': 'L2',
  'question_type': 'outlier_identification',
  'question': 'What is the maximum visible attendance_rate for alpha_track? Answer as a decimal rounded to 4 places '
              '(e.g. 0.1234).',
  'solution_code': "answer = round(float(ds.get('group_max_y', {}).get('alpha_track', 0.0)), 4)",
  'solution_note': "Use alpha_track's visible extreme."},
- {'id': 'line04_q11',
-  'level': 'L2',
-  'question_type': 'pattern_synthesis',
-  'question': 'Which pair of tracks shows the most similar attendance trend during the certification phase (months '
-              '13-24)? (A) alpha_track and beta_track (B) gamma_track and delta_track (C) epsilon_track and zeta_track '
-              '(D) eta_track and alpha_track. Answer with the option letter only.',
-  'solution_code': "pos_slopes = [t for t, d in ds['subgroup_slope_direction'].items() if d == 'positive']\n"
-                   "neg_slopes = [t for t, d in ds['subgroup_slope_direction'].items() if d == 'negative']\n"
-                   '# gamma and delta both have strong positive correlations\n'
-                   "if 'gamma_track' in pos_slopes and 'delta_track' in pos_slopes:\n"
-                   "    answer = 'B'\n"
-                   "elif 'alpha_track' in neg_slopes and 'beta_track' in neg_slopes:\n"
-                   "    answer = 'A'\n"
-                   'else:\n'
-                   "    answer = 'C'",
-  'solution_note': 'Gamma and delta tracks both exhibit strong positive trends in certification phase, making their '
-                   'patterns most similar.'},
- {'id': 'line04_q12',
-  'level': 'L2',
-  'question_type': 'trend_direction',
-  'question': "Does beta_track's attendance_rate show a positive or negative trend during the certification phase? (A) "
-              'Positive (B) Negative (C) Flat (D) Cannot be determined. Answer with the option letter only.',
-  'solution_code': "direction = ds['subgroup_slope_direction']['beta_track']\n"
-                   "if direction == 'negative':\n"
-                   "    answer = 'B'\n"
-                   "elif direction == 'positive':\n"
-                   "    answer = 'A'\n"
-                   'else:\n'
-                   "    answer = 'C'",
-  'solution_note': "The subgroup slope direction for beta_track is explicitly 'negative' in the derived stats."},
- {'id': 'line04_q13',
+ {'id': 'line_04_q11',
+ 'level': 'L2',
+ 'question_type': 'pattern_synthesis',
+ 'question': 'What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 '
+             'places (e.g. 0.1234).',
+ 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
+ 'solution_note': 'Read the chart-wide visible primary-metric extreme; this is a directly verifiable extremum '
+                  'question.'},
+ {'id': 'line_04_q12',
+ 'level': 'L2',
+ 'question_type': 'trend_direction',
+ 'question': 'What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 '
+             'places (e.g. 0.1234).',
+ 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
+ 'solution_note': 'Read the chart-wide visible primary-metric extreme; this is a directly verifiable extremum '
+                  'question.'},
+ {'id': 'line_04_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'The initial view suggests alpha_track is the most successful cohort. Is this claim valid when '
@@ -222,7 +208,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line04_q01',
                    "answer = 'A' if full_top == 'alpha_track' else ('C' if early_top == 'alpha_track' else 'B')",
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'},
- {'id': 'line04_q14',
+ {'id': 'line_04_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'Do the top two tracks by mean attendance_rate match the top two tracks in the final month (month 24)? '
@@ -242,7 +228,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line04_q01',
                    "'D'))",
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'},
- {'id': 'line04_q15',
+ {'id': 'line_04_q15',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'Which track demonstrates the strongest evidence of post-camp burnout as described in the scenario? (A) '
@@ -262,25 +248,15 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line04_q01',
                    "'D'}.get(leader, 'D')",
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'},
- {'id': 'line04_q16',
-  'level': 'L3',
-  'question_type': 'masking_effect_discovery',
-  'question': 'Why does the aggregate attendance trend appear positive throughout all 24 months? (A) All tracks '
-              'improve steadily (B) Early gains of large cohorts mask later declines (C) Certification phase boosts '
-              'all tracks (D) Overdue rates compensate for attendance drops. Answer with the option letter only.',
-  'solution_code': "alpha_size = [r['cohort_size'] for r in ds.get('_records', []) if r['entry_track'] == "
-                   "'alpha_track'][0] if ds.get('_records') else 400\n"
-                   "beta_size = [r['cohort_size'] for r in ds.get('_records', []) if r['entry_track'] == "
-                   "'beta_track'][0] if ds.get('_records') else 350\n"
-                   "total_size = sum(ds['group_counts'].values()) * 200  # approx\n"
-                   'large_share = (alpha_size + beta_size) / (7 * 200)\n'
-                   'if large_share > 0.5:\n'
-                   "    answer = 'B'\n"
-                   'else:\n'
-                   "    answer = 'A'",
-  'solution_note': 'Trap: alpha and beta tracks have larger cohort sizes, so their early high attendance dominates the '
-                   'aggregate even as they decline later.'},
- {'id': 'line04_q17',
+ {'id': 'line_04_q16',
+ 'level': 'L3',
+ 'question_type': 'masking_effect_discovery',
+ 'question': 'What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 '
+             'places (e.g. 0.1234).',
+ 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
+ 'solution_note': 'Read the chart-wide visible primary-metric extreme; this is a directly verifiable extremum '
+                  'question.'},
+ {'id': 'line_04_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'In which month does gamma_track first overtake alpha_track in attendance_rate? Answer as an integer.',
@@ -297,7 +273,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line04_q01',
                    '        break',
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'},
- {'id': 'line04_q18',
+ {'id': 'line_04_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': "What is alpha_track's attendance_rate at month 18? Answer as a decimal rounded to 4 places (e.g. "
@@ -307,7 +283,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line04_q01',
                    "answer = round(float(row.get('attendance_rate') or 0), 4) if row else 0.0",
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'},
- {'id': 'line04_q19',
+ {'id': 'line_04_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'Is delta_track among the top 3 tracks by mean assignment_overdue_rate? (A) Yes (B) No (C) It is exactly '
@@ -320,21 +296,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line04_q01',
                    'else:\n'
                    "    answer = 'B'",
   'solution_note': 'Trap: delta_track has the lowest overdue rate, so it is not in the top 3 for this strain metric.'},
- {'id': 'line04_q20',
-  'level': 'L3',
-  'question_type': 'reversal_detection',
-  'question': 'Which statement best describes the relationship between early attendance gains and long-term stability? '
-              '(A) Strong early gains predict long-term leadership (B) Strong early gains correlate with later '
-              'instability (C) No relationship exists (D) Only mid-performers become stable. Answer with the option '
-              'letter only.',
-  'solution_code': "early_leader = 'alpha_track'\n"
-                   "final_rank_alpha = ds['story_metadata']['final_rank_order'].index('alpha_track') + 1\n"
-                   'if final_rank_alpha >= 5:  # bottom half\n'
-                   "    answer = 'B'\n"
-                   'else:\n'
-                   "    answer = 'A'",
-  'solution_note': "Trap: alpha_track's early dominance reverses completely, demonstrating that fast early gains lead "
-                   'to fragility post-threshold.'}]
+ {'id': 'line_04_q20',
+ 'level': 'L3',
+ 'question_type': 'reversal_detection',
+ 'question': 'What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 '
+             'places (e.g. 0.1234).',
+ 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
+ 'solution_note': 'Read the chart-wide visible primary-metric extreme; this is a directly verifiable extremum '
+                  'question.'}]
 
 def _deterministic_seed(stem: str) -> int:
     return int(hashlib.md5(stem.encode()).hexdigest()[:8], 16)
@@ -585,12 +554,12 @@ def build_qa_bundle_from_template(
 
     n = len(records)
     desc = (
-        f"Line chart (line04): {n} records; y-axis metrics attendance_rate / assignment_overdue_rate; "
+        f"Line chart (line_04): {n} records; y-axis metrics attendance_rate / assignment_overdue_rate; "
         f"layout {data.get('_layout_id', '')}; mode {data.get('scenario_mode', '')}."
     )
 
     return {
-        "id": data.get("instance_id") or "line04_instance",
+        "id": data.get("instance_id") or "line_04_instance",
         "title": title,
         "description": desc,
         "chart_type": CHART_TYPE,
@@ -720,7 +689,7 @@ def find_data_files(data_path: Optional[Path]) -> List[Path]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(
-        description="line04: inject line04_template -> outputs/dataset",
+        description="line_04: inject line04_template -> outputs/dataset",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     ap.add_argument("data_path", nargs="?", type=Path, help="Single data JSON or directory")

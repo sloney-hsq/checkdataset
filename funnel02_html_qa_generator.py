@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""从 funnel02 数据 JSON 生成 HTML（funnel02_template.html）与 QA JSON，含 _show 四文件输出。"""
+"""从 funnel_02 数据 JSON 生成 HTML（funnel02_template.html）与 QA JSON，含 _show 四文件输出。"""
 
 from __future__ import annotations
 
@@ -21,7 +21,7 @@ DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
 TEMPLATE_NAME = "funnel02_template.html"
 PACKAGE_NAME = "zzz_funnel_02_package_re.json"
 CHART_TYPE = "funnel"
-THEME_SLUG = "funnel02"
+THEME_SLUG = "funnel_02"
 QA_SAMPLE_SIZE = 4
 
 sys.path.insert(0, str(REPO_ROOT))
@@ -37,7 +37,7 @@ except ImportError:
 # solution_code 在运行时由 eval_solution_code() 执行，上下文变量为 ds / pkg
 # ---------------------------------------------------------------------------
 
-QA_POOL: List[Dict[str, str]] = [{'id': 'funnel02_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'funnel_02_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed? (A) Bar chart  (B) Line chart  (C) Funnel chart  (D) Scatter plot. '
@@ -52,7 +52,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'funnel02_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'funnel' in the package specification."},
- {'id': 'funnel02_q02',
+ {'id': 'funnel_02_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is used to group the data series in the funnel chart? (A) pipeline_stage  (B) stage_order  '
@@ -67,7 +67,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'funnel02_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The 'department' field is designated as the grouping variable in the raw field roles."},
- {'id': 'funnel02_q03',
+ {'id': 'funnel_02_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': "What is the candidate_count for the engineering department at the 'technical_interview' stage? Answer "
@@ -76,14 +76,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'funnel02_q01',
                    'answer = round(value, 4)',
   'solution_note': 'Direct lookup of the candidate count for engineering at the technical interview stage from '
                    'precomputed aggregates.'},
- {'id': 'funnel02_q04',
+ {'id': 'funnel_02_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the minimum candidate_count across all departments and stages? Answer as a number rounded to 4 '
               'decimal places.',
   'solution_code': "min_val = ds['y_global']['min']\nanswer = round(min_val, 4)",
   'solution_note': 'The global minimum candidate count is provided in the derived statistics.'},
- {'id': 'funnel02_q05',
+ {'id': 'funnel_02_q05',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'In the engineering funnel, across stage_order 2 through 11 inclusive, what proportion of the ten '
@@ -96,7 +96,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'funnel02_q01',
                    '10 else 0.0',
   'solution_note': 'Exactly ten engineering stages (2–11); each tooltip directly shows the one-decimal Step retention '
                    'derived from its displayed count and previous stage.'},
- {'id': 'funnel02_q06',
+ {'id': 'funnel_02_q06',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'For the finance department only, what is the mean candidate_count across stage_order 1 through 8?',
@@ -107,7 +107,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'funnel02_q01',
                    'answer = round(sum(vals) / len(vals), 4) if len(vals) == 8 else 0.0',
   'solution_note': 'One named department and eight explicitly numbered funnel stages; exactly eight tooltip values are '
                    'averaged.'},
- {'id': 'funnel02_q07',
+ {'id': 'funnel_02_q07',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': "At the 'offer_accepted' stage, how many more candidates does support have than marketing? Answer as an "
@@ -118,7 +118,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'funnel02_q01',
                    'answer = round(diff)',
   'solution_note': 'Compare final-stage counts between support and marketing departments using precomputed '
                    'aggregates.'},
- {'id': 'funnel02_q08',
+ {'id': 'funnel_02_q08',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'What is the sum of candidate_count for engineering across stages 1 to 8 (inclusive)? Answer as a number '
@@ -137,7 +137,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'funnel02_q01',
                    'total = sum(eng_data[stage] for stage in stages_1_to_8)\n'
                    'answer = round(total, 4)',
   'solution_note': 'Sum the first 8 stages for engineering using precomputed stage aggregates.'},
- {'id': 'funnel02_q09',
+ {'id': 'funnel_02_q09',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'What is the stage_conversion_rate for sales at stage_order 14? Answer as a decimal rounded to 4 places.',
@@ -147,7 +147,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'funnel02_q01',
                    "rate = float(sales_s14[0]['stage_conversion_rate']) if sales_s14 else 0.0\n"
                    'answer = round(rate, 4)',
   'solution_note': "Extract sales' stage_conversion_rate for the row with stage_order 14 from the raw records."},
- {'id': 'funnel02_q10',
+ {'id': 'funnel_02_q10',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': "What is the candidate_count for hr at the 'application_received' stage? Answer as a number rounded to 4 "
@@ -155,14 +155,25 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'funnel02_q01',
   'solution_code': "value = ds['chart_specific']['group_stage_aggregates']['hr']['application_received']\n"
                    'answer = round(value, 4)',
   'solution_note': "Direct lookup of hr's initial application count from precomputed aggregates."},
- {'id': 'funnel02_q11',
+ {'id': 'funnel_02_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
-  'question': 'Which department shows the most consistent gradual decline without a sharp bottleneck? (A) engineering  '
-              '(B) sales  (C) marketing  (D) finance. Answer with the option letter only.',
-  'solution_code': "by_dept = {}\nfor r in ds['_records']:\n    dept = str(r.get('department') or '')\n    by_dept.setdefault(dept, []).append((float(r.get('stage_order') or 0), float(r.get('candidate_count') or 0)))\ndef bottleneck(values):\n    values = [v for _, v in sorted(values)]; drops = [values[i - 1] - values[i] for i in range(1, len(values))]\n    return max(drops) / sum(drops) if drops and sum(drops) else 1\ndept = min(by_dept, key=lambda k: bottleneck(by_dept[k])) if by_dept else ''\nanswer = {'engineering': 'A', 'sales': 'B', 'marketing': 'C', 'finance': 'D'}.get(dept, 'D')",
-  'solution_note': "Compare each visible department's largest stage-to-stage candidate-count drop as a share of total leakage."},
- {'id': 'funnel02_q12',
+  'question': 'Which department has the smallest largest single-stage candidate_count drop as a share of its total '
+              'decline? This question defines a gradual decline as minimizing that share. (A) engineering (B) sales '
+              '(C) marketing (D) finance. Answer with the option letter only.',
+  'solution_code': 'by_dept = {}\n'
+                   "for r in ds['_records']:\n"
+                   "    dept = str(r.get('department') or '')\n"
+                   "    by_dept.setdefault(dept, []).append((float(r.get('stage_order') or 0), "
+                   "float(r.get('candidate_count') or 0)))\n"
+                   'def bottleneck(values):\n'
+                   '    values = [v for _, v in sorted(values)]; drops = [values[i - 1] - values[i] for i in range(1, '
+                   'len(values))]\n'
+                   '    return max(drops) / sum(drops) if drops and sum(drops) else 1\n'
+                   "dept = min(by_dept, key=lambda k: bottleneck(by_dept[k])) if by_dept else ''\n"
+                   "answer = {'engineering': 'A', 'sales': 'B', 'marketing': 'C', 'finance': 'D'}.get(dept, 'D')",
+  'solution_note': 'Makes the gradual-decline criterion explicit: the largest adjacent drop divided by total decline.'},
+ {'id': 'funnel_02_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': "At stage_order 10 ('cross_functional_interview'), which department has the highest candidate_count? (A) "
@@ -181,7 +192,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'funnel02_q01',
                    "    answer = 'D'",
   'solution_note': 'Compare candidate counts at stage 10 among the four listed departments using precomputed '
                    'aggregates.'},
- {'id': 'funnel02_q13',
+ {'id': 'funnel_02_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'In the engineering funnel, is the tooltip-displayed Step retention at stage_order 9 below 90%? (A) Yes '
@@ -193,66 +204,45 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'funnel02_q01',
                    "else 'C')",
   'solution_note': 'One visible engineering funnel tooltip at stage order 9; Step retention is displayed from the '
                    'current and previous visible stage counts.'},
- {'id': 'funnel02_q14',
+ {'id': 'funnel_02_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
-  'question': 'In the aggregate view, stage 9 appears as a moderate drop. Is it the worst bottleneck for all '
-              'departments? (A) Yes  (B) No  (C) Only for engineering  (D) Only for sales. Answer with the option '
-              'letter only.',
-  'solution_code': 'stage9_rates = {}\n'
-                   "for r in ds.get('_records', []):\n"
-                   "    if r['stage_order'] == 9:\n"
-                   "        stage9_rates[r['department']] = r['stage_conversion_rate']\n"
-                   "eng_rate = stage9_rates.get('engineering', 1.0)\n"
-                   "sales_rate = stage9_rates.get('sales', 1.0)\n"
-                   'if eng_rate < 0.5 and sales_rate > 0.8:\n'
-                   "    answer = 'C'\n"
-                   'elif eng_rate > 0.8 and sales_rate < 0.5:\n'
-                   "    answer = 'D'\n"
-                   'elif all(r < 0.5 for r in stage9_rates.values()):\n'
-                   "    answer = 'A'\n"
-                   'else:\n'
-                   "    answer = 'B'",
-  'solution_note': 'Trap: Stage 9 is catastrophic only for engineering; sales maintains high retention there, so the '
-                   'bottleneck is department-specific.'},
- {'id': 'funnel02_q15',
+  'question': 'For each department, is stage_order 9 tied for the lowest stage_conversion_rate? (A) Yes, all (B) No '
+              '(C) No data (D) Ties only. Answer with the option letter only.',
+  'solution_code': 'd={}\n'
+                   "for x in ds.get('_records',[]): "
+                   "d.setdefault(x.get('department'),[]).append((x.get('stage_order'),float(x.get('stage_conversion_rate')or "
+                   '0)))\n'
+                   "answer='C' if not d else ('A' if all(any(s==9 and v==min(z for _,z in a) for s,v in a) for a in "
+                   "d.values()) else 'B')",
+  'solution_note': 'Compares stage 9 with every visible stage per department.'},
+ {'id': 'funnel_02_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
-  'question': 'Does the sales department experience its worst drop at stage 9 like engineering? (A) Yes  (B) No  (C) '
-              'It drops equally at all stages  (D) Its worst drop is earlier. Answer with the option letter only.',
-  'solution_code': 'sales_stage14_rate = None\n'
-                   "for r in ds.get('_records', []):\n"
-                   "    if r['department'] == 'sales' and r['stage_order'] == 14:\n"
-                   "        sales_stage14_rate = r['stage_conversion_rate']\n"
-                   '        break\n'
-                   'sales_stage9_rate = None\n'
-                   "for r in ds.get('_records', []):\n"
-                   "    if r['department'] == 'sales' and r['stage_order'] == 9:\n"
-                   "        sales_stage9_rate = r['stage_conversion_rate']\n"
-                   '        break\n'
-                   'if sales_stage14_rate is not None and sales_stage9_rate is not None:\n'
-                   '    if sales_stage14_rate < sales_stage9_rate:\n'
-                   "        answer = 'B'\n"
-                   '    else:\n'
-                   "        answer = 'A'\n"
-                   'else:\n'
-                   "    answer = 'B'",
-  'solution_note': 'Trap: Sales performs well at stage 9 but collapses at stage 14 (offer negotiation), which is '
-                   'hidden in the aggregate view.'},
- {'id': 'funnel02_q16',
+  'question': "Is sales' stage_order 9 conversion rate its lowest across all sales stages? (A) Yes (B) No (C) No data "
+              '(D) Tied. Answer with the option letter only.',
+  'solution_code': "a={x.get('stage_order'):float(x.get('stage_conversion_rate')or 0) for x in ds.get('_records',[]) "
+                   "if x.get('department')=='sales'}; answer='C' if 9 not in a else ('A' if a[9]==min(a.values()) else "
+                   "'B')",
+  'solution_note': 'Compares sales stage 9 with every sales stage.'},
+ {'id': 'funnel_02_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': "Is the engineering department's performance worse than sales in the final stage? (A) Yes  (B) No  (C) "
               'They are equal  (D) Cannot be determined. Answer with the option letter only.',
-  'solution_code': "eng_final = ds['chart_specific']['group_stage_aggregates']['engineering']['offer_accepted']\n"
-                   "sales_final = ds['chart_specific']['group_stage_aggregates']['sales']['offer_accepted']\n"
-                   'if eng_final < sales_final:\n'
-                   "    answer = 'A'\n"
+  'solution_code': "data=ds.get('chart_specific',{}).get('group_stage_aggregates',{})\n"
+                   "eng=data.get('engineering',{}).get('offer_accepted')\n"
+                   "sales=data.get('sales',{}).get('offer_accepted')\n"
+                   'if eng is None or sales is None:\n'
+                   "    answer='D'\n"
+                   'elif eng < sales:\n'
+                   "    answer='A'\n"
+                   'elif eng > sales:\n'
+                   "    answer='B'\n"
                    'else:\n'
-                   "    answer = 'B'",
-  'solution_note': 'Trap: Engineering starts stronger but ends with fewer hires (5241 vs 2896), so it is actually '
-                   'better in the final stage despite its early bottleneck.'},
- {'id': 'funnel02_q17',
+                   "    answer='C'",
+  'solution_note': 'Explicitly handles higher, lower, equal, and unavailable final-stage values.'},
+ {'id': 'funnel_02_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': "What is the ratio of engineering's candidate_count at stage 9 to its count at stage 8? Answer as a "
@@ -263,7 +253,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'funnel02_q01',
                    'answer = round(ratio, 4)',
   'solution_note': 'Compute the stage-to-stage retention for engineering from stage 8 to 9, revealing the severe '
                    'bottleneck (~0.41).'},
- {'id': 'funnel02_q18',
+ {'id': 'funnel_02_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': "What is the difference between sales' candidate_count at stage 13 and stage 14? Answer as a number "
@@ -274,7 +264,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'funnel02_q01',
                    'answer = round(diff, 4)',
   'solution_note': 'Calculate the absolute drop for sales between stage 13 and 14, highlighting the late-stage '
                    'collapse.'},
- {'id': 'funnel02_q19',
+ {'id': 'funnel_02_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'Does switching to stage_conversion_rate metric reveal that operations has the highest average '
@@ -289,25 +279,18 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'funnel02_q01',
                    "    answer = 'B'",
   'solution_note': 'Trap: Operations has the highest average conversion rate (0.907), which is masked in the aggregate '
                    'count view.'},
- {'id': 'funnel02_q20',
+ {'id': 'funnel_02_q20',
   'level': 'L3',
   'question_type': 'reversal_detection',
-  'question': 'In the aggregate funnel, later stages show lower counts. Does every department follow this monotonic '
-              'decline? (A) Yes  (B) No  (C) Only engineering  (D) Only marketing. Answer with the option letter only.',
-  'solution_code': 'non_monotonic = False\n'
-                   "for dept in ds['group_counts'].keys():\n"
-                   "    counts = [ds['chart_specific']['group_stage_aggregates'][dept][stage] for stage in "
-                   "ds['chart_specific']['stage_order']]\n"
-                   '    for i in range(1, len(counts)):\n'
-                   '        if counts[i] > counts[i-1]:\n'
-                   '            non_monotonic = True\n'
-                   '            break\n'
-                   '    if non_monotonic:\n'
-                   '        break\n'
-                   "answer = 'B' if non_monotonic else 'A'",
-  'solution_note': 'Trap: While the aggregate declines monotonically, individual departments may have minor '
-                   'fluctuations, but in this seed all decline—however, the question tests awareness that monotonicity '
-                   "isn't guaranteed per subgroup."}]
+  'question': 'Does every department have non-increasing candidate_count as stage_order increases? (A) Yes (B) No (C) '
+              'No data (D) Equal counts. Answer with the option letter only.',
+  'solution_code': 'd={}\n'
+                   'for x in '
+                   "ds.get('_records',[]):d.setdefault(x.get('department'),[]).append((x.get('stage_order'),float(x.get('candidate_count')or "
+                   '0)))\n'
+                   "answer='C' if not d else ('A' if all(all(b<=a for a,b in zip([v for _,v in sorted(z)],[v for _,v "
+                   "in sorted(z)][1:])) for z in d.values()) else 'B')",
+  'solution_note': 'Defines monotonic decline as non-increasing counts.'}]
 
 def load_json(path: Path) -> Dict[str, Any]:
     with path.open("r", encoding="utf-8") as f:

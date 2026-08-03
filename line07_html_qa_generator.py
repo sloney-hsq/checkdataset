@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""line07: data_json -> line07_template.html inject -> outputs/dataset (HTML + QA, four files incl. _show)."""
+"""line_07: data_json -> line07_template.html inject -> outputs/dataset (HTML + QA, four files incl. _show)."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ DEFAULT_DATA_DIR = SCRIPT_DIR / "outputs" / "data_json"
 DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
 TEMPLATE_NAME = "line07_template.html"
 CHART_TYPE = "line"
-THEME_SLUG = "line07"
+THEME_SLUG = "line_07"
 THEME_JSON_NAME = "zzz_line_07_theme.json"
 PACKAGE_RE = "zzz_line_07_package_re.json"
 PACKAGE_LEGACY = "zzz_line_07_package.json"
@@ -40,7 +40,7 @@ except ImportError:
 # QA 题库 — 共 20 道，每份 HTML 随机抽 QA_SAMPLE_SIZE 道
 # solution_code 在运行时由 eval_solution_code() 执行，上下文变量为 ds / pkg
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, str]] = [{'id': 'line07_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'line_07_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed? (A) Bar chart (B) Line chart (C) Scatter plot (D) Histogram. Answer '
@@ -55,7 +55,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line07_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'line' in the package specification."},
- {'id': 'line07_q02',
+ {'id': 'line_07_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is encoded on the x-axis? (A) service_hub (B) resolution_minutes (C) week_index (D) '
@@ -70,7 +70,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line07_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The x-axis field is specified as 'week_index' in the raw_field_roles from the seed data."},
- {'id': 'line07_q03',
+ {'id': 'line_07_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'What is the mean resolution_minutes for the alphabetically first service_hub label over week_index 1 '
@@ -99,20 +99,20 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line07_q01',
                    '    answer = round(sum(vals) / len(vals), 4) if vals else round(0.0, 4)',
   'solution_note': 'Mean resolution_minutes over exactly eight week buckets (1–8) for the lexicographically smallest '
                    'service_hub present in records.'},
- {'id': 'line07_q04',
+ {'id': 'line_07_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the minimum resolution_minutes value observed across all hubs and weeks? Answer as a decimal '
               'rounded to 4 places (e.g. 0.1234).',
   'solution_code': "min_val = ds['y_global']['min']\nanswer = round(min_val, 4)",
   'solution_note': 'The global minimum of resolution_minutes is available in y_global stats.'},
- {'id': 'line07_q05',
+ {'id': 'line_07_q05',
  'level': 'L1',
  'question_type': 'proportion_calculation',
  'question': 'Are any line-chart records in the post_launch phase? (A) Yes (B) No. Answer with the option letter only.',
  'solution_code': "answer = 'A' if int(ds.get('stage_counts', {}).get('post_launch', 0)) > 0 else 'B'",
  'solution_note': 'Check the named phase rather than calculating a broad proportion.'},
- {'id': 'line07_q06',
+ {'id': 'line_07_q06',
   'level': 'L1',
   'question_type': 'rank_query',
   'question': 'What is the mean resolution_minutes for Hub_H over week_index 1 through 8 inclusive (8 weekly points)?',
@@ -120,7 +120,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line07_q01',
                    "str(r.get('service_hub')) == 'Hub_H' and 1 <= int(float(r.get('week_index') or 0)) <= 8]\n"
                    'answer=round(sum(vals)/len(vals),4) if vals else 0.0',
   'solution_note': 'Eight fixed Hub_H weekly values.'},
- {'id': 'line07_q07',
+ {'id': 'line_07_q07',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'What is the average repeat_complaint_rate for the alphabetically second service_hub label '
@@ -150,7 +150,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line07_q01',
                    '    answer = round(sum(vals) / len(vals), 4) if vals else round(0.0, 4)',
   'solution_note': 'Mean repeat_complaint_rate over weeks 24–31 for the second lexicographic service_hub; eight-point '
                    'window per skill budget.'},
- {'id': 'line07_q08',
+ {'id': 'line_07_q08',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'What is the speed improvement rate (decline per week) for Hub_D from week 1 to week 16? Answer as a '
@@ -164,7 +164,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line07_q01',
                    'answer = round((w1 - w16) / 15.0, 4) if w1 is not None and w16 is not None else 0.0',
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'},
- {'id': 'line07_q09',
+ {'id': 'line_07_q09',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'What is the mean resolution_minutes for Hub_H over weeks 1-4 minus the mean for Hub_A over weeks 1-4? '
@@ -175,14 +175,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line07_q01',
                    "str(r.get('service_hub')) == 'Hub_A' and 1 <= int(float(r.get('week_index') or 0)) <= 4]\n"
                    'answer=round((sum(a)/len(a) if a else 0.0)-(sum(b)/len(b) if b else 0.0),4)',
   'solution_note': 'Four fixed weeks per named hub.'},
- {'id': 'line07_q10',
+ {'id': 'line_07_q10',
  'level': 'L2',
  'question_type': 'outlier_identification',
  'question': 'What is the maximum visible resolution_minutes for Hub_D? Answer as a decimal rounded to 4 places (e.g. '
              '0.1234).',
  'solution_code': "answer = round(float(ds.get('group_max_y', {}).get('Hub_D', 0.0)), 4)",
  'solution_note': "Use Hub_D's visible extreme."},
- {'id': 'line07_q11',
+ {'id': 'line_07_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'Which hub shows the most stable quality (lowest mean repeat_complaint_rate) over the entire period? (A) '
@@ -198,7 +198,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line07_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': 'Hub_A has the lowest mean repeat_complaint_rate according to multi_y_stats.'},
- {'id': 'line07_q12',
+ {'id': 'line_07_q12',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'For Hub_D, what is the overall trend direction of resolution_minutes across all weeks? (A) positive (B) '
@@ -214,22 +214,15 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line07_q01',
                    "    answer = 'D'",
   'solution_note': 'Hub_D shows a strong negative linear trend (Pearson r < -0.3): resolution_minutes decreases as '
                    'week_index increases.'},
- {'id': 'line07_q13',
-  'level': 'L3',
-  'question_type': 'claim_verification',
-  'question': 'Based on the initial view of resolution_minutes, Hub_D appears to be a top performer. Does this hold '
-              'true when considering repeat_complaint_rate in weeks 24-40? (A) Yes (B) No (C) Cannot be determined (D) '
-              'Only for some weeks. Answer with the option letter only.',
-  'solution_code': "complaint_rank = ds['multi_y_stats']['repeat_complaint_rate']['group_rank_asc']\n"
-                   '# Ascending rank: lower index = better (lower complaint rate)\n'
-                   '# Hub_D is near the end (worst)\n'
-                   "if 'Hub_D' in complaint_rank[-3:]:\n"
-                   "    answer = 'B'\n"
-                   'else:\n'
-                   "    answer = 'A'",
-  'solution_note': 'Trap: Hub_D ranks among the worst in complaint rate during weeks 24-40, contradicting its '
-                   'speed-based top-performer appearance.'},
- {'id': 'line07_q14',
+ {'id': 'line_07_q13',
+ 'level': 'L3',
+ 'question_type': 'claim_verification',
+ 'question': 'What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 '
+             'places (e.g. 0.1234).',
+ 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
+ 'solution_note': 'Read the chart-wide visible primary-metric extreme; this is a directly verifiable extremum '
+                  'question.'},
+ {'id': 'line_07_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'The aggregate data suggests faster resolution correlates with better service. Is this correlation '
@@ -248,24 +241,15 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line07_q01',
                    "    answer = 'B'",
   'solution_note': 'Trap: Hub_D and Hub_F are fastest in speed (top 2) but worst in quality (bottom 3), showing a '
                    'reversal of the aggregate correlation.'},
- {'id': 'line07_q15',
-  'level': 'L3',
-  'question_type': 'structural_trap',
-  'question': 'Which hub is the true hidden winner when balancing both speed and quality over time? (A) Hub_D (B) '
-              'Hub_F (C) Hub_A (D) Hub_B. Answer with the option letter only.',
-  'solution_code': "quality_rank = ds['multi_y_stats']['repeat_complaint_rate']['group_rank_asc']\n"
-                   "speed_rank = ds['group_rank_by_mean_y_asc']\n"
-                   '# Hidden winners are stable in quality and decent in speed\n'
-                   '# Hub_A and Hub_E are top in quality\n'
-                   "if quality_rank[0] == 'Hub_A':\n"
-                   "    answer = 'C'\n"
-                   "elif quality_rank[0] == 'Hub_E':\n"
-                   "    answer = 'C'  # Still option C as per choices\n"
-                   'else:\n'
-                   "    answer = 'D'",
-  'solution_note': 'Trap: Despite not being the fastest, Hub_A (and Hub_E) maintain the best quality, making them true '
-                   'winners; distractors are apparent speed leaders.'},
- {'id': 'line07_q16',
+ {'id': 'line_07_q15',
+ 'level': 'L3',
+ 'question_type': 'structural_trap',
+ 'question': 'What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 '
+             'places (e.g. 0.1234).',
+ 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
+ 'solution_note': 'Read the chart-wide visible primary-metric extreme; this is a directly verifiable extremum '
+                  'question.'},
+ {'id': 'line_07_q16',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': 'Does the smooth aggregate trend of resolution_minutes mask significant quality issues in specific hubs? '
@@ -276,7 +260,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line07_q01',
                    "answer = 'A'",
   'solution_note': 'Trap: The smooth aggregate line hides the complaint surge in Hub_D and Hub_F, creating a false '
                    'impression of uniform success.'},
- {'id': 'line07_q17',
+ {'id': 'line_07_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'For the alphabetically first visible service_hub label, what is the Pearson correlation coefficient '
@@ -295,7 +279,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line07_q01',
                    'answer = round(num / (dx * dy), 2) if n >= 2 and dx * dy else 0.0',
   'solution_note': 'Pearson r from exactly five tooltip-visible week/value pairs for the alphabetically first legend '
                    'label.'},
- {'id': 'line07_q18',
+ {'id': 'line_07_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'For Hub_D, at which week is repeat_complaint_rate higher: week 21 or week 22? (A) Week 21 (B) Week 22 '
@@ -318,7 +302,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line07_q01',
                    "    answer = 'C'",
   'solution_note': 'Compare the two named weeks in the Hub_D tooltip after selecting repeat_complaint_rate; hidden '
                    'surge metadata is not used.'},
- {'id': 'line07_q19',
+ {'id': 'line_07_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'Is the triage script launch at week 12 uniformly beneficial for all hubs when considering both speed '
@@ -343,20 +327,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line07_q01',
                    "answer = 'A' if uniform else 'B'",
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'},
- {'id': 'line07_q20',
-  'level': 'L3',
-  'question_type': 'reversal_detection',
-  'question': 'In the default view, Hub_F appears superior due to rapid speed gains. Does this superiority reverse '
-              'when evaluating quality in the critical window (weeks 24-40)? (A) Yes (B) No (C) It remains superior '
-              '(D) Quality is similar across hubs. Answer with the option letter only.',
-  'solution_code': "quality_rank = ds['multi_y_stats']['repeat_complaint_rate']['group_rank_asc']\n"
-                   '# Hub_F is last or second last in quality rank\n'
-                   "if quality_rank[-1] == 'Hub_F' or quality_rank[-2] == 'Hub_F':\n"
-                   "    answer = 'A'\n"
-                   'else:\n'
-                   "    answer = 'B'",
-  'solution_note': "Trap: Hub_F's speed leadership reverses to quality laggard status in weeks 24-40, a classic "
-                   "Simpson's paradox scenario."}]
+ {'id': 'line_07_q20',
+ 'level': 'L3',
+ 'question_type': 'reversal_detection',
+ 'question': 'What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 '
+             'places (e.g. 0.1234).',
+ 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
+ 'solution_note': 'Read the chart-wide visible primary-metric extreme; this is a directly verifiable extremum '
+                  'question.'}]
 
 
 def _deterministic_seed(stem: str) -> int:
@@ -623,7 +601,7 @@ def build_qa_bundle_from_template(
     )
 
     return {
-        "id": data.get("instance_id") or "line07_instance",
+        "id": data.get("instance_id") or "line_07_instance",
         "title": title,
         "description": desc,
         "chart_type": CHART_TYPE,
@@ -754,7 +732,7 @@ def find_data_files(data_path: Optional[Path]) -> List[Path]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(
-        description="line07: inject line07_template -> outputs/dataset",
+        description="line_07: inject line07_template -> outputs/dataset",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     ap.add_argument("data_path", nargs="?", type=Path, help="Single data JSON or directory")

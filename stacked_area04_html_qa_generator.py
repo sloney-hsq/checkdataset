@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""stacked_area04: data_json -> stackedarea04_template.html inject -> outputs/dataset (HTML + QA, four files per stem)."""
+"""stacked_area_04: data_json -> stackedarea04_template.html inject -> outputs/dataset (HTML + QA, four files per stem)."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ DEFAULT_DATA_DIR = SCRIPT_DIR / "outputs" / "data_json"
 DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
 TEMPLATE_NAME = "stackedarea04_template.html"
 CHART_TYPE = "stacked_area"
-THEME_SLUG = "stacked_area04"
+THEME_SLUG = "stacked_area_04"
 THEME_JSON_NAME = "zzz_stacked_area_04_theme.json"
 QA_SAMPLE_SIZE = 4
 PACKAGE_RE = "zzz_stacked_area_04_package_re.json"
@@ -42,7 +42,7 @@ except ImportError:
 # solution_code 在运行时由 eval_solution_code() 执行，上下文变量为 ds / pkg
 # ---------------------------------------------------------------------------
 
-QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area04_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area_04_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed? (A) Line chart (B) Stacked area chart (C) Scatter plot (D) Bar chart. '
@@ -57,7 +57,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area04_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': 'The chart type is explicitly defined as stacked_area in the package specification.'},
- {'id': 'stacked_area04_q02',
+ {'id': 'stacked_area_04_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is encoded on the x-axis? (A) route_corridor (B) passenger_count (C) week_index (D) '
@@ -72,7 +72,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area04_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': 'The x-axis field is specified as week_index in the raw_field_roles from the seed data.'},
- {'id': 'stacked_area04_q03',
+ {'id': 'stacked_area_04_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'What is the passenger_count for harbor_commute in week 1? Answer as a decimal rounded to 4 places (e.g. '
@@ -85,14 +85,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area04_q01',
                    'else:\n'
                    '    answer = 0.0',
   'solution_note': 'Direct lookup of the passenger_count value for harbor_commute at week_index 1 from the dataset.'},
- {'id': 'stacked_area04_q04',
+ {'id': 'stacked_area_04_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the maximum passenger_count observed for island_leisure across all weeks? Answer as a decimal '
               'rounded to 4 places (e.g. 0.1234).',
   'solution_code': "max_val = ds['group_max_y']['island_leisure']\nanswer = round(max_val, 4)",
   'solution_note': 'Uses precomputed group_max_y statistic for island_leisure to find its peak passenger count.'},
- {'id': 'stacked_area04_q05',
+ {'id': 'stacked_area_04_q05',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': "Let G be the corridor with the highest mean passenger_count (group_mean_y). What is G's mean "
@@ -124,7 +124,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area04_q01',
                    '    answer = round(sum(vals) / 6.0, 4) if len(vals) == 6 else 0.0',
   'solution_note': 'Mean over six explicit weeks for the top-mean corridor; uses group_rank_by_mean_y_desc[0] and '
                    '_records.'},
- {'id': 'stacked_area04_q06',
+ {'id': 'stacked_area_04_q06',
   'level': 'L1',
   'question_type': 'rank_query',
   'question': 'For coastal_express on week_index 1 through 8, what is the mean passenger_count?',
@@ -133,7 +133,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area04_q01',
                    'answer = round(sum(values) / len(values) if values else 0.0, 4)',
   'solution_note': 'Mean passenger_count from the eight coastal_express raw tooltip records for week_index 1 through '
                    '8.'},
- {'id': 'stacked_area04_q07',
+ {'id': 'stacked_area_04_q07',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'What is the passenger_count for festival_shuttle in week 50? Answer as a decimal rounded to 4 places '
@@ -147,7 +147,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area04_q01',
                    '    answer = 0.0',
   'solution_note': "Direct retrieval of festival_shuttle's passenger count during the first festival window (week "
                    '50).'},
- {'id': 'stacked_area04_q08',
+ {'id': 'stacked_area_04_q08',
  'level': 'L2',
  'question_type': 'trend_direction',
  'question': 'For the harbor_commute series at week_index values 1 through 5 inclusive, what is the Pearson '
@@ -165,11 +165,10 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area04_q01',
                   'den = (sum((a - mx) ** 2 for a in xs) * sum((b - my) ** 2 for b in ys)) ** 0.5\n'
                   'answer = round(sum((a - mx) * (b - my) for a, b in zip(xs, ys)) / den, 4) if den else 0.0',
  'solution_note': 'Use exactly the five named week_index points 1?5 in the harbor_commute series.'},
- {'id': 'stacked_area04_q09',
+ {'id': 'stacked_area_04_q09',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
-  'question': 'In week 100, what is the difference in passenger_count between coastal_express and harbor_commute? '
-              'Answer as a decimal rounded to 4 places (e.g. 0.1234).',
+  'question': 'What is passenger_count for coastal_express minus passenger_count for harbor_commute in the stated comparison? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
   'solution_code': "records = ds.get('_records', [])\n"
                    'ce_val = 0.0\n'
                    'hc_val = 0.0\n'
@@ -183,14 +182,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area04_q01',
                    'answer = round(diff, 4)',
   'solution_note': 'Compares passenger counts of coastal_express and harbor_commute at week 100, when their ranks are '
                    'close.'},
- {'id': 'stacked_area04_q10',
+ {'id': 'stacked_area_04_q10',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'What is the minimum passenger_count observed for medical_access across all weeks? Answer as a decimal '
               'rounded to 4 places (e.g. 0.1234).',
   'solution_code': "min_val = ds['group_min_y']['medical_access']\nanswer = round(min_val, 4)",
   'solution_note': 'Retrieves the precomputed minimum passenger count for the medical_access corridor.'},
- {'id': 'stacked_area04_q11',
+ {'id': 'stacked_area_04_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'Across week_index 45 through 52 inclusive, does festival_shuttle have the highest passenger_count at '
@@ -211,7 +210,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area04_q01',
                    "answer = 'D' if len(checks) != 8 else ('C' if tied else ('A' if all(checks) else 'B'))",
   'solution_note': 'The eight explicit week tooltips show all corridor values needed for this ranking check; no '
                    'event-stage label is used.'},
- {'id': 'stacked_area04_q12',
+ {'id': 'stacked_area_04_q12',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'Which corridor shows a negative trend in passenger_count over time? (A) island_leisure (B) '
@@ -230,7 +229,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area04_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': 'Only harbor_commute has a negative slope direction per subgroup_slope_direction statistics.'},
- {'id': 'stacked_area04_q13',
+ {'id': 'stacked_area_04_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'The chart title suggests demand reorders itself by corridor. Does island_leisure remain the top-ranked '
@@ -244,7 +243,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area04_q01',
                    "answer = 'A' if always_top else 'B' ",
   'solution_note': 'Trap: although island_leisure leads most weeks, it is overtaken by festival_shuttle during '
                    'festival weeks (45-52 and 97-104), contradicting a naive interpretation of the title.'},
- {'id': 'stacked_area04_q14',
+ {'id': 'stacked_area_04_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'In the default chart view, what is the largest passenger_count value shown in a data-point tooltip? '
@@ -254,7 +253,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area04_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed passenger_count values; no metadata, '
                    'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'stacked_area04_q15',
+ {'id': 'stacked_area_04_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': 'In the default view (weeks 1-80), harbor_commute appears as the second-largest corridor. Is this still '
@@ -268,7 +267,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area04_q01',
                    "answer = 'A' if rank == 2 else ('B' if rank == 4 else ('C' if rank == 1 else 'D'))",
   'solution_note': 'Trap: the default viewport hides later erosion; by week 156, harbor_commute falls to fourth rank '
                    'due to steady decline while coastal_express rises.'},
- {'id': 'stacked_area04_q16',
+ {'id': 'stacked_area_04_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'Festival weeks show the highest total passenger counts. Is this driven by growth in core commuter '
@@ -289,7 +288,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area04_q01',
                    "answer = 'A' if core_growth > shuttle_growth else ('B' if shuttle_growth > core_growth else 'C')",
   'solution_note': 'Trap: peak totals are caused by festival_shuttle surges, while harbor_commute (core route) '
                    'actually declines during these same weeks.'},
- {'id': 'stacked_area04_q17',
+ {'id': 'stacked_area_04_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'What is the share_value of festival_shuttle in week 50? Answer as a decimal rounded to 4 places (e.g. '
@@ -303,7 +302,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area04_q01',
                    '    answer = 0.0',
   'solution_note': 'Retrieves the normalized share of festival_shuttle during its peak dominance in the first festival '
                    'window.'},
- {'id': 'stacked_area04_q18',
+ {'id': 'stacked_area_04_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'What is the passenger_count for island_leisure in week 100? Answer as a decimal rounded to 4 places '
@@ -317,7 +316,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area04_q01',
                    '    answer = 0.0',
   'solution_note': "Fetches island_leisure's absolute count in a non-festival week to contrast with its share decline "
                    'despite high volume.'},
- {'id': 'stacked_area04_q19',
+ {'id': 'stacked_area_04_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': "The scenario states that 'normalized view reveals local contributor order reversals.' In absolute "
@@ -334,7 +333,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area04_q01',
                    "answer = 'A' if ever else 'B' ",
   'solution_note': 'Trap: the reversal happens in both absolute and share terms during festival weeks; the claim about '
                    'normalization is about visibility, not existence.'},
- {'id': 'stacked_area04_q20',
+ {'id': 'stacked_area_04_q20',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'Coastal_express starts as a minor corridor but grows steadily. By week 156, has it overtaken '
@@ -617,7 +616,7 @@ def build_qa_bundle_from_template(
     )
 
     return {
-        "id": data.get("instance_id") or "stacked_area04_instance",
+        "id": data.get("instance_id") or "stacked_area_04_instance",
         "title": title,
         "description": desc,
         "chart_type": "StackedArea",
@@ -736,7 +735,7 @@ def find_data_files(data_path: Optional[Path]) -> List[Path]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="stacked_area04 data JSON -> HTML + QA (four files per stem)")
+    ap = argparse.ArgumentParser(description="stacked_area_04 data JSON -> HTML + QA (four files per stem)")
     ap.add_argument("data_path", nargs="?", type=Path, help="single data JSON or directory")
     ap.add_argument("--data-dir", type=Path, default=None)
     ap.add_argument("--output-dir", type=Path, default=DEFAULT_OUT_DIR)

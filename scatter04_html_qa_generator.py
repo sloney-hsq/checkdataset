@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-scatter04：数据 JSON → scatter04_template.html 注入 → outputs/dataset（HTML + QA JSON）
+scatter_04：数据 JSON → scatter04_template.html 注入 → outputs/dataset（HTML + QA JSON）
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
 TEMPLATE_NAME = "scatter04_template.html"
 THEME_JSON_NAME = "zzz_scatter_04_theme.json"
 CHART_TYPE = "scatter"
-THEME_SLUG = "scatter04"
+THEME_SLUG = "scatter_04"
 
 QA_SAMPLE_SIZE = 4
 
@@ -45,7 +45,7 @@ except ImportError:
 # ---------------------------------------------------------------------------
 # QA 题库 — 共 20 道，每份 HTML 随机抽 QA_SAMPLE_SIZE 道
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, str]] = [{'id': 'scatter04_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'scatter_04_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed? (A) Bar chart (B) Line chart (C) Scatter plot (D) Histogram. Answer '
@@ -60,7 +60,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter04_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'scatter' in the package specification."},
- {'id': 'scatter04_q02',
+ {'id': 'scatter_04_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is encoded by the size of the points? (A) mock_exam_score (B) weekly_practice_hours (C) '
@@ -76,7 +76,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter04_q01',
                    "    answer = 'C'",
   'solution_note': "The size encoding is mapped to 'attendance_consistency' as per the raw_field_roles in derived "
                    'stats.'},
- {'id': 'scatter04_q03',
+ {'id': 'scatter_04_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'Among hybrid_basic students, sort records by record_id and use the first 8 records only. What is their '
@@ -86,7 +86,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter04_q01',
                    "answer = round(sum(float(r.get('mock_exam_score') or 0) for r in records) / len(records), 4) if "
                    'records else 0.0',
   'solution_note': 'The named track and explicit first-eight slice are tooltip-bounded.'},
- {'id': 'scatter04_q04',
+ {'id': 'scatter_04_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the maximum mock_exam_score observed among all students in the self_paced track? Answer as a '
@@ -94,21 +94,21 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter04_q01',
   'solution_code': "max_score = ds['group_max_y']['self_paced']\nanswer = round(max_score, 4)",
   'solution_note': 'The group-wise maximum for mock_exam_score is precomputed in derived stats for each tutoring '
                    'track.'},
- {'id': 'scatter04_q05',
+ {'id': 'scatter_04_q05',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'Among the 8 students with the lexicographically smallest record_id, what proportion belong to the '
               'guided_track tutoring group?',
   'solution_code': "answer = ds['qa_budget']['narrow8_guided_share']",
   'solution_note': 'guided_track count / 8 over the narrow8 slice (qa_budget.narrow8_guided_share).'},
- {'id': 'scatter04_q06',
+ {'id': 'scatter_04_q06',
  'level': 'L1',
  'question_type': 'rank_query',
  'question': 'What is the maximum visible plotted y-value for the remedial_support subgroup? Answer as a decimal '
              'rounded to 4 places (e.g. 0.1234).',
  'solution_code': "answer = round(float(ds.get('group_max_y', {}).get('remedial_support', 0.0)), 4)",
  'solution_note': "Use the named remedial_support subgroup's visible extreme."},
- {'id': 'scatter04_q07',
+ {'id': 'scatter_04_q07',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'How many more students are in the guided_track than in the remedial_support track? Answer as an '
@@ -117,7 +117,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter04_q01',
                    "remedial = ds['group_counts']['remedial_support']\n"
                    'answer = guided - remedial',
   'solution_note': 'The difference in counts between two tutoring tracks is computed from precomputed group counts.'},
- {'id': 'scatter04_q08',
+ {'id': 'scatter_04_q08',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'In the default chart view, what is the largest mock_exam_score value shown in a data-point tooltip? '
@@ -127,7 +127,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter04_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed mock_exam_score values; no metadata, '
                    'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'scatter04_q09',
+ {'id': 'scatter_04_q09',
  'level': 'L2',
  'question_type': 'trend_direction',
  'question': 'Is the Pearson correlation coefficient between weekly_practice_hours and mock_exam_score for the '
@@ -144,31 +144,22 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter04_q01',
                   "    answer = 'C'",
  'solution_note': 'Use the visible points in the named series/filter stated in the question, compute its Pearson r, '
                   'then compare it with zero; no exact coefficient is requested.'},
- {'id': 'scatter04_q10',
+ {'id': 'scatter_04_q10',
  'level': 'L2',
  'question_type': 'outlier_identification',
  'question': 'What is the maximum visible plotted y-value for the self_paced subgroup? Answer as a decimal rounded to '
              '4 places (e.g. 0.1234).',
  'solution_code': "answer = round(float(ds.get('group_max_y', {}).get('self_paced', 0.0)), 4)",
  'solution_note': "Use the named self_paced subgroup's visible extreme."},
- {'id': 'scatter04_q11',
+ {'id': 'scatter_04_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'Which tutoring track shows the strongest positive relationship between practice hours and mock score? '
               '(A) guided_track (B) self_paced (C) hybrid_advanced (D) intensive_cohort. Answer with the option letter '
               'only.',
-  'solution_code': "r_vals = ds['subgroup_pearson_r']\n"
-                   'best_track = max(r_vals, key=r_vals.get)\n'
-                   "if best_track == 'guided_track':\n"
-                   "    answer = 'A'\n"
-                   "elif best_track == 'self_paced':\n"
-                   "    answer = 'B'\n"
-                   "elif best_track == 'hybrid_advanced':\n"
-                   "    answer = 'C'\n"
-                   'else:\n'
-                   "    answer = 'D'",
+  'solution_code': "opts={'A':'guided_track','B':'self_paced','C':'hybrid_advanced','D':'intensive_cohort'}\nr=ds.get('subgroup_pearson_r') or {}\nanswer=max(opts,key=lambda letter:float(r.get(opts[letter],float('-inf'))) )",
   'solution_note': 'The track with the highest Pearson correlation coefficient has the strongest linear relationship.'},
- {'id': 'scatter04_q12',
+ {'id': 'scatter_04_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'Comparing mean mock_exam_score, which statement is true? (A) guided_track > self_paced (B) self_paced > '
@@ -184,12 +175,10 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter04_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': 'The mean scores for both tracks are directly comparable using precomputed group means.'},
- {'id': 'scatter04_q13',
+ {'id': 'scatter_04_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
-  'question': "The title states that 'Practice Gains Flatten at Scholarship Cutoff'. Does the self_paced track exhibit "
-              'this flattening in the cutoff band? (A) Yes (B) No (C) Cannot be determined (D) Only for some students. '
-              'Answer with the option letter only.',
+  'question': "The title states that 'Practice Gains Flatten at Scholarship Cutoff'. Does the self_paced track have a weak linear relationship (absolute Pearson r below 0.3) in the cutoff band? (A) Yes (B) No (C) Cannot be determined (D) Only for some students. Answer with the option letter only.",
   'solution_code': "rows = [r for r in ds.get('_records', []) if str(r.get('tutoring_track')) == 'self_paced' and 28 "
                    "<= float(r.get('weekly_practice_hours') or 0) <= 38]\n"
                    "xs = [float(r['weekly_practice_hours']) for r in rows]\n"
@@ -203,7 +192,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter04_q01',
                    "answer = 'A' if n >= 2 and abs(corr) < 0.3 else ('B' if n >= 2 else 'C')",
   'solution_note': 'Trap: The global trend suggests continuous gains, but local inspection reveals flattening for '
                    'self_paced in the cutoff band due to the threshold_effect mechanism.'},
- {'id': 'scatter04_q14',
+ {'id': 'scatter_04_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'In the default chart view, what is the largest mock_exam_score value shown in a data-point tooltip? '
@@ -213,7 +202,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter04_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed mock_exam_score values; no metadata, '
                    'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'scatter04_q15',
+ {'id': 'scatter_04_q15',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'In the default chart view, what is the largest mock_exam_score value shown in a data-point tooltip? '
@@ -223,7 +212,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter04_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed mock_exam_score values; no metadata, '
                    'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'scatter04_q16',
+ {'id': 'scatter_04_q16',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': 'In the default chart view, what is the largest mock_exam_score value shown in a data-point tooltip? '
@@ -233,7 +222,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter04_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed mock_exam_score values; no metadata, '
                    'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'scatter04_q17',
+ {'id': 'scatter_04_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'For hybrid_basic students with weekly_practice_hours 28-38 and mock_exam_score 85-92 inclusive, sort by '
@@ -246,7 +235,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter04_q01',
                    "answer = round(sum(float(r.get('final_exam_variance') or 0) for r in records) / len(records), 4) "
                    'if records else 0.0',
   'solution_note': 'The visible track and two numeric ranges are explicitly restricted to eight records.'},
- {'id': 'scatter04_q18',
+ {'id': 'scatter_04_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'For self_paced students with weekly_practice_hours 28-38 and mock_exam_score 85-92 inclusive, sort by '
@@ -259,7 +248,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter04_q01',
                    "answer = round(sum(float(r.get('final_exam_variance') or 0) for r in records) / len(records), 4) "
                    'if records else 0.0',
   'solution_note': 'The visible track and two numeric ranges are explicitly restricted to eight records.'},
- {'id': 'scatter04_q19',
+ {'id': 'scatter_04_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'Is the global Pearson correlation coefficient greater than 0.8? (A) Yes (B) No (C) Exactly 0.8 (D) '
@@ -275,7 +264,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'scatter04_q01',
                    "    answer = 'D'",
   'solution_note': 'Trap: While the global correlation is strong (0.8764), this masks the local breakdown in the '
                    'cutoff region for certain tracks.'},
- {'id': 'scatter04_q20',
+ {'id': 'scatter_04_q20',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'In the default chart view, what is the largest mock_exam_score value shown in a data-point tooltip? '
@@ -588,7 +577,7 @@ def build_qa_bundle_from_template(
     )
 
     return {
-        "id": data.get("instance_id") or "scatter04_instance",
+        "id": data.get("instance_id") or "scatter_04_instance",
         "title": title,
         "description": desc,
         "chart_type": CHART_TYPE,
@@ -737,7 +726,7 @@ def find_data_files(data_path: Optional[Path]) -> List[Path]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(
-        description="scatter04：inject scatter04_template → outputs/dataset",
+        description="scatter_04：inject scatter04_template → outputs/dataset",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     ap.add_argument("data_path", nargs="?", type=Path, help="Single data JSON or directory")

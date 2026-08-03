@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package-driven data generator for line06 (stdlib only). Greenhouse regimes vs week_index."""
+"""Package-driven data generator for line_06 (stdlib only). Greenhouse regimes vs week_index."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
-THEME_SLUG = "line06"
+THEME_SLUG = "line_06"
 CHART_TYPE = "line"
 
 REGIMES_6 = [
@@ -425,7 +425,7 @@ def generate_one(
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="line06 data generator (stdlib only)")
+    ap = argparse.ArgumentParser(description="line_06 data generator (stdlib only)")
     ap.add_argument("--package", type=str, default=None)
     ap.add_argument("--output", type=str, default=None)
     ap.add_argument("--seed", type=int, default=None)

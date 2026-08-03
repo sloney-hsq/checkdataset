@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-scatter10：数据 JSON → scatter10_template.html 注入 → outputs/dataset（HTML + QA JSON）
+scatter_10：数据 JSON → scatter10_template.html 注入 → outputs/dataset（HTML + QA JSON）
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
 TEMPLATE_NAME = "scatter10_template.html"
 THEME_JSON_NAME = "zzz_scatter_10_theme.json"
 CHART_TYPE = "scatter"
-THEME_SLUG = "scatter10"
+THEME_SLUG = "scatter_10"
 
 # === show_config 随机化常量 ===
 GROUP_FIELD = "architecture_family"
@@ -50,7 +50,7 @@ except ImportError:
 _QA_POOL_JSON = r"""
 [
   {
-    "id": "scatter10_q01",
+    "id": "scatter_10_q01",
     "level": "L0",
     "question_type": "chart_type_identification",
     "question": "What type of chart is displayed? (A) Bar chart (B) Line chart (C) Scatter plot (D) Histogram.",
@@ -58,7 +58,7 @@ _QA_POOL_JSON = r"""
     "solution_note": "The chart type is explicitly defined as 'scatter' in the package specification."
   },
   {
-    "id": "scatter10_q02",
+    "id": "scatter_10_q02",
     "level": "L0",
     "question_type": "encoding_channel_lookup",
     "question": "Which field is encoded by the size of the points? (A) validation_accuracy (B) parameter_count (C) gpu_hours (D) calibration_error.",
@@ -66,7 +66,7 @@ _QA_POOL_JSON = r"""
     "solution_note": "size_field defaults to 'parameter_count' when omitted from field_roles; QA uses raw_field_roles (normalized in build_ds_context)."
   },
   {
-    "id": "scatter10_q03",
+    "id": "scatter_10_q03",
     "level": "L1",
     "question_type": "value_retrieval",
     "question": "With gpu_hours on the x-axis and validation_accuracy on the y-axis, what is the sign of the overall linear association (Pearson r on all points)? (A) Positive (B) Negative (C) Approximately zero (|r| ≤ 0.05).",
@@ -74,7 +74,7 @@ _QA_POOL_JSON = r"""
     "solution_note": "Uses aggregate_gpu_hours_valacc_r; thresholds ±0.05 classify as approximately zero."
   },
   {
-    "id": "scatter10_q04",
+    "id": "scatter_10_q04",
     "level": "L1",
     "question_type": "extremum_identification",
     "question": "What is the maximum validation_accuracy observed across all records?",
@@ -82,7 +82,7 @@ _QA_POOL_JSON = r"""
     "solution_note": "validation_accuracy_global['max'] is computed from the validation_accuracy column, independent of y_field."
   },
   {
-    "id": "scatter10_q05",
+    "id": "scatter_10_q05",
     "level": "L1",
     "question_type": "extremum_identification",
     "question": "What is the largest number of training runs in any single architecture family? Answer as an integer.",
@@ -90,7 +90,7 @@ _QA_POOL_JSON = r"""
     "solution_note": "max(group_counts); answers how many points the biggest family has (no share / proportion)."
   },
   {
-    "id": "scatter10_q06",
+    "id": "scatter_10_q06",
     "level": "L1",
     "question_type": "rank_query",
     "question": "Take the eight runs with the lowest gpu_hours (sort all runs by gpu_hours ascending; when gpu_hours ties, keep the original record order). What is the median validation_accuracy of those eight runs?",
@@ -98,7 +98,7 @@ _QA_POOL_JSON = r"""
     "solution_note": "Sort by gpu_hours ascending only; Python's sort is stable so ties keep the input row order of _records. Median over first 8 values (or all if <8)."
   },
   {
-    "id": "scatter10_q07",
+    "id": "scatter_10_q07",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "Across architecture families, how many more records does the largest family have than the smallest family? Answer as an integer.",
@@ -106,7 +106,7 @@ _QA_POOL_JSON = r"""
     "solution_note": "max(group_counts) - min(group_counts); visual extrema, no hardcoded family names."
   },
   {
-    "id": "scatter10_q08",
+    "id": "scatter_10_q08",
     "level": "L2",
     "question_type": "window_analysis",
     "question": "Among the six training runs with the largest gpu_hours values, how many have gpu_hours strictly greater than 1678.9833 (high cost tier cutoff)? Answer as an integer from 0 to 6.",
@@ -114,7 +114,7 @@ _QA_POOL_JSON = r"""
     "solution_note": "Top six by gpu_hours only; at most six tooltip reads; same cutoff as build_ds_context x_high_cutoff."
   },
   {
-    "id": "scatter10_q09",
+    "id": "scatter_10_q09",
     "level": "L2",
     "question_type": "trend_direction",
     "question": "For the family with the most records (tie: lexicographically smallest name), classify the correlation between gpu_hours and validation_accuracy. (A) Positive (|r|>0.3) (B) Negative (|r|>0.3) (C) Weak or flat (|r|≤0.3).",
@@ -122,7 +122,7 @@ _QA_POOL_JSON = r"""
     "solution_note": "subgroup_pearson_r_gpu_valacc for the max-count family; tie-break: lexicographically smallest name among max-count ties."
   },
   {
-    "id": "scatter10_q10",
+    "id": "scatter_10_q10",
     "level": "L2",
     "question_type": "outlier_identification",
     "question": "What is the record count of the smallest architecture family (the minimum count among families that have at least one record)? Answer as an integer.",
@@ -130,7 +130,7 @@ _QA_POOL_JSON = r"""
     "solution_note": "min of group_counts values; visual minimum-size family without naming a specific label."
   },
   {
-    "id": "scatter10_q11",
+    "id": "scatter_10_q11",
     "level": "L2",
     "question_type": "pattern_synthesis",
     "question": "What is the minimum median calibration_error across all architecture families?",
@@ -138,7 +138,7 @@ _QA_POOL_JSON = r"""
     "solution_note": "min of group_median_calibration_error values; empty groups dict → 0.0."
   },
   {
-    "id": "scatter10_q12",
+    "id": "scatter_10_q12",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "What is the maximum median validation_accuracy across all architecture families?",
@@ -146,7 +146,7 @@ _QA_POOL_JSON = r"""
     "solution_note": "max of group_median_validation_accuracy values; independent of current y_field."
   },
   {
-    "id": "scatter10_q13",
+    "id": "scatter_10_q13",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "Story metadata marks a visible leader on validation_accuracy and a hidden robust leader on latency_adjusted_quality. Is the deployment claim \"the visible leader remains best when using latency_adjusted_quality\" correct? (A) Yes (B) No (C) Cannot be determined from metadata.",
@@ -154,7 +154,7 @@ _QA_POOL_JSON = r"""
     "solution_note": "Yes only when both metadata strings exist and are equal; No when both exist and differ; C when either key missing."
   },
   {
-    "id": "scatter10_q14",
+    "id": "scatter_10_q14",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "Do the accuracy leader and the robust leader refer to different architectures? (A) Yes (B) No (C) Cannot determine.",
@@ -162,7 +162,7 @@ _QA_POOL_JSON = r"""
     "solution_note": "A when both leader strings exist and differ; B when both exist and match; C when either is missing."
   },
   {
-    "id": "scatter10_q15",
+    "id": "scatter_10_q15",
     "level": "L3",
     "question_type": "masking_effect_discovery",
     "question": "Which mechanism from applied_mechanisms best matches a story where the default accuracy view hides weaker deployment metrics? (A) heteroskedastic_variance (B) sparse_high_risk_minority (C) masking_effect (D) threshold_effect.",
@@ -170,7 +170,7 @@ _QA_POOL_JSON = r"""
     "solution_note": "Prefer masking_effect when present in applied_mechanisms; otherwise fall through to other listed mechanisms."
   },
   {
-    "id": "scatter10_q16",
+    "id": "scatter_10_q16",
     "level": "L3",
     "question_type": "structural_trap",
     "question": "Let G be the family with highest mean validation_accuracy (tie: lexicographically smallest). Among G points with gpu_hours > 1500 and validation_accuracy > 0.92, is there any point with calibration_error >= 0.10? (A) No such points, or all pass calibration_error < 0.10 (B) Yes (C) Cannot determine.",
@@ -178,7 +178,7 @@ _QA_POOL_JSON = r"""
     "solution_note": "G from group_mean_validation_accuracy; quadrant on literal gpu_hours/validation_accuracy; B if any quadrant point fails cal<0.10; A if none or all pass; C if no mean data."
   },
   {
-    "id": "scatter10_q17",
+    "id": "scatter_10_q17",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "Among all records with extreme calibration risk (calibration_error >= 0.20), what is the smallest observed calibration_error value? If no record meets that threshold, answer 0.2.",
@@ -186,7 +186,7 @@ _QA_POOL_JSON = r"""
     "solution_note": "calibration_extreme_ge_020_floor = min calibration_error among records with value >= 0.20, else 0.2."
   },
   {
-    "id": "scatter10_q18",
+    "id": "scatter_10_q18",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "Let F be the architecture family with the second-largest record count (tie-break: lexicographically smallest name among those tied for second place). Among the eight records of F with the smallest gpu_hours (use all F records if fewer than eight), what proportion have calibration_error strictly below 0.08?",
@@ -194,7 +194,7 @@ _QA_POOL_JSON = r"""
     "solution_note": "F = lexicographically smallest name among families tied for the second-largest distinct record count; proportion over up to 8 lowest-gpu_hours rows of F."
   },
   {
-    "id": "scatter10_q19",
+    "id": "scatter_10_q19",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "What is the minimum mean drift_sensitivity_score across architecture families? If there is no drift data, answer 0.",
@@ -202,7 +202,7 @@ _QA_POOL_JSON = r"""
     "solution_note": "min of group_mean_drift_sensitivity; no hardcoded family names."
   },
   {
-    "id": "scatter10_q20",
+    "id": "scatter_10_q20",
     "level": "L3",
     "question_type": "structural_trap",
     "question": "What is the largest fraction of records with calibration_error >= 0.20 within any single architecture family?",
@@ -211,7 +211,7 @@ _QA_POOL_JSON = r"""
   }
 ]
 """
-QA_POOL: List[Dict[str, Any]] = [{'id': 'scatter10_q01',
+QA_POOL: List[Dict[str, Any]] = [{'id': 'scatter_10_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed? (A) Bar chart (B) Line chart (C) Scatter plot (D) Histogram. Answer '
@@ -226,7 +226,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'scatter10_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'scatter' in the package specification."},
- {'id': 'scatter10_q02',
+ {'id': 'scatter_10_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is encoded by the size of the points? (A) validation_accuracy (B) parameter_count (C) '
@@ -241,35 +241,35 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'scatter10_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The size encoding is mapped to 'parameter_count' in the raw_field_roles from the seed context."},
- {'id': 'scatter10_q03',
+ {'id': 'scatter_10_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'What is the aggregate Pearson correlation coefficient between gpu_hours and validation_accuracy? Answer '
               'as a decimal rounded to 4 places (e.g. 0.1234).',
   'solution_code': "r = ds['aggregate_xy_r']\nanswer = round(r, 4)",
   'solution_note': "The aggregate correlation is pre-computed in derived stats as 'aggregate_xy_r'."},
- {'id': 'scatter10_q04',
+ {'id': 'scatter_10_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the maximum validation_accuracy observed across all records? Answer as a decimal rounded to 4 '
               'places (e.g. 0.1234).',
   'solution_code': "max_acc = ds['y_global']['max']\nanswer = round(max_acc, 4)",
   'solution_note': 'The global maximum of validation_accuracy is provided in y_global stats.'},
- {'id': 'scatter10_q05',
+ {'id': 'scatter_10_q05',
  'level': 'L1',
  'question_type': 'proportion_calculation',
  'question': 'Are any visible records in the transformer_v2 subgroup? (A) Yes (B) No. Answer with the option letter '
              'only.',
  'solution_code': "answer = 'A' if int(ds.get('group_counts', {}).get('transformer_v2', 0)) > 0 else 'B'",
  'solution_note': 'Check whether the named transformer_v2 subgroup is present.'},
- {'id': 'scatter10_q06',
+ {'id': 'scatter_10_q06',
  'level': 'L1',
  'question_type': 'rank_query',
  'question': 'What is the maximum visible plotted y-value for the conformer subgroup? Answer as a decimal rounded to 4 '
              'places (e.g. 0.1234).',
  'solution_code': "answer = round(float(ds.get('group_max_y', {}).get('conformer', 0.0)), 4)",
  'solution_note': "Use the named conformer subgroup's visible extreme."},
- {'id': 'scatter10_q07',
+ {'id': 'scatter_10_q07',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'How many more records does transformer_v2 have than wav2vec_variant? Answer as an integer.',
@@ -278,13 +278,13 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'scatter10_q01',
                    'answer = tf2_count - wv_count',
   'solution_note': 'Subtract group counts from derived stats; interaction cost is low since counts are visible via '
                    'legend toggle or pre-computed.'},
- {'id': 'scatter10_q08',
+ {'id': 'scatter_10_q08',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'How many records fall into the high cost_tier (gpu_hours > 1678.9833)? Answer as an integer.',
   'solution_code': "high_count = ds['x_band_high_count']\nanswer = high_count",
   'solution_note': 'The x_band_high_count is pre-computed based on the high cutoff in derived stats.'},
- {'id': 'scatter10_q09',
+ {'id': 'scatter_10_q09',
  'level': 'L2',
  'question_type': 'trend_direction',
  'question': 'Is the Pearson correlation coefficient for the transformer_v2 subgroup between gpu_hours and '
@@ -301,14 +301,14 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'scatter10_q01',
                   "    answer = 'C'",
  'solution_note': 'Use the visible points in the named series/filter stated in the question, compute its Pearson r, '
                   'then compare it with zero; no exact coefficient is requested.'},
- {'id': 'scatter10_q10',
+ {'id': 'scatter_10_q10',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'How many records belong to the hybrid_rnn architecture family? Answer as an integer.',
   'solution_code': "hr_count = ds['group_counts']['hybrid_rnn']\nanswer = hr_count",
   'solution_note': 'Group counts are directly available; hybrid_rnn is a small group making visual identification '
                    'feasible within step budget.'},
- {'id': 'scatter10_q11',
+ {'id': 'scatter_10_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'Which architecture family shows the lowest median calibration_error? (A) transformer_v2 (B) conformer '
@@ -326,7 +326,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'scatter10_q01',
                    "'D'}.get(best, 'D')",
   'solution_note': 'Compute calibration_error medians from current records for the listed architecture families and '
                    'select the lowest.'},
- {'id': 'scatter10_q12',
+ {'id': 'scatter_10_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'When comparing median validation_accuracy, which architecture ranks highest? (A) transformer_v2 (B) '
@@ -343,7 +343,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'scatter10_q01',
                    "    answer = 'D'",
   'solution_note': 'Median validation_accuracy per architecture_family; group_rank_by_median_y_desc lists highest '
                    'median first.'},
- {'id': 'scatter10_q13',
+ {'id': 'scatter_10_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'After switching the y metric to latency_adjusted_quality, which family contains the highest visible '
@@ -363,7 +363,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'scatter10_q01',
                    "    answer = 'C'",
   'solution_note': 'The y-metric control, architecture family, and latency-adjusted-quality values are visible in the '
                    'chart and tooltip; no metadata is used.'},
- {'id': 'scatter10_q14',
+ {'id': 'scatter_10_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'Does switching the y-axis from validation_accuracy to latency_adjusted_quality change which '
@@ -386,7 +386,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'scatter10_q01',
                    "answer = 'A' if default_leader and latency_leader and default_leader != latency_leader else 'B' ",
   'solution_note': 'When the visible accuracy leader differs from the hidden robust architecture, switching y-metric '
                    'can reverse the apparent leader.'},
- {'id': 'scatter10_q15',
+ {'id': 'scatter_10_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': 'In the default chart view, what is the largest validation_accuracy value shown in a data-point tooltip? '
@@ -396,7 +396,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'scatter10_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed validation_accuracy values; no metadata, '
                    'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'scatter10_q16',
+ {'id': 'scatter_10_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'What happens to most transformer_v2 points in the upper-right quadrant (gpu_hours > 1500, '
@@ -413,21 +413,20 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'scatter10_q01',
                    "answer = 'B' if quadrant and survivors < len(quadrant) / 2 else 'A' ",
   'solution_note': 'Most upper-right transformer_v2 runs fail calibration_error < 0.10, so they drop out under a '
                    'safety filter.'},
- {'id': 'scatter10_q17',
+ {'id': 'scatter_10_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
-  'question': 'What is the minimum calibration_error threshold that would exclude all hybrid_rnn records with extreme '
-              'risk (calibration_error >= 0.20)? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
+  'question': 'What is the largest calibration_error threshold T such that keeping only records with calibration_error below T excludes every hybrid_rnn record with calibration_error at least 0.20? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
   'solution_code': 'answer = round(0.20, 4)',
   'solution_note': 'Minimum strict threshold on calibration_error below which all runs with calibration_error >= 0.20 '
                    'are excluded is 0.20.'},
- {'id': 'scatter10_q18',
+ {'id': 'scatter_10_q18',
  'level': 'L3',
  'question_type': 'multi_step_derivation',
  'question': 'Are any visible records in the conformer subgroup? (A) Yes (B) No. Answer with the option letter only.',
  'solution_code': "answer = 'A' if int(ds.get('group_counts', {}).get('conformer', 0)) > 0 else 'B'",
  'solution_note': 'Check whether the named conformer subgroup is present.'},
- {'id': 'scatter10_q19',
+ {'id': 'scatter_10_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'Is it true that wav2vec_variant has the lowest drift_sensitivity_score among all architectures? (A) Yes '
@@ -436,12 +435,10 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'scatter10_q01',
                    'lowest = min(means, key=lambda k: means[k])\n'
                    "answer = 'A' if lowest == 'wav2vec_variant' else 'B'",
   'solution_note': 'Mean drift_sensitivity_score is lowest for wav2vec_variant across architecture_family.'},
- {'id': 'scatter10_q20',
+ {'id': 'scatter_10_q20',
   'level': 'L3',
   'question_type': 'structural_trap',
-  'question': 'Which architecture family should be avoided for deployment regardless of validation_accuracy due to '
-              'calibration_error outliers? (A) transformer_v2 (B) conformer (C) wav2vec_variant (D) hybrid_rnn. Answer '
-              'with the option letter only.',
+  'question': 'Which architecture has the highest proportion of records with calibration_error at least 0.20? (A) transformer_v2 (B) conformer (C) wav2vec_variant (D) hybrid_rnn. Answer with the option letter only.',
   'solution_code': "opts = ['transformer_v2', 'conformer', 'wav2vec_variant', 'hybrid_rnn']\n"
                    "rates = ds['group_cal_ge_020_rate']\n"
                    'worst = max(opts, key=lambda k: rates.get(k, 0.0))\n'
@@ -755,7 +752,7 @@ def build_qa_bundle_from_template(
     )
 
     return {
-        "id": data.get("instance_id") or "scatter10_instance",
+        "id": data.get("instance_id") or "scatter_10_instance",
         "title": title,
         "description": desc,
         "chart_type": CHART_TYPE,
@@ -910,7 +907,7 @@ def find_data_files(data_path: Optional[Path]) -> List[Path]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(
-        description="scatter10：inject scatter10_template → outputs/dataset",
+        description="scatter_10：inject scatter10_template → outputs/dataset",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     ap.add_argument("data_path", nargs="?", type=Path, help="Single data JSON or directory")

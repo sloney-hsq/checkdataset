@@ -1,6 +1,6 @@
 [
   {
-    "id": "parallel09_q01",
+    "id": "parallel_09_q01",
     "level": "L0",
     "question_type": "chart_type_identification",
     "question": "What type of chart is used to display the transit depot profiles? (A) Bar chart (B) Scatter plot (C) Parallel coordinates (D) Line chart. Answer with the option letter only.",
@@ -8,7 +8,7 @@
     "solution_note": "The chart type is explicitly defined as 'parallel' in the package specification."
   },
   {
-    "id": "parallel09_q02",
+    "id": "parallel_09_q02",
     "level": "L0",
     "question_type": "encoding_channel_lookup",
     "question": "Which field is used to group or color the lines in the parallel coordinates chart? (A) service_zone (B) fleet_age_band (C) operational_regime (D) labor_event_stage. Answer with the option letter only.",
@@ -16,7 +16,7 @@
     "solution_note": "The raw_field_roles specifies 'operational_regime' as the group_by_field."
   },
   {
-    "id": "parallel09_q03",
+    "id": "parallel_09_q03",
     "level": "L1",
     "question_type": "proportion_calculation",
     "question": "On the `peak_gap_coverage` dimension, which group-by regime has the highest group mean? (A) reserve_dependent (B) genuinely_efficient (C) strained (D) underperforming.",
@@ -24,7 +24,7 @@
     "solution_note": "Argmax of group_mean for peak_gap_coverage over the four standard regimes (ds.multi_y_stats)."
   },
   {
-    "id": "parallel09_q04",
+    "id": "parallel_09_q04",
     "level": "L1",
     "question_type": "value_retrieval",
     "question": "What is the largest fuel_efficiency value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -32,7 +32,7 @@
     "solution_note": "Extremum over the tooltip-visible fuel_efficiency axis; no dataset order."
   },
   {
-    "id": "parallel09_q05",
+    "id": "parallel_09_q05",
     "level": "L1",
     "question_type": "extremum_identification",
     "question": "What is the maximum 'breakdown_rate' observed among 'reserve_dependent' depots? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -40,7 +40,7 @@
     "solution_note": "Max breakdown_rate among all tabular rows whose operational_regime is reserve_dependent (includes all labor-event stages)."
   },
   {
-    "id": "parallel09_q06",
+    "id": "parallel_09_q06",
     "level": "L1",
     "question_type": "count_or_existence",
     "question": "In the default chart view, what is the largest breakdown_rate value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -48,7 +48,7 @@
     "solution_note": "Hover the visible data points and compare their displayed breakdown_rate values; no metadata, hidden flag, internal ID, or implicit ordering is used."
   },
   {
-    "id": "parallel09_q07",
+    "id": "parallel_09_q07",
     "level": "L2",
     "question_type": "window_analysis",
     "question": "In the default chart view, what is the largest breakdown_rate value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -56,7 +56,7 @@
     "solution_note": "Hover the visible data points and compare their displayed breakdown_rate values; no metadata, hidden flag, internal ID, or implicit ordering is used."
   },
   {
-    "id": "parallel09_q08",
+    "id": "parallel_09_q08",
     "level": "L2",
     "question_type": "trend_direction",
     "question": "Within the 'strained' operational regime, what is the Pearson correlation coefficient between 'on_time_departure' and itself? positive, negative, or exactly zero? (A) Positive (B) Negative (C) Zero. Answer with the option letter only.",
@@ -64,7 +64,7 @@
     "solution_note": "Use the visible points in the named series/filter stated in the question, compute its Pearson r, then compare it with zero; no exact coefficient is requested."
   },
   {
-    "id": "parallel09_q09",
+    "id": "parallel_09_q09",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "What is the mean peak_gap_coverage for D0007 and D0012 during before_labor_shortage and during_labor_shortage minus that for D0019 and D0024 in those stages? (8 points total.)",
@@ -72,7 +72,7 @@
     "solution_note": "Two forced depots and two stages per regime, eight raw values."
   },
   {
-    "id": "parallel09_q10",
+    "id": "parallel_09_q10",
     "level": "L2",
     "question_type": "outlier_identification",
     "question": "What is the 90th percentile value of 'driver_absence' across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -80,7 +80,7 @@
     "solution_note": "The derived stats include the 90th percentile for driver_absence under its multi_y_stats entry."
   },
   {
-    "id": "parallel09_q11",
+    "id": "parallel_09_q11",
     "level": "L2",
     "question_type": "pattern_synthesis",
     "question": "For reserve_dependent and genuinely_efficient depots, which statement best describes the correlation between reserve_vehicle_ratio and breakdown_rate? (A) Both are negative (B) reserve_dependent is positive and genuinely_efficient is negative (C) Both are positive (D) Cannot determine. Answer with the option letter only.",
@@ -88,7 +88,7 @@
     "solution_note": "Calculate the two stated correlations from the visible reserve_vehicle_ratio and breakdown_rate axes."
   },
   {
-    "id": "parallel09_q12",
+    "id": "parallel_09_q12",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "Comparing the 'underperforming' and 'strained' regimes, which has a higher mean 'overtime_hours'? (A) underperforming (B) strained (C) They are equal (D) Cannot be determined. Answer with the option letter only.",
@@ -96,7 +96,7 @@
     "solution_note": "From multi_y_stats, underperforming has mean overtime_hours 71.633 and strained has 65.9879, so underperforming is higher."
   },
   {
-    "id": "parallel09_q13",
+    "id": "parallel_09_q13",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "During the labor_shortage stage, which depot has the higher breakdown_rate: D0019 or D0007? (A) D0019 (B) D0007 (C) Equal (D) Cannot determine. Answer with the option letter only.",
@@ -104,15 +104,15 @@
     "solution_note": "Compare the two named visible depot records in the during_labor_shortage stage."
   },
   {
-    "id": "parallel09_q14",
+    "id": "parallel_09_q14",
     "level": "L3",
     "question_type": "reversal_detection",
-    "question": "In the default view, depots with high 'reserve_vehicle_ratio' appear to have stable operations. Does this stability hold during the labor shortage event? (A) Yes (B) No (C) Only for genuinely_efficient depots (D) Cannot be determined. Answer with the option letter only.",
-    "solution_code": "rows=ds.get('_records',[])\ndef avg(stage):\n g=[r for r in rows if r.get('labor_event_stage')==stage and float(r.get('reserve_vehicle_ratio') or 0)>=24.5]; return sum(float(r.get('breakdown_rate') or 0) for r in g)/len(g) if g else 0\nanswer='B' if avg('during_labor_shortage')>avg('before_labor_shortage') else 'A'",
-    "solution_note": "Trap: High reserve_vehicle_ratio depots (reserve_dependent) appear stable initially but experience a 40% increase in breakdown_rate during labor shortage, revealing hidden fragility."
+    "question": "Among records with 'reserve_vehicle_ratio' at least 24.5, is the mean 'breakdown_rate' during_labor_shortage higher than before_labor_shortage? (A) Yes (B) No (C) Equal (D) Data unavailable. Answer with the option letter only.",
+    "solution_code": "rows = ds.get('_records', [])\ndef mean_for(stage):\n    values = [float(r.get('breakdown_rate') or 0) for r in rows if r.get('labor_event_stage') == stage and float(r.get('reserve_vehicle_ratio') or 0) >= 24.5]\n    return sum(values) / len(values) if values else None\nduring, before = mean_for('during_labor_shortage'), mean_for('before_labor_shortage')\nif during is None or before is None:\n    answer = 'D'\nelse:\n    answer = 'A' if during > before else ('B' if during < before else 'C')",
+    "solution_note": "Apply the stated reserve_vehicle_ratio filter, then compare the two visible stage-specific breakdown_rate means."
   },
   {
-    "id": "parallel09_q15",
+    "id": "parallel_09_q15",
     "level": "L3",
     "question_type": "masking_effect_discovery",
     "question": "For D0007 and D0019 during the labor_shortage stage, does the depot with the larger reserve_vehicle_ratio also have the larger breakdown_rate? (A) Yes (B) No (C) Their reserve ratios tie (D) Cannot determine. Answer with the option letter only.",
@@ -120,7 +120,7 @@
     "solution_note": "Use the two named depot profiles and the two visible reliability axes in the stated stage."
   },
   {
-    "id": "parallel09_q16",
+    "id": "parallel_09_q16",
     "level": "L3",
     "question_type": "structural_trap",
     "question": "During the labor_shortage stage, which depot has the higher breakdown_rate: D0019 or D0024? (A) D0019 (B) D0024 (C) Equal (D) Cannot determine. Answer with the option letter only.",
@@ -128,7 +128,7 @@
     "solution_note": "Compare the two named visible depot profiles in the stated labor_event_stage."
   },
   {
-    "id": "parallel09_q17",
+    "id": "parallel_09_q17",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "In the default chart view, what is the largest breakdown_rate value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -136,7 +136,7 @@
     "solution_note": "Hover the visible data points and compare their displayed breakdown_rate values; no metadata, hidden flag, internal ID, or implicit ordering is used."
   },
   {
-    "id": "parallel09_q18",
+    "id": "parallel_09_q18",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "In the default chart view, what is the largest breakdown_rate value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -144,7 +144,7 @@
     "solution_note": "Hover the visible data points and compare their displayed breakdown_rate values; no metadata, hidden flag, internal ID, or implicit ordering is used."
   },
   {
-    "id": "parallel09_q19",
+    "id": "parallel_09_q19",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "During the labor_shortage stage, does D0024 have both higher peak_gap_coverage and lower reserve_vehicle_ratio than D0019? (A) Yes (B) No (C) They tie on at least one measure (D) Cannot determine. Answer with the option letter only.",
@@ -152,7 +152,7 @@
     "solution_note": "Compare D0024 and D0019 on the two visible axes in the stated stage."
   },
   {
-    "id": "parallel09_q20",
+    "id": "parallel_09_q20",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "In the default chart view, what is the largest breakdown_rate value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",

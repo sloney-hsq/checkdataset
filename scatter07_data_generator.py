@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""scatter07 — pressure-output variance fan (stdlib only). Reads zzz_scatter_07_package_re.json."""
+"""scatter_07 — pressure-output variance fan (stdlib only). Reads zzz_scatter_07_package_re.json."""
 
 from __future__ import annotations
 
@@ -20,9 +20,9 @@ REPO_ROOT = SCRIPT_DIR.parent.parent
 DEFAULT_PACKAGE = SCRIPT_DIR / "zzz_scatter_07_package_re.json"
 DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "data_json"
 
-THEME_SLUG = "scatter07"
+THEME_SLUG = "scatter_07"
 CHART_TYPE = "scatter"
-PACKAGE_THEME_ID = "scatter07"
+PACKAGE_THEME_ID = "scatter_07"
 
 RECOMMENDED_SEEDS = [101, 211, 307, 401, 503, 601, 709, 809, 907, 1009]
 SCENARIO_MODES = [
@@ -448,7 +448,7 @@ def parse_seed_plan_count(arg: str | None) -> int:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="scatter07 tabular data generator")
+    ap = argparse.ArgumentParser(description="scatter_07 tabular data generator")
     ap.add_argument("--package", type=Path, default=DEFAULT_PACKAGE)
     ap.add_argument("--output", type=Path, default=None)
     ap.add_argument("--seed", type=int, default=None)

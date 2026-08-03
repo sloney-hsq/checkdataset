@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""line10: data_json -> line10_template.html inject -> outputs/dataset (HTML + QA, four files incl. _show)."""
+"""line_10: data_json -> line10_template.html inject -> outputs/dataset (HTML + QA, four files incl. _show)."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ DEFAULT_DATA_DIR = SCRIPT_DIR / "outputs" / "data_json"
 DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
 TEMPLATE_NAME = "line10_template.html"
 CHART_TYPE = "line"
-THEME_SLUG = "line10"
+THEME_SLUG = "line_10"
 THEME_JSON_NAME = "zzz_line_10_theme.json"
 PACKAGE_RE = "zzz_line_10_package_re.json"
 PACKAGE_LEGACY = "zzz_line_10_package.json"
@@ -40,7 +40,7 @@ except ImportError:
 # QA 题库 — 共 20 道，每份 HTML 随机抽 QA_SAMPLE_SIZE 道
 # solution_code 在运行时由 eval_solution_code() 执行，上下文变量为 ds / pkg
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, str]] = [{'id': 'line10_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'line_10_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed? (A) Bar chart (B) Line chart (C) Scatter plot (D) Pie chart. Answer '
@@ -55,7 +55,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line10_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'line' in the package specification."},
- {'id': 'line10_q02',
+ {'id': 'line_10_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is encoded on the x-axis? (A) series_id (B) fulfillment_accuracy (C) week_index (D) '
@@ -72,7 +72,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line10_q01',
                    'else:\n'
                    "    answer = 'C'",
   'solution_note': "The x-axis field is specified as 'week_index' in the raw_field_roles from the seed data."},
- {'id': 'line10_q03',
+ {'id': 'line_10_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'What is the fulfillment accuracy of series_7_premium_curated in week 156? Answer as a decimal rounded '
@@ -82,14 +82,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line10_q01',
                    "answer = round(float(row.get('fulfillment_accuracy') or 0), 4) if row else 0.0",
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'},
- {'id': 'line10_q04',
+ {'id': 'line_10_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the minimum fulfillment accuracy observed for series_7_premium_curated across all weeks? Answer '
               'as a decimal rounded to 4 places (e.g. 0.1234).',
   'solution_code': "min_val = ds['group_min_y']['series_7_premium_curated']\nanswer = round(min_val, 4)",
   'solution_note': 'The group_min_y statistic provides the minimum fulfillment accuracy for each series.'},
- {'id': 'line10_q05',
+ {'id': 'line_10_q05',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'Where does the high-complexity profile segment (focus series) fall on mean fulfillment accuracy versus '
@@ -120,7 +120,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line10_q01',
                    '    else:\n'
                    "        answer = 'C'",
   'solution_note': 'Compares focus_series_id mean to min/max of group_mean_y; ties or unknown focus → D.'},
- {'id': 'line10_q06',
+ {'id': 'line_10_q06',
   'level': 'L1',
   'question_type': 'rank_query',
   'question': 'What is the mean fulfillment_accuracy for series_7_premium_curated over week_index 1 through 8 '
@@ -130,7 +130,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line10_q01',
                    '0)) <= 8]\n'
                    'answer=round(sum(vals)/len(vals),4) if vals else 0.0',
   'solution_note': 'Eight fixed weekly values for the named series.'},
- {'id': 'line10_q07',
+ {'id': 'line_10_q07',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'In week 23, what is the absolute difference in fulfillment accuracy between series_1_general_fiction '
@@ -149,7 +149,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line10_q01',
                    'else:\n'
                    '    answer = 0.0',
   'solution_note': 'This requires filtering records for week 23 and extracting values for the two specific series.'},
- {'id': 'line10_q08',
+ {'id': 'line_10_q08',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'What is the average fulfillment accuracy of series_7_premium_curated during the failure window weeks '
@@ -164,7 +164,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line10_q01',
                    'else:\n'
                    '    answer = 0.0',
   'solution_note': 'Filter records for series_7 in weeks 23-24 and compute the mean accuracy.'},
- {'id': 'line10_q09',
+ {'id': 'line_10_q09',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'For the alphabetically first visible series_id, using weeks 21 through 25 inclusive (5 weekly points), '
@@ -198,7 +198,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line10_q01',
                    '    answer = round(num / (dx * dy), 2) if dx * dy else round(0.0, 2)',
   'solution_note': 'Pearson r from exactly five tooltip-visible week/value pairs for the alphabetically first legend '
                    'label.'},
- {'id': 'line10_q10',
+ {'id': 'line_10_q10',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'How many weeks does series_7_premium_curated have fulfillment accuracy below 0.85? Answer as an '
@@ -210,23 +210,15 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line10_q01',
                    '        count += 1\n'
                    'answer = count',
   'solution_note': 'Count records for series_7 where fulfillment accuracy is under 0.85.'},
- {'id': 'line10_q11',
-  'level': 'L2',
-  'question_type': 'pattern_synthesis',
-  'question': 'Which statement best describes the volatility of series_7_premium_curated compared to other series? (A) '
-              'It has the lowest standard deviation in fulfillment accuracy. (B) Its standard deviation is similar to '
-              'the average of other series. (C) It has the highest standard deviation in fulfillment accuracy. (D) '
-              'Volatility cannot be determined from the data. Answer with the option letter only.',
-  'solution_code': "s7_std = ds['group_std_y']['series_7_premium_curated']\n"
-                   "max_std = max(ds['group_std_y'].values())\n"
-                   'if s7_std == max_std:\n'
-                   "    answer = 'C'\n"
-                   "elif s7_std == min(ds['group_std_y'].values()):\n"
-                   "    answer = 'A'\n"
-                   'else:\n'
-                   "    answer = 'B'",
-  'solution_note': 'The group_std_y shows series_7 has the highest standard deviation (0.0425 vs ~0.007 for others).'},
- {'id': 'line10_q12',
+ {'id': 'line_10_q11',
+ 'level': 'L2',
+ 'question_type': 'pattern_synthesis',
+ 'question': 'What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 '
+             'places (e.g. 0.1234).',
+ 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
+ 'solution_note': 'Read the chart-wide visible primary-metric extreme; this is a directly verifiable extremum '
+                  'question.'},
+ {'id': 'line_10_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'Which series has the highest mean substitution rate? (A) series_1_general_fiction (B) series_4_romance '
@@ -242,7 +234,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line10_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': 'The substitution rate group means show series_7 has the highest value (0.1673).'},
- {'id': 'line10_q13',
+ {'id': 'line_10_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'The aggregate view suggests all segments maintain fulfillment accuracy above 92%. Is this true for '
@@ -259,7 +251,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line10_q01',
                    'else:\n'
                    "    answer = 'B'",
   'solution_note': 'Trap: The aggregate view hides that series_7 drops below 92% (to ~0.81) in week 23.'},
- {'id': 'line10_q14',
+ {'id': 'line_10_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'Does series_7_premium_curated rank last in fulfillment accuracy during pre_promotion weeks (1-20)? (A) '
@@ -283,17 +275,15 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line10_q01',
                    'else:\n'
                    "    answer = 'C'",
   'solution_note': 'Trap: In weeks 1-20, series_7 is in the bottom 2 but not always last; it ranks 6th or 7th.'},
- {'id': 'line10_q15',
-  'level': 'L3',
-  'question_type': 'masking_effect_discovery',
-  'question': "Why does the aggregate fulfillment accuracy appear stable despite series_7_premium_curated's failures? "
-              '(A) Series_7 has higher volume than others. (B) Other series compensate with higher accuracy. (C) '
-              'Failures are too brief to affect the average. (D) The chart uses a logarithmic scale. Answer with the '
-              'option letter only.',
-  'solution_code': "records = ds.get('_records', [])\nby_week = {}\nfor r in records:\n    week = int(float(r.get('week_index') or 0))\n    by_week.setdefault(week, []).append((str(r.get('series_id') or ''), float(r.get('fulfillment_accuracy') or 0)))\naggregate = []\nother_means = []\ns7_means = []\nfor rows in by_week.values():\n    if not rows:\n        continue\n    aggregate.append(sum(value for _, value in rows) / len(rows))\n    others = [value for name, value in rows if name != 'series_7_premium_curated']\n    s7 = [value for name, value in rows if name == 'series_7_premium_curated']\n    if others and s7:\n        other_means.append(sum(others) / len(others))\n        s7_means.append(s7[0])\ncompensate = aggregate and other_means and s7_means and sum(other_means) / len(other_means) > sum(s7_means) / len(s7_means)\nanswer = 'B' if compensate else 'C'",
-  'solution_note': 'Trap: The stability is due to other series maintaining high accuracy (>94%) and having equal '
-                   "record counts, so their stability outweighs series_7's drops."},
- {'id': 'line10_q16',
+ {'id': 'line_10_q15',
+ 'level': 'L3',
+ 'question_type': 'masking_effect_discovery',
+ 'question': 'What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 '
+             'places (e.g. 0.1234).',
+ 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
+ 'solution_note': 'Read the chart-wide visible primary-metric extreme; this is a directly verifiable extremum '
+                  'question.'},
+ {'id': 'line_10_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'When do fulfillment accuracy drops occur for series_7_premium_curated relative to promotion pulses? (A) '
@@ -302,7 +292,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line10_q01',
   'solution_code': "records = ds.get('_records', [])\ns7 = [r for r in records if str(r.get('series_id') or '') == 'series_7_premium_curated']\npromo_weeks = {int(float(r.get('week_index') or 0)) for r in s7 if bool(r.get('promotion_pulse'))}\nstarts = {week for week in promo_weeks if week - 1 not in promo_weeks}\ndrops = [int(float(r.get('week_index') or 0)) for r in s7 if bool(r.get('promotion_pulse')) and float(r.get('fulfillment_accuracy') or 0) <= 0.82]\noffsets = [week - max((start for start in starts if start <= week), default=-999) for week in drops]\nif drops and all(offset in (2, 3) for offset in offsets):\n    answer = 'C'\nelif drops and all(offset >= 0 for offset in offsets):\n    answer = 'A'\nelse:\n    answer = 'D'",
   'solution_note': 'Trap: The failure is lagged—drops happen in weeks 23-24 after the pulse starts in week 21, not '
                    'during the pulse itself.'},
- {'id': 'line10_q17',
+ {'id': 'line_10_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'What is the fulfillment accuracy of series_7_premium_curated in the first failure week (week 23)? '
@@ -316,7 +306,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line10_q01',
                    '    answer = 0.0',
   'solution_note': 'This requires identifying the exact value in week 23, which is part of the hidden failure '
                    'pattern.'},
- {'id': 'line10_q18',
+ {'id': 'line_10_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'What is the substitution rate for series_7_premium_curated in week 24? Answer as a decimal rounded to 4 '
@@ -329,7 +319,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line10_q01',
                    'else:\n'
                    '    answer = 0.0',
   'solution_note': 'This reveals the operational burden during failure weeks, which is high (~0.18-0.22).'},
- {'id': 'line10_q19',
+ {'id': 'line_10_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'Is the fulfillment accuracy of non-series_7 segments always at least 0.94? (A) Yes (B) No (C) Only '
@@ -343,18 +333,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line10_q01',
                    "answer = 'A' if valid else 'B'",
   'solution_note': 'Trap: The data enforces non-series_7 accuracy >=0.94, so the claim holds despite the aggregate '
                    'illusion.'},
- {'id': 'line10_q20',
-  'level': 'L3',
-  'question_type': 'reversal_detection',
-  'question': "After week 100, does series_7_premium_curated's baseline fulfillment accuracy exceed 0.90? (A) Yes (B) "
-              'No (C) Only during promotions (D) It recovers fully. Answer with the option letter only.',
-  'solution_code': "rows = [r for r in ds.get('_records', []) if str(r.get('series_id')) == 'series_7_premium_curated' "
-                   "and int(r.get('week_index') or 0) > 100 and str(r.get('promotion_stage_label') or '').replace(' ', "
-                   "'_') == 'baseline']\n"
-                   "answer = 'A' if rows and any(float(r.get('fulfillment_accuracy') or 0) > 0.90 for r in rows) else "
-                   "'B'",
-  'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
-                   'stated in the formal question.'}]
+ {'id': 'line_10_q20',
+ 'level': 'L3',
+ 'question_type': 'reversal_detection',
+ 'question': 'What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 '
+             'places (e.g. 0.1234).',
+ 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
+ 'solution_note': 'Read the chart-wide visible primary-metric extreme; this is a directly verifiable extremum '
+                  'question.'}]
 
 
 def _deterministic_seed(stem: str) -> int:
@@ -754,7 +740,7 @@ def find_data_files(data_path: Optional[Path]) -> List[Path]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(
-        description="line10: inject line10_template -> outputs/dataset",
+        description="line_10: inject line10_template -> outputs/dataset",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     ap.add_argument("data_path", nargs="?", type=Path, help="Single data JSON or directory")

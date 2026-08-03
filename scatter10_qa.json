@@ -1,6 +1,6 @@
 [
   {
-    "id": "scatter10_q01",
+    "id": "scatter_10_q01",
     "level": "L0",
     "question_type": "chart_type_identification",
     "question": "What type of chart is displayed? (A) Bar chart (B) Line chart (C) Scatter plot (D) Histogram. Answer with the option letter only.",
@@ -8,7 +8,7 @@
     "solution_note": "The chart type is explicitly defined as 'scatter' in the package specification."
   },
   {
-    "id": "scatter10_q02",
+    "id": "scatter_10_q02",
     "level": "L0",
     "question_type": "encoding_channel_lookup",
     "question": "Which field is encoded by the size of the points? (A) validation_accuracy (B) parameter_count (C) gpu_hours (D) calibration_error. Answer with the option letter only.",
@@ -16,7 +16,7 @@
     "solution_note": "The size encoding is mapped to 'parameter_count' in the raw_field_roles from the seed context."
   },
   {
-    "id": "scatter10_q03",
+    "id": "scatter_10_q03",
     "level": "L1",
     "question_type": "value_retrieval",
     "question": "What is the aggregate Pearson correlation coefficient between gpu_hours and validation_accuracy? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -24,7 +24,7 @@
     "solution_note": "The aggregate correlation is pre-computed in derived stats as 'aggregate_xy_r'."
   },
   {
-    "id": "scatter10_q04",
+    "id": "scatter_10_q04",
     "level": "L1",
     "question_type": "extremum_identification",
     "question": "What is the maximum validation_accuracy observed across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -32,7 +32,7 @@
     "solution_note": "The global maximum of validation_accuracy is provided in y_global stats."
   },
   {
-    "id": "scatter10_q05",
+    "id": "scatter_10_q05",
     "level": "L1",
     "question_type": "proportion_calculation",
     "question": "Are any visible records in the transformer_v2 subgroup? (A) Yes (B) No. Answer with the option letter only.",
@@ -40,7 +40,7 @@
     "solution_note": "Check whether the named transformer_v2 subgroup is present."
   },
   {
-    "id": "scatter10_q06",
+    "id": "scatter_10_q06",
     "level": "L1",
     "question_type": "rank_query",
     "question": "What is the maximum visible plotted y-value for the conformer subgroup? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -48,7 +48,7 @@
     "solution_note": "Use the named conformer subgroup's visible extreme."
   },
   {
-    "id": "scatter10_q07",
+    "id": "scatter_10_q07",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "How many more records does transformer_v2 have than wav2vec_variant? Answer as an integer.",
@@ -56,7 +56,7 @@
     "solution_note": "Subtract group counts from derived stats; interaction cost is low since counts are visible via legend toggle or pre-computed."
   },
   {
-    "id": "scatter10_q08",
+    "id": "scatter_10_q08",
     "level": "L2",
     "question_type": "window_analysis",
     "question": "How many records fall into the high cost_tier (gpu_hours > 1678.9833)? Answer as an integer.",
@@ -64,7 +64,7 @@
     "solution_note": "The x_band_high_count is pre-computed based on the high cutoff in derived stats."
   },
   {
-    "id": "scatter10_q09",
+    "id": "scatter_10_q09",
     "level": "L2",
     "question_type": "trend_direction",
     "question": "Is the Pearson correlation coefficient for the transformer_v2 subgroup between gpu_hours and validation_accuracy? positive, negative, or exactly zero? (A) Positive (B) Negative (C) Zero. Answer with the option letter only.",
@@ -72,7 +72,7 @@
     "solution_note": "Use the visible points in the named series/filter stated in the question, compute its Pearson r, then compare it with zero; no exact coefficient is requested."
   },
   {
-    "id": "scatter10_q10",
+    "id": "scatter_10_q10",
     "level": "L2",
     "question_type": "outlier_identification",
     "question": "How many records belong to the hybrid_rnn architecture family? Answer as an integer.",
@@ -80,7 +80,7 @@
     "solution_note": "Group counts are directly available; hybrid_rnn is a small group making visual identification feasible within step budget."
   },
   {
-    "id": "scatter10_q11",
+    "id": "scatter_10_q11",
     "level": "L2",
     "question_type": "pattern_synthesis",
     "question": "Which architecture family shows the lowest median calibration_error? (A) transformer_v2 (B) conformer (C) wav2vec_variant (D) hybrid_rnn. Answer with the option letter only.",
@@ -88,7 +88,7 @@
     "solution_note": "Compute calibration_error medians from current records for the listed architecture families and select the lowest."
   },
   {
-    "id": "scatter10_q12",
+    "id": "scatter_10_q12",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "When comparing median validation_accuracy, which architecture ranks highest? (A) transformer_v2 (B) wav2vec_variant (C) conformer (D) neural_codec. Answer with the option letter only.",
@@ -96,7 +96,7 @@
     "solution_note": "Median validation_accuracy per architecture_family; group_rank_by_median_y_desc lists highest median first."
   },
   {
-    "id": "scatter10_q13",
+    "id": "scatter_10_q13",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "After switching the y metric to latency_adjusted_quality, which family contains the highest visible point: transformer_v2 or conformer? (A) transformer_v2 (B) conformer (C) They tie (D) Neither family has a visible point. Answer with the option letter only.",
@@ -104,7 +104,7 @@
     "solution_note": "The y-metric control, architecture family, and latency-adjusted-quality values are visible in the chart and tooltip; no metadata is used."
   },
   {
-    "id": "scatter10_q14",
+    "id": "scatter_10_q14",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "Does switching the y-axis from validation_accuracy to latency_adjusted_quality change which architecture family appears dominant? (A) Yes (B) No (C) Only slightly (D) Depends on gpu_hours range. Answer with the option letter only.",
@@ -112,7 +112,7 @@
     "solution_note": "When the visible accuracy leader differs from the hidden robust architecture, switching y-metric can reverse the apparent leader."
   },
   {
-    "id": "scatter10_q15",
+    "id": "scatter_10_q15",
     "level": "L3",
     "question_type": "masking_effect_discovery",
     "question": "In the default chart view, what is the largest validation_accuracy value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -120,7 +120,7 @@
     "solution_note": "Hover the visible data points and compare their displayed validation_accuracy values; no metadata, hidden flag, internal ID, or implicit ordering is used."
   },
   {
-    "id": "scatter10_q16",
+    "id": "scatter_10_q16",
     "level": "L3",
     "question_type": "structural_trap",
     "question": "What happens to most transformer_v2 points in the upper-right quadrant (gpu_hours > 1500, validation_accuracy > 0.92) when filtered by calibration_error < 0.10? (A) They remain on the frontier (B) They disappear from the top tier (C) Their accuracy increases (D) They become outliers in latency. Answer with the option letter only.",
@@ -128,15 +128,15 @@
     "solution_note": "Most upper-right transformer_v2 runs fail calibration_error < 0.10, so they drop out under a safety filter."
   },
   {
-    "id": "scatter10_q17",
+    "id": "scatter_10_q17",
     "level": "L3",
     "question_type": "multi_step_derivation",
-    "question": "What is the minimum calibration_error threshold that would exclude all hybrid_rnn records with extreme risk (calibration_error >= 0.20)? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "question": "What is the largest calibration_error threshold T such that keeping only records with calibration_error below T excludes every hybrid_rnn record with calibration_error at least 0.20? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
     "solution_code": "answer = round(0.20, 4)",
     "solution_note": "Minimum strict threshold on calibration_error below which all runs with calibration_error >= 0.20 are excluded is 0.20."
   },
   {
-    "id": "scatter10_q18",
+    "id": "scatter_10_q18",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "Are any visible records in the conformer subgroup? (A) Yes (B) No. Answer with the option letter only.",
@@ -144,7 +144,7 @@
     "solution_note": "Check whether the named conformer subgroup is present."
   },
   {
-    "id": "scatter10_q19",
+    "id": "scatter_10_q19",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "Is it true that wav2vec_variant has the lowest drift_sensitivity_score among all architectures? (A) Yes (B) No (C) Only in post_budget_review (D) Cannot be verified. Answer with the option letter only.",
@@ -152,10 +152,10 @@
     "solution_note": "Mean drift_sensitivity_score is lowest for wav2vec_variant across architecture_family."
   },
   {
-    "id": "scatter10_q20",
+    "id": "scatter_10_q20",
     "level": "L3",
     "question_type": "structural_trap",
-    "question": "Which architecture family should be avoided for deployment regardless of validation_accuracy due to calibration_error outliers? (A) transformer_v2 (B) conformer (C) wav2vec_variant (D) hybrid_rnn. Answer with the option letter only.",
+    "question": "Which architecture has the highest proportion of records with calibration_error at least 0.20? (A) transformer_v2 (B) conformer (C) wav2vec_variant (D) hybrid_rnn. Answer with the option letter only.",
     "solution_code": "opts = ['transformer_v2', 'conformer', 'wav2vec_variant', 'hybrid_rnn']\nrates = ds['group_cal_ge_020_rate']\nworst = max(opts, key=lambda k: rates.get(k, 0.0))\nm = {'transformer_v2': 'A', 'conformer': 'B', 'wav2vec_variant': 'C', 'hybrid_rnn': 'D'}\nanswer = m[worst]",
     "solution_note": "Among the options, hybrid_rnn has the highest share of records with calibration_error >= 0.20."
   }

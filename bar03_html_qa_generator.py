@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-从 bar03 数据 JSON 生成可交互 HTML（bar03_template.html）与配套 QA JSON。
-输出命名：bar03_seed01_L01.html / bar03_seed01_L01.json
+从 bar_03 数据 JSON 生成可交互 HTML（bar03_template.html）与配套 QA JSON。
+输出命名：bar_03_seed01_L01.html / bar_03_seed01_L01.json
 默认输出目录：本文件同级的 outputs/dataset
 """
 
@@ -26,7 +26,7 @@ TEMPLATE_NAME = "bar03_template.html"
 PACKAGE_RE = "zzz_bar_03_package_re.json"
 PACKAGE_LEGACY = "zzz_bar_03_package.json"
 CHART_TYPE = "bar"
-THEME_SLUG = "bar03"
+THEME_SLUG = "bar_03"
 QA_SAMPLE_SIZE = 4
 
 sys.path.insert(0, str(REPO_ROOT))
@@ -40,7 +40,7 @@ except ImportError:
 # QA 题库 — 共 20 道，每份 HTML 随机抽 QA_SAMPLE_SIZE 道
 # solution_code 在运行时由 eval_solution_code() 执行，上下文变量为 ds / pkg
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, Any]] = [{'id': 'bar03_q01',
+QA_POOL: List[Dict[str, Any]] = [{'id': 'bar_03_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed? (A) Line chart (B) Bar chart (C) Scatter plot (D) Pie chart. Answer '
@@ -55,7 +55,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar03_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'bar' in the package specification."},
- {'id': 'bar03_q02',
+ {'id': 'bar_03_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'What does the bar height represent in the default view? (A) pass_margin_over_threshold (B) program_type '
@@ -70,13 +70,13 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar03_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The default value field used for bar height is 'completed_learners' as per raw_field_roles."},
- {'id': 'bar03_q03',
+ {'id': 'bar_03_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'What is the total number of records in the dataset? Answer as an integer.',
   'solution_code': "answer = ds['total_records']",
   'solution_note': 'The total record count is directly provided in the derived stats.'},
- {'id': 'bar03_q04',
+ {'id': 'bar_03_q04',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'What is the completed_learners value for Program_A in the returning legend series? Answer as an '
@@ -85,13 +85,13 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar03_q01',
                    "answer = next((int(r['completed_learners']) for r in records if r.get('program_name') == "
                    "'Program_A' and r.get('learner_status') == 'returning'), 0)",
   'solution_note': 'Read the single Program_A bar in the returning legend series.'},
- {'id': 'bar03_q05',
+ {'id': 'bar_03_q05',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the maximum value of completed_learners across all records? Answer as an integer.',
   'solution_code': "answer = int(ds['y_global']['max'])",
   'solution_note': "The global maximum of the y_field (completed_learners) is stored in y_global['max']."},
- {'id': 'bar03_q06',
+ {'id': 'bar_03_q06',
   'level': 'L1',
   'question_type': 'count_or_existence',
   'question': 'For the first time legend series only, what is the mean Completed learners over exactly these eight '
@@ -103,7 +103,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar03_q01',
                    "str(r.get('learner_status') or '') == 'first_time' and str(r.get('program_name') or '') in want]\n"
                    'answer = round(sum(vals) / len(vals), 4) if len(vals) == 8 else 0.0',
   'solution_note': 'One named legend series and eight named category bars; no global category count or mean is used.'},
- {'id': 'bar03_q07',
+ {'id': 'bar_03_q07',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'In the post_rule_change period, what is returning completed_learners minus first_time '
@@ -114,7 +114,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar03_q01',
                    'rows}\n'
                    "answer = int(values['returning'] - values['first_time'])",
   'solution_note': 'The period and subtraction direction are explicit; read the two named Program_G tooltip bars.'},
- {'id': 'bar03_q08',
+ {'id': 'bar_03_q08',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'How many distinct program names have program_type advanced_welding, counting a program once regardless '
@@ -124,7 +124,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar03_q01',
                    'answer = len(programs)',
   'solution_note': 'Count distinct visible program_name values, not raw records that can repeat for learner status or '
                    'period.'},
- {'id': 'bar03_q09',
+ {'id': 'bar_03_q09',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'For Program_M in the first_time learner_status and post_rule_change period, what is '
@@ -135,14 +135,14 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar03_q01',
                    "answer = round(float(row.get('pass_margin_over_threshold') or 0), 4)",
   'solution_note': 'All three visible dimensions—program, learner status, and assessment period—identify exactly one '
                    'tooltip record.'},
- {'id': 'bar03_q10',
+ {'id': 'bar_03_q10',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': "What is the minimum completed_learners value among all 'first_time' learners? Answer as an integer.",
   'solution_code': "min_val = ds['group_min_y'].get('first_time', 0)\nanswer = int(min_val)",
   'solution_note': 'The group_min_y dictionary stores the minimum y-value per group, which is efficient and within '
                    'interaction budget.'},
- {'id': 'bar03_q11',
+ {'id': 'bar_03_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'Among hvac_systems, advanced_welding, culinary_arts, and medical_assisting, which program_type has the '
@@ -163,7 +163,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar03_q01',
                    'answer = choices[leader]',
   'solution_note': 'The aggregation unit is distinct program_name; the named tie rule makes the multiple-choice answer '
                    'unique.'},
- {'id': 'bar03_q12',
+ {'id': 'bar_03_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': "Does the 'returning' group have a higher mean completed_learners than the 'first_time' group? (A) Yes "
@@ -179,7 +179,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar03_q01',
                    'else:\n'
                    "    answer = 'C'",
   'solution_note': 'We compare the precomputed group means for the two learner_status categories.'},
- {'id': 'bar03_q13',
+ {'id': 'bar_03_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': "After switching to pass_margin_over_threshold and selecting post_rule_change, is Program_G's first_time "
@@ -199,7 +199,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar03_q01',
                    "    answer = 'B'",
   'solution_note': 'The comparison now uses the selected metric, a visible period control, and exactly two identified '
                    'Program_G bars.'},
- {'id': 'bar03_q14',
+ {'id': 'bar_03_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'After switching to pass_margin_over_threshold and selecting post_rule_change, does Program_G have the '
@@ -225,7 +225,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar03_q01',
                    "        answer = 'A'",
   'solution_note': 'The selected period and mean aggregation are explicit, and the tie option is now reachable when '
                    'applicable.'},
- {'id': 'bar03_q15',
+ {'id': 'bar_03_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': 'In the post_rule_change period, which listed program has the highest total completed_learners across '
@@ -242,7 +242,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar03_q01',
                    'answer = choices[leader]',
   'solution_note': 'Each option is evaluated as a stated post-period total across the two visible learner-status bars; '
                    'no unrelated statement is used as a fallback.'},
- {'id': 'bar03_q16',
+ {'id': 'bar_03_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'After switching to pass_margin_over_threshold, which listed program has the lowest mean value? (A) '
@@ -255,7 +255,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar03_q01',
                    'means={k:sum(v)/len(v) for k,v in by.items() if v}\n'
                    "answer=opts[min(means,key=means.get)] if means else 'D'",
   'solution_note': "Recomputed only from ds['_records'] using visible fields and the scope stated in the question."},
- {'id': 'bar03_q17',
+ {'id': 'bar_03_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'For Program_M in the returning learner_status and post_rule_change period, what is '
@@ -265,7 +265,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar03_q01',
                    "== 'post_rule_change')\n"
                    "answer = round(float(row.get('pass_margin_over_threshold') or 0), 4)",
   'solution_note': 'All three visible dimensions identify the returning Program_M post-period tooltip record.'},
- {'id': 'bar03_q18',
+ {'id': 'bar_03_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': "In the post_rule_change period, by how many percentage points does Program_M's returning "
@@ -277,7 +277,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar03_q01',
                    'r in rows}\n'
                    "answer = round(values['returning'] - values['first_time'], 4)",
   'solution_note': 'The period, both learner-status bars, and subtraction direction are explicit.'},
- {'id': 'bar03_q19',
+ {'id': 'bar_03_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'After switching to pass_margin_over_threshold and selecting post_rule_change, how many of Program_M, '
@@ -297,7 +297,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'bar03_q01',
                    "answer = {0: 'A', 1: 'B', 2: 'C', 3: 'D'}[count]",
   'solution_note': 'The count unit is a program-level mean over exactly the two visible post-period learner-status '
                    'bars, not an arbitrary number of raw records.'},
- {'id': 'bar03_q20',
+ {'id': 'bar_03_q20',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'After switching to pass_margin_over_threshold and selecting post_rule_change, which listed program has '
@@ -413,7 +413,7 @@ def render_html(template: str, title: str, demo_payload: Dict[str, Any], tools_e
 
 
 def build_ds_context(data: Dict[str, Any], records: List[Dict[str, Any]]) -> Dict[str, Any]:
-    """QA_POOL solution_code context for bar03 (learner_status × program_name, completed_learners)."""
+    """QA_POOL solution_code context for bar_03 (learner_status × program_name, completed_learners)."""
     fr = data.get("field_roles") or {}
     gb = str(fr.get("group_by_field") or "learner_status")
     y_key = str(fr.get("value_field") or "completed_learners")
@@ -657,7 +657,7 @@ def process_one(
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Generate bar03 HTML + QA JSON into outputs/dataset")
+    ap = argparse.ArgumentParser(description="Generate bar_03 HTML + QA JSON into outputs/dataset")
     ap.add_argument("data_path", nargs="?", type=Path, help="单个数据 JSON（默认扫描 --data-dir）")
     ap.add_argument("--data-dir", type=Path, default=None, help=f"数据目录（默认 {DEFAULT_DATA_DIR}）")
     ap.add_argument("--output-dir", type=Path, default=DEFAULT_OUT_DIR, help="输出目录")

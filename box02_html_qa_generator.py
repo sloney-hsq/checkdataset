@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-从 box02 数据 JSON 生成可交互 HTML（box02_template.html）与配套 QA JSON。
+从 box_02 数据 JSON 生成可交互 HTML（box02_template.html）与配套 QA JSON。
 
-目录约定（与 box06 一致）：
-  - 输入：Box/box02/outputs/data_json/*.json（建议 stem 为 box02_seedNN）
-  - 输出：Box/box02/outputs/dataset/{stem}_{layout}.html|.json 及 _show 变体
+目录约定（与 box_06 一致）：
+  - 输入：Box/box_02/outputs/data_json/*.json（建议 stem 为 box_02_seedNN）
+  - 输出：Box/box_02/outputs/dataset/{stem}_{layout}.html|.json 及 _show 变体
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
 TEMPLATE_NAME = "box02_template.html"
 PACKAGE_NAME = "zzz_box_02_package_re.json"
 CHART_TYPE = "box"
-THEME_SLUG = "box02"
+THEME_SLUG = "box_02"
 QA_SAMPLE_SIZE = 4
 
 sys.path.insert(0, str(REPO_ROOT))
@@ -64,7 +64,7 @@ PHASE_ORDER: Tuple[str, ...] = (
 # solution_code 在运行时由 eval_solution_code() 执行，上下文变量为 ds / pkg
 # ---------------------------------------------------------------------------
 
-QA_POOL: List[Dict[str, str]] = [{'id': 'box02_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'box_02_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is used to display the biotech announcement distribution risk data? (A) Bar chart '
@@ -81,7 +81,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box02_q01',
                    'else:\n'
                    "    answer = 'C'",
   'solution_note': "The chart type is explicitly defined as 'box' in the package specification."},
- {'id': 'box02_q02',
+ {'id': 'box_02_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is encoded on the x-axis of the chart? (A) intraday_return (B) announcement_phase (C) '
@@ -98,7 +98,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box02_q01',
                    'else:\n'
                    "    answer = 'C'",
   'solution_note': "The x-axis encodes 'candidate_name' as per the field mapping in derived stats."},
- {'id': 'box02_q03',
+ {'id': 'box_02_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'Select the pre_announcement phase. What Median intraday return is displayed in the tooltip for '
@@ -109,14 +109,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box02_q01',
                    "'pre_announcement']\n"
                    'answer = round(float(statistics.median(vals)), 2) if vals else 0.0',
   'solution_note': 'One visible box tooltip: alpha-7 under the pre_announcement phase shows this median directly.'},
- {'id': 'box02_q04',
+ {'id': 'box_02_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': "What is the maximum intraday_return observed in the 'announcement_day' phase? Answer as a decimal "
               'rounded to 4 places (e.g. 0.1234).',
   'solution_code': "max_val = ds['group_max_y']['announcement_day']\nanswer = round(max_val, 4)",
   'solution_note': 'The group_max_y dictionary provides the maximum value for each announcement phase.'},
- {'id': 'box02_q05',
+ {'id': 'box_02_q05',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'Select the pre_announcement phase. Among exactly these ten candidate tooltips—alpha-7, alpha-9, '
@@ -135,7 +135,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box02_q01',
                    'answer = round(sum(1 for v in medians if v > 0) / len(medians), 4) if len(medians) == 10 else 0.0',
   'solution_note': "Exactly ten named candidate boxes in one visible phase; each required value is that box tooltip's "
                    'displayed median.'},
- {'id': 'box02_q06',
+ {'id': 'box_02_q06',
   'level': 'L1',
   'question_type': 'count_or_existence',
   'question': 'Select the announcement_day phase. What Min intraday return is displayed in the tooltip for candidate '
@@ -146,7 +146,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box02_q01',
                    'answer = round(min(vals), 1) if vals else 0.0',
   'solution_note': 'One visible beta-3 box tooltip in the announcement_day phase; the Min line is displayed to one '
                    'decimal place.'},
- {'id': 'box02_q07',
+ {'id': 'box_02_q07',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'Select the pre_announcement phase. For candidate alpha-7, what is the displayed interquartile range, Q3 '
@@ -164,7 +164,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box02_q01',
                    'answer = round(round(pct(0.75), 2) - round(pct(0.25), 2), 2) if vals else 0.0',
   'solution_note': 'One visible alpha-7 box tooltip exposes Q1 and Q3; the answer uses their displayed two-decimal '
                    'values.'},
- {'id': 'box02_q08',
+ {'id': 'box_02_q08',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'Select the post_day_1 phase. What Median intraday return is displayed in the tooltip for candidate '
@@ -176,7 +176,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box02_q01',
                    'answer = round(float(statistics.median(vals)), 2) if vals else 0.0',
   'solution_note': 'One visible gamma-12 box tooltip in the post_day_1 phase; the Median line is displayed to two '
                    'decimal places.'},
- {'id': 'box02_q09',
+ {'id': 'box_02_q09',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'Select the post_day_2 phase. What Min intraday return is displayed in the tooltip for candidate '
@@ -187,7 +187,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box02_q01',
                    'answer = round(min(vals), 1) if vals else 0.0',
   'solution_note': 'One visible delta-9 box tooltip in the post_day_2 phase; the Min line is displayed to one decimal '
                    'place.'},
- {'id': 'box02_q10',
+ {'id': 'box_02_q10',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'Select the pre_announcement phase. For exactly these ten candidate tooltips—alpha-7, alpha-9, alpha-12, '
@@ -206,7 +206,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box02_q01',
                    'answer = round(float(statistics.pstdev(medians)), 2) if len(medians) == 10 else 0.0',
   'solution_note': 'Exactly ten named candidate boxes in one visible phase; the calculation uses their '
                    'tooltip-displayed medians.'},
- {'id': 'box02_q11',
+ {'id': 'box_02_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'Select the announcement_day phase. Which tooltip shows the higher Median intraday return? (A) alpha-7 '
@@ -222,7 +222,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box02_q01',
                    "None and a < b else 'C')",
   'solution_note': 'Two explicitly named announcement_day box tooltips; the comparison uses their displayed Median '
                    'lines.'},
- {'id': 'box02_q12',
+ {'id': 'box_02_q12',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'For candidate alpha-7, is the displayed Median intraday return in announcement_day higher than in '
@@ -238,7 +238,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box02_q01',
                    "None and a < b else 'C')",
   'solution_note': 'Two visible alpha-7 box tooltips, one for each explicitly named phase; no phase-level mean is '
                    'used.'},
- {'id': 'box02_q13',
+ {'id': 'box_02_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'Select the pre_announcement phase. Is the displayed Min intraday return for alpha-7 lower than the '
@@ -252,7 +252,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box02_q01',
                    "answer = 'A' if a is not None and b is not None and a < b else ('B' if a is not None and b is not "
                    "None and a > b else 'C')",
   'solution_note': 'Two named pre_announcement box tooltips; the Min line is visible for both candidates.'},
- {'id': 'box02_q14',
+ {'id': 'box_02_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': "Across all records, is beta-3's interquartile range (IQR) lower than gamma-12's? (A) Yes (B) No (C) "
@@ -271,7 +271,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box02_q01',
                    "else: answer='A' if a<b else ('B' if a>b else 'C')",
   'solution_note': 'Recomputed from the fields, scope, aggregation, and option definitions stated in the revised '
                    'question.'},
- {'id': 'box02_q15',
+ {'id': 'box_02_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': 'Select the post_day_1 phase. Which tooltip shows the lowest Min intraday return? (A) alpha-7 (B) '
@@ -292,7 +292,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box02_q01',
                    "    answer = {'alpha-7': 'A', 'gamma-12': 'B', 'delta-9': 'C'}[winners[0]] if len(winners) == 1 "
                    "else 'D'",
   'solution_note': 'Three explicitly named post_day_1 box tooltips; each supplies a visible Min value.'},
- {'id': 'box02_q16',
+ {'id': 'box_02_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'Select the post_day_2 phase. What Max intraday return is displayed in the tooltip for beta-3? Answer to '
@@ -303,7 +303,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box02_q01',
                    'answer = round(max(vals), 1) if vals else 0.0',
   'solution_note': 'One visible beta-3 box tooltip in the post_day_2 phase; the Max line is displayed to one decimal '
                    'place.'},
- {'id': 'box02_q17',
+ {'id': 'box_02_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'Select the pre_announcement phase. What is the absolute difference between the displayed Median '
@@ -318,7 +318,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box02_q01',
                    'answer = round(abs(a - b), 2) if a is not None and b is not None else 0.0',
   'solution_note': 'Two explicitly named pre_announcement box tooltips; the calculation uses their displayed Median '
                    'values.'},
- {'id': 'box02_q18',
+ {'id': 'box_02_q18',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': "What is the minimum intraday_return observed in the 'post_day_1' phase? Answer as a decimal rounded to "
@@ -326,7 +326,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box02_q01',
   'solution_code': "min_val = ds['group_min_y']['post_day_1']\nanswer = round(min_val, 4)",
   'solution_note': 'Trap: this extreme negative value contributes to tail risk that is not obvious from median '
                    'position alone.'},
- {'id': 'box02_q19',
+ {'id': 'box_02_q19',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'Do the candidates with the highest median intraday_return and the lowest IQR have the same identity? '
@@ -350,7 +350,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box02_q01',
                    "'B')",
   'solution_note': 'Recomputed from the fields, scope, aggregation, and option definitions stated in the revised '
                    'question.'},
- {'id': 'box02_q20',
+ {'id': 'box_02_q20',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'Select the announcement_day phase. Is the displayed Max intraday return for alpha-7 higher than the '
@@ -777,7 +777,7 @@ def process_one(
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Generate box02 HTML + QA JSON (box02_template.html)")
+    ap = argparse.ArgumentParser(description="Generate box_02 HTML + QA JSON (box02_template.html)")
     ap.add_argument("data_path", nargs="?", type=Path, help="single data JSON (default: scan --data-dir)")
     ap.add_argument("--data-dir", type=Path, default=None, help=f"data directory (default {DEFAULT_DATA_DIR})")
     ap.add_argument(

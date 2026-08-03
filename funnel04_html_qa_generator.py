@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""从 funnel04 数据 JSON 生成 HTML（funnel04_template.html）与 QA JSON，含 _show 四文件输出。"""
+"""从 funnel_04 数据 JSON 生成 HTML（funnel04_template.html）与 QA JSON，含 _show 四文件输出。"""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ TEMPLATE_NAME = "funnel04_template.html"
 PACKAGE_RE = "zzz_funnel_04_package_re.json"
 PACKAGE_LEGACY = "zzz_funnel_04_package.json"
 CHART_TYPE = "funnel"
-THEME_SLUG = "funnel04"
+THEME_SLUG = "funnel_04"
 QA_SAMPLE_SIZE = 4
 
 sys.path.insert(0, str(REPO_ROOT))
@@ -35,7 +35,7 @@ except ImportError:
 # ---------------------------------------------------------------------------
 # QA 题库 — 共 20 道，每份 HTML 随机抽 QA_SAMPLE_SIZE 道（A / _show 共享同一组）
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, Any]] = [{'id': 'funnel04_q01',
+QA_POOL: List[Dict[str, Any]] = [{'id': 'funnel_04_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed? (A) Bar chart (B) Line chart (C) Funnel chart (D) Scatter plot. Answer '
@@ -50,7 +50,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'funnel04_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'funnel' in the package specification."},
- {'id': 'funnel04_q02',
+ {'id': 'funnel_04_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is used to group the data series in the funnel chart? (A) pipeline_stage (B) patient_count '
@@ -65,7 +65,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'funnel04_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The 'channel' field is specified as the grouping dimension in the raw_field_roles."},
- {'id': 'funnel04_q03',
+ {'id': 'funnel_04_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': "What is the patient_count for the 'transfer' channel at the 'intake' stage? Answer as a decimal rounded "
@@ -74,20 +74,21 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'funnel04_q01',
                    'answer = round(count, 4)',
   'solution_note': 'Direct lookup of the patient count for transfer channel at intake stage from precomputed '
                    'aggregates.'},
- {'id': 'funnel04_q04',
+ {'id': 'funnel_04_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the maximum patient_count value across all records? Answer as a decimal rounded to 4 places '
               '(e.g. 0.1234).',
   'solution_code': "max_val = ds['y_global']['max']\nanswer = round(max_val, 4)",
   'solution_note': 'The global maximum patient count is precomputed in y_global statistics.'},
- {'id': 'funnel04_q05',
+ {'id': 'funnel_04_q05',
   'level': 'L1',
   'question_type': 'proportion_calculation',
-  'question': 'For the emergency channel at the intake stage, what is the patient_count? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
+  'question': 'For the emergency channel at the intake stage, what is the patient_count? Answer as a decimal rounded '
+              'to 4 places (e.g. 0.1234).',
   'solution_code': "answer = round(float(ds['chart_specific']['group_stage_aggregates']['emergency']['intake']), 4)",
   'solution_note': 'Read the single emergency-channel funnel tooltip at intake.'},
- {'id': 'funnel04_q06',
+ {'id': 'funnel_04_q06',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'For the referral channel, what is the patient_count at the registration_complete stage?',
@@ -95,7 +96,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'funnel04_q01',
                    "count = float(gsa.get('registration_complete', 0.0))\n"
                    'answer = round(count, 4)',
   'solution_note': 'Direct lookup: referral channel at registration_complete stage.'},
- {'id': 'funnel04_q07',
+ {'id': 'funnel_04_q07',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': "What is the difference in patient_count between 'transfer' and 'emergency' channels at the 'intake' "
@@ -105,7 +106,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'funnel04_q01',
                    'diff = transfer_intake - emergency_intake\n'
                    'answer = round(diff, 4)',
   'solution_note': 'Compute difference between two specific channel-stage values from precomputed aggregates.'},
- {'id': 'funnel04_q08',
+ {'id': 'funnel_04_q08',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': "What is the sum of patient_count values for the 'screening_program' channel across stages 1 to 3 "
@@ -116,14 +117,14 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'funnel04_q01',
                    'answer = round(total, 4)',
   'solution_note': 'Sum patient counts for first three stages of screening_program channel using precomputed stage '
                    'aggregates.'},
- {'id': 'funnel04_q09',
+ {'id': 'funnel_04_q09',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': "What is the conversion rate from 'intake' to 'triage' stage (as a decimal)? Answer as a decimal rounded "
               'to 4 places (e.g. 0.1234).',
   'solution_code': "conversion = ds['chart_specific']['conversion_rates']['triage']\nanswer = round(conversion, 4)",
   'solution_note': 'Retrieve precomputed conversion rate for triage stage relative to intake.'},
- {'id': 'funnel04_q10',
+ {'id': 'funnel_04_q10',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': "What is the survival_rate for the 'emergency' channel at the 'recovery_complete' stage? Answer as a "
@@ -136,26 +137,18 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'funnel04_q01',
                    'else:\n'
                    '    answer = 0.0',
   'solution_note': 'Find survival rate by scanning records for emergency channel at final stage.'},
- {'id': 'funnel04_q11',
+ {'id': 'funnel_04_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
-  'question': "Which channel shows the highest patient_count at the 'intake' stage? (A) emergency (B) referral (C) "
-              'self_present (D) transfer. Answer with the option letter only.',
-  'solution_code': 'intake_counts = {\n'
-                   "    ch: ds['chart_specific']['group_stage_aggregates'][ch]['intake']\n"
-                   "    for ch in ds['group_counts'].keys()\n"
-                   '}\n'
-                   'best = max(intake_counts, key=intake_counts.get)\n'
-                   "if best == 'transfer':\n"
-                   "    answer = 'D'\n"
-                   "elif best == 'emergency':\n"
-                   "    answer = 'A'\n"
-                   "elif best == 'self_present':\n"
-                   "    answer = 'C'\n"
-                   'else:\n'
-                   "    answer = 'B'",
-  'solution_note': 'Compare intake stage patient counts across channels to find the maximum.'},
- {'id': 'funnel04_q12',
+  'question': 'Among emergency, referral, self_present, and transfer, which has the highest patient_count at intake? '
+              '(A) emergency (B) referral (C) self_present (D) transfer. Answer with the option letter only.',
+  'solution_code': "data=ds.get('chart_specific',{}).get('group_stage_aggregates',{})\n"
+                   "choices={'emergency':'A','referral':'B','self_present':'C','transfer':'D'}\n"
+                   'leader=max(choices,key=lambda '
+                   "channel:(float(data.get(channel,{}).get('intake',float('-inf'))),channel))\n"
+                   'answer=choices[leader]',
+  'solution_note': 'Ranks only the four named channels, so screening_program cannot be silently mapped to referral.'},
+ {'id': 'funnel_04_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': "Does the 'referral' channel have a higher mean survival_rate than the 'emergency' channel? (A) Yes (B) "
@@ -171,15 +164,22 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'funnel04_q01',
                    'else:\n'
                    "    answer = 'C'",
   'solution_note': 'Compare precomputed mean survival rates between referral and emergency channels.'},
- {'id': 'funnel04_q13',
+ {'id': 'funnel_04_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
-  'question': 'The default view suggests optimizing the screening stage would improve overall outcomes. Is this claim '
-              'correct when considering survival_rate? (A) Yes (B) No (C) Cannot be determined (D) Only for some '
-              'channels. Answer with the option letter only.',
-  'solution_code': "rows = ds['_records']\nscreen = [float(r.get('survival_rate') or 0) for r in rows if str(r.get('pipeline_stage') or '') == 'screening']\nother = [float(r.get('survival_rate') or 0) for r in rows if str(r.get('pipeline_stage') or '') != 'screening']\nanswer = 'B' if screen and other and sum(screen) / len(screen) > sum(other) / len(other) else 'A'",
-  'solution_note': 'Compare the visible survival_rate at screening with the downstream stages; a higher screening survival supports its filtering role.'},
- {'id': 'funnel04_q14',
+  'question': 'Is the mean survival_rate at screening lower than the mean survival_rate across all other stages? (A) '
+              'Yes (B) No (C) Cannot be determined (D) Only for some channels. Answer with the option letter only.',
+  'solution_code': "rows=ds.get('_records',[])\n"
+                   "screen=[float(r.get('survival_rate') or 0) for r in rows if str(r.get('pipeline_stage') or '') == "
+                   "'screening']\n"
+                   "other=[float(r.get('survival_rate') or 0) for r in rows if str(r.get('pipeline_stage') or '') != "
+                   "'screening']\n"
+                   'if not screen or not other:\n'
+                   "    answer='C'\n"
+                   'else:\n'
+                   "    answer='A' if sum(screen)/len(screen) < sum(other)/len(other) else 'B'",
+  'solution_note': 'Replaces an unsupported causal claim with a direct comparison of the visible survival-rate means.'},
+ {'id': 'funnel_04_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': "In the patient_count view, 'transfer' has the highest volume. Does 'transfer' also have the highest "
@@ -193,36 +193,39 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'funnel04_q01',
                    "    answer = 'B'",
   'solution_note': 'Trap: Transfer leads in volume but referral has the highest survival rate; volume leadership does '
                    'not imply outcome leadership.'},
- {'id': 'funnel04_q15',
+ {'id': 'funnel_04_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
-  'question': 'Which channel benefits most from the screening bottleneck in terms of survival outcomes? (A) emergency '
-              '(B) referral (C) self_present (D) transfer. Answer with the option letter only.',
-  'solution_code': "surv_means = ds['multi_y_stats']['survival_rate']['group_mean']\n"
-                   'best = max(surv_means, key=surv_means.get)\n'
-                   "if best == 'referral':\n"
-                   "    answer = 'B'\n"
-                   "elif best == 'emergency':\n"
-                   "    answer = 'A'\n"
-                   "elif best == 'self_present':\n"
-                   "    answer = 'C'\n"
-                   'else:\n'
-                   "    answer = 'D'",
-  'solution_note': 'Trap: The screening drop filters high-risk cases, benefiting referral channel most as it maintains '
-                   'highest survival rate.'},
- {'id': 'funnel04_q16',
+  'question': 'Among emergency, referral, self_present, and transfer, which has the highest mean survival_rate across '
+              'all stages? (A) emergency (B) referral (C) self_present (D) transfer. Answer with the option letter '
+              'only.',
+  'solution_code': "means=ds.get('multi_y_stats',{}).get('survival_rate',{}).get('group_mean',{})\n"
+                   "choices={'emergency':'A','referral':'B','self_present':'C','transfer':'D'}\n"
+                   "leader=max(choices,key=lambda channel:(float(means.get(channel,float('-inf'))),channel))\n"
+                   'answer=choices[leader]',
+  'solution_note': 'Replaces unsupported causal benefit with a directly defined mean survival-rate ranking among the '
+                   'listed channels.'},
+ {'id': 'funnel_04_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
-  'question': 'If the hospital optimizes screening throughput without changing protocols, what happens to downstream '
-              'survival? (A) Improves for all channels (B) Worsens due to reduced filtering (C) Unchanged (D) Improves '
-              'only for emergency. Answer with the option letter only.',
-  'solution_code': "rows = ds['_records']\nscreen = [float(r.get('survival_rate') or 0) for r in rows if str(r.get('pipeline_stage') or '') == 'screening']\ndownstream = [float(r.get('survival_rate') or 0) for r in rows if str(r.get('pipeline_stage') or '') != 'screening']\nanswer = 'B' if screen and downstream and sum(screen) / len(screen) > sum(downstream) / len(downstream) else 'C'",
-  'solution_note': 'Use the visible screening-versus-downstream survival-rate contrast to identify the protective-filter effect.'},
- {'id': 'funnel04_q17',
+  'question': 'Is the mean survival_rate at screening higher than the mean survival_rate across all downstream stages? '
+              '(A) Yes (B) No (C) They are equal (D) Cannot be determined. Answer with the option letter only.',
+  'solution_code': "rows=ds.get('_records',[])\n"
+                   "screen=[float(r.get('survival_rate') or 0) for r in rows if str(r.get('pipeline_stage') or '') == "
+                   "'screening']\n"
+                   "downstream=[float(r.get('survival_rate') or 0) for r in rows if str(r.get('pipeline_stage') or '') "
+                   "!= 'screening']\n"
+                   'if not screen or not downstream:\n'
+                   "    answer='D'\n"
+                   'else:\n'
+                   '    a,b=sum(screen)/len(screen),sum(downstream)/len(downstream)\n'
+                   "    answer='A' if a>b else ('B' if a<b else 'C')",
+  'solution_note': 'Replaces an unmodeled counterfactual with the explicit observed mean comparison.'},
+ {'id': 'funnel_04_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
-  'question': "What is the survival_rate difference between 'referral' and 'emergency' channels at the "
-              "'recovery_complete' stage? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+  'question': "What is referral's survival_rate minus emergency's survival_rate at recovery_complete? Answer as a "
+              'decimal rounded to 4 places.',
   'solution_code': "records = ds.get('_records', [])\n"
                    'ref_surv = None\n'
                    'emg_surv = None\n'
@@ -237,9 +240,8 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'funnel04_q01',
                    '    answer = round(diff, 4)\n'
                    'else:\n'
                    '    answer = 0.0',
-  'solution_note': 'Trap: The large survival gap at final stage is hidden in default view; requires metric switch and '
-                   'stage navigation to observe.'},
- {'id': 'funnel04_q18',
+  'solution_note': 'Defines the subtraction direction.'},
+ {'id': 'funnel_04_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'What is the patient_count drop ratio at the screening stage (stage 3) relative to triage? Answer as a '
@@ -250,7 +252,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'funnel04_q01',
                    'answer = round(drop_ratio, 4)',
   'solution_note': 'Trap: This large drop appears problematic in count view but is actually protective; the ratio '
                    'quantifies the apparent bottleneck severity.'},
- {'id': 'funnel04_q19',
+ {'id': 'funnel_04_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': "Is the 'emergency' channel the largest contributor to patient volume at intake? (A) Yes (B) No (C) "
@@ -266,14 +268,21 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'funnel04_q01',
                    "    answer = 'B'",
   'solution_note': 'Trap: Transfer actually has the highest intake volume, contradicting the impression that emergency '
                    'dominates; emergency leads in some seeds but not this one.'},
- {'id': 'funnel04_q20',
+ {'id': 'funnel_04_q20',
   'level': 'L3',
   'question_type': 'reversal_detection',
-  'question': 'When viewing survival_rate instead of patient_count, which stage becomes the critical intervention '
-              'point? (A) screening (B) detailed_diagnosis (C) procedure_day (D) recovery_complete. Answer with the '
-              'option letter only.',
-  'solution_code': "by_stage = {}\nfor r in ds['_records']:\n    stage = str(r.get('pipeline_stage') or ''); by_stage.setdefault(stage, []).append(float(r.get('survival_rate') or 0))\nstage = min(by_stage, key=lambda k: sum(by_stage[k]) / len(by_stage[k])) if by_stage else ''\nanswer = {'screening': 'A', 'detailed_diagnosis': 'B', 'procedure_day': 'C', 'recovery_complete': 'D'}.get(stage, 'D')",
-  'solution_note': 'Find the visible stage with the lowest mean survival_rate.'}]
+  'question': 'Among screening, detailed_diagnosis, procedure_day, and recovery_complete, which has the lowest mean '
+              'survival_rate? (A) screening (B) detailed_diagnosis (C) procedure_day (D) recovery_complete. Answer '
+              'with the option letter only.',
+  'solution_code': "rows=ds.get('_records',[])\n"
+                   "choices={'screening':'A','detailed_diagnosis':'B','procedure_day':'C','recovery_complete':'D'}\n"
+                   "means={stage:[float(r.get('survival_rate') or 0) for r in rows if str(r.get('pipeline_stage') or "
+                   "'') == stage] for stage in choices}\n"
+                   'leader=min((stage for stage,values in means.items() if values),key=lambda '
+                   'stage:(sum(means[stage])/len(means[stage]),stage),default=None)\n'
+                   "answer=choices.get(leader,'D')",
+  'solution_note': 'Replaces undefined critical-intervention language with a visible, explicitly scoped lowest-mean '
+                   'comparison.'}]
 
 def load_json(path: Path) -> Dict[str, Any]:
     with path.open("r", encoding="utf-8") as f:

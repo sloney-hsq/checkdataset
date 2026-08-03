@@ -1,6 +1,6 @@
 [
   {
-    "id": "box07_q01",
+    "id": "box_07_q01",
     "level": "L0",
     "question_type": "chart_type_identification",
     "question": "What type of chart is used to display the energy savings distribution across retrofit packages? (A) Bar chart (B) Line chart (C) Box plot (D) Scatter plot. Answer with the option letter only.",
@@ -8,7 +8,7 @@
     "solution_note": "The chart type is explicitly defined as 'box' in the package specification."
   },
   {
-    "id": "box07_q02",
+    "id": "box_07_q02",
     "level": "L0",
     "question_type": "encoding_channel_lookup",
     "question": "Which field is encoded on the x-axis of the chart? (A) energy_savings_pct (B) envelope_type (C) retrofit_package (D) building_id. Answer with the option letter only.",
@@ -16,7 +16,7 @@
     "solution_note": "The x-axis encodes the 'retrofit_package' field as per the raw_field_roles mapping."
   },
   {
-    "id": "box07_q03",
+    "id": "box_07_q03",
     "level": "L1",
     "question_type": "value_retrieval",
     "question": "Which box-plot group has the largest visible maximum value? Answer with the group name.",
@@ -24,7 +24,7 @@
     "solution_note": "Rank the visible maximum whiskers; this is an extremum/ranking question."
   },
   {
-    "id": "box07_q04",
+    "id": "box_07_q04",
     "level": "L1",
     "question_type": "extremum_identification",
     "question": "What is the minimum energy savings percentage observed in the older_sealed envelope group? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -32,7 +32,7 @@
     "solution_note": "The group-specific minimum for 'older_sealed' is precomputed in group_min_y."
   },
   {
-    "id": "box07_q05",
+    "id": "box_07_q05",
     "level": "L1",
     "question_type": "count_or_existence",
     "question": "In the default chart view, what Median is shown in the tooltip for Package_A in the older_sealed series? Answer as displayed.",
@@ -40,7 +40,7 @@
     "solution_note": "The default boxplot tooltip identifies Package_A and older_sealed and displays their Median to two decimal places."
   },
   {
-    "id": "box07_q06",
+    "id": "box_07_q06",
     "level": "L1",
     "question_type": "proportion_calculation",
     "question": "Does the envelope group with the highest median energy savings also have the widest span (max minus min) among envelope groups? (A) Yes (B) No (C) Cannot determine.",
@@ -48,7 +48,7 @@
     "solution_note": "Compare argmax median vs argmax (max−min) on same envelope keys."
   },
   {
-    "id": "box07_q07",
+    "id": "box_07_q07",
     "level": "L2",
     "question_type": "window_analysis",
     "question": "What is the interquartile range (IQR) width for Package_E's energy savings distribution? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -56,7 +56,7 @@
     "solution_note": "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping stated in the formal question."
   },
   {
-    "id": "box07_q08",
+    "id": "box_07_q08",
     "level": "L2",
     "question_type": "outlier_identification",
     "question": "In the default chart view, what Max is shown in the tooltip for Package_E in the older_sealed series? Answer as displayed.",
@@ -64,7 +64,7 @@
     "solution_note": "The default boxplot tooltip identifies Package_E and older_sealed and displays their Max to two decimal places."
   },
   {
-    "id": "box07_q09",
+    "id": "box_07_q09",
     "level": "L2",
     "question_type": "trend_direction",
     "question": "What is the median energy savings percentage for Package_E when restricted to older_sealed buildings? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -72,7 +72,7 @@
     "solution_note": "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping stated in the formal question."
   },
   {
-    "id": "box07_q10",
+    "id": "box_07_q10",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "Which named subset has the larger visible maximum value: (A) Package_E (B) Package_C (C) They are equal. Answer with the option letter only.",
@@ -80,7 +80,7 @@
     "solution_note": "Compare visible extremes for the two named subsets, rather than requesting an exact distribution statistic."
   },
   {
-    "id": "box07_q11",
+    "id": "box_07_q11",
     "level": "L2",
     "question_type": "pattern_synthesis",
     "question": "Which envelope type has the lowest mean energy savings percentage? (A) modern_insulated (B) older_sealed (C) mixed_heritage (D) new_construction. Answer with the option letter only.",
@@ -88,7 +88,7 @@
     "solution_note": "Compare precomputed group means to find the lowest; older_sealed has the smallest mean."
   },
   {
-    "id": "box07_q12",
+    "id": "box_07_q12",
     "level": "L2",
     "question_type": "window_analysis",
     "question": "Which envelope type contains the absolute minimum energy savings value across all data? (A) modern_insulated (B) older_sealed (C) mixed_heritage (D) new_construction. Answer with the option letter only.",
@@ -96,7 +96,7 @@
     "solution_note": "The global minimum occurs in older_sealed, as its group_min_y is -15.0, lower than others."
   },
   {
-    "id": "box07_q13",
+    "id": "box_07_q13",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "The aggregate view suggests Package_E is the best performer due to its highest median. Is Package_E also the best performer in the older_sealed envelope subgroup? (A) Yes (B) No (C) Cannot be determined (D) Only if outliers are ignored. Answer with the option letter only.",
@@ -104,7 +104,7 @@
     "solution_note": "Compute the visible older_sealed energy-savings median for each retrofit package."
   },
   {
-    "id": "box07_q14",
+    "id": "box_07_q14",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "Does Package_C have a tighter (smaller) IQR than Package_E in the aggregate view? (A) Yes (B) No (C) They are equal (D) IQR is not defined for these packages. Answer with the option letter only.",
@@ -112,7 +112,7 @@
     "solution_note": "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping stated in the formal question."
   },
   {
-    "id": "box07_q15",
+    "id": "box_07_q15",
     "level": "L3",
     "question_type": "masking_effect_discovery",
     "question": "In the default chart view, what is the largest energy savings value shown in a boxplot tooltip? Answer as displayed.",
@@ -120,15 +120,15 @@
     "solution_note": "Compare the visible Max values in boxplot tooltips; no hidden envelope-type attribution is required."
   },
   {
-    "id": "box07_q16",
+    "id": "box_07_q16",
     "level": "L3",
     "question_type": "structural_trap",
-    "question": "Based on the aggregate view alone, one might conclude that higher median implies more reliable performance. Does Package_E’s performance in older_sealed buildings support this conclusion? (A) Yes (B) No (C) Only for moisture_band=low (D) It depends on observation month. Answer with the option letter only.",
-    "solution_code": "def _median(package, envelope=None):\n    vals = sorted(float(r.get('energy_savings_pct') or 0) for r in ds.get('_records', []) if str(r.get('retrofit_package')) == package and (envelope is None or str(r.get('envelope_type')) == envelope))\n    n = len(vals)\n    return (vals[n // 2] if n % 2 else (vals[n // 2 - 1] + vals[n // 2]) / 2) if n else None\naggregate = _median('Package_E')\nolder = _median('Package_E', 'older_sealed')\nanswer = 'B' if aggregate is not None and older is not None and older < aggregate else ('A' if older is not None else 'D')",
-    "solution_note": "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping stated in the formal question."
+    "question": "Does Package_E have a smaller IQR of energy_savings_pct in older_sealed buildings than across all building types? (A) Yes (B) No (C) They are equal (D) Data unavailable. Answer with the option letter only.",
+    "solution_code": "rows = ds.get('_records', [])\ndef _iqr(envelope=None):\n    vals = [float(r.get('energy_savings_pct') or 0) for r in rows if str(r.get('retrofit_package') or '') == 'Package_E' and (envelope is None or str(r.get('envelope_type') or '') == envelope)]\ndef _iqr(vals):\n    vals = sorted(vals)\n    if not vals:\n        return None\n    def _pct(p):\n        k = (len(vals) - 1) * p\n        lo, hi = int(k), min(int(k) + 1, len(vals) - 1)\n        return vals[lo] + (k - lo) * (vals[hi] - vals[lo])\n    return _pct(0.75) - _pct(0.25)\nolder, aggregate = _iqr('older_sealed'), _iqr()\nif older is None or aggregate is None:\n    answer = 'D'\nelif older < aggregate:\n    answer = 'A'\nelif older > aggregate:\n    answer = 'B'\nelse:\n    answer = 'C'",
+    "solution_note": "Defines reliability as the displayed IQR and compares the named subgroup with the aggregate Package_E distribution."
   },
   {
-    "id": "box07_q17",
+    "id": "box_07_q17",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "What fraction of Package_E's negative savings cases occur in older_sealed buildings? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -136,7 +136,7 @@
     "solution_note": "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping stated in the formal question."
   },
   {
-    "id": "box07_q18",
+    "id": "box_07_q18",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "Which named subset has the larger visible maximum value: (A) Package_E (B) Package_C (C) They are equal. Answer with the option letter only.",
@@ -144,7 +144,7 @@
     "solution_note": "Compare visible extremes for the two named subsets, rather than requesting an exact distribution statistic."
   },
   {
-    "id": "box07_q19",
+    "id": "box_07_q19",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "Is the scenario mode 'optional_event_perturbation' active in this dataset? (A) Yes (B) No (C) Cannot be determined from metadata (D) Only during certain months. Answer with the option letter only.",
@@ -152,7 +152,7 @@
     "solution_note": "Trap: the event causes additional negative outliers for Package_E in older_sealed during months 12-15, worsening the tail risk not visible in aggregate."
   },
   {
-    "id": "box07_q20",
+    "id": "box_07_q20",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "In the aggregate view, Package_E has a higher median than Package_C. In the older_sealed subgroup, which package has the higher median? (A) Package_E (B) Package_C (C) They are equal (D) Neither has a defined median. Answer with the option letter only.",

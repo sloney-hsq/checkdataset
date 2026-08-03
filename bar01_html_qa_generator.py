@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
 从 bar 数据 JSON 生成可交互 HTML（bar01_template.html）与配套 QA JSON。
-输出命名对齐 AAA_Demo_Large/scatter：bar01_seed01_L01.html / bar01_seed01_L01.json
+输出命名对齐 AAA_Demo_Large/scatter：bar_01_seed01_L01.html / bar_01_seed01_L01.json
 默认输出目录：本文件同级的 outputs/dataset
-数据条数与 bar01_data_generator / package（默认 zzz_bar_01_package_re.json）的 default_seed_count（10 条 seed）一致。
+数据条数与 bar_01_data_generator / package（默认 zzz_bar_01_package_re.json）的 default_seed_count（10 条 seed）一致。
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ TEMPLATE_NAME = "bar01_template.html"
 PACKAGE_RE = "zzz_bar_01_package_re.json"
 PACKAGE_LEGACY = "zzz_bar_01_package.json"
 CHART_TYPE = "bar"
-THEME_SLUG = "bar01"
+THEME_SLUG = "bar_01"
 QA_SAMPLE_SIZE = 4
 
 sys.path.insert(0, str(REPO_ROOT))
@@ -41,7 +41,7 @@ except ImportError:
 # QA 题库 — 共 20 道，每份 HTML 随机抽 QA_SAMPLE_SIZE 道
 # solution_code 在运行时由 eval_solution_code() 执行，上下文变量为 ds / pkg
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, str]] = [{'id': 'bar01_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'bar_01_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed? (A) Line chart (B) Scatter plot (C) Bar chart (D) Pie chart. Answer '
@@ -56,7 +56,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar01_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'bar' in the package specification."},
- {'id': 'bar01_q02',
+ {'id': 'bar_01_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is encoded on the x-axis? (A) service_lane (B) accepted_units (C) supplier_name (D) '
@@ -71,11 +71,11 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar01_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The x-axis encodes 'supplier_name' as per the field mapping derived from the data."},
- {'id': 'bar01_q03',
+ {'id': 'bar_01_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
-  'question': 'What is the acceptance_rate for Supplier_K in the rush_expedited lane? Answer as a decimal rounded to 4 '
-              'places (e.g. 0.1234).',
+  'question': 'What is the acceptance_rate for Supplier_K in the rush_expedited lane? Answer as a decimal rounded to '
+              '4 places (e.g. 0.1234).',
   'solution_code': "records = ds.get('_records', [])\n"
                    'for r in records:\n'
                    "    if r.get('supplier_name') == 'Supplier_K' and r.get('service_lane') == 'rush_expedited':\n"
@@ -84,18 +84,18 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar01_q01',
                    'else:\n'
                    '    answer = 0.0',
   'solution_note': 'Direct lookup of acceptance_rate for Supplier_K in rush_expedited lane from the dataset.'},
- {'id': 'bar01_q04',
+ {'id': 'bar_01_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the maximum accepted_units value observed in the rush_expedited lane? Answer as an integer.',
   'solution_code': "max_val = ds['group_max_y']['rush_expedited']\nanswer = int(max_val)",
   'solution_note': 'The group_max_y statistic provides the maximum accepted_units per service lane.'},
- {'id': 'bar01_q05',
+ {'id': 'bar_01_q05',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'With **Accepted Units** on the Y axis, compare the lane-average **Accepted Units** (mean across '
-              'suppliers) for **rush expedited** vs **standard contracted**. Which is true? (A) Rush expedited mean is '
-              'greater (B) Standard contracted mean is greater (C) They are equal (D) Cannot determine.',
+              'suppliers) for **rush expedited** vs **standard contracted**. Which is true? (A) Rush expedited mean '
+              'is greater (B) Standard contracted mean is greater (C) They are equal (D) Cannot determine.',
   'solution_code': "gmy = ds['group_mean_y']\n"
                    "a = gmy.get('rush_expedited')\n"
                    "b = gmy.get('standard_contracted')\n"
@@ -108,46 +108,45 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar01_q01',
                    'else:\n'
                    "    answer = 'C'",
   'solution_note': 'Compare group_mean_y for rush_expedited vs standard_contracted; D if either mean missing.'},
- {'id': 'bar01_q06',
+ {'id': 'bar_01_q06',
   'level': 'L1',
   'question_type': 'rank_query',
-  'question': 'What is the rank of Supplier_D in the rush_expedited lane when sorted by acceptance_rate in descending '
-              'order? Answer as an integer (1 = highest).',
+  'question': 'What is the rank of Supplier_D in the rush_expedited lane when sorted by acceptance_rate in '
+              'descending order? Answer as an integer (1 = highest).',
   'solution_code': "records = ds.get('_records', [])\n"
                    "rush_records = [r for r in records if r['service_lane'] == 'rush_expedited']\n"
-                   "sorted_suppliers = sorted(rush_records, key=lambda x: float(x['acceptance_rate']), reverse=True)\n"
+                   "sorted_suppliers = sorted(rush_records, key=lambda x: float(x['acceptance_rate']), "
+                   'reverse=True)\n'
                    'for i, r in enumerate(sorted_suppliers):\n'
                    "    if r['supplier_name'] == 'Supplier_D':\n"
                    '        answer = i + 1\n'
                    '        break',
   'solution_note': "Rank is determined by sorting rush_expedited records by acceptance_rate and finding Supplier_D's "
                    'position.'},
- {'id': 'bar01_q07',
+ {'id': 'bar_01_q07',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
-  'question': 'What is the difference in acceptance_rate between Supplier_D and Supplier_K in the rush_expedited lane? '
+  'question': "What is Supplier_D's acceptance_rate minus Supplier_K's acceptance_rate in the rush_expedited lane? "
               'Answer as a decimal rounded to 4 places (e.g. 0.1234).',
-  'solution_code': "records = ds.get('_records', [])\n"
-                   'supplier_rates = {}\n'
-                   'for r in records:\n'
-                   "    if r['service_lane'] == 'rush_expedited' and r['supplier_name'] in ['Supplier_D', "
-                   "'Supplier_K']:\n"
-                   "        supplier_rates[r['supplier_name']] = float(r['acceptance_rate'])\n"
-                   "diff = supplier_rates['Supplier_D'] - supplier_rates['Supplier_K']\n"
-                   'answer = round(diff, 4)',
-  'solution_note': 'Compute acceptance_rate difference between two specific suppliers in rush_expedited lane.'},
- {'id': 'bar01_q08',
+  'solution_code': "records=ds.get('_records',[])\n"
+                   "rates={str(r.get('supplier_name') or ''):float(r.get('acceptance_rate') or 0) for r in records "
+                   "if str(r.get('service_lane') or '') == 'rush_expedited' and str(r.get('supplier_name') or '') in "
+                   "{'Supplier_D','Supplier_K'}}\n"
+                   "answer=round(rates['Supplier_D']-rates['Supplier_K'],4)",
+  'solution_note': 'The question explicitly states Supplier_D minus Supplier_K and the code reads those two named '
+                   'rush_expedited records.'},
+ {'id': 'bar_01_q08',
   'level': 'L2',
   'question_type': 'window_analysis',
-  'question': 'What is the sum of accepted_units for the top 3 suppliers by accepted_units in the standard_contracted '
-              'lane? Answer as an integer.',
+  'question': 'What is the sum of accepted_units for the top 3 suppliers by accepted_units in the '
+              'standard_contracted lane? Answer as an integer.',
   'solution_code': "records = ds.get('_records', [])\n"
                    "std_records = [r for r in records if r['service_lane'] == 'standard_contracted']\n"
                    "sorted_records = sorted(std_records, key=lambda x: int(x['accepted_units']), reverse=True)\n"
                    "top3_sum = sum(int(r['accepted_units']) for r in sorted_records[:3])\n"
                    'answer = top3_sum',
   'solution_note': 'Sum the top 3 accepted_units values in standard_contracted lane after sorting.'},
- {'id': 'bar01_q09',
+ {'id': 'bar_01_q09',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'How many rush lanes (rush_expedited, rush_hotlist, rush_shortfall) have a group mean accepted_units '
@@ -159,7 +158,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar01_q01',
                    '        count += 1\n'
                    'answer = count',
   'solution_note': 'Count rush lanes where the precomputed group mean accepted_units is below 6000.'},
- {'id': 'bar01_q10',
+ {'id': 'bar_01_q10',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'In the rush_expedited lane, how many suppliers have an acceptance_rate below 0.65? Answer as an '
@@ -171,20 +170,20 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar01_q01',
                    '        count += 1\n'
                    'answer = count',
   'solution_note': 'Count suppliers in rush_expedited lane with acceptance_rate below the given threshold.'},
- {'id': 'bar01_q11',
+ {'id': 'bar_01_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'After switching the metric to acceptance_rate, among Supplier_K, Supplier_D, Supplier_AP, and '
               'Supplier_AC, which supplier leads in the rush_expedited lane? (A) Supplier_K (B) Supplier_D (C) '
               'Supplier_AP (D) Supplier_AC. Answer with the option letter only.',
   'solution_code': "choices = {'Supplier_K': 'A', 'Supplier_D': 'B', 'Supplier_AP': 'C', 'Supplier_AC': 'D'}\n"
-                   "rows = [r for r in ds.get('_records', []) if str(r.get('service_lane') or '') == 'rush_expedited' "
-                   "and str(r.get('supplier_name') or '') in choices]\n"
+                   "rows = [r for r in ds.get('_records', []) if str(r.get('service_lane') or '') == "
+                   "'rush_expedited' and str(r.get('supplier_name') or '') in choices]\n"
                    "leader = max(rows, key=lambda r: float(r.get('acceptance_rate') or 0))\n"
                    "answer = choices[str(leader.get('supplier_name') or '')]",
-  'solution_note': "Compare only the four named suppliers' visible acceptance-rate bars in rush_expedited; the option "
-                   'mapping is explicit.'},
- {'id': 'bar01_q12',
+  'solution_note': "Compare only the four named suppliers' visible acceptance-rate bars in rush_expedited; the "
+                   'option mapping is explicit.'},
+ {'id': 'bar_01_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'Across rush_expedited, rush_hotlist, and rush_shortfall, in how many lanes does Supplier_K have a '
@@ -193,22 +192,22 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar01_q01',
                    'wins = 0\n'
                    'for lane in lanes:\n'
                    "    rows = [r for r in ds.get('_records', []) if str(r.get('service_lane') or '') == lane]\n"
-                   "    k_rate = next(float(r.get('acceptance_rate') or 0) for r in rows if str(r.get('supplier_name') "
-                   "or '') == 'Supplier_K')\n"
-                   "    d_rate = next(float(r.get('acceptance_rate') or 0) for r in rows if str(r.get('supplier_name') "
-                   "or '') == 'Supplier_D')\n"
+                   "    k_rate = next(float(r.get('acceptance_rate') or 0) for r in rows if "
+                   "str(r.get('supplier_name') or '') == 'Supplier_K')\n"
+                   "    d_rate = next(float(r.get('acceptance_rate') or 0) for r in rows if "
+                   "str(r.get('supplier_name') or '') == 'Supplier_D')\n"
                    '    if k_rate > d_rate:\n'
                    '        wins += 1\n'
                    "answer = {0: 'A', 1: 'B', 2: 'C', 3: 'D'}[wins]",
   'solution_note': 'Read the two named supplier values in each of the three named rush lanes, then count Supplier_K '
                    'wins.'},
- {'id': 'bar01_q13',
+ {'id': 'bar_01_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'The supplier with the highest total accepted_units is said to underperform in all rush lanes. Is that '
               'supplier in the bottom five by acceptance_rate in each of rush_expedited, rush_hotlist, and '
-              'rush_shortfall? (A) Yes, in all three (B) No (C) Data is insufficient (D) Only in one lane. Answer with '
-              'the option letter only.',
+              'rush_shortfall? (A) Yes, in all three (B) No (C) Data is insufficient (D) Only in one lane. Answer '
+              'with the option letter only.',
   'solution_code': "records = ds.get('_records', [])\n"
                    'totals = {}\n'
                    'for r in records:\n'
@@ -239,12 +238,12 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar01_q01',
                    "    answer = 'B'",
   'solution_note': 'First identify the visible total-volume leader, then evaluate its acceptance-rate rank '
                    'independently in each named rush lane.'},
- {'id': 'bar01_q14',
+ {'id': 'bar_01_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
-  'question': 'In the rush_expedited lane, does the relative order of Supplier_K and Supplier_D reverse when switching '
-              'from accepted_units to acceptance_rate? (A) Yes (B) No (C) Cannot be determined because a value is '
-              'missing (D) They are tied on at least one metric. Answer with the option letter only.',
+  'question': 'In the rush_expedited lane, does the relative order of Supplier_K and Supplier_D reverse when '
+              'switching from accepted_units to acceptance_rate? (A) Yes (B) No (C) Cannot be determined because a '
+              'value is missing (D) They are tied on at least one metric. Answer with the option letter only.',
   'solution_code': "rows = [r for r in ds.get('_records', []) if str(r.get('service_lane') or '') == "
                    "'rush_expedited']\n"
                    "by_supplier = {str(r.get('supplier_name') or ''): r for r in rows}\n"
@@ -263,7 +262,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar01_q01',
                    "        answer = 'B'",
   'solution_note': 'A reversal is present only when the two visible metric differences have opposite signs; ties and '
                    'missing values have their own options.'},
- {'id': 'bar01_q15',
+ {'id': 'bar_01_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': 'Compared with every other supplier, does Supplier_K have the highest total accepted_units in standard '
@@ -296,7 +295,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar01_q01',
                    "        answer = 'B'",
   'solution_note': 'The two stated conditions are computed from visible standard-lane volume and rush-lane '
                    'acceptance-rate records without relying on the story title.'},
- {'id': 'bar01_q16',
+ {'id': 'bar_01_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': "If the manager selects the supplier with the greatest total accepted_units, is that supplier's mean "
@@ -309,8 +308,8 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar01_q01',
                    "    supplier = str(r.get('supplier_name') or '')\n"
                    "    totals[supplier] = totals.get(supplier, 0.0) + float(r.get('accepted_units') or 0)\n"
                    "leader = max(totals, key=totals.get) if totals else ''\n"
-                   "leader_rush = [float(r.get('acceptance_rate') or 0) for r in records if str(r.get('supplier_name') "
-                   "or '') == leader and 'rush' in str(r.get('service_lane') or '')]\n"
+                   "leader_rush = [float(r.get('acceptance_rate') or 0) for r in records if "
+                   "str(r.get('supplier_name') or '') == leader and 'rush' in str(r.get('service_lane') or '')]\n"
                    "peer_rush = [float(r.get('acceptance_rate') or 0) for r in records if str(r.get('supplier_name') "
                    "or '') != leader and 'rush' in str(r.get('service_lane') or '')]\n"
                    'if not leader or not leader_rush or not peer_rush:\n'
@@ -326,11 +325,11 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar01_q01',
                    "        answer = 'B'",
   'solution_note': 'This asks only the visible, data-supported risk: the rush-lane mean of the volume leader versus '
                    "the other suppliers' rush-lane mean."},
- {'id': 'bar01_q17',
+ {'id': 'bar_01_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
-  'question': 'What is the average acceptance_rate of Supplier_K across all rush lanes (rush_expedited, rush_hotlist, '
-              'rush_shortfall)? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
+  'question': 'What is the average acceptance_rate of Supplier_K across all rush lanes (rush_expedited, '
+              'rush_hotlist, rush_shortfall)? Answer as a decimal rounded to 4 places (e.g. 0.1234).',
   'solution_code': "records = ds.get('_records', [])\n"
                    "rush_lanes = ['rush_expedited', 'rush_hotlist', 'rush_shortfall']\n"
                    'rates = []\n'
@@ -339,17 +338,18 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar01_q01',
                    "        rates.append(float(r['acceptance_rate']))\n"
                    'avg_rate = sum(rates) / len(rates) if rates else 0.0\n'
                    'answer = round(avg_rate, 4)',
-  'solution_note': 'Compute average acceptance_rate for Supplier_K across the three rush lanes to reveal its systemic '
-                   'weakness.'},
- {'id': 'bar01_q18',
+  'solution_note': 'Compute average acceptance_rate for Supplier_K across the three rush lanes to reveal its '
+                   'systemic weakness.'},
+ {'id': 'bar_01_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
-  'question': 'What is the accepted_units value for Supplier_D in the standard_contracted lane? Answer as an integer.',
+  'question': 'What is the accepted_units value for Supplier_D in the standard_contracted lane? Answer as an '
+              'integer.',
   'solution_code': "records = ds.get('_records', [])\n"
-                   "answer = next((int(r['accepted_units']) for r in records if r['supplier_name'] == 'Supplier_D' and "
-                   "r['service_lane'] == 'standard_contracted'), 0)",
+                   "answer = next((int(r['accepted_units']) for r in records if r['supplier_name'] == 'Supplier_D' "
+                   "and r['service_lane'] == 'standard_contracted'), 0)",
   'solution_note': 'Read the single Supplier_D bar in the explicitly named standard_contracted lane.'},
- {'id': 'bar01_q19',
+ {'id': 'bar_01_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'Is Supplier_D consistently in the top 3 for acceptance_rate across all rush lanes? (A) Yes (B) No (C) '
@@ -372,7 +372,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar01_q01',
                    "    answer = 'B'",
   'solution_note': 'Trap: The hidden winner (Supplier_D) is designed to be top 3 in at least two rush lanes; '
                    'verification confirms robustness.'},
- {'id': 'bar01_q20',
+ {'id': 'bar_01_q20',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'After filtering to rush_expedited, rush_hotlist, and rush_shortfall and switching to acceptance_rate, '
@@ -407,7 +407,7 @@ def load_json(path: Path) -> Dict[str, Any]:
 
 
 def resolve_default_bar_package_path() -> Path:
-    """与 bar01_data_generator 一致：优先 *_package_re.json，否则旧文件名。"""
+    """与 bar_01_data_generator 一致：优先 *_package_re.json，否则旧文件名。"""
     re_p = SCRIPT_DIR / PACKAGE_RE
     if re_p.is_file():
         return re_p
@@ -452,7 +452,7 @@ def pick_title(data: Dict[str, Any]) -> str:
 
 
 def parse_seed_layout_stem(source_path: Path, layout_id: str) -> str:
-    """bar01_seed01.json + L01 -> bar01_seed01_L01（与 scatter_seed01_L01 同构）。"""
+    """bar_01_seed01.json + L01 -> bar_01_seed01_L01（与 scatter_seed01_L01 同构）。"""
     return f"{source_path.stem}_{layout_id}"
 
 
@@ -758,7 +758,7 @@ def process_one(
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Generate bar01 HTML + QA JSON into outputs/dataset")
+    ap = argparse.ArgumentParser(description="Generate bar_01 HTML + QA JSON into outputs/dataset")
     ap.add_argument("data_path", nargs="?", type=Path, help="单个数据 JSON（默认扫描 --data-dir）")
     ap.add_argument("--data-dir", type=Path, default=None, help=f"数据目录（默认 {DEFAULT_DATA_DIR}）")
     ap.add_argument("--output-dir", type=Path, default=DEFAULT_OUT_DIR, help="输出目录")

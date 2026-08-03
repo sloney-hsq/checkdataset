@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-treemap03 synthetic storage-mesh generator.
+treemap_03 synthetic storage-mesh generator.
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ try:
 except ImportError:
     _LAYOUT = False
 
-THEME_ID = "treemap03"
+THEME_ID = "treemap_03"
 CHART_TYPE = "treemap"
 _THEME_DIR = Path(__file__).resolve().parent
 DEFAULT_PACKAGE = "zzz_treemap_03_package_re.json"
@@ -642,7 +642,7 @@ def ensure_writable(path: Path, overwrite: bool) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="treemap03 synthetic storage-mesh generator")
+    parser = argparse.ArgumentParser(description="treemap_03 synthetic storage-mesh generator")
     parser.add_argument("--package", default=str(_THEME_DIR / DEFAULT_PACKAGE), help="path to zzz_treemap_03_package_re.json")
     parser.add_argument("--output", default=str(DEFAULT_OUTPUT_DIR), help="output directory or single .json file")
     parser.add_argument("--seed", type=int, default=101)

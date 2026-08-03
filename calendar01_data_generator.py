@@ -10,7 +10,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
-THEME_ID = "calendar01"
+THEME_ID = "calendar_01"
 CHART_TYPE = "calendar"
 PACKAGE_NAME = "zzz_calendar_01_package_re.json"
 RECOMMENDED_SEEDS = [101, 211, 307, 401, 503, 601, 709, 809, 907, 1009]
@@ -343,7 +343,7 @@ def seed_filename(theme_slug: str, seed_id: str, ordinal: int) -> str:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate calendar01 data JSON.")
+    parser = argparse.ArgumentParser(description="Generate calendar_01 data JSON.")
     parser.add_argument("--package", default=str(Path(__file__).resolve().parent / PACKAGE_NAME))
     parser.add_argument("--output", default="")
     parser.add_argument("--seed", type=int, default=RECOMMENDED_SEEDS[0])

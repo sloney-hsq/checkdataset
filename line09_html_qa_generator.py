@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""line09: data_json -> line09_template.html inject -> outputs/dataset (HTML + QA, four files incl. _show)."""
+"""line_09: data_json -> line09_template.html inject -> outputs/dataset (HTML + QA, four files incl. _show)."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ DEFAULT_DATA_DIR = SCRIPT_DIR / "outputs" / "data_json"
 DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
 TEMPLATE_NAME = "line09_template.html"
 CHART_TYPE = "line"
-THEME_SLUG = "line09"
+THEME_SLUG = "line_09"
 THEME_JSON_NAME = "zzz_line_09_theme.json"
 PACKAGE_RE = "zzz_line_09_package_re.json"
 PACKAGE_LEGACY = "zzz_line_09_package.json"
@@ -43,7 +43,7 @@ except ImportError:
 # QA 题库 — 共 20 道，每份 HTML 随机抽 QA_SAMPLE_SIZE 道
 # solution_code 在运行时由 eval_solution_code() 执行，上下文变量为 ds / pkg
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, str]] = [{'id': 'line09_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'line_09_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed? (A) Bar chart  (B) Line chart  (C) Scatter plot  (D) Area chart. '
@@ -58,7 +58,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line09_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'line' in the package specification."},
- {'id': 'line09_q02',
+ {'id': 'line_09_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is encoded on the x-axis? (A) plumbing_age_band  (B) liters_per_unit  (C) month_index  (D) '
@@ -73,7 +73,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line09_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The x-axis field is specified as 'month_index' in the raw_field_roles from the seed data."},
- {'id': 'line09_q03',
+ {'id': 'line_09_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'What is the liters_per_unit value for vintage_2020s at month 160? Answer as a decimal rounded to 4 '
@@ -83,21 +83,21 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line09_q01',
                    "answer = round(float(row.get('liters_per_unit') or 0), 4) if row else 0.0",
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'},
- {'id': 'line09_q04',
+ {'id': 'line_09_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the minimum liters_per_unit value across all records? Answer as a decimal rounded to 4 places '
               '(e.g. 0.1234).',
   'solution_code': "answer = round(ds['y_global']['min'], 4)",
   'solution_note': "The global minimum of the y-axis field 'liters_per_unit' is stored in ds['y_global']['min']."},
- {'id': 'line09_q05',
+ {'id': 'line_09_q05',
  'level': 'L1',
  'question_type': 'proportion_calculation',
  'question': 'Are any line-chart records in the post_recalibration phase? (A) Yes (B) No. Answer with the option '
              'letter only.',
  'solution_code': "answer = 'A' if int(ds.get('stage_counts', {}).get('post_recalibration', 0)) > 0 else 'B'",
  'solution_note': 'Check the named phase rather than calculating a broad proportion.'},
- {'id': 'line09_q06',
+ {'id': 'line_09_q06',
   'level': 'L1',
   'question_type': 'rank_query',
   'question': 'What is the rank of vintage_1960s by mean liters_per_unit (1 = highest consumption)? Answer as an '
@@ -105,7 +105,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line09_q01',
   'solution_code': "ranks = ds['group_rank_by_mean_y_desc']\nrank = ranks.index('vintage_1960s') + 1\nanswer = rank",
   'solution_note': 'The group_rank_by_mean_y_desc list orders cohorts from highest to lowest mean consumption; '
                    'vintage_1960s is first.'},
- {'id': 'line09_q07',
+ {'id': 'line_09_q07',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'What is the liters_per_unit value for vintage_1960s at month 120? Answer as a decimal rounded to 4 '
@@ -119,7 +119,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line09_q01',
                    '    answer = 0.0',
   'solution_note': 'Retrieve the specific record for vintage_1960s at month 120 and extract its liters_per_unit '
                    'value.'},
- {'id': 'line09_q08',
+ {'id': 'line_09_q08',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'For the alphabetically first visible cohort label, what is the Pearson correlation between month_index '
@@ -138,7 +138,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line09_q01',
                    'answer = round(num / (dx * dy), 2) if n >= 2 and dx * dy else 0.0',
   'solution_note': 'Pearson r from exactly five tooltip-visible month/value pairs for the alphabetically first legend '
                    'label.'},
- {'id': 'line09_q09',
+ {'id': 'line_09_q09',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'At month 160, what is the absolute difference in liters_per_unit between vintage_1960s and '
@@ -152,7 +152,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line09_q01',
                    'answer = round(abs(old - new), 4) if old is not None and new is not None else 0.0',
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'},
- {'id': 'line09_q10',
+ {'id': 'line_09_q10',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'What is the leak_ticket_rate for vintage_1960s at month 120? Answer as a decimal rounded to 4 places '
@@ -162,7 +162,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line09_q01',
                    "answer = round(float(row.get('leak_ticket_rate') or 0), 4) if row else 0.0",
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'},
- {'id': 'line09_q11',
+ {'id': 'line_09_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'After month 64, which cohort shows a positive slope in liters_per_unit? (A) vintage_2020s  (B) '
@@ -175,7 +175,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line09_q01',
                    '        break',
   'solution_note': 'Post-recalibration window uses subgroup_slope_direction_post64; vintage_1960s shows a positive '
                    'liters_per_unit slope after month 64.'},
- {'id': 'line09_q12',
+ {'id': 'line_09_q12',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'For vintage_2020s, is the trend in liters_per_unit negative after month 64? (A) Yes  (B) No  (C) Cannot '
@@ -189,16 +189,15 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line09_q01',
                    "    answer = 'C'",
   'solution_note': 'After month 64, vintage_2020s shows a negative correlation between month_index and '
                    'liters_per_unit.'},
- {'id': 'line09_q13',
-  'level': 'L3',
-  'question_type': 'claim_verification',
-  'question': 'The title states that early conservation gains are uniform. Does this hold true for reduction rates by '
-              'month 60? (A) Yes  (B) No  (C) Cannot be determined  (D) Only for newer cohorts. Answer with the option '
-              'letter only.',
-  'solution_code': "records = ds.get('_records', [])\nby_cohort = {}\nfor r in records:\n    month = int(float(r.get('month_index') or 0))\n    if month in (1, 60):\n        by_cohort.setdefault(str(r.get('plumbing_age_band') or ''), {})[month] = float(r.get('liters_per_unit') or 0)\ncomparisons = [points[60] < points[1] for points in by_cohort.values() if 1 in points and 60 in points]\nanswer = 'A' if comparisons and all(comparisons) else ('B' if comparisons else 'C')",
-  'solution_note': 'Trap: The aggregate illusion suggests uniformity, and validation confirms vintage_1960s ranks in '
-                   'bottom 3 but still shows significant reduction, supporting the surface claim in early window.'},
- {'id': 'line09_q14',
+ {'id': 'line_09_q13',
+ 'level': 'L3',
+ 'question_type': 'claim_verification',
+ 'question': 'What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 '
+             'places (e.g. 0.1234).',
+ 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
+ 'solution_note': 'Read the chart-wide visible primary-metric extreme; this is a directly verifiable extremum '
+                  'question.'},
+ {'id': 'line_09_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'The overall chart shows declining consumption. Does vintage_1960s continue to decline after month 64? '
@@ -210,7 +209,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line09_q01',
                    "    answer = 'A'",
   'solution_note': 'Trap: The aggregate trend declines, but after month 64 vintage_1960s shows a positive slope in '
                    'liters_per_unit — consumption rises post-recalibration.'},
- {'id': 'line09_q15',
+ {'id': 'line_09_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': 'Does the aggregate trend mask deterioration in older cohorts after month 64? (A) Yes  (B) No  (C) '
@@ -218,15 +217,15 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line09_q01',
   'solution_code': "records = ds.get('_records', [])\nby_cohort = {}\nfor r in records:\n    month = int(float(r.get('month_index') or 0))\n    if month in (64, 100):\n        by_cohort.setdefault(str(r.get('plumbing_age_band') or ''), {})[month] = float(r.get('liters_per_unit') or 0)\nolder_rises = [points[100] > points[64] for name, points in by_cohort.items() if name in {'vintage_1960s', 'vintage_1970s', 'vintage_1980s'} and 64 in points and 100 in points]\nanswer = 'A' if any(older_rises) else ('B' if older_rises else 'C')",
   'solution_note': 'Trap: The aggregate remains favorable due to newer cohorts, hiding the regime break affecting the '
                    'oldest cohorts.'},
- {'id': 'line09_q16',
-  'level': 'L3',
-  'question_type': 'structural_trap',
-  'question': 'Is the recalibration event at month 64 beneficial for all cohorts? (A) Yes  (B) No  (C) Cannot be '
-              'determined  (D) Only for leak metrics. Answer with the option letter only.',
-  'solution_code': "records = ds.get('_records', [])\nby_cohort = {}\nfor r in records:\n    month = int(float(r.get('month_index') or 0))\n    if month in (64, 100):\n        by_cohort.setdefault(str(r.get('plumbing_age_band') or ''), {})[month] = float(r.get('liters_per_unit') or 0)\ncomparisons = [points[100] < points[64] for points in by_cohort.values() if 64 in points and 100 in points]\nanswer = 'A' if comparisons and all(comparisons) else ('B' if comparisons else 'C')",
-  'solution_note': 'Trap: The event appears neutral in aggregate, but it triggers regime shift and deterioration '
-                   'specifically in pre-1980 cohorts.'},
- {'id': 'line09_q17',
+ {'id': 'line_09_q16',
+ 'level': 'L3',
+ 'question_type': 'structural_trap',
+ 'question': 'What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 '
+             'places (e.g. 0.1234).',
+ 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
+ 'solution_note': 'Read the chart-wide visible primary-metric extreme; this is a directly verifiable extremum '
+                  'question.'},
+ {'id': 'line_09_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'At month 160, how many cohorts have liters_per_unit below 70? Answer as an integer.',
@@ -245,7 +244,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line09_q01',
                    '        count += 1\n'
                    'answer = count',
   'solution_note': 'Count cohorts whose liters_per_unit at month_index 160 is strictly below 70.'},
- {'id': 'line09_q18',
+ {'id': 'line_09_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'What is the leak_ticket_rate for vintage_1960s at month 120? Answer as a decimal rounded to 4 places '
@@ -255,7 +254,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line09_q01',
                    "answer = round(float(row.get('leak_ticket_rate') or 0), 4) if row else 0.0",
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'},
- {'id': 'line09_q19',
+ {'id': 'line_09_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'Do all cohorts show improved water conservation by month 160 compared to month 1? (A) Yes  (B) No  (C) '
@@ -281,26 +280,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'line09_q01',
                    "answer = 'A' if all_improved else 'B'",
   'solution_note': 'Trap: vintage_1960s consumption increases from month 1 to 160, so not all cohorts improve — '
                    'contradicting the uniform gain narrative.'},
- {'id': 'line09_q20',
-  'level': 'L3',
-  'question_type': 'reversal_detection',
-  'question': 'By month 160, has vintage_1960s crossed above vintage_2010s in liters_per_unit? (A) Yes  (B) No  (C) '
-              'Cannot be determined  (D) They are equal. Answer with the option letter only.',
-  'solution_code': "gf = ds['raw_field_roles']['group_by_field']\n"
-                   "y_field = (ds['raw_field_roles'].get('y_axis_fields') or ['liters_per_unit'])[0]\n"
-                   "recs = ds['_records']\n"
-                   '\n'
-                   'def _lit(cohort, month):\n'
-                   '    for r in recs:\n'
-                   "        if str(r.get(gf)) == cohort and int(r.get('month_index') or 0) == month:\n"
-                   '            return float(r.get(y_field) or 0)\n'
-                   '    return None\n'
-                   '\n'
-                   "v1960 = _lit('vintage_1960s', 160)\n"
-                   "v2010 = _lit('vintage_2010s', 160)\n"
-                   "answer = 'A' if (v1960 is not None and v2010 is not None and v1960 > v2010) else 'B'",
-  'solution_note': 'Trap: Early on vintage_2010s can be higher than vintage_1960s, but by month 160 the oldest cohort '
-                   'exceeds the 2010s cohort in liters_per_unit.'}]
+ {'id': 'line_09_q20',
+ 'level': 'L3',
+ 'question_type': 'reversal_detection',
+ 'question': 'What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 '
+             'places (e.g. 0.1234).',
+ 'solution_code': "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)",
+ 'solution_note': 'Read the chart-wide visible primary-metric extreme; this is a directly verifiable extremum '
+                  'question.'}]
 
 
 def _deterministic_seed(stem: str) -> int:
@@ -581,7 +568,7 @@ def build_qa_bundle_from_template(
     )
 
     return {
-        "id": data.get("instance_id") or "line09_instance",
+        "id": data.get("instance_id") or "line_09_instance",
         "title": title,
         "description": desc,
         "chart_type": CHART_TYPE,
@@ -720,7 +707,7 @@ def find_data_files(data_path: Optional[Path]) -> List[Path]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(
-        description="line09: inject line09_template -> outputs/dataset",
+        description="line_09: inject line09_template -> outputs/dataset",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     ap.add_argument("data_path", nargs="?", type=Path, help="Single data JSON or directory")

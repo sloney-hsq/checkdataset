@@ -1,6 +1,6 @@
 [
   {
-    "id": "pie01_q01",
+    "id": "pie_01_q01",
     "level": "L0",
     "question_type": "chart_type_identification",
     "question": "What type of chart is displayed in the visualization? (A) Bar chart (B) Line chart (C) Pie chart (D) Scatter plot. Answer with the option letter only.",
@@ -8,7 +8,7 @@
     "solution_note": "The chart type is explicitly defined as 'pie' in the package specification."
   },
   {
-    "id": "pie01_q02",
+    "id": "pie_01_q02",
     "level": "L0",
     "question_type": "label_or_legend_lookup",
     "question": "Which field is used to label each slice of the pie chart? (A) customer_status (B) order_count (C) channel (D) avg_order_value. Answer with the option letter only.",
@@ -16,7 +16,7 @@
     "solution_note": "The category_field in raw_field_roles is 'channel', which labels each pie slice."
   },
   {
-    "id": "pie01_q03",
+    "id": "pie_01_q03",
     "level": "L1",
     "question_type": "value_retrieval",
     "question": "What is the conditioned_share percentage for referral_links among first_time customers? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -24,7 +24,7 @@
     "solution_note": "Filter current records to first_time customers, sum order_count for referral_links, and divide by the first_time total."
   },
   {
-    "id": "pie01_q04",
+    "id": "pie_01_q04",
     "level": "L1",
     "question_type": "proportion_calculation",
     "question": "Are any orders from first_time customers? (A) Yes (B) No. Answer with the option letter only.",
@@ -32,7 +32,7 @@
     "solution_note": "Check the named pie-slice category for a positive visible order value."
   },
   {
-    "id": "pie01_q05",
+    "id": "pie_01_q05",
     "level": "L1",
     "question_type": "extremum_identification",
     "question": "What is the maximum conditioned_share percentage among all channels for first_time customers? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -40,7 +40,7 @@
     "solution_note": "The maximum value is found in the conditioned_share_by_channel_first_time dictionary."
   },
   {
-    "id": "pie01_q06",
+    "id": "pie_01_q06",
     "level": "L1",
     "question_type": "rank_query",
     "question": "What is the rank of search_ads among channels by conditioned_share for first_time customers? (Rank 1 is highest.) Answer as an integer.",
@@ -48,15 +48,15 @@
     "solution_note": "The rank is determined by the position of 'search_ads' in the first_time_rank_by_conditioned_share list."
   },
   {
-    "id": "pie01_q07",
+    "id": "pie_01_q07",
     "level": "L2",
     "question_type": "cross_entity_comparison",
-    "question": "What is the difference in conditioned_share percentage between referral_links and search_ads for first_time customers? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "question": "What is the conditioned_share percentage for referral_links minus that for search_ads among first_time customers? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
     "solution_code": "rows = [r for r in ds.get('_records', []) if str(r.get('customer_status')) == 'first_time']\ntotals = {}\nfor r in rows:\n    channel = str(r.get('channel') or '')\n    if channel:\n        totals[channel] = totals.get(channel, 0.0) + float(r.get('order_count') or 0)\ndenominator = sum(totals.values())\nanswer = round((totals.get('referral_links', 0.0) - totals.get('search_ads', 0.0)) / denominator, 4) if denominator else 0.0",
     "solution_note": "Computed by subtracting search_ads' share from referral_links' share in the first_time cohort."
   },
   {
-    "id": "pie01_q08",
+    "id": "pie_01_q08",
     "level": "L2",
     "question_type": "window_analysis",
     "question": "What is the sum of conditioned_share percentages for the top 3 channels among first_time customers? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -64,7 +64,7 @@
     "solution_note": "Summed the conditioned_share values of the top 3 channels from the first_time ranking."
   },
   {
-    "id": "pie01_q09",
+    "id": "pie_01_q09",
     "level": "L2",
     "question_type": "outlier_identification",
     "question": "What is the conditioned_share percentage for email_campaigns among first_time customers? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -72,7 +72,7 @@
     "solution_note": "Retrieved the conditioned_share value for email_campaigns in the first_time cohort."
   },
   {
-    "id": "pie01_q10",
+    "id": "pie_01_q10",
     "level": "L2",
     "question_type": "trend_direction",
     "question": "How many channels have a conditioned_share percentage below 1% for first_time customers? Answer as an integer.",
@@ -80,7 +80,7 @@
     "solution_note": "Counted channels with conditioned_share less than 1% in the first_time cohort."
   },
   {
-    "id": "pie01_q11",
+    "id": "pie_01_q11",
     "level": "L2",
     "question_type": "pattern_synthesis",
     "question": "Which channel ranks second in conditioned_share among first_time customers? (A) influencer_codes (B) seasonal_promo_codes (C) loyalty_member_invites (D) partner_bundles. Answer with the option letter only.",
@@ -88,7 +88,7 @@
     "solution_note": "The second-ranked channel in the first_time conditioned_share ranking is influencer_codes."
   },
   {
-    "id": "pie01_q12",
+    "id": "pie_01_q12",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "Does referral_links have a higher conditioned_share than influencer_codes among first_time customers? (A) Yes (B) No (C) Cannot be determined (D) They are equal. Answer with the option letter only.",
@@ -96,7 +96,7 @@
     "solution_note": "Compared the conditioned_share values of referral_links and influencer_codes in the first_time cohort."
   },
   {
-    "id": "pie01_q13",
+    "id": "pie_01_q13",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "The default pie chart shows search_ads as the leader. Does this leadership hold when considering only first_time customers? (A) Yes (B) No (C) Cannot be determined (D) Only for some metrics. Answer with the option letter only.",
@@ -104,7 +104,7 @@
     "solution_note": "Trap: search_ads leads in aggregate but not in first_time; the reversal is the core trap."
   },
   {
-    "id": "pie01_q14",
+    "id": "pie_01_q14",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "Is referral_links the hidden winner that becomes the leader only after filtering to first_time customers? (A) Yes (B) No (C) It was already leading (D) Another channel leads. Answer with the option letter only.",
@@ -112,7 +112,7 @@
     "solution_note": "Trap: the aggregate view hides referral_links' true leadership in first_time acquisition."
   },
   {
-    "id": "pie01_q15",
+    "id": "pie_01_q15",
     "level": "L3",
     "question_type": "masking_effect_discovery",
     "question": "In the default chart view, what is the largest order_count value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -120,7 +120,7 @@
     "solution_note": "Hover the visible data points and compare their displayed order_count values; no metadata, hidden flag, internal ID, or implicit ordering is used."
   },
   {
-    "id": "pie01_q16",
+    "id": "pie_01_q16",
     "level": "L3",
     "question_type": "structural_trap",
     "question": "What happens to search_ads' rank when switching from all_customers to first_time view? (A) Remains 1st (B) Drops to 2nd (C) Drops to 3rd or lower (D) Rises. Answer with the option letter only.",
@@ -128,7 +128,7 @@
     "solution_note": "Trap: search_ads drops from 1st in aggregate to 3rd or worse in first_time, contradicting initial impression."
   },
   {
-    "id": "pie01_q17",
+    "id": "pie_01_q17",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "What is the conditioned_share percentage for influencer_codes among first_time customers? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -136,7 +136,7 @@
     "solution_note": "Trap: while influencer_codes is strong in first_time, the aggregate view understates its acquisition role."
   },
   {
-    "id": "pie01_q18",
+    "id": "pie_01_q18",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "What is the conditioned_share percentage for seasonal_promo_codes among first_time customers? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -144,7 +144,7 @@
     "solution_note": "Trap: seasonal_promo_codes ranks third in first_time, which is not visible in the aggregate view."
   },
   {
-    "id": "pie01_q19",
+    "id": "pie_01_q19",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "Does email_campaigns perform better among first_time customers than its aggregate share suggests? (A) Yes (B) No (C) Cannot be determined (D) It performs equally. Answer with the option letter only.",
@@ -152,10 +152,10 @@
     "solution_note": "Trap: email_campaigns' first_time share (0.69%) is much lower than its aggregate share (1.86%), revealing dependence on repeat customers."
   },
   {
-    "id": "pie01_q20",
+    "id": "pie_01_q20",
     "level": "L3",
     "question_type": "reversal_detection",
-    "question": "Which pair of channels exhibits the strongest rank reversal between aggregate and first_time views? (A) search_ads and referral_links (B) influencer_codes and email_campaigns (C) direct_app and retargeting_display (D) podcast_sponsorships and loyalty_member_invites. Answer with the option letter only.",
+    "question": "Which pair of channels has the largest sum of absolute rank changes between aggregate and first_time views? (A) search_ads and referral_links (B) influencer_codes and email_campaigns (C) direct_app and retargeting_display (D) podcast_sponsorships and loyalty_member_invites. Answer with the option letter only.",
     "solution_code": "all_totals = {}\nfirst_totals = {}\nfor r in ds.get('_records', []):\n    channel = str(r.get('channel') or '')\n    value = float(r.get('order_count') or 0)\n    if channel:\n        all_totals[channel] = all_totals.get(channel, 0.0) + value\n        if str(r.get('customer_status')) == 'first_time':\n            first_totals[channel] = first_totals.get(channel, 0.0) + value\nall_rank = {channel: rank for rank, channel in enumerate(sorted(all_totals, key=lambda c: (-all_totals[c], c)), 1)}\nfirst_rank = {channel: rank for rank, channel in enumerate(sorted(first_totals, key=lambda c: (-first_totals[c], c)), 1)}\npairs = [('search_ads', 'referral_links'), ('influencer_codes', 'email_campaigns'), ('direct_app', 'retargeting_display'), ('podcast_sponsorships', 'loyalty_member_invites')]\nscores = [sum(abs(all_rank.get(c, 0) - first_rank.get(c, 0)) for c in pair) for pair in pairs]\nbest = max(range(len(scores)), key=lambda i: scores[i]) if scores else 0\nanswer = 'ABCD'[best]",
     "solution_note": "Trap: search_ads and referral_links show the most dramatic reversal—search_ads drops from 1st to ~4th, referral_links rises from 2nd to 1st."
   }

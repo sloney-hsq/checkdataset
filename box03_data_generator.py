@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-box03 — route_id × daily_rate × route_cluster (zzz_box_03_package_re.json).
+box_03 — route_id × daily_rate × route_cluster (zzz_box_03_package_re.json).
 
 输出：``outputs/data_json/{theme_id}_seedNN.json``
 HTML/QA：``box03_html_qa_generator.py`` + ``box03_template.html`` → ``outputs/dataset/``
@@ -26,7 +26,7 @@ try:
 except ImportError:
     _LAYOUT = False
 
-THEME_ID = "box03"
+THEME_ID = "box_03"
 RECOMMENDED_SEEDS = [101, 211, 307, 401, 503, 601, 709, 809, 907, 1009]
 
 ROUTES = [f"R{i:02d}" for i in range(1, 29)]
@@ -328,7 +328,7 @@ def emit(
         "scenario_mode": scenario_mode,
         "seed_id": seed_label,
         "derived_seed": int(derived_seed),
-        "variation_profile": {"seed_id": seed_label, "generator": "box03"},
+        "variation_profile": {"seed_id": seed_label, "generator": "box_03"},
         "applied_mechanisms": mechanisms_for_mode(scenario_mode, spec),
         "applied_events": applied_events_for_mode(scenario_mode),
         "series_order": series_order,
@@ -380,7 +380,7 @@ def _build_seed_batches(seed_plan: bool, count: int, base_seed: int, instance_in
 
 def main() -> None:
     here = Path(__file__).resolve().parent
-    ap = argparse.ArgumentParser(description="box03 data generator")
+    ap = argparse.ArgumentParser(description="box_03 data generator")
     ap.add_argument("--package", type=str, default=str(here / "zzz_box_03_package_re.json"))
     ap.add_argument("--output", type=str, default=None)
     ap.add_argument("--seed", type=int, default=101)

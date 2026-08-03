@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package-driven data generator for line05 (stdlib only).
+"""Package-driven data generator for line_05 (stdlib only).
 
 Eight subplans x 180 weeks; claims_rate + denied_followup_rate; rank constraints per zzz_line_05_package_re.json.
 """
@@ -14,7 +14,7 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
-THEME_SLUG = "line05"
+THEME_SLUG = "line_05"
 CHART_TYPE = "line"
 
 SUBPLANS: Tuple[str, ...] = (
@@ -377,7 +377,7 @@ def generate_one(
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="line05 data generator (stdlib only)")
+    ap = argparse.ArgumentParser(description="line_05 data generator (stdlib only)")
     ap.add_argument("--package", type=str, default=None)
     ap.add_argument("--output", type=str, default=None)
     ap.add_argument("--seed", type=int, default=None)

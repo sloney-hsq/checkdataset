@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""parallel02 package-driven data generation (stdlib only)."""
+"""parallel_02 package-driven data generation (stdlib only)."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 DEFAULT_PACKAGE = SCRIPT_DIR / "zzz_parallel_02_package_re.json"
 DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "data_json"
 
-THEME_SLUG = "parallel02"
+THEME_SLUG = "parallel_02"
 CHART_TYPE = "parallel"
 
 # Portfolio suppliers × 3 event stages (~60–70 entities × 3).
@@ -250,7 +250,7 @@ def build_payload(package: Dict[str, Any], records: List[Dict[str, Any]], axis_m
 
 
 def parse_args(argv: Sequence[str]) -> argparse.Namespace:
-    ap = argparse.ArgumentParser(description="parallel02 package-driven data generator")
+    ap = argparse.ArgumentParser(description="parallel_02 package-driven data generator")
     ap.add_argument("--package", type=Path, default=DEFAULT_PACKAGE)
     ap.add_argument("--output", type=Path, default=None)
     ap.add_argument("--seed", type=int, default=None)

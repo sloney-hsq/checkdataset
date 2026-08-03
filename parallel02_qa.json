@@ -1,6 +1,6 @@
 [
   {
-    "id": "parallel02_q01",
+    "id": "parallel_02_q01",
     "level": "L0",
     "question_type": "chart_type_identification",
     "question": "What type of chart is displayed? (A) Bar chart (B) Line chart (C) Parallel coordinates plot (D) Scatter plot. Answer with the option letter only.",
@@ -8,7 +8,7 @@
     "solution_note": "The chart type is explicitly defined as 'parallel' in the package specification."
   },
   {
-    "id": "parallel02_q02",
+    "id": "parallel_02_q02",
     "level": "L0",
     "question_type": "axis_or_scale_lookup",
     "question": "Which axis has the label 'Marginal Cost ($/MWh)'? (A) stability_score (B) renewable_share (C) marginal_cost_mwh (D) congestion_index. Answer with the option letter only.",
@@ -16,7 +16,7 @@
     "solution_note": "The axis labeled 'Marginal Cost ($/MWh)' corresponds to the field 'marginal_cost_mwh' as per the axis metadata."
   },
   {
-    "id": "parallel02_q03",
+    "id": "parallel_02_q03",
     "level": "L1",
     "question_type": "value_retrieval",
     "question": "For BG_0001, BG_0002, and BG_0003 in Baseline Window, what is the mean stability_score? Answer rounded to 2 decimal places.",
@@ -24,7 +24,7 @@
     "solution_note": "Three explicit supplier IDs and the visible Baseline stage replace inaccessible file order."
   },
   {
-    "id": "parallel02_q04",
+    "id": "parallel_02_q04",
     "level": "L1",
     "question_type": "extremum_identification",
     "question": "What is the maximum value of 'outage_minutes' across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -32,7 +32,7 @@
     "solution_note": "The maximum outage_minutes value is precomputed in the multi_y_stats section of derived stats."
   },
   {
-    "id": "parallel02_q05",
+    "id": "parallel_02_q05",
     "level": "L1",
     "question_type": "proportion_calculation",
     "question": "Among RH_0001, RH_0002, and RH_0003 across Baseline Window, Contingency Window, and Recovery Window, what proportion of the nine records are marked Green cheap bundle: yes? Answer as a decimal rounded to 2 places.",
@@ -40,7 +40,7 @@
     "solution_note": "Three named suppliers across the three visible stage labels yield nine tooltip records; the tooltip shows supplier ID, stage, and Green cheap bundle."
   },
   {
-    "id": "parallel02_q06",
+    "id": "parallel_02_q06",
     "level": "L1",
     "question_type": "rank_query",
     "question": "What is the median storage_utilization for DR_0001, DR_0002, and DR_0003 across Baseline Window, Contingency Window, and Recovery Window? Answer rounded to 2 decimal places.",
@@ -48,7 +48,7 @@
     "solution_note": "Nine named supplier-stage records are used; each tooltip displays storage utilization, supplier ID, and stage."
   },
   {
-    "id": "parallel02_q07",
+    "id": "parallel_02_q07",
     "level": "L2",
     "question_type": "window_analysis",
     "question": "How many records fall within the mid-density band of stability_score (between 85.3701 and 92.1599)? Answer as an integer.",
@@ -56,7 +56,7 @@
     "solution_note": "The count of records in the mid-density band is precomputed in derived stats."
   },
   {
-    "id": "parallel02_q08",
+    "id": "parallel_02_q08",
     "level": "L2",
     "question_type": "trend_direction",
     "question": "Is the Pearson correlation coefficient between stability_score and itself for the 'base_load_gas' group? positive, negative, or exactly zero? (A) Positive (B) Negative (C) Zero. Answer with the option letter only.",
@@ -64,7 +64,7 @@
     "solution_note": "Use the visible points in the named series/filter stated in the question, compute its Pearson r, then compare it with zero; no exact coefficient is requested."
   },
   {
-    "id": "parallel02_q09",
+    "id": "parallel_02_q09",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "Using only rows before the first event stage, take at most four congestion index values in file order for the alphabetically third portfolio label and at most four for the fourth (each prefix scanned from the top). What is the difference (third minus fourth), or zero if either mean cannot be computed?",
@@ -72,7 +72,7 @@
     "solution_note": "Third alphabetically minus fourth portfolio label; up to four before-stage rows each."
   },
   {
-    "id": "parallel02_q10",
+    "id": "parallel_02_q10",
     "level": "L2",
     "question_type": "outlier_identification",
     "question": "In the default chart view, what is the largest stability_score value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -80,7 +80,7 @@
     "solution_note": "Hover the visible data points and compare their displayed stability_score values; no metadata, hidden flag, internal ID, or implicit ordering is used."
   },
   {
-    "id": "parallel02_q11",
+    "id": "parallel_02_q11",
     "level": "L2",
     "question_type": "pattern_synthesis",
     "question": "Which portfolio model shows the highest mean 'renewable_share'? (A) base_load_gas (B) renewable_hybrid (C) storage_first (D) demand_response. Answer with the option letter only.",
@@ -88,7 +88,7 @@
     "solution_note": "The renewable_hybrid model has the highest renewable_share by design, as confirmed by group means."
   },
   {
-    "id": "parallel02_q12",
+    "id": "parallel_02_q12",
     "level": "L2",
     "question_type": "cross_entity_comparison",
     "question": "Does the 'storage_first' model have lower mean 'outage_minutes' than the 'renewable_hybrid' model? (A) Yes (B) No (C) Cannot be determined (D) They are equal. Answer with the option letter only.",
@@ -96,7 +96,7 @@
     "solution_note": "Comparing group means shows storage_first has slightly lower outage_minutes than renewable_hybrid."
   },
   {
-    "id": "parallel02_q13",
+    "id": "parallel_02_q13",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "The initial view suggests that higher renewable share correlates with higher marginal cost. Is this true when examining only the 'renewable_hybrid' group? (A) Yes (B) No (C) Cannot be determined (D) Only during contingency. Answer with the option letter only.",
@@ -104,7 +104,7 @@
     "solution_note": "Trap: While the aggregate may show a pattern, the subgroup analysis confirms the same positive relationship within renewable_hybrid."
   },
   {
-    "id": "parallel02_q14",
+    "id": "parallel_02_q14",
     "level": "L3",
     "question_type": "reversal_detection",
     "question": "Overall, 'base_load_gas' ranks highest in stability_score. Does it also rank highest in 'storage_utilization'? (A) Yes (B) No (C) Cannot be determined (D) Only in baseline. Answer with the option letter only.",
@@ -112,7 +112,7 @@
     "solution_note": "Trap: base_load_gas leads in stability but ranks lowest in storage_utilization, creating a reversal illusion."
   },
   {
-    "id": "parallel02_q15",
+    "id": "parallel_02_q15",
     "level": "L3",
     "question_type": "structural_trap",
     "question": "Based on the default axis order, which portfolio appears most efficient (high renewable, low cost)? (A) base_load_gas (B) renewable_hybrid (C) storage_first (D) demand_response. Answer with the option letter only.",
@@ -120,7 +120,7 @@
     "solution_note": "Trap: renewable_hybrid has high renewable but also high cost; demand_response has low cost but moderate renewable, possibly appearing efficient in default view."
   },
   {
-    "id": "parallel02_q16",
+    "id": "parallel_02_q16",
     "level": "L3",
     "question_type": "masking_effect_discovery",
     "question": "In the default chart view, what is the largest stability_score value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -128,7 +128,7 @@
     "solution_note": "Hover the visible data points and compare their displayed stability_score values; no metadata, hidden flag, internal ID, or implicit ordering is used."
   },
   {
-    "id": "parallel02_q17",
+    "id": "parallel_02_q17",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "For BG_0001, what is the change in stability_score from Baseline Window to Contingency Window (Contingency minus Baseline)? Answer rounded to 2 decimal places.",
@@ -136,7 +136,7 @@
     "solution_note": "A two-tooltip paired comparison: BG_0001 in the visible Baseline and Contingency stages."
   },
   {
-    "id": "parallel02_q18",
+    "id": "parallel_02_q18",
     "level": "L3",
     "question_type": "multi_step_derivation",
     "question": "What is the mean congestion_index for RH_0001 through RH_0005 in Baseline Window? Answer rounded to 2 decimal places.",
@@ -144,7 +144,7 @@
     "solution_note": "Five named supplier IDs and the visible Baseline Window stage are directly identifiable in the tooltip."
   },
   {
-    "id": "parallel02_q19",
+    "id": "parallel_02_q19",
     "level": "L3",
     "question_type": "claim_verification",
     "question": "In the default chart view, what is the largest stability_score value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
@@ -152,7 +152,7 @@
     "solution_note": "Hover the visible data points and compare their displayed stability_score values; no metadata, hidden flag, internal ID, or implicit ordering is used."
   },
   {
-    "id": "parallel02_q20",
+    "id": "parallel_02_q20",
     "level": "L3",
     "question_type": "structural_trap",
     "question": "In the default chart view, what is the largest stability_score value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",

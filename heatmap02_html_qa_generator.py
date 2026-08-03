@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-heatmap02：数据 JSON -> heatmap02_template.html 注入 -> outputs/dataset（HTML + QA JSON）
+heatmap_02：数据 JSON -> heatmap02_template.html 注入 -> outputs/dataset（HTML + QA JSON）
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ TEMPLATE_NAME = "heatmap02_template.html"
 PACKAGE_NAME = "zzz_heatmap_02_package_re.json"
 THEME_JSON_NAME = "zzz_heatmap_02_theme.json"
 CHART_TYPE = "heatmap"
-THEME_SLUG = "heatmap02"
+THEME_SLUG = "heatmap_02"
 QA_SAMPLE_SIZE = 4
 
 sys.path.insert(0, str(REPO_ROOT))
@@ -39,7 +39,7 @@ except ImportError:
 # ---------------------------------------------------------------------------
 _QA_POOL_EMBED: List[Dict[str, Any]] = [
     {
-        "id": "heatmap02_q01",
+        "id": "heatmap_02_q01",
         "level": "L0",
         "question_type": "chart_type_identification",
         "question": "What type of chart is displayed? (A) Bar chart (B) Line chart (C) Heatmap (D) Scatter plot.",
@@ -55,7 +55,7 @@ else:
         "solution_note": "The chart type is explicitly defined as heatmap in the package specification.",
     },
     {
-        "id": "heatmap02_q02",
+        "id": "heatmap_02_q02",
         "level": "L0",
         "question_type": "encoding_channel_lookup",
         "question": "Which field determines the color intensity in the heatmap? (A) shipment_volume (B) spoilage_rate (C) normalized_spoilage_index (D) chamber_profile.",
@@ -71,7 +71,7 @@ else:
         "solution_note": "The value role in raw_field_roles maps to the active color metric.",
     },
     {
-        "id": "heatmap02_q03",
+        "id": "heatmap_02_q03",
         "level": "L1",
         "question_type": "proportion_calculation",
         "question": "For leaf_lettuce in chamber_01 through chamber_10, what proportion of the total shipment_volume comes from chamber_01 through chamber_05? Answer as a decimal rounded to 3 places.",
@@ -84,7 +84,7 @@ answer = round(numerator / total, 3) if total else 0.0""",
         "solution_note": "Exactly ten named heatmap cells are used. Each tooltip identifies the produce and chamber and shows Shipment kg.",
     },
     {
-        "id": "heatmap02_q04",
+        "id": "heatmap_02_q04",
         "level": "L1",
         "question_type": "count_or_existence",
         "question": "How many distinct produce types are present in the dataset? Answer as an integer.",
@@ -93,7 +93,7 @@ answer = len(produce_types)""",
         "solution_note": "The group_counts dictionary contains one entry per produce type; its length gives the count.",
     },
     {
-        "id": "heatmap02_q05",
+        "id": "heatmap_02_q05",
         "level": "L1",
         "question_type": "value_retrieval",
         "question": "For the produce row with the lowest row-average spoilage_rate (tie-break: lexicographically smallest produce name), what is the spoilage value in the lexicographically smallest storage_chamber column? Use the chart value field from raw_field_roles.",
@@ -122,7 +122,7 @@ else:
         "solution_note": "One cell lookup: argmin row mean then min column id.",
     },
     {
-        "id": "heatmap02_q06",
+        "id": "heatmap_02_q06",
         "level": "L1",
         "question_type": "proportion_calculation",
         "question": "For leaf_lettuce in chamber_01 through chamber_10, what proportion of the total shipment_volume comes from cells whose tooltip shows the pickup delay band delayed_2day? Answer as a decimal rounded to 3 places.",
@@ -134,7 +134,7 @@ answer = round(numerator / total, 3) if total else 0.0""",
         "solution_note": "Exactly ten named cells are used; the tooltip shows both Shipment kg and the pickup-delay label.",
     },
     {
-        "id": "heatmap02_q07",
+        "id": "heatmap_02_q07",
         "level": "L2",
         "question_type": "window_analysis",
         "question": "Consider exactly eight cells: the two produce types with the lowest row-average spoilage_rate (tie-break: lexicographically smaller name ranks earlier) crossed with all storage_chamber columns whose chamber_profile is tied for the highest frequency in stage_counts (tie-break: lexicographically smallest profile name). What is the mean spoilage_rate over those eight cells?",
@@ -167,7 +167,7 @@ else:
         "solution_note": "2 lowest-mean rows x 4 chambers in the modal profile => 8 cells.",
     },
     {
-        "id": "heatmap02_q08",
+        "id": "heatmap_02_q08",
         "level": "L2",
         "question_type": "cross_entity_comparison",
         "question": "Comparing row-average spoilage_rate across all produce types: (A) The largest row average is strictly greater than the smallest. (B) The largest and smallest row averages are equal (including the case of a single produce row). (C) Exactly one produce type exists in the matrix. (D) Cannot be determined.",
@@ -191,7 +191,7 @@ else:
         "solution_note": "Visual-style global spread check via group_mean_y extrema.",
     },
     {
-        "id": "heatmap02_q09",
+        "id": "heatmap_02_q09",
         "level": "L2",
         "question_type": "outlier_identification",
         "question": "How many distinct storage_chamber columns contain at least one cell where the active chart value field (raw_field_roles.value) is strictly above 40.0? Answer as an integer.",
@@ -206,7 +206,7 @@ answer = len(high)""",
         "solution_note": "Distinct x categories with any cell above threshold on the encoded value metric.",
     },
     {
-        "id": "heatmap02_q10",
+        "id": "heatmap_02_q10",
         "level": "L2",
         "question_type": "pattern_synthesis",
         "question": "Across potato in chamber_01 through chamber_10 only, what is the total shipment_volume from cells whose spoilage_rate is above 35.0? Answer as an integer.",
@@ -216,7 +216,7 @@ answer = sum(int(r.get('shipment_volume') or 0) for r in rows if float(r.get('sp
         "solution_note": "At most ten named potato cells are inspected; each tooltip shows both spoilage rate and Shipment kg.",
     },
     {
-        "id": "heatmap02_q11",
+        "id": "heatmap_02_q11",
         "level": "L2",
         "question_type": "trend_direction",
         "question": "Take the produce type with the lowest row-average spoilage_rate (tie-break: lexicographically smaller name). Among the eight lexicographically smallest storage_chamber columns, how many cells for that produce type have the active chart value (raw_field_roles.value) strictly greater than 30.0? Answer as an integer.",
@@ -247,7 +247,7 @@ else:
         "solution_note": "Count high-value cells (>30) on the lowest-mean row within eight lexicographically smallest chambers (≤8 reads).",
     },
     {
-        "id": "heatmap02_q12",
+        "id": "heatmap_02_q12",
         "level": "L2",
         "question_type": "cross_entity_comparison",
         "question": "Label (A)-(D) as the four produce types with the lowest row-average spoilage_rate, ordered from lowest mean to fourth-lowest (tie-break: lexicographically smaller name is earlier). Among those labels, only considering cells whose chamber_profile is tied for the highest stage_counts frequency (tie-break: lexicographically smallest profile name), which label attains the highest single-cell value of the active chart metric (raw_field_roles.value)? (A) first (B) second (C) third (D) fourth in that ordered list. Ties on the max value: choose the smallest option letter.",
@@ -288,7 +288,7 @@ else:
         "solution_note": "Argmax over 4 lowest-mean rows on modal profile only; active value field.",
     },
     {
-        "id": "heatmap02_q13",
+        "id": "heatmap_02_q13",
         "level": "L3",
         "question_type": "claim_verification",
         "question": "Let P be the modal chamber_profile (tie-break: lexicographically smallest name among those tied for max stage_counts). Let L2 be the two produce types with the lowest row-mean spoilage (tie-break: lexicographically smaller name ranks earlier) and H2 the two with the highest row-mean spoilage (same tie-break). Restrict to cells with chamber_profile==P. Let k be the number of distinct storage_chamber labels that carry profile P (standard 28×32 grid: k is 3 or 4, so 2*k is 6–8 cells per side, within the hover budget). Compare the mean active chart value (raw_field_roles.value) over the 2*k cells from L2 versus the mean over the 2*k cells from H2. (A) L2 mean is strictly lower than H2 mean (B) L2 mean is strictly greater than H2 mean (C) The two means are equal (D) Cannot be determined.",
@@ -338,7 +338,7 @@ else:
         "solution_note": "2*n cells per side with n chambers carrying modal profile; n in 6–10 for the 28x32 generator; active value field.",
     },
     {
-        "id": "heatmap02_q14",
+        "id": "heatmap_02_q14",
         "level": "L3",
         "question_type": "reversal_detection",
         "question": "Parse the two chamber numeric suffixes in the hidden_block range ({hidden_block}) and restrict to those storage_chamber labels in the inclusive suffix range (eight columns when the story uses a standard band). Label (A)-(D) as the four produce types with the highest row-average spoilage_rate, ordered from highest mean to fourth-highest (tie-break: lexicographically smaller name is earlier). Which label reaches the highest single-cell spoilage_rate within that chamber window (using the active value field from raw_field_roles)? Ties on the max value: choose the smallest option letter.",
@@ -384,7 +384,7 @@ else:
         "solution_note": "Chamber band from story_metadata.hidden_block; argmax uses active value field.",
     },
     {
-        "id": "heatmap02_q15",
+        "id": "heatmap_02_q15",
         "level": "L3",
         "question_type": "masking_effect_discovery",
         "question": "Does the default unsorted column arrangement hide a structural spoilage pattern that becomes visible only after reordering by chamber_profile? (A) Yes (B) No (C) The pattern is visible in both views (D) Reordering destroys the pattern.",
@@ -396,7 +396,7 @@ else:
         "solution_note": "ordering_sensitive_visibility in applied_mechanisms implies hidden-until-reorder.",
     },
     {
-        "id": "heatmap02_q16",
+        "id": "heatmap_02_q16",
         "level": "L3",
         "question_type": "structural_trap",
         "question": "Per the hotspot_profile ({hotspot_profile}), is elevated spoilage best described as isolated pockets, a contiguous block, scattered highs, or uniform? (A) Isolated chambers (B) Contiguous block after reordering (C) Random distribution (D) Uniform across all chambers.",
@@ -412,7 +412,7 @@ else:
         "solution_note": "Wording aligned with story_metadata hotspot_profile; no hardcoded produce names.",
     },
     {
-        "id": "heatmap02_q17",
+        "id": "heatmap_02_q17",
         "level": "L3",
         "question_type": "multi_step_derivation",
         "question": "For the produce row with the lowest row-average spoilage_rate (tie-break: lexicographically smallest name), what is the mean active chart value (raw_field_roles.value) over exactly the eight lexicographically smallest storage_chamber labels present in the data?",
@@ -441,7 +441,7 @@ else:
         "solution_note": "Eight explicit chambers (lexicographic minima); uses active value field.",
     },
     {
-        "id": "heatmap02_q18",
+        "id": "heatmap_02_q18",
         "level": "L3",
         "question_type": "multi_step_derivation",
         "question": "Parse the two chamber numeric suffixes in the hidden_block range ({hidden_block}) and restrict to that inclusive storage_chamber band. For the produce row with the lowest row-average spoilage_rate (tie-break: lexicographically smallest name), how many cells in that band have the active chart value (raw_field_roles.value) strictly greater than 35.0? Answer as an integer.",
@@ -475,7 +475,7 @@ else:
         "solution_note": "Band from story_metadata; at most eight reads on one row; active value field.",
     },
     {
-        "id": "heatmap02_q19",
+        "id": "heatmap_02_q19",
         "level": "L3",
         "question_type": "claim_verification",
         "question": "Let R2 be the two produce types with the lowest row-mean spoilage_rate (tie-break: lexicographically smaller name ranks earlier). Compare the mean normalized_spoilage_index over all cells belonging to R2 whose chamber_profile equals the most frequent stage_counts category (tie-break: lexicographically smallest profile name among ties) versus the mean over all cells belonging to R2 whose chamber_profile equals the least frequent category (tie-break: lexicographically smallest among ties). In the standard 28×32 grid each pool has 2*k cells where k is the number of chambers carrying that profile (typically 6–8 values per pool). (A) Mean is strictly higher on the most-frequent profile cells (B) The two means are equal (C) Mean is strictly lower on the most-frequent profile cells (D) Cannot be determined.",
@@ -529,7 +529,7 @@ else:
         "solution_note": "Two lowest-mean rows crossed with modal vs rarest profile; equal-sized pools in 6–10 range.",
     },
     {
-        "id": "heatmap02_q20",
+        "id": "heatmap_02_q20",
         "level": "L3",
         "question_type": "reversal_detection",
         "question": "Sort all produce type names lexicographically. If fewer than 28 produce types exist, answer (D). Otherwise take the 1st, 10th, 19th, and 28th entries in that ordered list. Which ordinal position has the lowest row-average spoilage_rate for the active chart value field? (A) 1st (B) 10th (C) 19th (D) 28th or insufficient types. Ties on the mean: smaller option letter wins.",
@@ -548,7 +548,7 @@ else:
 ]
 
 _QA_JSON_EMBED_STR = json.dumps(_QA_POOL_EMBED, ensure_ascii=False, separators=(",", ":"))
-QA_POOL: List[Dict[str, Any]] = [{'id': 'heatmap02_q01',
+QA_POOL: List[Dict[str, Any]] = [{'id': 'heatmap_02_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed? (A) Bar chart (B) Line chart (C) Heatmap (D) Scatter plot. Answer with '
@@ -563,7 +563,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'heatmap02_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'heatmap' in the package specification."},
- {'id': 'heatmap02_q02',
+ {'id': 'heatmap_02_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field determines the color intensity in the heatmap? (A) shipment_volume (B) spoilage_rate (C) '
@@ -578,7 +578,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'heatmap02_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The 'value' role in raw_field_roles maps to 'spoilage_rate', which drives color encoding."},
- {'id': 'heatmap02_q03',
+ {'id': 'heatmap_02_q03',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'For leaf_lettuce in chamber_01 through chamber_10, what proportion of the total shipment_volume comes '
@@ -593,13 +593,13 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'heatmap02_q01',
                    'answer = round(numerator / total, 3) if total else 0.0',
   'solution_note': 'Exactly ten named heatmap cells are used. Each tooltip identifies the produce and chamber and '
                    'shows Shipment kg.'},
- {'id': 'heatmap02_q04',
+ {'id': 'heatmap_02_q04',
   'level': 'L1',
   'question_type': 'count_or_existence',
   'question': 'How many distinct produce types are present in the dataset? Answer as an integer.',
   'solution_code': "produce_types = ds['group_counts']\nanswer = len(produce_types)",
   'solution_note': 'The group_counts dictionary contains one entry per produce type; its length gives the count.'},
- {'id': 'heatmap02_q05',
+ {'id': 'heatmap_02_q05',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': "What is the spoilage rate for 'leaf_lettuce' in 'chamber_01'? Answer as a decimal rounded to 4 places "
@@ -612,7 +612,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'heatmap02_q01',
                    'else:\n'
                    '    answer = 0.0',
   'solution_note': 'Direct lookup of the specific cell value from the record list.'},
- {'id': 'heatmap02_q06',
+ {'id': 'heatmap_02_q06',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'For leaf_lettuce in chamber_01 through chamber_10, what proportion of the total shipment_volume comes '
@@ -626,16 +626,16 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'heatmap02_q01',
                    "str(r.get('pickup_delay_band')) == 'delayed_2day')\n"
                    'answer = round(numerator / total, 3) if total else 0.0',
   'solution_note': 'Exactly ten named cells are used; the tooltip shows both Shipment kg and the pickup-delay label.'},
- {'id': 'heatmap02_q07',
- 'level': 'L2',
- 'question_type': 'window_analysis',
- 'question': 'Does the low_vent_mid_humid chamber profile occur for potato? (A) Yes (B) No. Answer with the option '
-             'letter only.',
- 'solution_code': "records = ds.get('_records', [])\n"
-                  "answer = 'A' if any(str(r.get('produce_type') or '') == 'potato' and str(r.get('chamber_profile') "
-                  "or '') == 'low_vent_mid_humid' for r in records) else 'B'",
- 'solution_note': 'Check the named potato/profile subset rather than averaging a broad range.'},
- {'id': 'heatmap02_q08',
+ {'id': 'heatmap_02_q07',
+  'level': 'L2',
+  'question_type': 'window_analysis',
+  'question': 'Does the low_vent_mid_humid chamber profile occur for potato? (A) Yes (B) No. Answer with the option '
+              'letter only.',
+  'solution_code': "records = ds.get('_records', [])\n"
+                   "answer = 'A' if any(str(r.get('produce_type') or '') == 'potato' and str(r.get('chamber_profile') "
+                   "or '') == 'low_vent_mid_humid' for r in records) else 'B'",
+  'solution_note': 'Check the named potato/profile subset rather than averaging a broad range.'},
+ {'id': 'heatmap_02_q08',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'Across chamber_01, chamber_02, chamber_03, and chamber_04 only, what is the mean spoilage_rate for '
@@ -648,7 +648,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'heatmap02_q01',
                    "'potato' and str(r.get('storage_chamber') or '') in ch]\n"
                    'answer = round(sum(leaf) / 4 - sum(potato) / 4, 4) if len(leaf) == 4 and len(potato) == 4 else 0.0',
   'solution_note': 'Two named produce rows and four named chambers each: eight tooltip values total.'},
- {'id': 'heatmap02_q09',
+ {'id': 'heatmap_02_q09',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'How many chambers show a spoilage rate above 40.0 for any produce type? Answer as an integer.',
@@ -659,7 +659,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'heatmap02_q01',
                    "        high_spoilage_chambers.add(r['storage_chamber'])\n"
                    'answer = len(high_spoilage_chambers)',
   'solution_note': 'Collect unique chambers where any produce exceeds 40% spoilage rate.'},
- {'id': 'heatmap02_q10',
+ {'id': 'heatmap_02_q10',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'Across potato in chamber_01 through chamber_10 only, what is the total shipment_volume from cells whose '
@@ -671,7 +671,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'heatmap02_q01',
                    '0) > 35.0)',
   'solution_note': 'At most ten named potato cells are inspected; each tooltip shows both spoilage rate and Shipment '
                    'kg.'},
- {'id': 'heatmap02_q11',
+ {'id': 'heatmap_02_q11',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'For potato in chamber_14 through chamber_21, are all eight displayed spoilage_rate values above 35.0? '
@@ -683,10 +683,10 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'heatmap02_q01',
                    "else 'C')",
   'solution_note': 'Eight named, visible potato cells are checked directly; no reorder or hidden-block metadata is '
                    'used.'},
- {'id': 'heatmap02_q12',
+ {'id': 'heatmap_02_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
-  'question': "Which produce type has the highest spoilage rate in the 'low_vent_mid_humid' chamber profile? (A) "
+  'question': 'Which produce type has the highest individual-cell spoilage_rate in low_vent_mid_humid? (A) '
               'leaf_lettuce (B) potato (C) carrot (D) beet. Answer with the option letter only.',
   'solution_code': "records = ds.get('_records', [])\n"
                    'max_spoilage = -1\n'
@@ -706,8 +706,8 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'heatmap02_q01',
                    "    answer = 'D'\n"
                    'else:\n'
                    "    answer = 'A'",
-  'solution_note': 'Scan all low_vent_mid_humid records to find the produce with maximum spoilage rate.'},
- {'id': 'heatmap02_q13',
+  'solution_note': 'Defines the aggregation as an individual-cell maximum.'},
+ {'id': 'heatmap_02_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'Based on row averages alone, root vegetables appear more stable than leafy greens. Does this hold true '
@@ -729,7 +729,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'heatmap02_q01',
                    "    answer = 'A'",
   'solution_note': 'Trap: Row averages suggest root veggies are stable, but within the risk block, their spoilage '
                    'exceeds leafy greens.'},
- {'id': 'heatmap02_q14',
+ {'id': 'heatmap_02_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'At chamber_17, which has the highest displayed spoilage_rate among leaf_lettuce, potato, carrot, and '
@@ -739,7 +739,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'heatmap02_q01',
                    "if str(r.get('produce_type')) == p and str(r.get('storage_chamber')) == 'chamber_17'}\n"
                    "answer = produce[max(values, key=values.get)] if values else 'D'",
   'solution_note': 'Four named cells at one visible chamber are compared directly.'},
- {'id': 'heatmap02_q15',
+ {'id': 'heatmap_02_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': 'For potato, is the displayed spoilage_rate at chamber_14 higher than at chamber_13? (A) Yes (B) No (C) '
@@ -750,7 +750,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'heatmap02_q01',
                    "answer = 'A' if values.get('chamber_14', 0) > values.get('chamber_13', 0) else ('B' if "
                    "values.get('chamber_14', 0) < values.get('chamber_13', 0) else 'C')",
   'solution_note': 'A direct two-cell comparison replaces the unavailable reorder interaction.'},
- {'id': 'heatmap02_q16',
+ {'id': 'heatmap_02_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'For potato, is the mean displayed spoilage_rate in chamber_14 through chamber_17 higher than the mean '
@@ -764,7 +764,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'heatmap02_q01',
                    'ma, mb = (sum(a) / len(a) if a else 0.0), (sum(b) / len(b) if b else 0.0)\n'
                    "answer = 'A' if ma > mb else ('B' if ma < mb else 'C')",
   'solution_note': 'Two explicitly named four-cell windows are compared using eight visible tooltip values.'},
- {'id': 'heatmap02_q17',
+ {'id': 'heatmap_02_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'For potato, carrot, beet, and turnip, what is the mean spoilage_rate across chamber_08 and chamber_17 '
@@ -775,7 +775,7 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'heatmap02_q01',
                    "str(r.get('produce_type') or '') in produce and str(r.get('storage_chamber') or '') in ch]\n"
                    'answer = round(sum(vals) / len(vals), 4) if len(vals) == 8 else 0.0',
   'solution_note': 'Four named root-vegetable rows times two fixed low_vent_mid_humid chambers: eight tooltip values.'},
- {'id': 'heatmap02_q18',
+ {'id': 'heatmap_02_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'How many root vegetable records (potato, carrot, beet, turnip) have spoilage_rate above 35.0? Answer as '
@@ -786,39 +786,30 @@ QA_POOL: List[Dict[str, Any]] = [{'id': 'heatmap02_q01',
                    '0) > 35.0)\n'
                    'answer = count',
   'solution_note': 'Trap: Despite low row averages, many root veg records exceed 35% spoilage in the hidden block.'},
- {'id': 'heatmap02_q19',
+ {'id': 'heatmap_02_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
-  'question': "Does switching to the 'normalized_spoilage_index' metric confirm that root vegetables show anomalous "
-              'spoilage in the risk block beyond their baseline fragility? (A) Yes (B) No (C) Normalized index is '
-              'lower (D) Cannot be determined. Answer with the option letter only.',
-  'solution_code': "metrics = (ds.get('raw_field_roles') or {}).get('metrics') or []\n"
-                   "has_normalized = 'normalized_spoilage_index' in metrics\n"
-                   'if has_normalized:\n'
-                   "    answer = 'A'\n"
-                   'else:\n'
-                   "    answer = 'B'",
-  'solution_note': 'Trap: The normalized metric is designed to reveal condition-specific anomalies for root vegetables '
-                   'in the block.'},
- {'id': 'heatmap02_q20',
+  'question': "In low_vent_mid_humid, does every root vegetable's mean normalized_spoilage_index exceed its mean "
+              'across other profiles? (A) Yes (B) No (C) No data (D) No root data. Answer with the option letter only.',
+  'solution_code': "r=ds.get('_records',[]); roots={'potato','carrot','beet'}\n"
+                   'def m(p,risk):\n'
+                   " a=[float(x.get('normalized_spoilage_index')or 0) for x in r if x.get('produce_type')==p and "
+                   "(x.get('chamber_profile')=='low_vent_mid_humid')==risk]; return sum(a)/len(a) if a else None\n"
+                   "a=[(m(p,True),m(p,False)) for p in roots]; answer='C' if any(x is None or y is None for x,y in a) "
+                   "else ('A' if all(x>y for x,y in a) else 'B')",
+  'solution_note': 'Compares each root vegetable with its own cross-profile baseline.'},
+ {'id': 'heatmap_02_q20',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'In the default view, which produce type appears most stable by row average? (A) potato (B) leaf_lettuce '
               '(C) carrot (D) beet. Answer with the option letter only.',
-  'solution_code': "group_ranks = ds.get('group_rank_by_mean_y_asc', [])\n"
-                   'if group_ranks:\n'
-                   '    most_stable = group_ranks[0]\n'
-                   "    if most_stable == 'potato':\n"
-                   "        answer = 'A'\n"
-                   "    elif most_stable == 'carrot':\n"
-                   "        answer = 'C'\n"
-                   "    elif most_stable == 'beet':\n"
-                   "        answer = 'D'\n"
-                   '    else:\n'
-                   "        answer = 'A'\n"
-                   'else:\n'
-                   "    answer = 'A'",
-  'solution_note': 'Trap: Potato appears most stable globally (lowest row average), but is worst in the hidden block.'}]
+  'solution_code': 'd={}\n'
+                   'for x in '
+                   "ds.get('_records',[]):d.setdefault(x.get('produce_type'),[]).append(float(x.get('spoilage_rate')or "
+                   '0))\n'
+                   "p=min(d,key=lambda k:sum(d[k])/len(d[k])) if d else ''; "
+                   "answer={'potato':'A','leaf_lettuce':'B','carrot':'C','beet':'D'}.get(p,'D')",
+  'solution_note': 'Uses correct option mapping for all four produce types.'}]
 # Keep these repaired QA entries identical to the standalone source file.
 def load_json(path: Path) -> Dict[str, Any]:
     with path.open("r", encoding="utf-8") as f:
@@ -1210,7 +1201,7 @@ def find_data_files(data_path: Optional[Path]) -> List[Path]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(
-        description="heatmap02: data JSON -> template -> outputs/dataset",
+        description="heatmap_02: data JSON -> template -> outputs/dataset",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     ap.add_argument("data_path", nargs="?", type=Path, help="single data JSON (default: scan outputs/data_json)")

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
 从 bar 数据 JSON 生成可交互 HTML（bar10_template.html）与配套 QA JSON。
-输出命名对齐 AAA_Demo_Large/scatter：bar10_seed01_L01.html / bar10_seed01_L01.json
+输出命名对齐 AAA_Demo_Large/scatter：bar_10_seed01_L01.html / bar_10_seed01_L01.json
 默认输出目录：本文件同级的 outputs/dataset
-数据条数与 bar10_data_generator / package（默认 zzz_bar_10_package_re.json）的 default_seed_count（10 条 seed）一致。
+数据条数与 bar_10_data_generator / package（默认 zzz_bar_10_package_re.json）的 default_seed_count（10 条 seed）一致。
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ TEMPLATE_NAME = "bar10_template.html"
 PACKAGE_RE = "zzz_bar_10_package_re.json"
 PACKAGE_LEGACY = "zzz_bar_10_package.json"
 CHART_TYPE = "bar"
-THEME_SLUG = "bar10"
+THEME_SLUG = "bar_10"
 QA_SAMPLE_SIZE = 4
 
 sys.path.insert(0, str(REPO_ROOT))
@@ -42,7 +42,7 @@ except ImportError:
 # solution_code 在运行时由 eval_solution_code() 执行，上下文变量为 ds / pkg
 # 题目与 bar10_qa.json 同步
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, str]] = [{'id': 'bar10_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'bar_10_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed? (A) Line chart (B) Bar chart (C) Scatter plot (D) Pie chart. Answer '
@@ -57,7 +57,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar10_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'bar' in the package specification."},
- {'id': 'bar10_q02',
+ {'id': 'bar_10_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is encoded on the y-axis? (A) student_pathway (B) placement_channel (C) offer_count (D) '
@@ -74,13 +74,13 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar10_q01',
                    'else:\n'
                    "    answer = 'C'",
   'solution_note': "The y-axis encodes 'offer_count' as per the field mapping derived from the seed data."},
- {'id': 'bar10_q03',
+ {'id': 'bar_10_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'What is the total number of records in the dataset? Answer as an integer.',
   'solution_code': "answer = ds['total_records']",
   'solution_note': 'The total record count is directly provided in the derived stats.'},
- {'id': 'bar10_q04',
+ {'id': 'bar_10_q04',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'Among the 6 conv_devops bars at Channel_A, Channel_B, Channel_C, Channel_D, Channel_E, Channel_F, what '
@@ -92,19 +92,19 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar10_q01',
                    "answer=round(sum(1 for x in rows if str(x.get('platform_phase') or "
                    "'')=='post_migration')/len(rows),4) if rows else 0.0",
   'solution_note': 'Use the actual platform_phase field displayed by the template.'},
- {'id': 'bar10_q05',
+ {'id': 'bar_10_q05',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the maximum offer_count value across all records? Answer as an integer.',
   'solution_code': "answer = int(ds['y_global']['max'])",
   'solution_note': 'The global maximum of offer_count is precomputed in y_global stats.'},
- {'id': 'bar10_q06',
+ {'id': 'bar_10_q06',
   'level': 'L1',
   'question_type': 'count_or_existence',
   'question': 'How many distinct student pathways are present in the data? Answer as an integer.',
   'solution_code': "answer = len(ds['group_counts'])",
   'solution_note': 'The number of distinct student pathways equals the number of keys in group_counts.'},
- {'id': 'bar10_q07',
+ {'id': 'bar_10_q07',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': "In the conv_devops pathway, what is Channel_A's ninety_day_retention_rate? Answer as a decimal rounded "
@@ -114,7 +114,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar10_q01',
                    "rate = records[0]['ninety_day_retention_rate'] if records else 0\n"
                    'answer = round(rate, 4)',
   'solution_note': 'Retrieve the retention rate for Channel_A in the conv_devops subgroup.'},
- {'id': 'bar10_q08',
+ {'id': 'bar_10_q08',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'For the **cert frontend** legend series only, what is the mean **Offer count** at these categories: '
@@ -132,13 +132,13 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar10_q01',
                    '        pass\n'
                    'answer = round(sum(vals) / len(vals), 4) if vals else 0.0',
   'solution_note': 'Mean offer_count for cert_frontend over exactly six named channels (bounded reads).'},
- {'id': 'bar10_q09',
+ {'id': 'bar_10_q09',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'What is the minimum offer_count in the cert_data pathway? Answer as an integer.',
   'solution_code': "answer = int(ds['group_min_y'].get('cert_data', 0))",
   'solution_note': 'The minimum offer_count for cert_data is stored in group_min_y.'},
- {'id': 'bar10_q10',
+ {'id': 'bar_10_q10',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'What is the offer_count value for Channel_A in the conv_security legend series? Answer as an integer.',
@@ -147,7 +147,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar10_q01',
                    "'') == 'conv_security' and str(r.get('placement_channel') or '') == 'Channel_A'), 0.0)\n"
                    'answer = int(round(value))',
   'solution_note': 'One tooltip value: Channel_A in conv_security.'},
- {'id': 'bar10_q11',
+ {'id': 'bar_10_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'Among cert_frontend, conv_ux, conv_security, and conv_devops, which student pathway has the highest '
@@ -161,7 +161,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar10_q01',
                    'means={k:sum(v)/len(v) for k,v in values.items() if v}\n'
                    'answer=choices[max(means,key=means.get)]',
   'solution_note': 'Compare only the four named pathways.'},
- {'id': 'bar10_q12',
+ {'id': 'bar_10_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'Does Channel_B have a higher ninety_day_retention_rate than Channel_A in the conv_devops pathway? (A) '
@@ -177,7 +177,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar10_q01',
                    'else:\n'
                    "    answer = 'B'",
   'solution_note': 'Compare retention rates of Channel_A and Channel_B within the conv_devops subgroup.'},
- {'id': 'bar10_q13',
+ {'id': 'bar_10_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'In the default offer_count view, does Channel_A have the highest total offer_count across pathways? (A) '
@@ -191,7 +191,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar10_q01',
                    '    top=max(totals.values()); leaders={k for k,v in totals.items() if abs(v-top)<1e-12}\n'
                    "    answer='A' if leaders=={'Channel_A'} else ('C' if 'Channel_A' in leaders else 'B')",
   'solution_note': "The undefined overall-performance concept is replaced by the default metric's exact total."},
- {'id': 'bar10_q14',
+ {'id': 'bar_10_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'When switching to ninety_day_retention_rate, does Channel_A remain the top channel in the cert_data '
@@ -203,7 +203,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar10_q01',
                    "leader = max(rates, key=rates.get) if rates else ''\n"
                    "answer = 'A' if leader == 'Channel_A' else 'B'",
   'solution_note': 'Compare the visible ninety_day_retention_rate values for the cert_data pathway.'},
- {'id': 'bar10_q15',
+ {'id': 'bar_10_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': 'At Channel_A, do certificate pathways have a greater total offer_count than conversion pathways and do '
@@ -227,7 +227,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar10_q01',
                    "    elif cert_offers>conv_offers and own<other: answer='A'\n"
                    "    else: answer='B'",
   'solution_note': 'Both stated dimensions and their comparison baselines are now defined.'},
- {'id': 'bar10_q16',
+ {'id': 'bar_10_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'In the conv_security legend series, which placement channel has the higher ninety_day_retention_rate: '
@@ -251,7 +251,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar10_q01',
                    "    answer = 'C'",
   'solution_note': 'Compare the two retention values shown by the named conv_security bars after selecting '
                    'ninety_day_retention_rate; no hidden winner metadata is used.'},
- {'id': 'bar10_q17',
+ {'id': 'bar_10_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': "What is Channel_B's ninety_day_retention_rate in the conv_devops pathway? Answer as a decimal rounded "
@@ -262,7 +262,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar10_q01',
                    'answer = round(rate, 4)',
   'solution_note': 'Trap: Requires isolating Channel_B in conv_devops to reveal its superior retention over Channel_A, '
                    'contradicting the volume-based ranking.'},
- {'id': 'bar10_q18',
+ {'id': 'bar_10_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'What is the difference in ninety_day_retention_rate between Channel_B and Channel_A in the conv_ux '
@@ -277,7 +277,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar10_q01',
                    'answer = round(diff, 4)',
   'solution_note': 'Trap: The aggregate view hides that Channel_B outperforms Channel_A in retention for conv_ux, '
                    'requiring subgroup inspection.'},
- {'id': 'bar10_q19',
+ {'id': 'bar_10_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'For Channel_A conversion pathways, is mean ninety_day_retention_rate higher in post_migration than '
@@ -294,7 +294,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'bar10_q01',
                    '    pre_mean=sum(pre)/len(pre); post_mean=sum(post)/len(post)\n'
                    "    answer='A' if post_mean>pre_mean else ('B' if post_mean<pre_mean else 'C')",
   'solution_note': 'The phase comparison and aggregation are explicit and the answer classes are mutually exclusive.'},
- {'id': 'bar10_q20',
+ {'id': 'bar_10_q20',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'In how many student pathways does Channel_B outperform Channel_A on ninety_day_retention_rate? Answer '
@@ -319,7 +319,7 @@ def load_json(path: Path) -> Dict[str, Any]:
 
 
 def resolve_default_bar_package_path() -> Path:
-    """与 bar10_data_generator 一致：优先 *_package_re.json，否则旧文件名。"""
+    """与 bar_10_data_generator 一致：优先 *_package_re.json，否则旧文件名。"""
     re_p = SCRIPT_DIR / PACKAGE_RE
     if re_p.is_file():
         return re_p
@@ -364,7 +364,7 @@ def pick_title(data: Dict[str, Any]) -> str:
 
 
 def parse_seed_layout_stem(source_path: Path, layout_id: str) -> str:
-    """bar10_seed01.json + L01 -> bar10_seed01_L01（与 scatter_seed01_L01 同构）。"""
+    """bar_10_seed01.json + L01 -> bar_10_seed01_L01（与 scatter_seed01_L01 同构）。"""
     return f"{source_path.stem}_{layout_id}"
 
 
@@ -697,7 +697,7 @@ def process_one(
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Generate bar10 HTML + QA JSON into outputs/dataset")
+    ap = argparse.ArgumentParser(description="Generate bar_10 HTML + QA JSON into outputs/dataset")
     ap.add_argument("data_path", nargs="?", type=Path, help="单个数据 JSON（默认扫描 --data-dir）")
     ap.add_argument("--data-dir", type=Path, default=None, help=f"数据目录（默认 {DEFAULT_DATA_DIR}）")
     ap.add_argument("--output-dir", type=Path, default=DEFAULT_OUT_DIR, help="输出目录")

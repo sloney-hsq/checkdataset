@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-从 box07 数据 JSON 生成可交互 HTML（box07_template.html）与配套 QA JSON。
+从 box_07 数据 JSON 生成可交互 HTML（box07_template.html）与配套 QA JSON。
 
 目录约定：
-  - 输入数据：Box/box07/outputs/data_json/*.json
-  - 输出：Box/box07/outputs/dataset/*.html、*.json
+  - 输入数据：Box/box_07/outputs/data_json/*.json
+  - 输出：Box/box_07/outputs/dataset/*.html、*.json
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
 TEMPLATE_NAME = "box07_template.html"
 PACKAGE_NAME = "zzz_box_07_package_re.json"
 CHART_TYPE = "box"
-THEME_SLUG = "box07"
+THEME_SLUG = "box_07"
 QA_SAMPLE_SIZE = 4
 
 sys.path.insert(0, str(REPO_ROOT))
@@ -51,11 +51,11 @@ DEFAULT_SERIES_FIELD = "envelope_type"
 # solution_code 在运行时由 eval_solution_code() 执行，上下文变量为 ds / pkg
 # ---------------------------------------------------------------------------
 
-QA_POOL: List[Dict[str, str]] = [{'id': 'box07_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'box_07_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
-  'question': 'What type of chart is used to display the energy savings distribution across retrofit packages? (A) Bar '
-              'chart (B) Line chart (C) Box plot (D) Scatter plot. Answer with the option letter only.',
+  'question': 'What type of chart is used to display the energy savings distribution across retrofit packages? (A) '
+              'Bar chart (B) Line chart (C) Box plot (D) Scatter plot. Answer with the option letter only.',
   'solution_code': "chart_type = pkg['chart_type']\n"
                    "if chart_type == 'box':\n"
                    "    answer = 'C'\n"
@@ -66,7 +66,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box07_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'box' in the package specification."},
- {'id': 'box07_q02',
+ {'id': 'box_07_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is encoded on the x-axis of the chart? (A) energy_savings_pct (B) envelope_type (C) '
@@ -81,33 +81,34 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box07_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The x-axis encodes the 'retrofit_package' field as per the raw_field_roles mapping."},
- {'id': 'box07_q03',
- 'level': 'L1',
- 'question_type': 'value_retrieval',
- 'question': 'Which box-plot group has the largest visible maximum value? Answer with the group name.',
- 'solution_code': "gm = ds.get('group_max_y') or {}\n"
-                  "answer = sorted(gm, key=lambda k: (-float(gm[k]), str(k)))[0] if gm else ''",
- 'solution_note': 'Rank the visible maximum whiskers; this is an extremum/ranking question.'},
- {'id': 'box07_q04',
+ {'id': 'box_07_q03',
+  'level': 'L1',
+  'question_type': 'value_retrieval',
+  'question': 'Which box-plot group has the largest visible maximum value? Answer with the group name.',
+  'solution_code': "gm = ds.get('group_max_y') or {}\n"
+                   "answer = sorted(gm, key=lambda k: (-float(gm[k]), str(k)))[0] if gm else ''",
+  'solution_note': 'Rank the visible maximum whiskers; this is an extremum/ranking question.'},
+ {'id': 'box_07_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
-  'question': 'What is the minimum energy savings percentage observed in the older_sealed envelope group? Answer as a '
-              'decimal rounded to 4 places (e.g. 0.1234).',
+  'question': 'What is the minimum energy savings percentage observed in the older_sealed envelope group? Answer as '
+              'a decimal rounded to 4 places (e.g. 0.1234).',
   'solution_code': "min_val = ds['group_min_y']['older_sealed']\nanswer = round(min_val, 4)",
   'solution_note': "The group-specific minimum for 'older_sealed' is precomputed in group_min_y."},
- {'id': 'box07_q05',
+ {'id': 'box_07_q05',
   'level': 'L1',
   'question_type': 'count_or_existence',
   'question': 'In the default chart view, what Median is shown in the tooltip for Package_A in the older_sealed '
               'series? Answer as displayed.',
   'solution_code': "vals = sorted(float(r.get('energy_savings_pct') or 0) for r in ds.get('_records', []) if "
-                   "str(r.get('retrofit_package')) == 'Package_A' and str(r.get('envelope_type')) == 'older_sealed')\n"
+                   "str(r.get('retrofit_package')) == 'Package_A' and str(r.get('envelope_type')) == "
+                   "'older_sealed')\n"
                    'n = len(vals)\n'
                    'median = vals[n // 2] if n % 2 else (vals[n // 2 - 1] + vals[n // 2]) / 2 if n else 0.0\n'
                    'answer = round(median, 2)',
-  'solution_note': 'The default boxplot tooltip identifies Package_A and older_sealed and displays their Median to two '
-                   'decimal places.'},
- {'id': 'box07_q06',
+  'solution_note': 'The default boxplot tooltip identifies Package_A and older_sealed and displays their Median to '
+                   'two decimal places.'},
+ {'id': 'box_07_q06',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'Does the envelope group with the highest median energy savings also have the widest span (max minus '
@@ -128,7 +129,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box07_q01',
                    '        top_span = min([g for g, s in spans.items() if s == ms])\n'
                    "        answer = 'A' if top_med == top_span else 'B'",
   'solution_note': 'Compare argmax median vs argmax (max−min) on same envelope keys.'},
- {'id': 'box07_q07',
+ {'id': 'box_07_q07',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': "What is the interquartile range (IQR) width for Package_E's energy savings distribution? Answer as a "
@@ -145,42 +146,45 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box07_q01',
                    'answer = round(_pct(vals, 0.75) - _pct(vals, 0.25), 4)',
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'},
- {'id': 'box07_q08',
+ {'id': 'box_07_q08',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'In the default chart view, what Max is shown in the tooltip for Package_E in the older_sealed series? '
               'Answer as displayed.',
   'solution_code': "vals = [float(r.get('energy_savings_pct') or 0) for r in ds.get('_records', []) if "
-                   "str(r.get('retrofit_package')) == 'Package_E' and str(r.get('envelope_type')) == 'older_sealed']\n"
+                   "str(r.get('retrofit_package')) == 'Package_E' and str(r.get('envelope_type')) == "
+                   "'older_sealed']\n"
                    'answer = round(max(vals), 2) if vals else 0.0',
   'solution_note': 'The default boxplot tooltip identifies Package_E and older_sealed and displays their Max to two '
                    'decimal places.'},
- {'id': 'box07_q09',
+ {'id': 'box_07_q09',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'What is the median energy savings percentage for Package_E when restricted to older_sealed buildings? '
               'Answer as a decimal rounded to 4 places (e.g. 0.1234).',
   'solution_code': "vals = sorted(float(r.get('energy_savings_pct') or 0) for r in ds.get('_records', []) if "
-                   "str(r.get('retrofit_package')) == 'Package_E' and str(r.get('envelope_type')) == 'older_sealed')\n"
+                   "str(r.get('retrofit_package')) == 'Package_E' and str(r.get('envelope_type')) == "
+                   "'older_sealed')\n"
                    'n = len(vals)\n'
-                   'answer = round(vals[n // 2] if n % 2 else (vals[n // 2 - 1] + vals[n // 2]) / 2, 4) if n else 0.0',
+                   'answer = round(vals[n // 2] if n % 2 else (vals[n // 2 - 1] + vals[n // 2]) / 2, 4) if n else '
+                   '0.0',
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'},
- {'id': 'box07_q10',
- 'level': 'L2',
- 'question_type': 'cross_entity_comparison',
- 'question': 'Which named subset has the larger visible maximum value: (A) Package_E (B) Package_C (C) They are equal. '
-             'Answer with the option letter only.',
- 'solution_code': "records = ds.get('_records', [])\n"
-                  'def maximum(name):\n'
-                  "    values = [float(r.get('energy_savings_pct') or 0) for r in records if "
-                  "str(r.get('retrofit_package') or '') == name]\n"
-                  '    return max(values) if values else 0.0\n'
-                  "a, b = maximum('Package_E'), maximum('Package_C')\n"
-                  "answer = 'A' if a > b else ('B' if b > a else 'C')",
- 'solution_note': 'Compare visible extremes for the two named subsets, rather than requesting an exact distribution '
-                  'statistic.'},
- {'id': 'box07_q11',
+ {'id': 'box_07_q10',
+  'level': 'L2',
+  'question_type': 'cross_entity_comparison',
+  'question': 'Which named subset has the larger visible maximum value: (A) Package_E (B) Package_C (C) They are '
+              'equal. Answer with the option letter only.',
+  'solution_code': "records = ds.get('_records', [])\n"
+                   'def maximum(name):\n'
+                   "    values = [float(r.get('energy_savings_pct') or 0) for r in records if "
+                   "str(r.get('retrofit_package') or '') == name]\n"
+                   '    return max(values) if values else 0.0\n'
+                   "a, b = maximum('Package_E'), maximum('Package_C')\n"
+                   "answer = 'A' if a > b else ('B' if b > a else 'C')",
+  'solution_note': 'Compare visible extremes for the two named subsets, rather than requesting an exact distribution '
+                   'statistic.'},
+ {'id': 'box_07_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'Which envelope type has the lowest mean energy savings percentage? (A) modern_insulated (B) '
@@ -196,7 +200,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box07_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': 'Compare precomputed group means to find the lowest; older_sealed has the smallest mean.'},
- {'id': 'box07_q12',
+ {'id': 'box_07_q12',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'Which envelope type contains the absolute minimum energy savings value across all data? (A) '
@@ -213,15 +217,23 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box07_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': 'The global minimum occurs in older_sealed, as its group_min_y is -15.0, lower than others.'},
- {'id': 'box07_q13',
+ {'id': 'box_07_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'The aggregate view suggests Package_E is the best performer due to its highest median. Is Package_E '
-              'also the best performer in the older_sealed envelope subgroup? (A) Yes (B) No (C) Cannot be determined '
-              '(D) Only if outliers are ignored. Answer with the option letter only.',
-  'solution_code': "rows = [r for r in ds['_records'] if str(r.get('envelope_type') or '') == 'older_sealed']\nby_package = {}\nfor r in rows:\n    by_package.setdefault(str(r.get('retrofit_package') or ''), []).append(float(r.get('energy_savings_pct') or 0))\ndef median(v):\n    v = sorted(v); n = len(v); return v[n // 2] if n % 2 else (v[n // 2 - 1] + v[n // 2]) / 2\nleader = max(by_package, key=lambda k: median(by_package[k])) if by_package else ''\nanswer = 'A' if leader == 'Package_E' else 'B'",
+              'also the best performer in the older_sealed envelope subgroup? (A) Yes (B) No (C) Cannot be '
+              'determined (D) Only if outliers are ignored. Answer with the option letter only.',
+  'solution_code': "rows = [r for r in ds['_records'] if str(r.get('envelope_type') or '') == 'older_sealed']\n"
+                   'by_package = {}\n'
+                   'for r in rows:\n'
+                   "    by_package.setdefault(str(r.get('retrofit_package') or ''), "
+                   "[]).append(float(r.get('energy_savings_pct') or 0))\n"
+                   'def median(v):\n'
+                   '    v = sorted(v); n = len(v); return v[n // 2] if n % 2 else (v[n // 2 - 1] + v[n // 2]) / 2\n'
+                   "leader = max(by_package, key=lambda k: median(by_package[k])) if by_package else ''\n"
+                   "answer = 'A' if leader == 'Package_E' else 'B'",
   'solution_note': 'Compute the visible older_sealed energy-savings median for each retrofit package.'},
- {'id': 'box07_q14',
+ {'id': 'box_07_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'Does Package_C have a tighter (smaller) IQR than Package_E in the aggregate view? (A) Yes (B) No (C) '
@@ -246,64 +258,76 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box07_q01',
                    "    answer = 'B'",
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'},
- {'id': 'box07_q15',
+ {'id': 'box_07_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
-  'question': 'In the default chart view, what is the largest energy savings value shown in a boxplot tooltip? Answer '
-              'as displayed.',
+  'question': 'In the default chart view, what is the largest energy savings value shown in a boxplot tooltip? '
+              'Answer as displayed.',
   'solution_code': "values = [float(r.get('energy_savings_pct') or 0) for r in ds.get('_records', [])]\n"
                    'answer = round(max(values), 2) if values else 0.0',
   'solution_note': 'Compare the visible Max values in boxplot tooltips; no hidden envelope-type attribution is '
                    'required.'},
- {'id': 'box07_q16',
+ {'id': 'box_07_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
-  'question': 'Based on the aggregate view alone, one might conclude that higher median implies more reliable '
-              'performance. Does Package_E’s performance in older_sealed buildings support this conclusion? (A) Yes '
-              '(B) No (C) Only for moisture_band=low (D) It depends on observation month. Answer with the option '
-              'letter only.',
-  'solution_code': 'def _median(package, envelope=None):\n'
-                   "    vals = sorted(float(r.get('energy_savings_pct') or 0) for r in ds.get('_records', []) if "
-                   "str(r.get('retrofit_package')) == package and (envelope is None or str(r.get('envelope_type')) == "
-                   'envelope))\n'
-                   '    n = len(vals)\n'
-                   '    return (vals[n // 2] if n % 2 else (vals[n // 2 - 1] + vals[n // 2]) / 2) if n else None\n'
-                   "aggregate = _median('Package_E')\n"
-                   "older = _median('Package_E', 'older_sealed')\n"
-                   "answer = 'B' if aggregate is not None and older is not None and older < aggregate else ('A' if "
-                   "older is not None else 'D')",
-  'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
-                   'stated in the formal question.'},
- {'id': 'box07_q17',
+  'question': 'Does Package_E have a smaller IQR of energy_savings_pct in older_sealed buildings than across all '
+              'building types? (A) Yes (B) No (C) They are equal (D) Data unavailable. Answer with the option letter '
+              'only.',
+  'solution_code': "rows = ds.get('_records', [])\n"
+                   'def _iqr(envelope=None):\n'
+                   "    vals = [float(r.get('energy_savings_pct') or 0) for r in rows if "
+                   "str(r.get('retrofit_package') or '') == 'Package_E' and (envelope is None or "
+                   "str(r.get('envelope_type') or '') == envelope)]\n"
+                   'def _iqr(vals):\n'
+                   '    vals = sorted(vals)\n'
+                   '    if not vals:\n'
+                   '        return None\n'
+                   '    def _pct(p):\n'
+                   '        k = (len(vals) - 1) * p\n'
+                   '        lo, hi = int(k), min(int(k) + 1, len(vals) - 1)\n'
+                   '        return vals[lo] + (k - lo) * (vals[hi] - vals[lo])\n'
+                   '    return _pct(0.75) - _pct(0.25)\n'
+                   "older, aggregate = _iqr('older_sealed'), _iqr()\n"
+                   'if older is None or aggregate is None:\n'
+                   "    answer = 'D'\n"
+                   'elif older < aggregate:\n'
+                   "    answer = 'A'\n"
+                   'elif older > aggregate:\n'
+                   "    answer = 'B'\n"
+                   'else:\n'
+                   "    answer = 'C'",
+  'solution_note': 'Defines reliability as the displayed IQR and compares the named subgroup with the aggregate '
+                   'Package_E distribution.'},
+ {'id': 'box_07_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': "What fraction of Package_E's negative savings cases occur in older_sealed buildings? Answer as a "
               'decimal rounded to 4 places (e.g. 0.1234).',
-  'solution_code': "negative = [r for r in ds.get('_records', []) if str(r.get('retrofit_package')) == 'Package_E' and "
-                   "float(r.get('energy_savings_pct') or 0) < 0]\n"
+  'solution_code': "negative = [r for r in ds.get('_records', []) if str(r.get('retrofit_package')) == 'Package_E' "
+                   "and float(r.get('energy_savings_pct') or 0) < 0]\n"
                    "older = sum(1 for r in negative if str(r.get('envelope_type')) == 'older_sealed')\n"
                    'answer = round(older / len(negative), 4) if negative else 0.0',
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'},
- {'id': 'box07_q18',
- 'level': 'L3',
- 'question_type': 'multi_step_derivation',
- 'question': 'Which named subset has the larger visible maximum value: (A) Package_E (B) Package_C (C) They are equal. '
-             'Answer with the option letter only.',
- 'solution_code': "records = ds.get('_records', [])\n"
-                  'def maximum(name):\n'
-                  "    values = [float(r.get('energy_savings_pct') or 0) for r in records if "
-                  "str(r.get('retrofit_package') or '') == name]\n"
-                  '    return max(values) if values else 0.0\n'
-                  "a, b = maximum('Package_E'), maximum('Package_C')\n"
-                  "answer = 'A' if a > b else ('B' if b > a else 'C')",
- 'solution_note': 'Compare visible extremes for the two named subsets, rather than requesting an exact distribution '
-                  'statistic.'},
- {'id': 'box07_q19',
+ {'id': 'box_07_q18',
+  'level': 'L3',
+  'question_type': 'multi_step_derivation',
+  'question': 'Which named subset has the larger visible maximum value: (A) Package_E (B) Package_C (C) They are '
+              'equal. Answer with the option letter only.',
+  'solution_code': "records = ds.get('_records', [])\n"
+                   'def maximum(name):\n'
+                   "    values = [float(r.get('energy_savings_pct') or 0) for r in records if "
+                   "str(r.get('retrofit_package') or '') == name]\n"
+                   '    return max(values) if values else 0.0\n'
+                   "a, b = maximum('Package_E'), maximum('Package_C')\n"
+                   "answer = 'A' if a > b else ('B' if b > a else 'C')",
+  'solution_note': 'Compare visible extremes for the two named subsets, rather than requesting an exact distribution '
+                   'statistic.'},
+ {'id': 'box_07_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
-  'question': "Is the scenario mode 'optional_event_perturbation' active in this dataset? (A) Yes (B) No (C) Cannot be "
-              'determined from metadata (D) Only during certain months. Answer with the option letter only.',
+  'question': "Is the scenario mode 'optional_event_perturbation' active in this dataset? (A) Yes (B) No (C) Cannot "
+              'be determined from metadata (D) Only during certain months. Answer with the option letter only.',
   'solution_code': "mode = ds['scenario_mode']\n"
                    "if mode == 'optional_event_perturbation':\n"
                    "    answer = 'A'\n"
@@ -311,7 +335,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box07_q01',
                    "    answer = 'B'",
   'solution_note': 'Trap: the event causes additional negative outliers for Package_E in older_sealed during months '
                    '12-15, worsening the tail risk not visible in aggregate.'},
- {'id': 'box07_q20',
+ {'id': 'box_07_q20',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'In the aggregate view, Package_E has a higher median than Package_C. In the older_sealed subgroup, '
@@ -323,8 +347,8 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box07_q01',
                    '    n = len(vals)\n'
                    '    return (vals[n // 2] if n % 2 else (vals[n // 2 - 1] + vals[n // 2]) / 2) if n else None\n'
                    "e, c = _median('Package_E'), _median('Package_C')\n"
-                   "answer = 'A' if e is not None and c is not None and e > c else ('B' if e is not None and c is not "
-                   "None and c > e else ('C' if e is not None and c is not None else 'D'))",
+                   "answer = 'A' if e is not None and c is not None and e > c else ('B' if e is not None and c is "
+                   "not None and c > e else ('C' if e is not None and c is not None else 'D'))",
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'}]
 
@@ -757,7 +781,7 @@ def process_one(
 def main() -> int:
     ap = argparse.ArgumentParser(
         description=(
-            "Generate box07 HTML + QA JSON from box07_template.html. "
+            "Generate box_07 HTML + QA JSON from box07_template.html. "
             "Outputs embed echarts_tools.json spec; chart supports hover, click, dataZoom, "
             "logical brush (lineX via x-axis index range), in-context toolbar buttons; "
             "not drag_node."

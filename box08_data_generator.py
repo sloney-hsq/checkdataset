@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-box08 — passenger wait minutes by dispatch policy (zzz_box_08_package_re.json).
+box_08 — passenger wait minutes by dispatch policy (zzz_box_08_package_re.json).
 Self-contained; optional layout_utils from repo root.
 
-输出目录（与 Calendar/calendar01、Bar/bar01 一致）：
-  - 数据 JSON → Box/box08/outputs/data_json/
-  - HTML + 实例 QA JSON 由 box08_html_qa_generator.py 写入 Box/box08/outputs/dataset/
+输出目录（与 Calendar/calendar_01、Bar/bar_01 一致）：
+  - 数据 JSON → Box/box_08/outputs/data_json/
+  - HTML + 实例 QA JSON 由 box08_html_qa_generator.py 写入 Box/box_08/outputs/dataset/
 
 Guardrails (cross-seed invariants):
   - Policy_Bravo median ≈ Policy_Delta median (|Δ| < 0.5)
@@ -33,7 +33,7 @@ try:
 except ImportError:
     _LAYOUT = False
 
-THEME_ID = "box08"
+THEME_ID = "box_08"
 RECOMMENDED_SEEDS = [101, 211, 307, 401, 503, 601, 709, 809, 907, 1009]
 
 POLICIES = [
@@ -500,7 +500,7 @@ def emit(
         "scenario_mode": scenario_mode,
         "seed_id": seed_label,
         "derived_seed": int(derived_seed),
-        "variation_profile": {"seed_id": seed_label, "generator": "box08"},
+        "variation_profile": {"seed_id": seed_label, "generator": "box_08"},
         "applied_mechanisms": mechanisms_for_mode(scenario_mode, spec),
         "applied_events": applied_events_for_mode(scenario_mode),
         "field_roles": {
@@ -544,7 +544,7 @@ def _build_seed_batches(seed_plan: bool, count: int, base_seed: int, instance_in
 
 def main() -> None:
     here = Path(__file__).resolve().parent
-    ap = argparse.ArgumentParser(description="box08 data generator")
+    ap = argparse.ArgumentParser(description="box_08 data generator")
     ap.add_argument("--package", type=str, default=str(here / "zzz_box_08_package_re.json"))
     ap.add_argument("--output", type=str, default=None)
     ap.add_argument("--seed", type=int, default=101)

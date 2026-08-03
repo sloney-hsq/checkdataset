@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-从 box06 数据 JSON 生成可交互 HTML（box06_template.html）与配套 QA JSON。
+从 box_06 数据 JSON 生成可交互 HTML（box06_template.html）与配套 QA JSON。
 
 目录约定：
-  - 输入：Box/box06/outputs/data_json/*.json
-  - 输出：Box/box06/outputs/dataset/*.html、*.json
+  - 输入：Box/box_06/outputs/data_json/*.json
+  - 输出：Box/box_06/outputs/dataset/*.html、*.json
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
 TEMPLATE_NAME = "box06_template.html"
 PACKAGE_NAME = "zzz_box_06_package_re.json"
 CHART_TYPE = "box"
-THEME_SLUG = "box06"
+THEME_SLUG = "box_06"
 QA_SAMPLE_SIZE = 4
 
 sys.path.insert(0, str(REPO_ROOT))
@@ -54,7 +54,7 @@ CONTROL_OPTIONS = {
 # QA 题库 — 共 20 道，每份 HTML 随机抽 QA_SAMPLE_SIZE 道
 # solution_code 在运行时由 eval_solution_code() 执行，上下文变量为 ds / pkg
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, str]] = [{'id': 'box06_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'box_06_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed in the visualization? (A) Bar chart (B) Line chart (C) Box plot (D) '
@@ -69,7 +69,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box06_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'box' in the package specification."},
- {'id': 'box06_q02',
+ {'id': 'box_06_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is encoded on the y-axis of the chart? (A) inspection_team (B) facility_class (C) '
@@ -84,21 +84,21 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box06_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The y-axis encodes 'correction_days' as per the field mapping in derived stats."},
- {'id': 'box06_q03',
- 'level': 'L1',
- 'question_type': 'value_retrieval',
- 'question': 'What is the maximum visible correction_days value in the retail_distribution box-plot group? Answer as a '
-             'decimal rounded to 4 places (e.g. 0.1234).',
- 'solution_code': "answer = round(float(ds.get('group_max_y', {}).get('retail_distribution', 0.0)), 4)",
- 'solution_note': 'Read the visible extreme for the named retail_distribution group.'},
- {'id': 'box06_q04',
+ {'id': 'box_06_q03',
+  'level': 'L1',
+  'question_type': 'value_retrieval',
+  'question': 'What is the maximum visible correction_days value in the retail_distribution box-plot group? Answer '
+              'as a decimal rounded to 4 places (e.g. 0.1234).',
+  'solution_code': "answer = round(float(ds.get('group_max_y', {}).get('retail_distribution', 0.0)), 4)",
+  'solution_note': 'Read the visible extreme for the named retail_distribution group.'},
+ {'id': 'box_06_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the maximum correction_days value observed in the cold_storage facility class? Answer as a '
               'decimal rounded to 4 places (e.g. 0.1234).',
   'solution_code': "max_val = ds['group_max_y']['cold_storage']\nanswer = round(max_val, 4)",
   'solution_note': 'The maximum value for cold_storage is precomputed in group_max_y.'},
- {'id': 'box06_q05',
+ {'id': 'box_06_q05',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'For Team_Alpha in the cold_storage series, what Median correction_days is displayed in the boxplot '
@@ -113,38 +113,34 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box06_q01',
                    '    lo = int(k)\n'
                    '    hi = min(lo + 1, len(vals) - 1)\n'
                    '    answer = round(vals[lo] + (k - lo) * (vals[hi] - vals[lo]), 2)',
-  'solution_note': 'The team, facility series, and Median are visible in one tooltip; the hidden issue_severity count '
-                   'is not used.'},
- {'id': 'box06_q06',
- 'level': 'L1',
- 'question_type': 'rank_query',
- 'question': 'What is the maximum visible correction_days value in the dry_warehouse box-plot group? Answer as a '
-             'decimal rounded to 4 places (e.g. 0.1234).',
- 'solution_code': "answer = round(float(ds.get('group_max_y', {}).get('dry_warehouse', 0.0)), 4)",
- 'solution_note': 'Read the visible extreme for the named dry_warehouse group.'},
- {'id': 'box06_q07',
+  'solution_note': 'The team, facility series, and Median are visible in one tooltip; the hidden issue_severity '
+                   'count is not used.'},
+ {'id': 'box_06_q06',
+  'level': 'L1',
+  'question_type': 'rank_query',
+  'question': 'What is the maximum visible correction_days value in the dry_warehouse box-plot group? Answer as a '
+              'decimal rounded to 4 places (e.g. 0.1234).',
+  'solution_code': "answer = round(float(ds.get('group_max_y', {}).get('dry_warehouse', 0.0)), 4)",
+  'solution_note': 'Read the visible extreme for the named dry_warehouse group.'},
+ {'id': 'box_06_q07',
   'level': 'L2',
   'question_type': 'window_analysis',
-  'question': 'What is the interquartile range (IQR) of correction_days for Team_Delta in cold_storage facilities? Use '
-              'the formula IQR = Q3 - Q1. Answer as a decimal rounded to 4 places (e.g. 0.1234).',
-  'solution_code': "# Since ds doesn't contain team-level IQRs, we must compute from records\n"
-                   "records = ds.get('_records', [])\n"
-                   "delta_cold = [r['correction_days'] for r in records if r['inspection_team'] == 'Team_Delta' and "
-                   "r['facility_class'] == 'cold_storage']\n"
-                   'if not delta_cold:\n'
-                   '    answer = 0.0\n'
-                   'else:\n'
-                   '    sorted_vals = sorted(delta_cold)\n'
-                   '    n = len(sorted_vals)\n'
-                   '    q1_idx = int(0.25 * (n - 1))\n'
-                   '    q3_idx = int(0.75 * (n - 1))\n'
-                   '    q1 = sorted_vals[q1_idx]\n'
-                   '    q3 = sorted_vals[q3_idx]\n'
-                   '    iqr = q3 - q1\n'
-                   '    answer = round(iqr, 4)',
-  'solution_note': "The IQR for Team_Delta in cold_storage must be computed from raw records since it's not "
-                   'pre-aggregated in ds.'},
- {'id': 'box06_q08',
+  'question': 'What is the interquartile range (IQR) of correction_days for Team_Delta in cold_storage facilities? '
+              'Use the formula IQR = Q3 - Q1. Answer as a decimal rounded to 4 places (e.g. 0.1234).',
+  'solution_code': "records = ds.get('_records', [])\n"
+                   "vals = sorted(float(r.get('correction_days') or 0) for r in records if "
+                   "str(r.get('inspection_team') or '') == 'Team_Delta' and str(r.get('facility_class') or '') == "
+                   "'cold_storage')\n"
+                   'def _pct(p):\n'
+                   '    if not vals:\n'
+                   '        return 0.0\n'
+                   '    k = (len(vals) - 1) * p\n'
+                   '    lo, hi = int(k), min(int(k) + 1, len(vals) - 1)\n'
+                   '    return vals[lo] + (k - lo) * (vals[hi] - vals[lo])\n'
+                   'answer = round(_pct(0.75) - _pct(0.25), 4)',
+  'solution_note': 'Uses the same linear-interpolation Q1 and Q3 definition as the displayed box plot for the named '
+                   'team and facility.'},
+ {'id': 'box_06_q08',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'For Team_Alpha in the cold_storage series, what Max correction_days is displayed in the boxplot '
@@ -155,12 +151,12 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box06_q01',
                    'answer = round(max(vals), 2) if vals else 0.0',
   'solution_note': 'Max is displayed directly for the named team/facility box; no extreme_case_flag or '
                    'underlying-record count is needed.'},
- {'id': 'box06_q09',
+ {'id': 'box_06_q09',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'What is the difference in median correction_days between Team_Alpha and Team_Delta when considering '
-              'only dry_warehouse facilities? Compute as median(Team_Delta) - median(Team_Alpha). Answer as a decimal '
-              'rounded to 4 places (e.g. 0.1234).',
+              'only dry_warehouse facilities? Compute as median(Team_Delta) - median(Team_Alpha). Answer as a '
+              'decimal rounded to 4 places (e.g. 0.1234).',
   'solution_code': "records = ds.get('_records', [])\n"
                    "alpha_vals = [r['correction_days'] for r in records if r['inspection_team'] == 'Team_Alpha' and "
                    "r['facility_class'] == 'dry_warehouse']\n"
@@ -173,14 +169,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box06_q01',
                    'answer = round(diff, 4)',
   'solution_note': 'The median difference in dry_warehouse requires computing medians from filtered records for both '
                    'teams.'},
- {'id': 'box06_q10',
- 'level': 'L2',
- 'question_type': 'pattern_synthesis',
- 'question': 'What is the maximum visible correction_days value in the retail_distribution box-plot group? Answer as a '
-             'decimal rounded to 4 places (e.g. 0.1234).',
- 'solution_code': "answer = round(float(ds.get('group_max_y', {}).get('retail_distribution', 0.0)), 4)",
- 'solution_note': 'Read the visible extreme for the named retail_distribution group.'},
- {'id': 'box06_q11',
+ {'id': 'box_06_q10',
+  'level': 'L2',
+  'question_type': 'pattern_synthesis',
+  'question': 'What is the maximum visible correction_days value in the retail_distribution box-plot group? Answer '
+              'as a decimal rounded to 4 places (e.g. 0.1234).',
+  'solution_code': "answer = round(float(ds.get('group_max_y', {}).get('retail_distribution', 0.0)), 4)",
+  'solution_note': 'Read the visible extreme for the named retail_distribution group.'},
+ {'id': 'box_06_q11',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'When comparing facility classes by mean correction_days, which class has the highest mean? (A) '
@@ -197,7 +193,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box06_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': 'The class with the highest mean correction_days is identified from precomputed group_mean_y.'},
- {'id': 'box06_q12',
+ {'id': 'box_06_q12',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'Which facility class shows the largest range (max - min) in correction_days? (A) cold_storage (B) '
@@ -217,54 +213,63 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box06_q01',
                    "    answer = 'D'",
   'solution_note': 'The facility class with the largest range is determined by comparing precomputed min and max '
                    'values.'},
- {'id': 'box06_q13',
+ {'id': 'box_06_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'The aggregate view suggests Team_Alpha is the best performer due to its low median. Does Team_Alpha '
               'also have the narrowest IQR in cold_storage facilities? (A) Yes (B) No (C) Cannot be determined (D) '
               'Only in Q3_2024. Answer with the option letter only.',
   'solution_code': "rows = ds.get('_records', [])\n"
-                   "teams = sorted({str(r.get('inspection_team') or '') for r in rows if r.get('inspection_team')})\n"
+                   "choices = ['Team_Alpha', 'Team_Delta', 'Team_Beta', 'Team_Gamma']\n"
                    'def _iqr(team):\n'
                    "    vals = sorted(float(r.get('correction_days') or 0) for r in rows if "
-                   "str(r.get('inspection_team')) == team and str(r.get('facility_class')) == 'cold_storage')\n"
+                   "str(r.get('inspection_team') or '') == team and str(r.get('facility_class') or '') == "
+                   "'cold_storage')\n"
                    '    if not vals:\n'
                    '        return None\n'
-                   '    return vals[int(0.75 * (len(vals) - 1))] - vals[int(0.25 * (len(vals) - 1))]\n'
-                   'iqrs = {t: _iqr(t) for t in teams}\n'
-                   'iqrs = {t: v for t, v in iqrs.items() if v is not None}\n'
-                   "if 'Team_Alpha' not in iqrs or not iqrs:\n"
+                   '    def _pct(p):\n'
+                   '        k = (len(vals) - 1) * p\n'
+                   '        lo, hi = int(k), min(int(k) + 1, len(vals) - 1)\n'
+                   '        return vals[lo] + (k - lo) * (vals[hi] - vals[lo])\n'
+                   '    return _pct(0.75) - _pct(0.25)\n'
+                   'iqrs = {team: _iqr(team) for team in choices}\n'
+                   'if any(v is None for v in iqrs.values()):\n'
                    "    answer = 'C'\n"
                    'else:\n'
-                   "    answer = 'A' if abs(iqrs['Team_Alpha'] - min(iqrs.values())) < 1e-12 else 'B'",
-  'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
-                   'stated in the formal question.'},
- {'id': 'box06_q14',
+                   '    best = min(iqrs.values())\n'
+                   "    answer = 'A' if abs(iqrs['Team_Alpha'] - best) < 1e-12 else 'B'",
+  'solution_note': "Computes each listed team's cold_storage IQR with the template's linear-interpolation "
+                   'quartiles.'},
+ {'id': 'box_06_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
-  'question': 'In the aggregate view, Team_Alpha has a lower median than Team_Delta. Is this ordering preserved in the '
-              'dry_warehouse facility class? (A) Yes (B) No (C) They are equal (D) Data unavailable. Answer with the '
-              'option letter only.',
-  'solution_code': "records = ds.get('_records', [])\n"
-                   "alpha_vals = [r['correction_days'] for r in records if r['inspection_team'] == 'Team_Alpha' and "
-                   "r['facility_class'] == 'dry_warehouse']\n"
-                   "delta_vals = [r['correction_days'] for r in records if r['inspection_team'] == 'Team_Delta' and "
-                   "r['facility_class'] == 'dry_warehouse']\n"
-                   'import statistics\n'
-                   "alpha_med = statistics.median(alpha_vals) if alpha_vals else float('inf')\n"
-                   "delta_med = statistics.median(delta_vals) if delta_vals else float('-inf')\n"
-                   'if delta_med < alpha_med:\n'
+  'question': 'In the aggregate view, Team_Alpha has a lower median than Team_Delta. Is this ordering preserved in '
+              'the dry_warehouse facility class? (A) Yes (B) No (C) They are equal (D) Data unavailable. Answer with '
+              'the option letter only.',
+  'solution_code': 'import statistics\n'
+                   "records = ds.get('_records', [])\n"
+                   'def _median(team):\n'
+                   "    vals = [float(r.get('correction_days') or 0) for r in records if "
+                   "str(r.get('inspection_team') or '') == team and str(r.get('facility_class') or '') == "
+                   "'dry_warehouse']\n"
+                   '    return statistics.median(vals) if vals else None\n'
+                   "alpha_med, delta_med = _median('Team_Alpha'), _median('Team_Delta')\n"
+                   'if alpha_med is None or delta_med is None:\n'
+                   "    answer = 'D'\n"
+                   'elif alpha_med < delta_med:\n'
+                   "    answer = 'A'\n"
+                   'elif alpha_med > delta_med:\n'
                    "    answer = 'B'\n"
                    'else:\n'
-                   "    answer = 'A'",
-  'solution_note': 'Trap: While Team_Alpha leads in aggregate, Team_Delta has a lower median in dry_warehouse—a '
-                   'reversal mandated by generator constraints.'},
- {'id': 'box06_q15',
+                   "    answer = 'C'",
+  'solution_note': 'Compares the two named dry_warehouse medians and explicitly handles equality and unavailable '
+                   'data.'},
+ {'id': 'box_06_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
-  'question': 'In the cold_storage series, which team has the larger IQR of correction_days based on the displayed Q1 '
-              'and Q3 values? (A) Team_Alpha (B) Team_Delta (C) They are equal (D) Data unavailable. Answer with the '
-              'option letter only.',
+  'question': 'In the cold_storage series, which team has the larger IQR of correction_days based on the displayed '
+              'Q1 and Q3 values? (A) Team_Alpha (B) Team_Delta (C) They are equal (D) Data unavailable. Answer with '
+              'the option letter only.',
   'solution_code': "rows = ds.get('_records', [])\n"
                    'def _iqr(team):\n'
                    "    vals = sorted(float(r.get('correction_days') or 0) for r in rows if "
@@ -290,34 +295,35 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box06_q01',
                    "    answer = 'B'\n"
                    'else:\n'
                    "    answer = 'C'",
-  'solution_note': 'The comparison uses only Q1 and Q3 from two named cold_storage tooltips; hidden extreme flags and '
-                   'record counts are removed.'},
- {'id': 'box06_q16',
+  'solution_note': 'The comparison uses only Q1 and Q3 from two named cold_storage tooltips; hidden extreme flags '
+                   'and record counts are removed.'},
+ {'id': 'box_06_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
-  'question': 'Based on reliability (narrow spread and few extremes), which team is the true top performer in '
-              'cold_storage facilities? (A) Team_Alpha (B) Team_Delta (C) Team_Beta (D) Team_Gamma. Answer with the '
-              'option letter only.',
+  'question': 'Which listed team has the narrowest IQR of correction_days in cold_storage facilities? Use the '
+              'displayed box-plot IQR (Q3 minus Q1). (A) Team_Alpha (B) Team_Delta (C) Team_Beta (D) Team_Gamma. '
+              'Answer with the option letter only.',
   'solution_code': "rows = ds.get('_records', [])\n"
-                   "teams = sorted({str(r.get('inspection_team') or '') for r in rows if r.get('inspection_team')})\n"
-                   'scores = {}\n'
-                   'for team in teams:\n'
+                   "choices = ['Team_Alpha', 'Team_Delta', 'Team_Beta', 'Team_Gamma']\n"
+                   'def _iqr(team):\n'
                    "    vals = sorted(float(r.get('correction_days') or 0) for r in rows if "
-                   "str(r.get('inspection_team')) == team and str(r.get('facility_class')) == 'cold_storage')\n"
+                   "str(r.get('inspection_team') or '') == team and str(r.get('facility_class') or '') == "
+                   "'cold_storage')\n"
                    '    if not vals:\n'
-                   '        continue\n'
-                   '    q1 = vals[int(0.25 * (len(vals) - 1))]\n'
-                   '    q3 = vals[int(0.75 * (len(vals) - 1))]\n'
-                   '    iqr = q3 - q1\n'
-                   '    lo, hi = q1 - 1.5 * iqr, q3 + 1.5 * iqr\n'
-                   '    extremes = sum(v < lo or v > hi for v in vals)\n'
-                   '    scores[team] = (iqr, extremes, team)\n'
-                   "leader = min(scores, key=scores.get) if scores else ''\n"
+                   '        return None\n'
+                   '    def _pct(p):\n'
+                   '        k = (len(vals) - 1) * p\n'
+                   '        lo, hi = int(k), min(int(k) + 1, len(vals) - 1)\n'
+                   '        return vals[lo] + (k - lo) * (vals[hi] - vals[lo])\n'
+                   '    return _pct(0.75) - _pct(0.25)\n'
+                   'iqrs = {team: _iqr(team) for team in choices}\n'
+                   'leader = min((team for team in choices if iqrs[team] is not None), key=lambda team: (iqrs[team], '
+                   'team), default=None)\n'
                    "answer = {'Team_Alpha': 'A', 'Team_Delta': 'B', 'Team_Beta': 'C', 'Team_Gamma': 'D'}.get(leader, "
                    "'D')",
-  'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
-                   'stated in the formal question.'},
- {'id': 'box06_q17',
+  'solution_note': 'Replaces the undefined reliability composite with the directly displayed IQR and compares only '
+                   'the four listed teams.'},
+ {'id': 'box_06_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'For Team_Alpha in the retail_distribution series, what is the displayed range of correction_days (Max '
@@ -331,13 +337,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box06_q01',
                    '    answer = round(max_display - min_display, 2)\n'
                    'else:\n'
                    '    answer = 0.0',
-  'solution_note': 'The range uses only the displayed Min and Max for one named box; no hidden extreme_case_flag count '
-                   'is used.'},
- {'id': 'box06_q18',
+  'solution_note': 'The range uses only the displayed Min and Max for one named box; no hidden extreme_case_flag '
+                   'count is used.'},
+ {'id': 'box_06_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'In the processing_plant series, which team has the lower displayed Median correction_days? (A) '
-              'Team_Alpha (B) Team_Delta (C) They are equal (D) Data unavailable. Answer with the option letter only.',
+              'Team_Alpha (B) Team_Delta (C) They are equal (D) Data unavailable. Answer with the option letter '
+              'only.',
   'solution_code': "rows = ds.get('_records', [])\n"
                    'def _median(team):\n'
                    "    vals = sorted(float(r.get('correction_days') or 0) for r in rows if "
@@ -361,15 +368,15 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box06_q01',
                    "    answer = 'C'",
   'solution_note': 'This compares two tooltip-visible Median values in one visible facility series; hidden flags and '
                    'total counts are not used.'},
- {'id': 'box06_q19',
+ {'id': 'box_06_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
-  'question': 'In the cold_storage series, which team has the higher displayed Max correction_days? (A) Team_Alpha (B) '
-              'Team_Delta (C) They are equal (D) Data unavailable. Answer with the option letter only.',
+  'question': 'In the cold_storage series, which team has the higher displayed Max correction_days? (A) Team_Alpha '
+              '(B) Team_Delta (C) They are equal (D) Data unavailable. Answer with the option letter only.',
   'solution_code': "rows = ds.get('_records', [])\n"
                    'def _max(team):\n'
-                   "    vals = [float(r.get('correction_days') or 0) for r in rows if str(r.get('inspection_team') or "
-                   "'') == team and str(r.get('facility_class') or '') == 'cold_storage']\n"
+                   "    vals = [float(r.get('correction_days') or 0) for r in rows if str(r.get('inspection_team') "
+                   "or '') == team and str(r.get('facility_class') or '') == 'cold_storage']\n"
                    '    return round(max(vals), 2) if vals else None\n'
                    "a = _max('Team_Alpha')\n"
                    "d = _max('Team_Delta')\n"
@@ -381,24 +388,31 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box06_q01',
                    "    answer = 'B'\n"
                    'else:\n'
                    "    answer = 'C'",
-  'solution_note': 'The answer comes from the displayed Max values of two named cold_storage boxes; scenario_mode and '
-                   'regulatory flags are not used.'},
- {'id': 'box06_q20',
+  'solution_note': 'The answer comes from the displayed Max values of two named cold_storage boxes; scenario_mode '
+                   'and regulatory flags are not used.'},
+ {'id': 'box_06_q20',
   'level': 'L3',
   'question_type': 'reversal_detection',
-  'question': "Is Team_Delta's median correction_days lower than Team_Alpha's in at least one facility class? (A) Yes "
-              '(B) No (C) Only in processing_plant (D) Data insufficient. Answer with the option letter only.',
-  'solution_code': "rows = ds.get('_records', [])\n"
-                   "classes = sorted({str(r.get('facility_class') or '') for r in rows if r.get('facility_class')})\n"
-                   'def _median(team, facility):\n'
-                   "    vals = sorted(float(r.get('correction_days') or 0) for r in rows if "
-                   "str(r.get('inspection_team')) == team and str(r.get('facility_class')) == facility)\n"
-                   '    n = len(vals)\n'
-                   '    return (vals[n // 2] if n % 2 else (vals[n // 2 - 1] + vals[n // 2]) / 2) if n else None\n'
-                   "answer = 'A' if any(_median('Team_Delta', c) is not None and _median('Team_Alpha', c) is not None "
-                   "and _median('Team_Delta', c) < _median('Team_Alpha', c) for c in classes) else 'B'",
-  'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
-                   'stated in the formal question.'}]
+  'question': "In the processing_plant facility class, is Team_Delta's median correction_days lower than "
+              "Team_Alpha's? (A) Yes (B) No (C) They are equal (D) Data unavailable. Answer with the option letter "
+              'only.',
+  'solution_code': 'import statistics\n'
+                   "rows = ds.get('_records', [])\n"
+                   'def _median(team):\n'
+                   "    vals = [float(r.get('correction_days') or 0) for r in rows if str(r.get('inspection_team') "
+                   "or '') == team and str(r.get('facility_class') or '') == 'processing_plant']\n"
+                   '    return statistics.median(vals) if vals else None\n'
+                   "delta, alpha = _median('Team_Delta'), _median('Team_Alpha')\n"
+                   'if delta is None or alpha is None:\n'
+                   "    answer = 'D'\n"
+                   'elif delta < alpha:\n'
+                   "    answer = 'A'\n"
+                   'elif delta > alpha:\n'
+                   "    answer = 'B'\n"
+                   'else:\n'
+                   "    answer = 'C'",
+  'solution_note': 'Uses one visible facility class, so the answer choices are mutually exclusive and the medians '
+                   'are directly comparable.'}]
 
 def _deterministic_seed(stem: str) -> int:
     return int(hashlib.md5(stem.encode()).hexdigest()[:8], 16)
@@ -791,7 +805,7 @@ def process_one(
 def main() -> int:
     ap = argparse.ArgumentParser(
         description=(
-            "Generate box06 HTML + QA JSON (box06_template.html). "
+            "Generate box_06 HTML + QA JSON (box06_template.html). "
             "Embedded echarts_tools: hover, click, zoom_data (x dataZoom), "
             "brush_data (x category range / clear), in_context_click (.control-btn); "
             "drag_node is not supported (returns a fixed message)."

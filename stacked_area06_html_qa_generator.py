@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""stacked_area06: data_json -> stackedarea06_template.html inject -> outputs/dataset (HTML + QA, four files incl. _show)."""
+"""stacked_area_06: data_json -> stackedarea06_template.html inject -> outputs/dataset (HTML + QA, four files incl. _show)."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ DEFAULT_DATA_DIR = SCRIPT_DIR / "outputs" / "data_json"
 DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
 TEMPLATE_NAME = "stackedarea06_template.html"
 CHART_TYPE = "stacked_area"
-THEME_SLUG = "stacked_area06"
+THEME_SLUG = "stacked_area_06"
 THEME_JSON_NAME = "zzz_stacked_area_06_theme.json"
 PACKAGE_RE = "zzz_stacked_area_06_package_re.json"
 PACKAGE_LEGACY = "zzz_stacked_area_06_package.json"
@@ -38,7 +38,7 @@ except ImportError:
     get_layouts_for_chart = lambda ct: [{"id": "L01"}]  # type: ignore
 
 
-QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area06_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area_06_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed? (A) Line chart (B) Stacked area chart (C) Bar chart (D) Scatter plot. '
@@ -53,7 +53,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area06_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'stacked_area' in the package specification."},
- {'id': 'stacked_area06_q02',
+ {'id': 'stacked_area_06_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is encoded on the x-axis? (A) donor_segment (B) donation_amount (C) month_index (D) '
@@ -68,7 +68,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area06_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The x-axis field is specified as 'month_index' in the raw_field_roles from the seed data."},
- {'id': 'stacked_area06_q03',
+ {'id': 'stacked_area_06_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': "For the 'small_recurring' donor segment, what is the mean donation_amount over month_index 1 through 8 "
@@ -79,14 +79,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area06_q01',
                    'mean_value = sum(vals) / len(vals) if vals else 0.0\n'
                    'answer = round(mean_value, 4)',
   'solution_note': 'Use the eight small_recurring records for months 1-8 and average donation_amount.'},
- {'id': 'stacked_area06_q04',
+ {'id': 'stacked_area_06_q04',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': "What is the maximum donation amount recorded for the 'emergency_appeals' segment? Answer as a decimal "
               'rounded to 4 places (e.g. 0.1234).',
   'solution_code': "max_emergency = ds['group_max_y']['emergency_appeals']\nanswer = round(max_emergency, 4)",
   'solution_note': 'The group_max_y dictionary contains the maximum donation_amount per donor_segment.'},
- {'id': 'stacked_area06_q05',
+ {'id': 'stacked_area_06_q05',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'With Donation Amount selected, what is the mean donation_amount for the emergency_appeals series at '
@@ -97,7 +97,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area06_q01',
                    'answer = round(sum(vals) / len(vals), 2) if vals else 0.0\n',
   'solution_note': 'Mean of six visible emergency_appeals values at months 13–18; the selected metric is Donation '
                    'Amount.'},
- {'id': 'stacked_area06_q06',
+ {'id': 'stacked_area_06_q06',
   'level': 'L1',
   'question_type': 'rank_query',
   'question': "What is the rank of 'corporate_match' when segments are ordered by mean donation amount descending? "
@@ -107,7 +107,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area06_q01',
                    'answer = rank',
   'solution_note': 'The group_rank_by_mean_y_desc list orders segments by mean donation_amount from highest to '
                    'lowest.'},
- {'id': 'stacked_area06_q07',
+ {'id': 'stacked_area_06_q07',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': "For the 'emergency_appeals' donor segment, what is the mean donation_amount over month_index 147 "
@@ -118,7 +118,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area06_q01',
                    'mean_value = sum(vals) / len(vals) if vals else 0.0\n'
                    'answer = round(mean_value, 4)',
   'solution_note': 'Use the eight emergency_appeals records for months 147-154 and average donation_amount.'},
- {'id': 'stacked_area06_q08',
+ {'id': 'stacked_area_06_q08',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': "Over month_index 1 through 4 inclusive, what is the mean donation_amount for 'small_recurring' minus "
@@ -134,7 +134,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area06_q01',
                    'answer = round(mean_small - mean_emergency, 4)',
   'solution_note': 'Average donation_amount for each named segment in months 1-4, then subtract emergency_appeals from '
                    'small_recurring.'},
- {'id': 'stacked_area06_q09',
+ {'id': 'stacked_area_06_q09',
  'level': 'L2',
  'question_type': 'trend_direction',
  'question': 'For the major_gifts series at month_index values 1 through 5 inclusive, what is the Pearson correlation '
@@ -152,7 +152,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area06_q01',
                   'den = (sum((a - mx) ** 2 for a in xs) * sum((b - my) ** 2 for b in ys)) ** 0.5\n'
                   'answer = round(sum((a - mx) * (b - my) for a, b in zip(xs, ys)) / den, 4) if den else 0.0',
  'solution_note': 'Use exactly the five named month_index points 1?5 in the major_gifts series.'},
- {'id': 'stacked_area06_q10',
+ {'id': 'stacked_area_06_q10',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'How many records have a donation_amount above the 90th percentile of all donation amounts? Answer as an '
@@ -162,7 +162,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area06_q01',
                    "count = sum(1 for r in records if float(r['donation_amount']) > p90)\n"
                    'answer = count',
   'solution_note': 'Count records where donation_amount exceeds the global 90th percentile value.'},
- {'id': 'stacked_area06_q11',
+ {'id': 'stacked_area_06_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'Which donor segment shows the highest standard deviation in donation_amount? (A) small_recurring (B) '
@@ -178,7 +178,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area06_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': 'Compare group_std_y values to find the segment with the highest variability in donation_amount.'},
- {'id': 'stacked_area06_q12',
+ {'id': 'stacked_area_06_q12',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'At month_index 13 in the donation_amount view, is emergency_appeals the top contributor? (A) Yes (B) No '
@@ -194,7 +194,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area06_q01',
                    "['emergency_appeals'] else 'B')",
   'solution_note': 'The month_index 13 tooltip shows every donor segment and its donation_amount, so the leader is '
                    'directly comparable.'},
- {'id': 'stacked_area06_q13',
+ {'id': 'stacked_area_06_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': "The title states 'Donation Growth Built on a Narrow and Shock-Sensitive Source Base.' Does the default "
@@ -219,7 +219,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area06_q01',
                    "    answer = 'B' ",
   'solution_note': 'Trap: The default absolute stacked view shows steady growth and masks the narrow/shock-sensitive '
                    'base; interaction (e.g., normalized view) is needed to reveal the truth.'},
- {'id': 'stacked_area06_q14',
+ {'id': 'stacked_area_06_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': "In the default view, 'small_recurring' appears dominant overall. Does it maintain the highest mean "
@@ -234,7 +234,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area06_q01',
   'solution_note': 'Trap: Although small_recurring has the highest mean donation_amount, its mean share_value is also '
                    'highest, so no reversal here—but the question tests if the model confuses absolute vs. share '
                    'dominance.'},
- {'id': 'stacked_area06_q15',
+ {'id': 'stacked_area_06_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': 'In the default chart view, what is the largest donation_amount value shown in a data-point tooltip? '
@@ -244,7 +244,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area06_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed donation_amount values; no metadata, '
                    'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'stacked_area06_q16',
+ {'id': 'stacked_area_06_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'At month_index 43 in the share_value view, is small_recurring the top contributor? (A) Yes (B) No (C) '
@@ -260,7 +260,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area06_q01',
                    "['small_recurring'] else 'B')",
   'solution_note': 'The share_value tooltip at the explicit month_index 43 shows all donor-segment shares; no '
                    'event-phase label is required.'},
- {'id': 'stacked_area06_q17',
+ {'id': 'stacked_area_06_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': "For the 'small_recurring' donor segment, what is the mean share_value over month_index 1 through 8 "
@@ -271,7 +271,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area06_q01',
                    'mean_value = sum(vals) / len(vals) if vals else 0.0\n'
                    'answer = round(mean_value, 4)',
   'solution_note': 'Use the eight small_recurring records for months 1-8 and average share_value.'},
- {'id': 'stacked_area06_q18',
+ {'id': 'stacked_area_06_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'In the default chart view, what is the largest donation_amount value shown in a data-point tooltip? '
@@ -281,7 +281,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area06_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed donation_amount values; no metadata, '
                    'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'stacked_area06_q19',
+ {'id': 'stacked_area_06_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'At month_index 43 in the share_value view, do the four smallest segment values sum to less than 8%? (A) '
@@ -295,7 +295,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'stacked_area06_q01',
                    "    answer = 'A' if total < 8.0 else ('B' if total > 8.0 else 'C')",
   'solution_note': 'Only the four smallest share_value entries, rounded to the two decimals displayed in the '
                    'month_index 43 tooltip, are summed.'},
- {'id': 'stacked_area06_q20',
+ {'id': 'stacked_area_06_q20',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': "Does 'emergency_appeals' surpass 'small_recurring' in mean donation_amount? (A) Yes (B) No (C) Only "
@@ -453,7 +453,7 @@ def build_ds_context(data: Dict[str, Any], records: List[Dict[str, Any]]) -> Dic
     ds = _core_ds(
         data,
         records,
-        theme_slug="stacked_area06",
+        theme_slug="stacked_area_06",
         chart_type="stacked_area",
         stage_field="campaign_phase",
         default_x="month_index",
@@ -721,7 +721,7 @@ def find_data_files(data_path: Optional[Path]) -> List[Path]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="stacked_area06: inject template -> outputs/dataset")
+    ap = argparse.ArgumentParser(description="stacked_area_06: inject template -> outputs/dataset")
     ap.add_argument("data_path", nargs="?", type=Path, help="Single data JSON or directory")
     ap.add_argument("--data-dir", type=Path, default=None)
     ap.add_argument("--output-dir", type=Path, default=DEFAULT_OUT_DIR)

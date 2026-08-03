@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""scatter08 — conveyor threshold / missort regime scatter (stdlib only). Reads zzz_scatter_08_package_re.json."""
+"""scatter_08 — conveyor threshold / missort regime scatter (stdlib only). Reads zzz_scatter_08_package_re.json."""
 
 from __future__ import annotations
 
@@ -18,9 +18,9 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 DEFAULT_PACKAGE = SCRIPT_DIR / "zzz_scatter_08_package_re.json"
 DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "data_json"
 
-THEME_SLUG = "scatter08"
+THEME_SLUG = "scatter_08"
 CHART_TYPE = "scatter"
-PACKAGE_THEME_ID = "scatter08"
+PACKAGE_THEME_ID = "scatter_08"
 
 RECOMMENDED_SEEDS = [101, 211, 307, 401, 503, 601, 709, 809, 907, 1009]
 SCENARIO_MODES = [
@@ -518,7 +518,7 @@ def parse_seed_plan_count(arg: Optional[str]) -> int:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="scatter08 tabular data generator")
+    ap = argparse.ArgumentParser(description="scatter_08 tabular data generator")
     ap.add_argument("--package", type=Path, default=DEFAULT_PACKAGE)
     ap.add_argument("--output", type=Path, default=None, help="Output file or directory")
     ap.add_argument("--seed", type=int, default=None, help="Override base seed for single run")

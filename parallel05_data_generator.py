@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""parallel05 — package-driven parallel coordinates data (stdlib only).
+"""parallel_05 — package-driven parallel coordinates data (stdlib only).
 
 Domain: low-emission building retrofit designs vs peak-load / comfort trade-offs.
 Groups : ventilation_strategy (5 levels)
@@ -20,7 +20,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 _JSON_COMPACT_SEP = (",", ":")
 
-THEME_SLUG = "parallel05"
+THEME_SLUG = "parallel_05"
 CHART_TYPE = "parallel"
 
 # Design count per dataset; each design emits 3 rows (heat_event stages).

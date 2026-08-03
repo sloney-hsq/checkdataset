@@ -275,7 +275,7 @@
     const FACILITIES = ["cold_storage", "dry_warehouse", "processing_plant", "retail_distribution"];
 
     function normalizeBundle(raw) {
-      /* 与 box06_html_qa_generator.extract_records 一致：优先 payload.records，避免顶层 records 为空数组时误用 */
+      /* 与 box_06_html_qa_generator.extract_records 一致：优先 payload.records，避免顶层 records 为空数组时误用 */
       const pl = raw.payload || {};
       const pr = pl.records;
       const tr = raw.records;

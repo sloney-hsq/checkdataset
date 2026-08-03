@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-从 box05 数据 JSON 生成可交互 HTML（box05_template.html）与配套 QA JSON。
+从 box_05 数据 JSON 生成可交互 HTML（box05_template.html）与配套 QA JSON。
 
 目录约定：
-  - 输入：Box/box05/outputs/data_json/*.json
-  - 输出：Box/box05/outputs/dataset/*.html、*.json
+  - 输入：Box/box_05/outputs/data_json/*.json
+  - 输出：Box/box_05/outputs/dataset/*.html、*.json
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
 TEMPLATE_NAME = "box05_template.html"
 PACKAGE_NAME = "zzz_box_05_package_re.json"
 CHART_TYPE = "box"
-THEME_SLUG = "box05"
+THEME_SLUG = "box_05"
 QA_SAMPLE_SIZE = 4
 
 sys.path.insert(0, str(REPO_ROOT))
@@ -49,7 +49,7 @@ COMPLEXITY_ORDER: Tuple[str, ...] = ("routine", "moderate", "complex")
 # QA 题库 — 共 20 道，每份 HTML 随机抽 QA_SAMPLE_SIZE 道
 # solution_code 在运行时由 eval_solution_code() 执行，上下文变量为 ds / pkg
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, str]] = [{'id': 'box05_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'box_05_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is displayed in the visualization? (A) Bar chart (B) Line chart (C) Box plot (D) '
@@ -64,7 +64,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box05_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'box' in the package specification."},
- {'id': 'box05_q02',
+ {'id': 'box_05_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is encoded on the x-axis of the chart? (A) settlement_days (B) case_complexity (C) '
@@ -79,7 +79,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box05_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The x-axis encodes 'claims_team' as per the field mapping in derived stats."},
- {'id': 'box05_q03',
+ {'id': 'box_05_q03',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'Which case complexity group has the highest median settlement days? (A) routine (B) moderate (C) '
@@ -95,7 +95,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box05_q01',
                    '    tops = [k for k, v in present.items() if v == mx]\n'
                    "    answer = 'D' if len(tops) != 1 else letters.get(tops[0], 'D')",
   'solution_note': 'Argmax group_median_y; visual median line height; ties → D.'},
- {'id': 'box05_q04',
+ {'id': 'box_05_q04',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'What is the maximum visible settlement_days value in the moderate box-plot group? Answer as a decimal '
@@ -103,14 +103,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box05_q01',
   'solution_code': "answer = round(float(ds.get('group_max_y', {}).get('moderate', 0.0)), 4)",
   'solution_note': 'Read the maximum whisker/visible extreme for the named moderate group; this is an extremum '
                    'question.'},
- {'id': 'box05_q05',
+ {'id': 'box_05_q05',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': "What is the maximum settlement_days value observed in the 'routine' case complexity group? Answer as a "
               'decimal rounded to 4 places (e.g. 0.1234).',
   'solution_code': "answer = round(ds['group_max_y']['routine'], 4)",
   'solution_note': "Use the precomputed maximum for the 'routine' group from group_max_y."},
- {'id': 'box05_q06',
+ {'id': 'box_05_q06',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'In the default chart view, what is the largest settlement_days value shown in a data-point tooltip? '
@@ -120,7 +120,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box05_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed settlement_days values; no metadata, '
                    'hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'box05_q07',
+ {'id': 'box_05_q07',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'Which named box-plot group has the larger maximum settlement_days value: (A) complex (B) routine (C) '
@@ -129,7 +129,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box05_q01',
                    "b = float(ds.get('group_max_y', {}).get('routine', 0.0))\n"
                    "answer = 'A' if a > b else ('B' if b > a else 'C')",
   'solution_note': "Compare the two named groups' visible maximum whisker values."},
- {'id': 'box05_q08',
+ {'id': 'box_05_q08',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': "What is the interquartile range (IQR) of settlement_days for the 'moderate' case complexity group? "
@@ -150,7 +150,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box05_q01',
                    'answer = round(_pct(values, 0.75) - _pct(values, 0.25), 4)',
   'solution_note': "Recomputed from ds['_records'] using the exact field, filter, aggregation, and option mapping "
                    'stated in the formal question.'},
- {'id': 'box05_q09',
+ {'id': 'box_05_q09',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'For Team_Beta in the complex series, what is the IQR of settlement_days using the Q1 and Q3 values '
@@ -172,7 +172,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box05_q01',
                    'answer = round(q3_display - q1_display, 2)',
   'solution_note': 'Team_Beta, complex, Q1, and Q3 are all visible in one boxplot tooltip; no global percentile or '
                    'record count is required.'},
- {'id': 'box05_q10',
+ {'id': 'box_05_q10',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'What is the maximum visible settlement_days value in the complex box-plot group? Answer as a decimal '
@@ -180,7 +180,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box05_q01',
   'solution_code': "answer = round(float(ds.get('group_max_y', {}).get('complex', 0.0)), 4)",
   'solution_note': 'Read the maximum whisker/visible extreme for the named complex group; this is an extremum '
                    'question.'},
- {'id': 'box05_q11',
+ {'id': 'box_05_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'Which case complexity group has the highest mean settlement_days? (A) routine (B) moderate (C) complex '
@@ -196,7 +196,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box05_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': 'Compare precomputed group means to identify the highest.'},
- {'id': 'box05_q12',
+ {'id': 'box_05_q12',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': "Does the 'moderate' case complexity group have a lower median than the 'routine' group? (A) Yes (B) No "
@@ -212,7 +212,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box05_q01',
                    'else:\n'
                    "    answer = 'C'",
   'solution_note': "Compare precomputed medians of 'moderate' and 'routine' groups directly."},
- {'id': 'box05_q13',
+ {'id': 'box_05_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'For Team_Beta, how does the median settlement_days for complex claims compare with routine claims? (A) '
@@ -229,7 +229,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box05_q01',
                    " a,b=med(by['complex']),med(by['routine']); answer='A' if a<b else ('B' if a>b else 'C')",
   'solution_note': 'Recomputed from the fields, scope, aggregation, and option definitions stated in the revised '
                    'question.'},
- {'id': 'box05_q14',
+ {'id': 'box_05_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'Team_Beta is said to rank better than Team_Gamma overall on median settlement_days. Does the ranking '
@@ -251,12 +251,12 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box05_q01',
                    "else: answer='B'",
   'solution_note': 'Recomputed from the fields, scope, aggregation, and option definitions stated in the revised '
                    'question.'},
- {'id': 'box05_q15',
+ {'id': 'box_05_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': 'Which listed team has the largest difference between its median routine and median complex '
               'settlement_days? If tied, choose the alphabetically earliest team. (A) Team_Omega (B) Team_Alpha (C) '
-              'Team_Beta (D) Team_Gamma. Answer with the option letter only.',
+              'Team_Beta (D) Team_Gamma (E) Data unavailable. Answer with the option letter only.',
   'solution_code': 'def med(v):\n'
                    ' s=sorted(v); n=len(s); return s[n//2] if n%2 else (s[n//2-1]+s[n//2])/2\n'
                    "choices={'Team_Omega':'A','Team_Alpha':'B','Team_Beta':'C','Team_Gamma':'D'}; "
@@ -266,15 +266,18 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box05_q01',
                    " if t in by and c in by[t]: by[t][c].append(float(x.get('settlement_days') or 0))\n"
                    "gaps={t:abs(med(v['routine'])-med(v['complex'])) for t,v in by.items() if v['routine'] and "
                    "v['complex']}\n"
-                   'leader=min(t for t,v in gaps.items() if v==max(gaps.values())); answer=choices[leader]',
+                   "if len(gaps) != len(choices):\n"
+                   " answer='E'\n"
+                   "else:\n"
+                   " leader=min(t for t,v in gaps.items() if v==max(gaps.values())); answer=choices[leader]",
   'solution_note': 'Recomputed from the fields, scope, aggregation, and option definitions stated in the revised '
                    'question.'},
- {'id': 'box05_q16',
+ {'id': 'box_05_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'Which listed team has the smallest range of median settlement_days across routine, moderate, and '
               'complex claims? If tied, choose the alphabetically earliest team. (A) Team_Beta (B) Team_Omega (C) '
-              'Team_Gamma (D) Team_Alpha. Answer with the option letter only.',
+              'Team_Gamma (D) Team_Alpha (E) Data unavailable. Answer with the option letter only.',
   'solution_code': 'def med(v):\n'
                    ' s=sorted(v); n=len(s); return s[n//2] if n%2 else (s[n//2-1]+s[n//2])/2\n'
                    "choices={'Team_Beta':'A','Team_Omega':'B','Team_Gamma':'C','Team_Alpha':'D'}; by={t:{} for t in "
@@ -284,10 +287,13 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box05_q01',
                    " if t in by: by[t].setdefault(c,[]).append(float(x.get('settlement_days') or 0))\n"
                    'spread={t:max(med(v) for v in groups.values())-min(med(v) for v in groups.values()) for t,groups '
                    'in by.items() if len(groups)==3}\n'
-                   'leader=min(t for t,v in spread.items() if v==min(spread.values())); answer=choices[leader]',
+                   "if len(spread) != len(choices):\n"
+                   " answer='E'\n"
+                   "else:\n"
+                   " leader=min(t for t,v in spread.items() if v==min(spread.values())); answer=choices[leader]",
   'solution_note': 'Recomputed from the fields, scope, aggregation, and option definitions stated in the revised '
                    'question.'},
- {'id': 'box05_q17',
+ {'id': 'box_05_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': "What is the maximum settlement_days value for Team_Beta's complex claims? Answer as an integer.",
@@ -297,7 +303,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box05_q01',
                    'answer = int(round(max(values))) if values else 0',
   'solution_note': 'Use the visible extreme for the named Team_Beta complex claim subset; this is an extremum '
                    'question.'},
- {'id': 'box05_q18',
+ {'id': 'box_05_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': "What is the maximum settlement_days value for Team_Beta's routine claims? Answer as an integer.",
@@ -307,7 +313,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box05_q01',
                    'answer = int(round(max(values))) if values else 0',
   'solution_note': 'Use the visible extreme for the named Team_Beta routine claim subset; this is an extremum '
                    'question.'},
- {'id': 'box05_q19',
+ {'id': 'box_05_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': "For each case complexity, is Team_Omega's median settlement_days higher than the combined peer median? "
@@ -326,7 +332,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box05_q01',
                    " answer='A' if all(d>0 for d in diffs) else ('D' if any(abs(d)<1e-12 for d in diffs) else 'B')",
   'solution_note': 'Recomputed from the fields, scope, aggregation, and option definitions stated in the revised '
                    'question.'},
- {'id': 'box05_q20',
+ {'id': 'box_05_q20',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'Which statement best describes the analytical challenge posed by the data? (A) Identifying the team '
@@ -777,7 +783,7 @@ def process_one(
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Generate box05 HTML + QA JSON (box05_template.html)")
+    ap = argparse.ArgumentParser(description="Generate box_05 HTML + QA JSON (box05_template.html)")
     ap.add_argument("data_path", nargs="?", type=Path, help="单个数据 JSON（默认扫描 --data-dir）")
     ap.add_argument("--data-dir", type=Path, default=None, help=f"数据目录（默认 {DEFAULT_DATA_DIR}）")
     ap.add_argument(

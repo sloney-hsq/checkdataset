@@ -10,7 +10,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
-THEME_ID = "calendar03"
+THEME_ID = "calendar_03"
 CHART_TYPE = "calendar"
 RECOMMENDED_SEEDS = [101, 211, 307, 401, 503, 601, 709, 809, 907, 1009]
 _THEME_DIR = Path(__file__).resolve().parent
@@ -24,10 +24,10 @@ def _theme_path(p: str | Path) -> Path:
 THEME_PACKAGE: Dict[str, Any] = json.loads(
     """
 {
-  "theme_package_id": "calendar03",
+  "theme_package_id": "calendar_03",
   "chart_type": "calendar",
   "theme": {
-    "theme_id": "calendar03",
+    "theme_id": "calendar_03",
     "title": "Patch Release Days Mask Delayed Thursday-to-Saturday Complaint Recovery Failures",
     "scenario": "A fictional home robotics manufacturer, Nexus Automata, tracks daily customer complaint incidence across a two-year service calendar. Each date cell represents complaints per thousand active robot units. Patch releases occur on select Tuesdays and show visible spikes, suggesting release-day instability is the primary risk. However, the real structural problem is a delayed Thursday-to-Saturday complaint block that forms 2-4 days after certain Tuesday patches, especially when weekend support staffing drops. The calendar grid is essential because the meaningful pattern is a compact post-release recovery window crossing the workweek into the weekend, not the release date itself.",
     "analysis_tensions": [
@@ -56,7 +56,7 @@ THEME_PACKAGE: Dict[str, Any] = json.loads(
     ]
   },
   "theme_spec": {
-    "theme_id": "calendar03",
+    "theme_id": "calendar_03",
     "semantic_summary": {
       "observation_unit": "One calendar cell represents the complaint incidence rate (per thousand active units) for a single date.",
       "analytical_challenge": "Which dates carry the highest user risk: the visible patch release Tuesdays or the delayed Thursday-to-Saturday recovery blocks that follow?",
@@ -462,7 +462,7 @@ THEME_PACKAGE: Dict[str, Any] = json.loads(
     }
   },
   "generator_enhancement_contract": {
-    "generator_friendly_goal": "Guide data_generator.py to produce 10 stable seeds for calendar03 theme, ensuring visible Tuesday spikes vs hidden Thursday-to-Saturday recovery burden diversity, answer variation on risk periods, and visual morphs in heatmap density.",
+    "generator_friendly_goal": "Guide data_generator.py to produce 10 stable seeds for calendar_03 theme, ensuring visible Tuesday spikes vs hidden Thursday-to-Saturday recovery burden diversity, answer variation on risk periods, and visual morphs in heatmap density.",
     "seed_protocol": {
       "seed_source": "cli_argument",
       "required_seed_count_per_theme": 10,
@@ -814,7 +814,7 @@ def seed_filename(theme_slug: str, seed_id: str, ordinal: int) -> str:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate calendar03 data JSON.")
+    parser = argparse.ArgumentParser(description="Generate calendar_03 data JSON.")
     parser.add_argument("--output", default="")
     parser.add_argument("--seed", type=int, default=RECOMMENDED_SEEDS[0])
     parser.add_argument("--count", type=int, default=1)

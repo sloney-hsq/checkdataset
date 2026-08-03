@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""parallel10 — package-driven supplier parallel coordinates (stdlib only, single file like parallel09).
+"""parallel_10 — package-driven supplier parallel coordinates (stdlib only, single file like parallel_09).
 
-From repo root (same as parallel01..10 batch):
-  python Parallel/parallel10/parallel10_data_generator.py --count 2 --overwrite
+From repo root (same as parallel_01..10 batch):
+  python Parallel/parallel_10/parallel10_data_generator.py --count 2 --overwrite
 Then:
   python Parallel/batch_render_parallel_html.py --overwrite
 """
@@ -21,20 +21,20 @@ from typing import Any, Dict, List, Optional, Tuple
 
 _JSON_COMPACT_SEP = (",", ":")
 
-THEME_SLUG = "parallel10"
+THEME_SLUG = "parallel_10"
 CHART_TYPE = "parallel"
 
 _ROOT = Path(__file__).resolve().parent
 
 # ---------------------------------------------------------------------------
-# Supplier domain (formerly parallel10_supplier_records.py)
+# Supplier domain (formerly parallel_10_supplier_records.py)
 # ---------------------------------------------------------------------------
 
 MODELS = ["throughput_locked", "resilience_partner", "hybrid_buffer", "spot_market"]
 
 # Total supplier configs across all contract models (sum of per-model supplier counts).
 # Each config × 3 event stages → total tabular rows in [120, 150].
-# Aligned with parallel09: DEPOT_COUNT_MIN/MAX = 40/50.
+# Aligned with parallel_09: DEPOT_COUNT_MIN/MAX = 40/50.
 CONFIG_COUNT_MIN = 40
 CONFIG_COUNT_MAX = 50
 MIN_SUPPLIERS_PER_MODEL = 5

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""pie01 — referral composition pie (channel × customer_status), stdlib only.
+"""pie_01 — referral composition pie (channel × customer_status), stdlib only.
 
 Reads zzz_pie_01_package_re.json. Outputs 54 rows (18 channels × 3 statuses).
 Soft-enforced: search_ads leads all_customers by order_count; referral_links leads
@@ -17,7 +17,7 @@ import random
 from pathlib import Path
 from typing import Any, Dict, List, Sequence
 
-THEME_SLUG = "pie01"
+THEME_SLUG = "pie_01"
 DEFAULT_SEED_COUNT = 10
 RECOMMENDED_SEEDS = [101, 211, 307, 401, 503, 601, 709, 809, 907, 1009]
 
@@ -438,7 +438,7 @@ def build_payload(package: Dict[str, Any], seed_val: int, seed_idx: int) -> Dict
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="pie01 tabular JSON (referral composition pie)")
+    ap = argparse.ArgumentParser(description="pie_01 tabular JSON (referral composition pie)")
     ap.add_argument("--package", type=str, default=None)
     ap.add_argument("--output", type=str, default=None)
     ap.add_argument("--seed", type=int, default=None)

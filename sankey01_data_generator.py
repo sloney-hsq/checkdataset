@@ -7,9 +7,9 @@ import random
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
-THEME_ID = "sankey01"
+THEME_ID = "sankey_01"
 CHART_TYPE = "sankey"
-CHART_SLUG = "sankey01"
+CHART_SLUG = "sankey_01"
 
 _THEME_DIR = Path(__file__).resolve().parent
 DEFAULT_PACKAGE = "zzz_sankey_01_package_re.json"

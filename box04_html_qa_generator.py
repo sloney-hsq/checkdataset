@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-从 box04 数据 JSON 生成可交互 HTML（box04_template.html）与配套 QA JSON。
+从 box_04 数据 JSON 生成可交互 HTML（box04_template.html）与配套 QA JSON。
 
-目录约定（与 box06 一致）：
-  - 输入：Box/box04/outputs/data_json/*.json（建议 stem 为 box04_seedNN）
-  - 输出：Box/box04/outputs/dataset/{stem}_{layout}.html|.json 及 _show 变体
+目录约定（与 box_06 一致）：
+  - 输入：Box/box_04/outputs/data_json/*.json（建议 stem 为 box_04_seedNN）
+  - 输出：Box/box_04/outputs/dataset/{stem}_{layout}.html|.json 及 _show 变体
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ DEFAULT_OUT_DIR = SCRIPT_DIR / "outputs" / "dataset"
 TEMPLATE_NAME = "box04_template.html"
 PACKAGE_NAME = "zzz_box_04_package_re.json"
 CHART_TYPE = "box"
-THEME_SLUG = "box04"
+THEME_SLUG = "box_04"
 QA_SAMPLE_SIZE = 4
 
 sys.path.insert(0, str(REPO_ROOT))
@@ -49,7 +49,7 @@ SESSION_QUARTER_ORDER: Tuple[str, ...] = ("q1", "q2", "q3", "q4")
 # QA 题库 — 共 20 道，每份 HTML 随机抽 QA_SAMPLE_SIZE 道
 # solution_code 在运行时由 eval_solution_code() 执行，上下文变量为 ds / pkg
 # ---------------------------------------------------------------------------
-QA_POOL: List[Dict[str, str]] = [{'id': 'box04_q01',
+QA_POOL: List[Dict[str, str]] = [{'id': 'box_04_q01',
   'level': 'L0',
   'question_type': 'chart_type_identification',
   'question': 'What type of chart is used to display the intraday price change distributions across trading sessions? '
@@ -64,7 +64,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box04_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': "The chart type is explicitly defined as 'box' in the package specification."},
- {'id': 'box04_q02',
+ {'id': 'box_04_q02',
   'level': 'L0',
   'question_type': 'encoding_channel_lookup',
   'question': 'Which field is encoded on the x-axis of the chart? (A) rally_phase (B) session_quarter (C) session_id '
@@ -81,14 +81,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box04_q01',
                    'else:\n'
                    "    answer = 'C'",
   'solution_note': "The x-axis encodes 'session_id' as per the raw_field_roles mapping."},
- {'id': 'box04_q03',
+ {'id': 'box_04_q03',
   'level': 'L1',
   'question_type': 'value_retrieval',
   'question': 'What is the maximum visible intraday_price_change value in the q2 box-plot group? Answer as a decimal '
               'rounded to 4 places (e.g. 0.1234).',
   'solution_code': "answer = round(float(ds.get('group_max_y', {}).get('q2', 0.0)), 4)",
   'solution_note': 'Read the maximum whisker/visible extreme for the named q2 group; this is an extremum question.'},
- {'id': 'box04_q04',
+ {'id': 'box_04_q04',
   'level': 'L1',
   'question_type': 'proportion_calculation',
   'question': 'In the default chart view, what is the largest intraday_price_change value shown in a data-point '
@@ -98,14 +98,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box04_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed intraday_price_change values; no '
                    'metadata, hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'box04_q05',
+ {'id': 'box_04_q05',
   'level': 'L1',
   'question_type': 'extremum_identification',
   'question': 'What is the maximum intraday_price_change value observed in the q3 session quarter? Answer as a decimal '
               'rounded to 4 places (e.g. 0.1234).',
   'solution_code': "max_val = ds['group_max_y']['q3']\nanswer = round(max_val, 4)",
   'solution_note': 'The group_max_y dictionary provides the maximum value per session quarter.'},
- {'id': 'box04_q06',
+ {'id': 'box_04_q06',
   'level': 'L1',
   'question_type': 'count_or_existence',
   'question': 'For session_01 in the q1 series, what Median intraday_price_change is displayed in the boxplot tooltip? '
@@ -121,7 +121,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box04_q01',
                    '    answer = round(vals[lo] + (k - lo) * (vals[hi] - vals[lo]), 2)',
   'solution_note': 'The named session and quarter are visible labels, and Median is displayed directly in one boxplot '
                    'tooltip.'},
- {'id': 'box04_q07',
+ {'id': 'box_04_q07',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'Which named box-plot group has the larger maximum intraday_price_change value: (A) q4 (B) q1 (C) They '
@@ -130,14 +130,14 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box04_q01',
                    "b = float(ds.get('group_max_y', {}).get('q1', 0.0))\n"
                    "answer = 'A' if a > b else ('B' if b > a else 'C')",
   'solution_note': "Compare the two named groups' visible maximum whisker values."},
- {'id': 'box04_q08',
+ {'id': 'box_04_q08',
   'level': 'L2',
   'question_type': 'trend_direction',
   'question': 'What is the maximum visible intraday_price_change value in the q2 box-plot group? Answer as a decimal '
               'rounded to 4 places (e.g. 0.1234).',
   'solution_code': "answer = round(float(ds.get('group_max_y', {}).get('q2', 0.0)), 4)",
   'solution_note': 'Read the maximum whisker/visible extreme for the named q2 group; this is an extremum question.'},
- {'id': 'box04_q09',
+ {'id': 'box_04_q09',
   'level': 'L2',
   'question_type': 'cross_entity_comparison',
   'question': 'In the default chart view, what is the largest intraday_price_change value shown in a data-point '
@@ -147,7 +147,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box04_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed intraday_price_change values; no '
                    'metadata, hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'box04_q10',
+ {'id': 'box_04_q10',
   'level': 'L2',
   'question_type': 'outlier_identification',
   'question': 'For session_25 in the q4 series, what Max intraday_price_change is displayed in the boxplot tooltip? '
@@ -157,7 +157,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box04_q01',
                    'answer = round(max(vals), 2) if vals else 0.0',
   'solution_note': 'The named session and quarter are visible labels, and Max is displayed directly in one tooltip; no '
                    'extreme_flag count is used.'},
- {'id': 'box04_q11',
+ {'id': 'box_04_q11',
   'level': 'L2',
   'question_type': 'pattern_synthesis',
   'question': 'Which session quarter shows the highest mean intraday_price_change? (A) q1 (B) q2 (C) q3 (D) q4. Answer '
@@ -175,7 +175,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box04_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': 'Compare group means to find the session quarter with the highest average price change.'},
- {'id': 'box04_q12',
+ {'id': 'box_04_q12',
   'level': 'L2',
   'question_type': 'window_analysis',
   'question': 'Which rally phase has the largest number of records? (A) early (B) mid (C) late (D) All equal. Answer '
@@ -191,7 +191,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box04_q01',
                    'else:\n'
                    "    answer = 'D'",
   'solution_note': 'Identify the rally phase with the highest record count from stage_counts.'},
- {'id': 'box04_q13',
+ {'id': 'box_04_q13',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'Is the pooled IQR of intraday_price_change lower in early rally sessions than in late rally sessions? '
@@ -211,7 +211,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box04_q01',
                    "else: answer='A' if a<b else ('B' if a>b else 'C')",
   'solution_note': 'Recomputed from the fields, scope, aggregation, and option definitions stated in the revised '
                    'question.'},
- {'id': 'box04_q14',
+ {'id': 'box_04_q14',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'Is the session with the highest median intraday_price_change also the most distributionally stable? (A) '
@@ -230,7 +230,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box04_q01',
                    "answer = 'A' if highest == stable else 'B'",
   'solution_note': "Compute each visible session's median and IQR, then compare the highest-median session with the "
                    'narrowest-IQR session.'},
- {'id': 'box04_q15',
+ {'id': 'box_04_q15',
   'level': 'L3',
   'question_type': 'masking_effect_discovery',
   'question': 'Which rally phase has the lowest pooled IQR of intraday_price_change? If tied, choose the '
@@ -253,7 +253,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box04_q01',
                    "answer={'early':'A','mid':'B','late':'C'}[leader]",
   'solution_note': 'Recomputed from the fields, scope, aggregation, and option definitions stated in the revised '
                    'question.'},
- {'id': 'box04_q16',
+ {'id': 'box_04_q16',
   'level': 'L3',
   'question_type': 'structural_trap',
   'question': 'Do early rally sessions show wider interquartile ranges than late rally sessions? (A) Yes (B) No (C) '
@@ -273,7 +273,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box04_q01',
                    "else: answer='A' if a>b else ('B' if a<b else 'C')",
   'solution_note': 'Recomputed from the fields, scope, aggregation, and option definitions stated in the revised '
                    'question.'},
- {'id': 'box04_q17',
+ {'id': 'box_04_q17',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'In the default chart view, what is the largest intraday_price_change value shown in a data-point '
@@ -283,7 +283,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box04_q01',
                    'answer = round(max(values), 4) if values else 0.0',
   'solution_note': 'Hover the visible data points and compare their displayed intraday_price_change values; no '
                    'metadata, hidden flag, internal ID, or implicit ordering is used.'},
- {'id': 'box04_q18',
+ {'id': 'box_04_q18',
   'level': 'L3',
   'question_type': 'multi_step_derivation',
   'question': 'What is the interquartile range (IQR) for the early rally phase (sessions 1-8)? Use p75 - p25 from '
@@ -312,7 +312,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box04_q01',
                    '    answer = round(iqr, 4)',
   'solution_note': 'Trap: the IQR must be computed from pooled early-phase data, not from group-level stats; the '
                    'aggregate illusion hides true spread.'},
- {'id': 'box04_q19',
+ {'id': 'box_04_q19',
   'level': 'L3',
   'question_type': 'claim_verification',
   'question': 'In the default chart view, what is the largest intraday price change shown in a boxplot tooltip? Answer '
@@ -320,7 +320,7 @@ QA_POOL: List[Dict[str, str]] = [{'id': 'box04_q01',
   'solution_code': "values = [float(r.get('intraday_price_change') or 0) for r in ds.get('_records', [])]\n"
                    'answer = round(max(values), 2) if values else 0.0',
   'solution_note': 'Compare the visible Max values in boxplot tooltips; no extreme-flag count is required.'},
- {'id': 'box04_q20',
+ {'id': 'box_04_q20',
   'level': 'L3',
   'question_type': 'reversal_detection',
   'question': 'Does the session quarter with the highest mean intraday_price_change also have the smallest standard '
@@ -693,7 +693,7 @@ def process_one(
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Generate box04 HTML + QA JSON (box04_template.html)")
+    ap = argparse.ArgumentParser(description="Generate box_04 HTML + QA JSON (box04_template.html)")
     ap.add_argument("data_path", nargs="?", type=Path, help="单个数据 JSON（默认扫描 --data-dir）")
     ap.add_argument("--data-dir", type=Path, default=None, help=f"数据目录（默认 {DEFAULT_DATA_DIR}）")
     ap.add_argument(
