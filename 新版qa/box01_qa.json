@@ -1,0 +1,102 @@
+[
+  {
+    "id": "box_01_q01",
+    "question": "What type of chart is used to display the industrial sector distribution under stress? (A) Bar chart (B) Line chart (C) Box plot (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'box')\nif chart_type == 'box':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelif chart_type == 'scatter':\n    answer = 'D'\nelse:\n    answer = 'C'"
+  },
+  {
+    "id": "box_01_q02",
+    "question": "Which field is encoded on the x-axis of the chart? (A) daily_return (B) stock_id (C) trading_day (D) volume_quintile. Answer with the option letter only.",
+    "solution_code": "x_field = ds['raw_field_roles']['category']\nif x_field == 'trading_day':\n    answer = 'C'\nelif x_field == 'daily_return':\n    answer = 'A'\nelif x_field == 'stock_id':\n    answer = 'B'\nelif x_field == 'volume_quintile':\n    answer = 'D'\nelse:\n    answer = 'C'"
+  },
+  {
+    "id": "box_01_q03",
+    "question": "Which volume quintile has the largest visible daily_return maximum? (A) Q1 (B) Q2 (C) Q3 (D) Q4 (E) Q5. Answer with the option letter only.",
+    "solution_code": "gm = ds.get('group_max_y') or {}\norder = ['Q1', 'Q2', 'Q3', 'Q4', 'Q5']\nbest = max(order, key=lambda k: float(gm.get(k, 0.0)))\nanswer = {'Q1':'A','Q2':'B','Q3':'C','Q4':'D','Q5':'E'}[best]"
+  },
+  {
+    "id": "box_01_q04",
+    "question": "Which volume quintile group has the highest maximum daily_return? (A) Q1 (B) Q2 (C) Q4 (D) Q5. Answer with the option letter only.",
+    "solution_code": "group_max = ds['group_max_y']\nmax_group = max(group_max, key=group_max.get)\nif max_group == 'Q1':\n    answer = 'A'\nelif max_group == 'Q2':\n    answer = 'B'\nelif max_group == 'Q4':\n    answer = 'C'\nelif max_group == 'Q5':\n    answer = 'D'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "box_01_q05",
+    "question": "Among Q1 through Q5 only, which volume quintile has the highest median daily return? (A) Q1 (B) Q2 (C) Q3 (D) Q4 (E) Q5 (F) Cannot be determined (e.g. missing subgroup median).",
+    "solution_code": "gm = ds.get('group_median_y') or {}\nopts = ('Q1', 'Q2', 'Q3', 'Q4', 'Q5')\ncands = {k: gm[k] for k in opts if k in gm and gm[k] is not None}\nif len(cands) < len(opts):\n    answer = 'F'\nelse:\n    max_k = max(cands, key=cands.get)\n    letter = {'Q1': 'A', 'Q2': 'B', 'Q3': 'C', 'Q4': 'D', 'Q5': 'E'}\n    answer = letter.get(max_k, 'F')"
+  },
+  {
+    "id": "box_01_q06",
+    "question": "When ranking volume quintile groups by mean daily_return in ascending order, which group appears second? (A) Q1 (B) Q2 (C) Q3 (D) Q4. Answer with the option letter only.",
+    "solution_code": "rank_asc = ds['group_rank_by_mean_y_asc']\nsecond_group = rank_asc[1] if len(rank_asc) > 1 else ''\nif second_group == 'Q1':\n    answer = 'A'\nelif second_group == 'Q2':\n    answer = 'B'\nelif second_group == 'Q3':\n    answer = 'C'\nelif second_group == 'Q4':\n    answer = 'D'\nelse:\n    answer = 'B'"
+  },
+  {
+    "id": "box_01_q07",
+    "question": "Comparing Q1 and Q5 volume quintiles, which has the lower median daily_return? (A) Q1 (B) Q5 (C) They are equal (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "med_q1 = ds['group_median_y']['Q1']\nmed_q5 = ds['group_median_y']['Q5']\nif med_q1 < med_q5:\n    answer = 'A'\nelif med_q5 < med_q1:\n    answer = 'B'\nelif med_q1 == med_q5:\n    answer = 'C'\nelse:\n    answer = 'A'"
+  },
+  {
+    "id": "box_01_q08",
+    "question": "Is the median daily_return in post_stress_early higher, lower, or equal to the median in stress_event? (A) Higher (B) Lower (C) Equal (D) Data unavailable. Answer with the option letter only.",
+    "solution_code": "def med(v):\n s=sorted(v); n=len(s); return s[n//2] if n%2 else (s[n//2-1]+s[n//2])/2\nby={}\nfor x in ds.get('_records',[]): by.setdefault(str(x.get('market_phase') or ''),[]).append(float(x.get('daily_return') or 0))\nif not by.get('stress_event') or not by.get('post_stress_early'): answer='D'\nelse:\n a,b=med(by['post_stress_early']),med(by['stress_event']); answer='A' if a>b else ('B' if a<b else 'C')"
+  },
+  {
+    "id": "box_01_q09",
+    "question": "On stress-event day D15 only, what is the mean daily_return for IND_01, IND_02, IND_03, IND_04, IND_05, IND_06, IND_07, and IND_08?",
+    "solution_code": "stocks = {'IND_01', 'IND_02', 'IND_03', 'IND_04', 'IND_05', 'IND_06', 'IND_07', 'IND_08'}\nvals = [float(r.get('daily_return') or 0) for r in ds.get('_records', []) if str(r.get('trading_day') or '') == 'D15' and str(r.get('stock_id') or '') in stocks]\nanswer = round(sum(vals) / len(vals), 4) if len(vals) == 8 else 0.0"
+  },
+  {
+    "id": "box_01_q10",
+    "question": "Which volume quintile group has the lowest minimum daily_return? (A) Q1 (B) Q2 (C) Q3 (D) Q4. Answer with the option letter only.",
+    "solution_code": "group_min = ds['group_min_y']\nmin_group = min(group_min, key=group_min.get)\nif min_group == 'Q1':\n    answer = 'A'\nelif min_group == 'Q2':\n    answer = 'B'\nelif min_group == 'Q3':\n    answer = 'C'\nelif min_group == 'Q4':\n    answer = 'D'\nelse:\n    answer = 'A'"
+  },
+  {
+    "id": "box_01_q11",
+    "question": "Is the mean daily_return for volume quintile Q5 higher than the mean for Q1? (A) Yes (B) No (C) They are equal (D) Data unavailable. Answer with the option letter only.",
+    "solution_code": "means = ds.get('group_mean_y', {})\nif 'Q5' not in means or 'Q1' not in means:\n    answer = 'D'\nelif means['Q5'] > means['Q1']:\n    answer = 'A'\nelif means['Q5'] < means['Q1']:\n    answer = 'B'\nelse:\n    answer = 'C'"
+  },
+  {
+    "id": "box_01_q12",
+    "question": "Is the standard deviation of daily_return higher in Q1 or Q3? (A) Q1 (B) Q3 (C) They are equal (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "std_q1 = ds['group_std_y']['Q1']\nstd_q3 = ds['group_std_y']['Q3']\nif std_q1 > std_q3:\n    answer = 'A'\nelif std_q3 > std_q1:\n    answer = 'B'\nelif std_q1 == std_q3:\n    answer = 'C'\nelse:\n    answer = 'A'"
+  },
+  {
+    "id": "box_01_q13",
+    "question": "Does post_stress_early have a lower median daily_return than D15? (A) Yes (B) No (C) They are equal (D) Data unavailable. Answer with the option letter only.",
+    "solution_code": "def med(v):\n s=sorted(v); n=len(s); return s[n//2] if n%2 else (s[n//2-1]+s[n//2])/2\nd15=[float(x.get('daily_return') or 0) for x in ds.get('_records',[]) if str(x.get('trading_day') or '')=='D15']; post=[float(x.get('daily_return') or 0) for x in ds.get('_records',[]) if str(x.get('market_phase') or '')=='post_stress_early']\nif not d15 or not post: answer='D'\nelse:\n a,b=med(post),med(d15); answer='A' if a<b else ('B' if a>b else 'C')"
+  },
+  {
+    "id": "box_01_q14",
+    "question": "On D15, do the combined Q4-Q5 records have a higher median daily_return than the combined Q1-Q2 records? (A) Yes (B) No (C) Equal (D) Data unavailable. Answer with the option letter only.",
+    "solution_code": "def med(v):\n s=sorted(v); n=len(s); return s[n//2] if n%2 else (s[n//2-1]+s[n//2])/2\nrows=ds.get('_records',[]); top=[float(x.get('daily_return') or 0) for x in rows if str(x.get('trading_day') or '')=='D15' and str(x.get('volume_quintile') or '') in {'Q4','Q5'}]; bot=[float(x.get('daily_return') or 0) for x in rows if str(x.get('trading_day') or '')=='D15' and str(x.get('volume_quintile') or '') in {'Q1','Q2'}]\nif not top or not bot: answer='D'\nelse:\n a,b=med(top),med(bot); answer='A' if a>b else ('B' if a<b else 'C')"
+  },
+  {
+    "id": "box_01_q15",
+    "question": "Does D15 have a negative median daily_return while still containing at least one positive daily_return record? (A) Yes (B) No (C) Only negative returns exist (D) All returns are zero. Answer with the option letter only.",
+    "solution_code": "values = [float(r.get('daily_return') or 0) for r in ds.get('_records', []) if r.get('trading_day') == 'D15']\nif not values:\n    answer = 'B'\nelse:\n    s = sorted(values); n = len(s); med = s[n//2] if n%2 else (s[n//2-1]+s[n//2])/2\n    answer = 'A' if med < 0 and any(v > 0 for v in values) else ('C' if all(v < 0 for v in values) else ('D' if all(v == 0 for v in values) else 'B'))"
+  },
+  {
+    "id": "box_01_q16",
+    "question": "The chart shows D15 with the lowest median. Does this imply all stocks performed poorly on D15? (A) Yes (B) No (C) Only high-volume stocks suffered (D) Performance was uniform. Answer with the option letter only.",
+    "solution_code": "d15_returns = [r['daily_return'] for r in ds.get('_records', []) if r.get('trading_day') == 'D15']\nany_positive = any(v > 0 for v in d15_returns)\nif any_positive:\n    answer = 'B'\nelse:\n    answer = 'A'"
+  },
+  {
+    "id": "box_01_q17",
+    "question": "With only Q5 stocks, is D15 the unique lowest-median trading day? (A) Yes (B) No (C) It ties for lowest (D) Data unavailable. Answer with the option letter only.",
+    "solution_code": "def med(v):\n s=sorted(v); n=len(s); return s[n//2] if n%2 else (s[n//2-1]+s[n//2])/2\nby={}\nfor x in ds.get('_records',[]):\n if str(x.get('volume_quintile') or '')=='Q5': by.setdefault(str(x.get('trading_day') or ''),[]).append(float(x.get('daily_return') or 0))\nif 'D15' not in by or len(by)<2: answer='D'\nelse:\n vals={k:med(v) for k,v in by.items() if v}; low=min(vals.values()); leaders={k for k,v in vals.items() if abs(v-low)<1e-12}; answer='A' if leaders=={'D15'} else ('C' if 'D15' in leaders else 'B')"
+  },
+  {
+    "id": "box_01_q18",
+    "question": "For trading day D15 in the Q5 series, what is the IQR of daily_return using the Q1 and Q3 values displayed in the boxplot tooltip? Answer rounded to 2 decimal places.",
+    "solution_code": "vals = sorted(float(r.get('daily_return') or 0) for r in ds.get('_records', []) if str(r.get('trading_day') or '') == 'D15' and str(r.get('volume_quintile') or '') == 'Q5')\ndef _pct(p):\n    if not vals:\n        return 0.0\n    if len(vals) == 1:\n        return vals[0]\n    k = (len(vals) - 1) * p\n    lo = int(k)\n    hi = min(lo + 1, len(vals) - 1)\n    return vals[lo] + (k - lo) * (vals[hi] - vals[lo])\nq1_display = round(_pct(0.25), 2)\nq3_display = round(_pct(0.75), 2)\nanswer = round(q3_display - q1_display, 2)"
+  },
+  {
+    "id": "box_01_q19",
+    "question": "Compared with pre_stress, how does the pooled IQR of daily_return in post_stress_late change? (A) Lower (B) Equal (C) Higher (D) Data unavailable. Answer with the option letter only.",
+    "solution_code": "def iqr(v):\n s=sorted(v); n=len(s);\n if not n:return None\n def q(p):\n  z=(n-1)*p; lo=int(z); hi=min(lo+1,n-1); return s[lo]+(z-lo)*(s[hi]-s[lo])\n return q(.75)-q(.25)\npre=[float(x.get('daily_return') or 0) for x in ds.get('_records',[]) if str(x.get('market_phase') or '')=='pre_stress']; post=[float(x.get('daily_return') or 0) for x in ds.get('_records',[]) if str(x.get('market_phase') or '')=='post_stress_late']\nif not pre or not post: answer='D'\nelse:\n a,b=iqr(post),iqr(pre); answer='A' if a<b else ('B' if abs(a-b)<1e-12 else 'C')"
+  },
+  {
+    "id": "box_01_q20",
+    "question": "Is Q5's mean daily_return more than 1.0 higher than Q1's mean daily_return? (A) Yes (B) No (C) Equal to 1.0 (D) Data unavailable. Answer with the option letter only.",
+    "solution_code": "by={'Q1':[],'Q5':[]}\nfor x in ds.get('_records',[]):\n q=str(x.get('volume_quintile') or '');\n if q in by: by[q].append(float(x.get('daily_return') or 0))\nif not by['Q1'] or not by['Q5']: answer='D'\nelse:\n diff=sum(by['Q5'])/len(by['Q5'])-sum(by['Q1'])/len(by['Q1']); answer='A' if diff>1 else ('B' if diff<1 else 'C')"
+  }
+]

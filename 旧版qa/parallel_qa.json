@@ -1,0 +1,583 @@
+{
+  "id": "001",
+  "title": "Supplier Efficiency vs Resilience",
+  "description": "A parallel coordinates chart with 276 supplier-stage rows (92 distinct suppliers × 3 stages Before/During/After Event 1) across 4 contract models (throughput_locked, resilience_partner, hybrid_buffer, spot_market). 6 axes: On-Time Rate, Fill Rate, Unit Cost, Cold-Chain Integrity, Spoilage Rate, Emergency Restock Capacity. Axes can be reordered by dragging pills. Stage filter buttons switch between All/Before/During/After. Candidate Bundle buttons filter to Low Cost + High Fill lines. Tooltip shows all axis values, percentiles, claim_resolution_hours, and route_recovery_hours.",
+  "chart_type": "Parallel",
+  "supported_interactions": [
+    "hover",
+    "click",
+    "drag_node",
+    "in_context_click",
+    "brush_data"
+  ],
+  "qa_pairs": [
+    {
+      "id": "q01",
+      "difficulty": "L1",
+      "question_type": "value_retrieval",
+      "question": "What is supplier TL_001's on_time_rate in the Before Event 1 stage?",
+      "answer": "84.37",
+      "tolerance": 0
+    },
+    {
+      "id": "q02",
+      "difficulty": "L1",
+      "question_type": "value_retrieval",
+      "question": "What is supplier TL_001's cold_chain_integrity during the disruption stage?",
+      "answer": "73.51",
+      "tolerance": 0
+    },
+    {
+      "id": "q03",
+      "difficulty": "L1",
+      "question_type": "value_retrieval",
+      "question": "What contract model does supplier RP_001 belong to?",
+      "answer": "resilience_partner",
+      "tolerance": 0
+    },
+    {
+      "id": "q04",
+      "difficulty": "L1",
+      "question_type": "value_retrieval",
+      "question": "What is supplier HB_001's spoilage_rate in the Before Event 1 stage?",
+      "answer": "1.72",
+      "tolerance": 0
+    },
+    {
+      "id": "q05",
+      "difficulty": "L1",
+      "question_type": "value_retrieval",
+      "question": "What is supplier SM_001's unit_cost during the disruption stage?",
+      "answer": "0.77",
+      "tolerance": 0
+    },
+    {
+      "id": "q06",
+      "difficulty": "L1",
+      "question_type": "count_or_existence",
+      "question": "How many parallel axes are displayed in the chart?",
+      "answer": "6",
+      "tolerance": 0
+    },
+    {
+      "id": "q07",
+      "difficulty": "L1",
+      "question_type": "value_retrieval",
+      "question": "What is supplier RP_001's emergency_restock_capacity in the Before Event 1 stage?",
+      "answer": "81.38",
+      "tolerance": 0
+    },
+    {
+      "id": "q08",
+      "difficulty": "L1",
+      "question_type": "value_retrieval",
+      "question": "Is supplier TL_001 a Low Cost / High Fill candidate in the Before Event 1 stage?",
+      "answer": "No",
+      "tolerance": 0
+    },
+    {
+      "id": "q09",
+      "difficulty": "L1",
+      "question_type": "value_retrieval",
+      "question": "What is supplier TL_001's claim_resolution_hours during the disruption stage?",
+      "answer": "25.2",
+      "tolerance": 0
+    },
+    {
+      "id": "q10",
+      "difficulty": "L1",
+      "question_type": "cross_entity_comparison",
+      "question": "Which supplier has a higher cold_chain_integrity during disruption: TL_010 or RP_010?",
+      "answer": "RP_010",
+      "tolerance": 0
+    },
+    {
+      "id": "q11",
+      "difficulty": "L1",
+      "question_type": "value_retrieval",
+      "question": "What is supplier TL_005's fill_rate in the Before Event 1 stage?",
+      "answer": "88.29",
+      "tolerance": 0
+    },
+    {
+      "id": "q12",
+      "difficulty": "L1",
+      "question_type": "value_retrieval",
+      "question": "What is supplier HB_010's cold_chain_integrity in the Before Event 1 stage?",
+      "answer": "99.5",
+      "tolerance": 0
+    },
+    {
+      "id": "q13",
+      "difficulty": "L1",
+      "question_type": "value_retrieval",
+      "question": "What is supplier RP_005's spoilage_rate in the After Event 1 stage?",
+      "answer": "5.68",
+      "tolerance": 0
+    },
+    {
+      "id": "q14",
+      "difficulty": "L1",
+      "question_type": "value_retrieval",
+      "question": "What is supplier SM_010's emergency_restock_capacity in the After Event 1 stage?",
+      "answer": "22.81",
+      "tolerance": 0
+    },
+    {
+      "id": "q15",
+      "difficulty": "L1",
+      "question_type": "value_retrieval",
+      "question": "Is supplier TL_001 still a Low Cost / High Fill candidate during the disruption stage?",
+      "answer": "No",
+      "tolerance": 0
+    },
+    {
+      "id": "q16",
+      "difficulty": "L1",
+      "question_type": "value_retrieval",
+      "question": "What is supplier TL_001's emergency_restock_capacity in the After Event 1 stage?",
+      "answer": "34.12",
+      "tolerance": 0
+    },
+    {
+      "id": "q17",
+      "difficulty": "L1",
+      "question_type": "value_retrieval",
+      "question": "What is supplier RP_001's claim_resolution_hours in the Before Event 1 stage?",
+      "answer": "17.5",
+      "tolerance": 0
+    },
+    {
+      "id": "q18",
+      "difficulty": "L1",
+      "question_type": "cross_entity_comparison",
+      "question": "Which supplier has a lower unit_cost in the Before Event 1 stage: TL_005 or HB_001?",
+      "answer": "TL_005",
+      "tolerance": 0
+    },
+    {
+      "id": "q19",
+      "difficulty": "L1",
+      "question_type": "value_retrieval",
+      "question": "What is supplier SM_001's route_recovery_hours during the disruption stage?",
+      "answer": "34.9",
+      "tolerance": 0
+    },
+    {
+      "id": "q20",
+      "difficulty": "L1",
+      "question_type": "count_or_existence",
+      "question": "How many contract models are represented in the chart?",
+      "answer": "4",
+      "tolerance": 0
+    },
+    {
+      "id": "q21",
+      "difficulty": "L2",
+      "question_type": "extremum_identification",
+      "question": "Among all throughput_locked suppliers in the Before stage, which supplier has the highest on_time_rate?",
+      "answer": "TL_024",
+      "tolerance": 0
+    },
+    {
+      "id": "q22",
+      "difficulty": "L2",
+      "question_type": "count_or_existence",
+      "question": "How many of the 6 axes have 'higher is better' as their optimal direction?",
+      "answer": "4",
+      "tolerance": 0
+    },
+    {
+      "id": "q23",
+      "difficulty": "L2",
+      "question_type": "proportion_calculation",
+      "question": "What is the average spoilage_rate for resilience_partner suppliers in the Before stage? Round to two decimals.",
+      "answer": "5.92",
+      "tolerance": 0.1
+    },
+    {
+      "id": "q24",
+      "difficulty": "L2",
+      "question_type": "extremum_identification",
+      "question": "During the disruption stage, which contract model has the highest average emergency_restock_capacity?",
+      "answer": "hybrid_buffer",
+      "tolerance": 0
+    },
+    {
+      "id": "q25",
+      "difficulty": "L2",
+      "question_type": "count_or_existence",
+      "question": "Among all hybrid_buffer suppliers in the Before stage, how many have cold_chain_integrity above 90?",
+      "answer": "21",
+      "tolerance": 0
+    },
+    {
+      "id": "q26",
+      "difficulty": "L2",
+      "question_type": "extremum_identification",
+      "question": "Across all records in the entire dataset, which supplier has the single lowest unit_cost? Give the supplier_id.",
+      "answer": "SM_019",
+      "tolerance": 0
+    },
+    {
+      "id": "q27",
+      "difficulty": "L2",
+      "question_type": "proportion_calculation",
+      "question": "What is the average on_time_rate for spot_market suppliers during the disruption? Round to two decimals.",
+      "answer": "95.47",
+      "tolerance": 0.5
+    },
+    {
+      "id": "q28",
+      "difficulty": "L2",
+      "question_type": "change_detection",
+      "question": "How much does throughput_locked's average fill_rate drop from Before to After? Round to two decimals.",
+      "answer": "0.87",
+      "tolerance": 0.2
+    },
+    {
+      "id": "q29",
+      "difficulty": "L2",
+      "question_type": "count_or_existence",
+      "question": "How many records in total across all models and stages are flagged as Low Cost / High Fill candidates?",
+      "answer": "20",
+      "tolerance": 0
+    },
+    {
+      "id": "q30",
+      "difficulty": "L2",
+      "question_type": "extremum_identification",
+      "question": "Among resilience_partner suppliers during the disruption, which supplier has the highest cold_chain_integrity? Give the supplier_id.",
+      "answer": "RP_014",
+      "tolerance": 0
+    },
+    {
+      "id": "q31",
+      "difficulty": "L2",
+      "question_type": "extremum_identification",
+      "question": "During the disruption stage, which contract model has the highest average claim_resolution_hours?",
+      "answer": "spot_market",
+      "tolerance": 0
+    },
+    {
+      "id": "q32",
+      "difficulty": "L2",
+      "question_type": "proportion_calculation",
+      "question": "What is throughput_locked's average emergency_restock_capacity in the After stage? Round to two decimals.",
+      "answer": "35.61",
+      "tolerance": 0.5
+    },
+    {
+      "id": "q33",
+      "difficulty": "L2",
+      "question_type": "count_or_existence",
+      "question": "Among spot_market suppliers during the disruption, how many have on_time_rate above 90?",
+      "answer": "20",
+      "tolerance": 0
+    },
+    {
+      "id": "q34",
+      "difficulty": "L2",
+      "question_type": "extremum_identification",
+      "question": "Across all stages, which contract model has the lowest average route_recovery_hours?",
+      "answer": "hybrid_buffer",
+      "tolerance": 0
+    },
+    {
+      "id": "q35",
+      "difficulty": "L2",
+      "question_type": "change_detection",
+      "question": "How much does supplier TL_003's cold_chain_integrity drop from Before to During? Round to two decimals.",
+      "answer": "6.86",
+      "tolerance": 0.1
+    },
+    {
+      "id": "q36",
+      "difficulty": "L2",
+      "question_type": "change_detection",
+      "question": "Is supplier TL_001 a Low Cost / High Fill candidate in the Before stage but not during the disruption?",
+      "answer": "No",
+      "tolerance": 0
+    },
+    {
+      "id": "q37",
+      "difficulty": "L1",
+      "question_type": "value_retrieval",
+      "question": "What is supplier RP_001's emergency_restock_capacity in the Before stage?",
+      "answer": "81.38",
+      "tolerance": 0
+    },
+    {
+      "id": "q38",
+      "difficulty": "L1",
+      "question_type": "cross_entity_comparison",
+      "question": "Which supplier has a lower unit_cost in the Before stage: TL_005 or HB_001?",
+      "answer": "TL_005",
+      "tolerance": 0
+    },
+    {
+      "id": "q39",
+      "difficulty": "L1",
+      "question_type": "value_retrieval",
+      "question": "What is supplier TL_001's claim_resolution_hours during the disruption stage?",
+      "answer": "25.2",
+      "tolerance": 0
+    },
+    {
+      "id": "q40",
+      "difficulty": "L1",
+      "question_type": "cross_entity_comparison",
+      "question": "Which supplier has higher cold_chain_integrity during disruption: TL_010 or RP_010?",
+      "answer": "RP_010",
+      "tolerance": 0
+    },
+    {
+      "id": "q41",
+      "difficulty": "L3",
+      "question_type": "claim_verification",
+      "question": "The Low Cost / High Fill candidates all belong to one contract model. For that model during disruption, do their emergency_restock_capacity values cluster at the top or bottom of the axis range?",
+      "answer": "bottom",
+      "tolerance": 0
+    },
+    {
+      "id": "q42",
+      "difficulty": "L2",
+      "question_type": "proportion_calculation",
+      "question": "During the disruption stage, what fraction of throughput_locked suppliers have cold_chain_integrity below 70? Express as 'X/26'.",
+      "answer": "0/26",
+      "tolerance": 0
+    },
+    {
+      "id": "q43",
+      "difficulty": "L2",
+      "question_type": "change_detection",
+      "question": "Which contract model suffers the largest average drop in cold_chain_integrity from Before to During?",
+      "answer": "spot_market",
+      "tolerance": 0
+    },
+    {
+      "id": "q44",
+      "difficulty": "L1",
+      "question_type": "value_retrieval",
+      "question": "What is supplier TL_001's emergency_restock_capacity during the disruption stage?",
+      "answer": "27.88",
+      "tolerance": 0
+    },
+    {
+      "id": "q45",
+      "difficulty": "L2",
+      "question_type": "count_or_existence",
+      "question": "During the disruption stage, how many throughput_locked suppliers have spoilage_rate strictly above 12?",
+      "answer": "0",
+      "tolerance": 0
+    },
+    {
+      "id": "q46",
+      "difficulty": "L2",
+      "question_type": "extremum_identification",
+      "question": "Across all stages, which contract model has the lowest average unit_cost?",
+      "answer": "spot_market",
+      "tolerance": 0
+    },
+    {
+      "id": "q47",
+      "difficulty": "L2",
+      "question_type": "cross_entity_comparison",
+      "question": "During the disruption stage, which model has a higher average cold_chain_integrity: resilience_partner or throughput_locked?",
+      "answer": "resilience_partner",
+      "tolerance": 0
+    },
+    {
+      "id": "q48",
+      "difficulty": "L2",
+      "question_type": "extremum_identification",
+      "question": "Which contract model has the highest average On-Time Rate during the disruption stage?",
+      "answer": "spot_market",
+      "tolerance": 0
+    },
+    {
+      "id": "q49",
+      "difficulty": "L3",
+      "question_type": "proportion_calculation",
+      "question": "The Low Cost / High Fill candidates all belong to one model. What is that model's average emergency_restock_capacity during disruption, rounded to two decimals?",
+      "answer": "13.37",
+      "tolerance": 0.5
+    },
+    {
+      "id": "q50",
+      "difficulty": "L3",
+      "question_type": "claim_verification",
+      "question": "throughput_locked is the cheapest, has the best on-time rate, and dominates the candidate list. But during disruption it suffers the worst cold-chain drop, worst spoilage, and lowest emergency restock capacity. Would you recommend it as the safest model for peak-season disruption risk?",
+      "answer": "No",
+      "tolerance": 0
+    },
+    {
+      "id": "q51",
+      "difficulty": "L2",
+      "question_type": "claim_verification",
+      "question": "The Low Cost / High Fill candidates all belong to one contract model. Which model dominates that candidate list?",
+      "answer": "spot_market",
+      "tolerance": 0
+    },
+    {
+      "id": "q52",
+      "difficulty": "L2",
+      "question_type": "extremum_identification",
+      "question": "For the Low Cost / High Fill model, which back-half axis exposes the clearest weakness?",
+      "answer": "Emergency Restock Capacity",
+      "tolerance": 0
+    },
+    {
+      "id": "q53",
+      "difficulty": "L3",
+      "question_type": "claim_verification",
+      "question": "Are the suppliers that look best on the first three axes also the overall best suppliers? Yes or No.",
+      "answer": "No",
+      "tolerance": 0
+    },
+    {
+      "id": "q54",
+      "difficulty": "L3",
+      "question_type": "structural_trap",
+      "question": "Based on the default axis order, is it correct to assume that low-cost, high-fill, high-on-time suppliers are the strongest overall? Yes or No.",
+      "answer": "No",
+      "tolerance": 0
+    },
+    {
+      "id": "q55",
+      "difficulty": "L3",
+      "question_type": "claim_verification",
+      "question": "Did the disruption stage mainly expose an efficiency problem or a resilience problem? Answer: efficiency or resilience.",
+      "answer": "resilience",
+      "tolerance": 0
+    },
+    {
+      "id": "q56",
+      "difficulty": "L3",
+      "question_type": "masking_effect_discovery",
+      "question": "Which contract model most clearly fits the pattern 'best-looking front half, weakest back half'?",
+      "answer": "spot_market",
+      "tolerance": 0
+    },
+    {
+      "id": "q57",
+      "difficulty": "L3",
+      "question_type": "masking_effect_discovery",
+      "question": "During the disruption stage, which contract model still looks best on the efficiency side but breaks down most clearly on the resilience side?",
+      "answer": "spot_market",
+      "tolerance": 0
+    },
+    {
+      "id": "q58",
+      "difficulty": "L3",
+      "question_type": "count_or_existence",
+      "question": "During the disruption stage, how many supplier lines fall into the extreme fragility pocket, where cold-chain integrity is near the bottom, spoilage is near the top, and emergency restock capacity is near the bottom at the same time?",
+      "answer": "15",
+      "tolerance": 0
+    },
+    {
+      "id": "q59",
+      "difficulty": "L3",
+      "question_type": "extremum_identification",
+      "question": "During the disruption stage, which contract model occupies the compact high-resilience corner?",
+      "answer": "hybrid_buffer",
+      "tolerance": 0
+    },
+    {
+      "id": "q60",
+      "difficulty": "L3",
+      "question_type": "claim_verification",
+      "question": "During the disruption stage, does any supplier still remain in a clearly 'cheap yet resilient' pocket? Yes or No.",
+      "answer": "No",
+      "tolerance": 0
+    },
+    {
+      "id": "q61",
+      "difficulty": "L3",
+      "question_type": "proportion_calculation",
+      "question": "During the disruption stage, which contract model contributes the most lines to the balanced high-performance pocket?",
+      "answer": "hybrid_buffer",
+      "tolerance": 0
+    },
+    {
+      "id": "q62",
+      "difficulty": "L3",
+      "question_type": "count_or_existence",
+      "question": "How many supplier lines have cold_chain_integrity drop of more than 20 from Before to During?",
+      "answer": "0",
+      "tolerance": 0
+    },
+    {
+      "id": "q63",
+      "difficulty": "L3",
+      "question_type": "count_or_existence",
+      "question": "During the disruption stage, how many supplier lines satisfy on_time_rate above 92, fill_rate above 93, and cold_chain_integrity below 70 at the same time?",
+      "answer": "8",
+      "tolerance": 0
+    },
+    {
+      "id": "q64",
+      "difficulty": "L3",
+      "question_type": "extremum_identification",
+      "question": "During the disruption stage, excluding throughput_locked suppliers, which supplier has the lowest emergency_restock_capacity? Give the supplier_id.",
+      "answer": "SM_019",
+      "tolerance": 0
+    },
+    {
+      "id": "q65",
+      "difficulty": "L3",
+      "question_type": "change_detection",
+      "question": "Among the four contract models, which has the largest average increase in spoilage_rate from Before to During? Give the model name.",
+      "answer": "spot_market",
+      "tolerance": 0
+    },
+    {
+      "id": "q66",
+      "difficulty": "L3",
+      "question_type": "claim_verification",
+      "question": "During the disruption stage, the three suppliers with the highest claim_resolution_hours: do they all belong to the same contract model? Yes or No.",
+      "answer": "Yes",
+      "tolerance": 0
+    },
+    {
+      "id": "q67",
+      "difficulty": "L3",
+      "question_type": "claim_verification",
+      "question": "The average emergency_restock_capacity of Low Cost / High Fill suppliers during the disruption stage: is it higher than the overall average emergency_restock_capacity of all suppliers during the disruption stage? Yes or No.",
+      "answer": "No",
+      "tolerance": 0
+    },
+    {
+      "id": "q68",
+      "difficulty": "L3",
+      "question_type": "claim_verification",
+      "question": "The contract model with the best resilience (highest cold_chain, lowest spoilage, highest restock) in the Before stage: does it remain the best in resilience during the disruption stage? Yes or No.",
+      "answer": "Yes",
+      "tolerance": 0
+    },
+    {
+      "id": "q69",
+      "difficulty": "L3",
+      "question_type": "count_or_existence",
+      "question": "How many suppliers are Low Cost / High Fill candidates in the Before stage but not in the During stage?",
+      "answer": "10",
+      "tolerance": 0
+    },
+    {
+      "id": "q70",
+      "difficulty": "L3",
+      "question_type": "count_or_existence",
+      "question": "During the disruption stage, how many supplier lines fall into the high-efficiency-low-resilience pocket (on_time above 93, fill above 93, cold_chain below 65, spoilage above 13)?",
+      "answer": "0",
+      "tolerance": 0
+    },
+    {
+      "id": "q71",
+      "difficulty": "L3",
+      "question_type": "claim_verification",
+      "question": "The contract model that appears strongest on the first three axes (on-time rate, fill rate, unit cost): is it also the strongest on the last three axes (cold-chain, spoilage, restock)? Yes or No.",
+      "answer": "No",
+      "tolerance": 0
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+[
+  {
+    "id": "line_09_q01",
+    "question": "What type of chart is displayed? (A) Bar chart  (B) Line chart  (C) Scatter plot  (D) Area chart. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg['chart_type']\nif chart_type == 'line':\n    answer = 'B'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'scatter':\n    answer = 'C'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "line_09_q02",
+    "question": "Which field is encoded on the x-axis? (A) plumbing_age_band  (B) liters_per_unit  (C) month_index  (D) leak_ticket_rate. Answer with the option letter only.",
+    "solution_code": "x_field = ds['raw_field_roles']['x_axis_field']\nif x_field == 'month_index':\n    answer = 'C'\nelif x_field == 'plumbing_age_band':\n    answer = 'A'\nelif x_field == 'liters_per_unit':\n    answer = 'B'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "line_09_q03",
+    "question": "What is the liters_per_unit value for vintage_2020s at month 160? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "row = next((r for r in ds.get('_records', []) if str(r.get('plumbing_age_band')) == 'vintage_2020s' and int(r.get('month_index') or 0) == 160), None)\nanswer = round(float(row.get('liters_per_unit') or 0), 4) if row else 0.0"
+  },
+  {
+    "id": "line_09_q04",
+    "question": "What is the minimum liters_per_unit value across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(ds['y_global']['min'], 4)"
+  },
+  {
+    "id": "line_09_q05",
+    "question": "Are any line-chart records in the post_recalibration phase? (A) Yes (B) No. Answer with the option letter only.",
+    "solution_code": "answer = 'A' if int(ds.get('stage_counts', {}).get('post_recalibration', 0)) > 0 else 'B'"
+  },
+  {
+    "id": "line_09_q06",
+    "question": "What is the rank of vintage_1960s by mean liters_per_unit (1 = highest consumption)? Answer as an integer.",
+    "solution_code": "ranks = ds['group_rank_by_mean_y_desc']\nrank = ranks.index('vintage_1960s') + 1\nanswer = rank"
+  },
+  {
+    "id": "line_09_q07",
+    "question": "What is the liters_per_unit value for vintage_1960s at month 120? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\nfor r in records:\n    if r.get('plumbing_age_band') == 'vintage_1960s' and r.get('month_index') == 120:\n        answer = round(float(r['liters_per_unit']), 4)\n        break\nelse:\n    answer = 0.0"
+  },
+  {
+    "id": "line_09_q08",
+    "question": "For the alphabetically first visible cohort label, what is the Pearson correlation between month_index and liters_per_unit on months 1 through 5? Answer rounded to 2 decimal places.",
+    "solution_code": "import math\nrecords = ds.get('_records', [])\ngf = str((ds.get('raw_field_roles') or {}).get('group_by_field') or 'cohort')\nlabels = sorted({str(r.get(gf) or '') for r in records if str(r.get(gf) or '')})\ntarget = labels[0] if labels else ''\npairs = sorted([(float(r.get('month_index') or 0), float(r.get('liters_per_unit') or 0)) for r in records if str(r.get(gf)) == target and 1 <= int(r.get('month_index') or 0) <= 5])\nxs, ys = [p[0] for p in pairs], [p[1] for p in pairs]\nn = len(xs); mx, my = (sum(xs) / n, sum(ys) / n) if n else (0.0, 0.0)\nnum = sum((x - mx) * (y - my) for x, y in zip(xs, ys))\ndx = math.sqrt(sum((x - mx) ** 2 for x in xs)); dy = math.sqrt(sum((y - my) ** 2 for y in ys))\nanswer = round(num / (dx * dy), 2) if n >= 2 and dx * dy else 0.0"
+  },
+  {
+    "id": "line_09_q09",
+    "question": "At month 160, what is the absolute difference in liters_per_unit between vintage_1960s and vintage_2020s? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "rows = ds.get('_records', [])\ndef _value(cohort):\n    row = next((r for r in rows if str(r.get('plumbing_age_band')) == cohort and int(r.get('month_index') or 0) == 160), None)\n    return float(row.get('liters_per_unit') or 0) if row else None\nold, new = _value('vintage_1960s'), _value('vintage_2020s')\nanswer = round(abs(old - new), 4) if old is not None and new is not None else 0.0"
+  },
+  {
+    "id": "line_09_q10",
+    "question": "What is the leak_ticket_rate for vintage_1960s at month 120? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "row = next((r for r in ds.get('_records', []) if str(r.get('plumbing_age_band')) == 'vintage_1960s' and int(r.get('month_index') or 0) == 120), None)\nanswer = round(float(row.get('leak_ticket_rate') or 0), 4) if row else 0.0"
+  },
+  {
+    "id": "line_09_q11",
+    "question": "After month 64, which cohort shows a positive slope in liters_per_unit? (A) vintage_2020s  (B) vintage_1990s  (C) vintage_1960s  (D) vintage_2010s. Answer with the option letter only.",
+    "solution_code": "opts = {'A': 'vintage_2020s', 'B': 'vintage_1990s', 'C': 'vintage_1960s', 'D': 'vintage_2010s'}\nanswer = 'D'\nfor letter, cohort in opts.items():\n    if ds['subgroup_slope_direction_post64'].get(cohort) == 'positive':\n        answer = letter\n        break"
+  },
+  {
+    "id": "line_09_q12",
+    "question": "For vintage_2020s, is the trend in liters_per_unit negative after month 64? (A) Yes  (B) No  (C) Cannot be determined  (D) Depends on conditions. Answer with the option letter only.",
+    "solution_code": "direction = ds['subgroup_slope_direction_post64']['vintage_2020s']\nif direction == 'negative':\n    answer = 'A'\nelif direction == 'positive':\n    answer = 'B'\nelse:\n    answer = 'C'"
+  },
+  {
+    "id": "line_09_q13",
+    "question": "What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)"
+  },
+  {
+    "id": "line_09_q14",
+    "question": "Using the least-squares slope of liters_per_unit after month 64, does vintage_1960s continue to decline? (A) Yes (B) No (C) Cannot be determined (D) Only temporarily. Answer with the option letter only.",
+    "solution_code": "direction = ds['subgroup_slope_direction_post64'].get('vintage_1960s')\nif direction is None:\n    answer = 'C'\nelif direction == 'negative':\n    answer = 'A'\nelse:\n    answer = 'B'"
+  },
+  {
+    "id": "line_09_q15",
+    "question": "After month 64, does the least-squares slope of liters_per_unit across all records decline while at least one older cohort (vintage_1960s, vintage_1970s, or vintage_1980s) increases? (A) Yes (B) No (C) Cannot be determined (D) Not applicable. Answer with the option letter only.",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if int(float(r.get('month_index') or 0)) > 64 and r.get('liters_per_unit') is not None]\ndef slope(points):\n    if len(points) < 2:\n        return None\n    xs, ys = [p[0] for p in points], [p[1] for p in points]\n    mx, my = sum(xs) / len(xs), sum(ys) / len(ys)\n    den = sum((x - mx) ** 2 for x in xs)\n    return sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / den if den else None\naggregate = slope([(int(float(r.get('month_index') or 0)), float(r['liters_per_unit'])) for r in rows])\nolder = {'vintage_1960s', 'vintage_1970s', 'vintage_1980s'}\ncohort_slopes = [slope([(int(float(r.get('month_index') or 0)), float(r['liters_per_unit'])) for r in rows if str(r.get('plumbing_age_band') or '') == cohort]) for cohort in older]\ncohort_slopes = [value for value in cohort_slopes if value is not None]\nif aggregate is None or not cohort_slopes:\n    answer = 'C'\nelse:\n    answer = 'A' if aggregate < 0 and any(value > 0 for value in cohort_slopes) else 'B'"
+  },
+  {
+    "id": "line_09_q16",
+    "question": "What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)"
+  },
+  {
+    "id": "line_09_q17",
+    "question": "At month 160, how many cohorts have liters_per_unit below 70? Answer as an integer.",
+    "solution_code": "gf = ds['raw_field_roles']['group_by_field']\ny_field = (ds['raw_field_roles'].get('y_axis_fields') or ['liters_per_unit'])[0]\nrecs = ds['_records']\ncohorts = sorted({str(r.get(gf)) for r in recs if r.get(gf)})\ncount = 0\nfor cohort in cohorts:\n    val = None\n    for r in recs:\n        if str(r.get(gf)) == cohort and int(r.get('month_index') or 0) == 160:\n            val = float(r.get(y_field) or 0)\n            break\n    if val is not None and val < 70.0:\n        count += 1\nanswer = count"
+  },
+  {
+    "id": "line_09_q18",
+    "question": "What is the leak_ticket_rate for vintage_1960s at month 120? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "row = next((r for r in ds.get('_records', []) if str(r.get('plumbing_age_band')) == 'vintage_1960s' and int(r.get('month_index') or 0) == 120), None)\nanswer = round(float(row.get('leak_ticket_rate') or 0), 4) if row else 0.0"
+  },
+  {
+    "id": "line_09_q19",
+    "question": "Do all cohorts show improved water conservation by month 160 compared to month 1? (A) Yes  (B) No  (C) Cannot be determined  (D) Only for leak metrics. Answer with the option letter only.",
+    "solution_code": "gf = ds['raw_field_roles']['group_by_field']\ny_field = (ds['raw_field_roles'].get('y_axis_fields') or ['liters_per_unit'])[0]\nrecs = ds['_records']\ncohorts = sorted({str(r.get(gf)) for r in recs if r.get(gf)})\nall_improved = True\nfor cohort in cohorts:\n    m1 = m160 = None\n    for r in recs:\n        if str(r.get(gf)) != cohort:\n            continue\n        mi = int(r.get('month_index') or 0)\n        if mi == 1:\n            m1 = float(r.get(y_field) or 0)\n        elif mi == 160:\n            m160 = float(r.get(y_field) or 0)\n    if m1 is None or m160 is None or m160 >= m1:\n        all_improved = False\n        break\nanswer = 'A' if all_improved else 'B'"
+  },
+  {
+    "id": "line_09_q20",
+    "question": "What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)"
+  }
+]

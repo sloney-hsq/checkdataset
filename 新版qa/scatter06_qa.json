@@ -1,0 +1,102 @@
+[
+  {
+    "id": "scatter_06_q01",
+    "question": "What is the chart type of the visualization? (A) Bar chart (B) Line chart (C) Scatter plot (D) Heatmap. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'scatter')\nif chart_type == 'scatter':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "scatter_06_q02",
+    "question": "Which field is encoded on the x-axis? (A) tumor_response_change (B) neutropenia_risk (C) dose_intensity (D) biomarker_panel. Answer with the option letter only.",
+    "solution_code": "x_field = ds['raw_field_roles']['x_field']\nif x_field == 'dose_intensity':\n    answer = 'C'\nelif x_field == 'tumor_response_change':\n    answer = 'A'\nelif x_field == 'neutropenia_risk':\n    answer = 'B'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "scatter_06_q03",
+    "question": "What is the aggregate Pearson correlation coefficient between dose_intensity and tumor_response_change? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(ds['aggregate_xy_r'], 4)"
+  },
+  {
+    "id": "scatter_06_q04",
+    "question": "Are there more than three distinct biomarker_panel values with at least one record? (A) Yes (B) No.",
+    "solution_code": "answer = 'A' if len(ds['group_counts']) > 3 else 'B'"
+  },
+  {
+    "id": "scatter_06_q05",
+    "question": "What is the maximum tumor_response_change value observed in the MP3 biomarker panel? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(ds['group_max_y']['MP3'], 4)"
+  },
+  {
+    "id": "scatter_06_q06",
+    "question": "In the default chart view, what is the largest tumor response change shown in a data-point tooltip? Answer as displayed.",
+    "solution_code": "values = [float(r.get('tumor_response_change') or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0"
+  },
+  {
+    "id": "scatter_06_q07",
+    "question": "In the default chart view, what is the largest neutropenia_risk value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'neutropenia_risk'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0"
+  },
+  {
+    "id": "scatter_06_q08",
+    "question": "In the default chart view, what is the largest neutropenia_risk value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'neutropenia_risk'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0"
+  },
+  {
+    "id": "scatter_06_q09",
+    "question": "In the default chart view, what is the largest neutropenia_risk value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'neutropenia_risk'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0"
+  },
+  {
+    "id": "scatter_06_q10",
+    "question": "What is the rank of MP4 when biomarker panels are ordered by mean tumor_response_change from highest to lowest? (Rank 1 = highest). Answer as an integer.",
+    "solution_code": "rank_list = ds['group_rank_by_mean_y_desc']\nanswer = rank_list.index('MP4') + 1"
+  },
+  {
+    "id": "scatter_06_q11",
+    "question": "What is the direction of the dose-response relationship within the MP4 subgroup? (A) Positive (B) Negative (C) No clear trend (D) Non-linear. Answer with the option letter only.",
+    "solution_code": "direction = ds['subgroup_slope_direction']['MP4']\nif direction == 'negative':\n    answer = 'B'\nelif direction == 'positive':\n    answer = 'A'\nelse:\n    answer = 'C'"
+  },
+  {
+    "id": "scatter_06_q12",
+    "question": "Which biomarker panel has the highest standard deviation in tumor_response_change? (A) MP1 (B) MP4 (C) MP6 (D) MP7. Answer with the option letter only.",
+    "solution_code": "opts={'A':'MP1','B':'MP4','C':'MP6','D':'MP7'}\nstds=ds.get('group_std_y') or {}\nanswer=max(opts,key=lambda letter:float(stds.get(opts[letter],float('-inf'))) )"
+  },
+  {
+    "id": "scatter_06_q13",
+    "question": "The default view suggests that higher dose_intensity generally leads to better tumor response. Does this hold true for the MP4 subgroup? (A) Yes (B) No (C) Cannot be determined (D) Only in certain ranges. Answer with the option letter only.",
+    "solution_code": "direction = ds['subgroup_slope_direction']['MP4']\nif direction == 'negative':\n    answer = 'B'\nelse:\n    answer = 'A'"
+  },
+  {
+    "id": "scatter_06_q14",
+    "question": "Is the biomarker panel with the highest mean tumor_response_change also the one with the highest neutropenia_risk in the 22-31 dose band? (A) Yes (B) No (C) Cannot be determined (D) They are the same panel. Answer with the option letter only.",
+    "solution_code": "response_means = ds.get('group_mean_y') or {}\nresponse_leader = max(response_means, key=response_means.get) if response_means else ''\nrisk_means = {}\nfor r in ds.get('_records', []):\n    dose = float(r.get('dose_intensity') or 0)\n    panel = str(r.get('biomarker_panel') or '')\n    if 22 <= dose <= 31 and panel:\n        risk_means.setdefault(panel, []).append(float(r.get('neutropenia_risk') or 0))\nrisk_means = {panel: sum(values) / len(values) for panel, values in risk_means.items() if values}\nrisk_leader = max(risk_means, key=risk_means.get) if risk_means else ''\nanswer = 'A' if response_leader and response_leader == risk_leader else ('B' if response_leader and risk_leader else 'C')"
+  },
+  {
+    "id": "scatter_06_q15",
+    "question": "Within tumor_response_change from 20 to 55 inclusive, which listed biomarker panel has the highest mean neutropenia_risk? (A) MP1 (B) MP2 (C) MP4 (D) MP5. Answer with the option letter only.",
+    "solution_code": "rows=ds.get('_records',[]);choices={'A':'MP1','B':'MP2','C':'MP4','D':'MP5'};means={}\nfor letter,panel in choices.items():\n v=[float(r.get('neutropenia_risk') or 0) for r in rows if r.get('biomarker_panel')==panel and 20<=float(r.get('tumor_response_change') or 0)<=55]\n if v:means[letter]=sum(v)/len(v)\nanswer=min((letter for letter,v in means.items() if v==max(means.values())),default='D')"
+  },
+  {
+    "id": "scatter_06_q16",
+    "question": "Which dose_intensity range contains the largest count of records with neutropenia_risk at least 0.45? (A) 15-20 (B) 22-31 (C) 32-35 (D) 8-14. Answer with the option letter only.",
+    "solution_code": "rows=ds.get('_records',[]); opts={'A':(15,20),'B':(22,31),'C':(32,35),'D':(8,14)}\ncounts={letter:sum(1 for r in rows if lo<=float(r.get('dose_intensity') or 0)<=hi and float(r.get('neutropenia_risk') or 0)>=.45) for letter,(lo,hi) in opts.items()}\nanswer=min(letter for letter,v in counts.items() if v==max(counts.values()))"
+  },
+  {
+    "id": "scatter_06_q17",
+    "question": "In the default chart view, what is the largest neutropenia_risk value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'neutropenia_risk'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0"
+  },
+  {
+    "id": "scatter_06_q18",
+    "question": "In the default chart view, what is the largest neutropenia_risk value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'neutropenia_risk'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0"
+  },
+  {
+    "id": "scatter_06_q19",
+    "question": "Does switching the y-axis to neutropenia_risk reveal a clear separation between MP4 and other panels in the 22-31 dose band? (A) Yes (B) No (C) Only partially (D) Not applicable. Answer with the option letter only.",
+    "solution_code": "mp4 = [float(r.get('neutropenia_risk') or 0) for r in ds.get('_records', []) if str(r.get('biomarker_panel')) == 'MP4' and 22 <= float(r.get('dose_intensity') or 0) <= 31]\nother = [float(r.get('neutropenia_risk') or 0) for r in ds.get('_records', []) if str(r.get('biomarker_panel')) != 'MP4' and 22 <= float(r.get('dose_intensity') or 0) <= 31]\nif not mp4 or not other:\n    answer = 'D'\nelse:\n    separation = min(mp4) > max(other)\n    mean_gap = sum(mp4) / len(mp4) - sum(other) / len(other)\n    answer = 'A' if separation else ('C' if mean_gap > 0 else 'B')"
+  },
+  {
+    "id": "scatter_06_q20",
+    "question": "Within tumor_response_change from 20 to 55 inclusive, is the mean neutropenia_risk for MP4 higher than the mean for all other panels combined? (A) Yes (B) No (C) They are equal (D) Data unavailable. Answer with the option letter only.",
+    "solution_code": "rows=[r for r in ds.get('_records',[]) if 20<=float(r.get('tumor_response_change') or 0)<=55]\na=[float(r.get('neutropenia_risk') or 0) for r in rows if r.get('biomarker_panel')=='MP4'];b=[float(r.get('neutropenia_risk') or 0) for r in rows if r.get('biomarker_panel')!='MP4']\nanswer='D' if not a or not b else ('A' if sum(a)/len(a)>sum(b)/len(b) else ('B' if sum(a)/len(a)<sum(b)/len(b) else 'C'))"
+  }
+]

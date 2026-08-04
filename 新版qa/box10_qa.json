@@ -1,0 +1,102 @@
+[
+  {
+    "id": "box_10_q01",
+    "question": "What type of chart is used to display the tutoring model performance data? (A) Bar chart (B) Line chart (C) Box plot (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg['chart_type']\nif chart_type == 'box':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "box_10_q02",
+    "question": "Which field is encoded on the x-axis of the chart? (A) score_gain (B) readiness_band (C) tutoring_model (D) subject_track. Answer with the option letter only.",
+    "solution_code": "x_field = ds['raw_field_roles']['category']\nif x_field == 'tutoring_model':\n    answer = 'C'\nelif x_field == 'score_gain':\n    answer = 'A'\nelif x_field == 'readiness_band':\n    answer = 'B'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "box_10_q03",
+    "question": "In the default chart view, what Median is shown in the tooltip for Model_Alpha in the underprepared series? Answer as displayed.",
+    "solution_code": "vals = sorted(float(r.get('score_gain') or 0) for r in ds.get('_records', []) if str(r.get('tutoring_model')) == 'Model_Alpha' and str(r.get('readiness_band')) == 'underprepared')\nn = len(vals)\nmedian = vals[n // 2] if n % 2 else (vals[n // 2 - 1] + vals[n // 2]) / 2 if n else 0.0\nanswer = round(median, 2)"
+  },
+  {
+    "id": "box_10_q04",
+    "question": "What is the maximum visible score_gain value in the chart? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)"
+  },
+  {
+    "id": "box_10_q05",
+    "question": "What is the minimum score gain observed in the underprepared readiness band? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "min_val = ds['group_min_y']['underprepared']\nanswer = round(min_val, 4)"
+  },
+  {
+    "id": "box_10_q06",
+    "question": "In the default chart view, what Min is shown in the tooltip for Model_Beta in the underprepared series? Answer as displayed.",
+    "solution_code": "vals = [float(r.get('score_gain') or 0) for r in ds.get('_records', []) if str(r.get('tutoring_model')) == 'Model_Beta' and str(r.get('readiness_band')) == 'underprepared']\nanswer = round(min(vals), 1) if vals else 0.0"
+  },
+  {
+    "id": "box_10_q07",
+    "question": "What is the interquartile range (IQR) of score gains for Model_Beta in the underprepared band? Compute as Q3 minus Q1 and round to 4 decimal places.",
+    "solution_code": "rows = ds.get('_records', [])\nvals = [float(r.get('score_gain') or 0) for r in rows if str(r.get('tutoring_model') or '') == 'Model_Beta' and str(r.get('readiness_band') or '') == 'underprepared']\ndef _iqr(vals):\n    vals = sorted(vals)\n    if not vals:\n        return None\n    def _pct(p):\n        k = (len(vals) - 1) * p\n        lo, hi = int(k), min(int(k) + 1, len(vals) - 1)\n        return vals[lo] + (k - lo) * (vals[hi] - vals[lo])\n    return _pct(0.75) - _pct(0.25)\nanswer = round(_iqr(vals) or 0.0, 4)"
+  },
+  {
+    "id": "box_10_q08",
+    "question": "In the default chart view, what Max is shown in the tooltip for Model_Gamma in the underprepared series? Answer as displayed.",
+    "solution_code": "vals = [float(r.get('score_gain') or 0) for r in ds.get('_records', []) if str(r.get('tutoring_model')) == 'Model_Gamma' and str(r.get('readiness_band')) == 'underprepared']\nanswer = round(max(vals), 1) if vals else 0.0"
+  },
+  {
+    "id": "box_10_q09",
+    "question": "What is the difference in median score gain between Model_Delta and Model_Beta in the underprepared band? (Delta minus Beta) Answer as a decimal rounded to 4 places.",
+    "solution_code": "import statistics\nrows = ds.get('_records', [])\ndef _median(model):\n    vals = [float(r.get('score_gain') or 0) for r in rows if str(r.get('tutoring_model') or '') == model and str(r.get('readiness_band') or '') == 'underprepared']\n    return statistics.median(vals) if vals else 0.0\nanswer = round(_median('Model_Delta') - _median('Model_Beta'), 4)"
+  },
+  {
+    "id": "box_10_q10",
+    "question": "In the default chart view, what is the largest score gain shown in a boxplot tooltip? Answer as displayed.",
+    "solution_code": "values = [float(r.get('score_gain') or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 1) if values else 0.0"
+  },
+  {
+    "id": "box_10_q11",
+    "question": "When comparing readiness bands from underprepared to advanced, how does the group median score gain change? (A) Decreases monotonically (B) Increases monotonically (C) Peaks at proficient then drops (D) No consistent pattern. Answer with the option letter only.",
+    "solution_code": "medians = ds.get('group_median_y') or {}\norder = ['underprepared','developing','proficient','advanced']\nif any(band not in medians for band in order):\n    answer = 'D'\nelse:\n    values = [medians[band] for band in order]\n    if all(values[i] <= values[i + 1] for i in range(3)):\n        answer = 'B'\n    elif all(values[i] >= values[i + 1] for i in range(3)):\n        answer = 'A'\n    elif values[2] > values[0] and values[2] > values[1] and values[2] > values[3]:\n        answer = 'C'\n    else:\n        answer = 'D'"
+  },
+  {
+    "id": "box_10_q12",
+    "question": "Which readiness band has the largest interquartile range (IQR) of score gains? (A) underprepared (B) developing (C) proficient (D) advanced. Answer with the option letter only.",
+    "solution_code": "iqrs = ds.get('group_iqr_y') or {}\nleader = max(iqrs, key=lambda band:(iqrs[band], band), default=None)\nanswer = {'underprepared':'A','developing':'B','proficient':'C','advanced':'D'}.get(leader,'D')"
+  },
+  {
+    "id": "box_10_q13",
+    "question": "Is Model_Beta uniquely highest by median score gain in every readiness band? (A) Yes (B) No, it is lower in at least one band (C) It ties for first in one or more bands and is not lower in any band (D) Data unavailable. Answer with the option letter only.",
+    "solution_code": "import statistics\nrows = ds.get('_records', [])\nbands = ['underprepared','developing','proficient','advanced']\nmodels = sorted({str(r.get('tutoring_model') or '') for r in rows if r.get('tutoring_model')})\nleaders_by_band = []\nfor band in bands:\n    medians = {model:statistics.median([float(r.get('score_gain') or 0) for r in rows if str(r.get('tutoring_model') or '') == model and str(r.get('readiness_band') or '') == band]) for model in models if any(str(r.get('tutoring_model') or '') == model and str(r.get('readiness_band') or '') == band for r in rows)}\n    if len(medians) != len(models):\n        leaders_by_band = None\n        break\n    best = max(medians.values())\n    leaders_by_band.append([model for model,value in medians.items() if abs(value - best) < 1e-12])\nif leaders_by_band is None:\n    answer = 'D'\nelif all(leaders == ['Model_Beta'] for leaders in leaders_by_band):\n    answer = 'A'\nelif all('Model_Beta' in leaders for leaders in leaders_by_band):\n    answer = 'C'\nelse:\n    answer = 'B'"
+  },
+  {
+    "id": "box_10_q14",
+    "question": "Does Model_Delta outperform Model_Beta in terms of lower quartile score gain for underprepared students? (A) Yes (B) No (C) They are equal (D) Data insufficient. Answer with the option letter only.",
+    "solution_code": "rows = ds.get('_records', [])\ndef _q1(model):\n    vals = sorted(float(r.get('score_gain') or 0) for r in rows if str(r.get('tutoring_model') or '') == model and str(r.get('readiness_band') or '') == 'underprepared')\n    if not vals:\n        return None\n    k = (len(vals) - 1) * 0.25\n    lo, hi = int(k), min(int(k) + 1, len(vals) - 1)\n    return vals[lo] + (k - lo) * (vals[hi] - vals[lo])\ndelta, beta = _q1('Model_Delta'), _q1('Model_Beta')\nif delta is None or beta is None:\n    answer = 'D'\nelif delta > beta:\n    answer = 'A'\nelif delta < beta:\n    answer = 'B'\nelse:\n    answer = 'C'"
+  },
+  {
+    "id": "box_10_q15",
+    "question": "Does Model_Beta's unique overall median lead disappear when the view is restricted to underprepared students? (A) Yes (B) No (C) Model_Beta ties for first in the restricted view (D) Data unavailable. Answer with the option letter only.",
+    "solution_code": "import statistics\nrows = ds.get('_records', [])\nmodels = sorted({str(r.get('tutoring_model') or '') for r in rows if r.get('tutoring_model')})\ndef _median(model, band=None):\n    vals = [float(r.get('score_gain') or 0) for r in rows if str(r.get('tutoring_model') or '') == model and (band is None or str(r.get('readiness_band') or '') == band)]\n    return statistics.median(vals) if vals else None\noverall = {model:_median(model) for model in models}\nunder = {model:_median(model,'underprepared') for model in models}\nif not overall or any(value is None for value in overall.values()) or any(value is None for value in under.values()):\n    answer = 'D'\nelse:\n    overall_best = max(overall.values())\n    under_best = max(under.values())\n    overall_leaders = [model for model,value in overall.items() if abs(value-overall_best)<1e-12]\n    under_leaders = [model for model,value in under.items() if abs(value-under_best)<1e-12]\n    if overall_leaders != ['Model_Beta']:\n        answer = 'D'\n    elif 'Model_Beta' not in under_leaders:\n        answer = 'A'\n    elif len(under_leaders) > 1:\n        answer = 'C'\n    else:\n        answer = 'B'"
+  },
+  {
+    "id": "box_10_q16",
+    "question": "Which listed model has the highest minimum score_gain across all records? This question defines dependable progress as the highest worst-case observed score gain. If tied, choose the alphabetically earliest model name. (A) Model_Beta (B) Model_Delta (C) Model_Gamma (D) Model_Alpha. Answer with the option letter only.",
+    "solution_code": "rows = ds.get('_records', [])\nchoices = ['Model_Beta','Model_Delta','Model_Gamma','Model_Alpha']\nminimums = {model:min((float(r.get('score_gain') or 0) for r in rows if str(r.get('tutoring_model') or '') == model), default=None) for model in choices}\nleader = sorted((model for model in choices if minimums[model] is not None), key=lambda model:(-minimums[model], model))[0] if any(value is not None for value in minimums.values()) else None\nanswer = {'Model_Beta':'A','Model_Delta':'B','Model_Gamma':'C','Model_Alpha':'D'}.get(leader,'D')"
+  },
+  {
+    "id": "box_10_q17",
+    "question": "In the default chart view, what is the smallest score gain shown in a boxplot tooltip? Answer as displayed.",
+    "solution_code": "values = [float(r.get('score_gain') or 0) for r in ds.get('_records', [])]\nanswer = round(min(values), 1) if values else 0.0"
+  },
+  {
+    "id": "box_10_q18",
+    "question": "What is the difference in lower quartile score gain between Model_Delta and Model_Beta for underprepared students? (Delta Q1 minus Beta Q1) Answer as a decimal rounded to 4 places.",
+    "solution_code": "rows = ds.get('_records', [])\ndef _q1(model):\n    vals = sorted(float(r.get('score_gain') or 0) for r in rows if str(r.get('tutoring_model') or '') == model and str(r.get('readiness_band') or '') == 'underprepared')\n    if not vals:\n        return 0.0\n    k = (len(vals) - 1) * 0.25\n    lo, hi = int(k), min(int(k) + 1, len(vals) - 1)\n    return vals[lo] + (k - lo) * (vals[hi] - vals[lo])\nanswer = round(_q1('Model_Delta') - _q1('Model_Beta'), 4)"
+  },
+  {
+    "id": "box_10_q19",
+    "question": "Is Model_Beta uniquely highest by lower-quartile score gain in every readiness band? (A) Yes (B) No, it is lower in at least one band (C) It ties for first in one or more bands and is not lower in any band (D) Data unavailable. Answer with the option letter only.",
+    "solution_code": "rows = ds.get('_records', [])\nbands = ['underprepared','developing','proficient','advanced']\nmodels = sorted({str(r.get('tutoring_model') or '') for r in rows if r.get('tutoring_model')})\ndef _q1(model, band):\n    vals = sorted(float(r.get('score_gain') or 0) for r in rows if str(r.get('tutoring_model') or '') == model and str(r.get('readiness_band') or '') == band)\n    if not vals:\n        return None\n    k = (len(vals)-1)*0.25\n    lo, hi = int(k), min(int(k)+1,len(vals)-1)\n    return vals[lo]+(k-lo)*(vals[hi]-vals[lo])\nleaders_by_band=[]\nfor band in bands:\n    q1s={model:_q1(model,band) for model in models}\n    if any(value is None for value in q1s.values()):\n        leaders_by_band=None\n        break\n    best=max(q1s.values())\n    leaders_by_band.append([model for model,value in q1s.items() if abs(value-best)<1e-12])\nif leaders_by_band is None:\n    answer='D'\nelif all(leaders == ['Model_Beta'] for leaders in leaders_by_band):\n    answer='A'\nelif all('Model_Beta' in leaders for leaders in leaders_by_band):\n    answer='C'\nelse:\n    answer='B'"
+  },
+  {
+    "id": "box_10_q20",
+    "question": "When filtering to only underprepared students, does Model_Beta still have the highest median score gain among all models? (A) Yes (B) No (C) It ties for first (D) Data unavailable. Answer with the option letter only.",
+    "solution_code": "import statistics\nrows = ds.get('_records', [])\nmodels = sorted({str(r.get('tutoring_model') or '') for r in rows if r.get('tutoring_model')})\nmedians = {}\nfor model in models:\n    vals = [float(r.get('score_gain') or 0) for r in rows if str(r.get('tutoring_model') or '') == model and str(r.get('readiness_band') or '') == 'underprepared']\n    if not vals:\n        medians = None\n        break\n    medians[model] = statistics.median(vals)\nif not medians:\n    answer = 'D'\nelse:\n    best = max(medians.values())\n    leaders = [model for model,value in medians.items() if abs(value-best)<1e-12]\n    answer = 'A' if leaders == ['Model_Beta'] else ('C' if 'Model_Beta' in leaders else 'B')"
+  }
+]

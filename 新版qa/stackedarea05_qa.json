@@ -1,0 +1,102 @@
+[
+  {
+    "id": "stacked_area_05_q01",
+    "question": "What type of chart is displayed? (A) Line chart (B) Stacked area chart (C) Scatter plot (D) Bar chart. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'stacked_area')\nif chart_type == 'stacked_area':\n    answer = 'B'\nelif chart_type == 'line':\n    answer = 'A'\nelif chart_type == 'scatter':\n    answer = 'C'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "stacked_area_05_q02",
+    "question": "Which field is encoded on the x-axis? (A) activity_type (B) study_hours (C) week_index (D) readiness_score. Answer with the option letter only.",
+    "solution_code": "x_field = ds['raw_field_roles']['x_axis_field']\nif x_field == 'week_index':\n    answer = 'C'\nelif x_field == 'activity_type':\n    answer = 'A'\nelif x_field == 'study_hours':\n    answer = 'B'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "stacked_area_05_q03",
+    "question": "For live_class on week_index 1 through 8, what is the mean study_hours?",
+    "solution_code": "values = [float(r.get('study_hours') or 0) for r in ds.get('_records', []) if r.get('activity_type') == 'live_class' and 1 <= int(float(r.get('week_index') or 0)) <= 8]\nanswer = round(sum(values) / len(values) if values else 0.0, 4)"
+  },
+  {
+    "id": "stacked_area_05_q04",
+    "question": "What is the maximum study_hours value recorded for the 'peer_group' activity? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_peer = ds['group_max_y']['peer_group']\nanswer = round(max_peer, 4)"
+  },
+  {
+    "id": "stacked_area_05_q05",
+    "question": "At week_index 52, which activity has the larger study_hours value: revision_drill or live_class? (A) revision_drill (B) live_class (C) Equal (D) Cannot determine. Answer with the option letter only.",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if int(float(r.get('week_index') or 0)) == 52 and str(r.get('activity_type')) in {'revision_drill', 'live_class'}]\nvals = {str(r.get('activity_type')): float(r.get('study_hours') or 0) for r in rows}\nif 'revision_drill' not in vals or 'live_class' not in vals:\n    answer = 'D'\nelif vals['revision_drill'] > vals['live_class']:\n    answer = 'A'\nelif vals['revision_drill'] < vals['live_class']:\n    answer = 'B'\nelse:\n    answer = 'C'"
+  },
+  {
+    "id": "stacked_area_05_q06",
+    "question": "What is the rank of 'last_minute_cram' by mean study_hours among all activities, where rank 1 is highest? Answer as an integer.",
+    "solution_code": "rank_list = ds['group_rank_by_mean_y_desc']\nrank = rank_list.index('last_minute_cram') + 1\nanswer = rank"
+  },
+  {
+    "id": "stacked_area_05_q07",
+    "question": "For week_index 131 through 134, what is the mean study_hours for live_class minus the mean for last_minute_cram?",
+    "solution_code": "rows = ds.get('_records', [])\nlive = [float(r.get('study_hours') or 0) for r in rows if r.get('activity_type') == 'live_class' and 131 <= int(float(r.get('week_index') or 0)) <= 134]\ncram = [float(r.get('study_hours') or 0) for r in rows if r.get('activity_type') == 'last_minute_cram' and 131 <= int(float(r.get('week_index') or 0)) <= 134]\nlive_mean = sum(live) / len(live) if live else 0.0\ncram_mean = sum(cram) / len(cram) if cram else 0.0\nanswer = round(live_mean - cram_mean, 4)"
+  },
+  {
+    "id": "stacked_area_05_q08",
+    "question": "In the default chart view, what is the largest study_hours value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'study_hours'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0"
+  },
+  {
+    "id": "stacked_area_05_q09",
+    "question": "For the revision_drill series at week_index values 1 through 5 inclusive, what is the Pearson correlation coefficient between week_index and study_hours? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\nfr = ds.get('raw_field_roles') or {}\ngroup_field = fr.get('group_by_field') or fr.get('group') or ''\nrows = [r for r in records if (not group_field or str(r.get(group_field) or '') == 'revision_drill') and 1 <= int(float(r.get('week_index') or 0)) <= 5]\nxs = [float(r.get('week_index') or 0) for r in rows]\nys = [float(r.get('study_hours') or 0) for r in rows]\nmx = sum(xs) / len(xs) if xs else 0.0\nmy = sum(ys) / len(ys) if ys else 0.0\nden = (sum((a - mx) ** 2 for a in xs) * sum((b - my) ** 2 for b in ys)) ** 0.5\nanswer = round(sum((a - mx) * (b - my) for a, b in zip(xs, ys)) / den, 4) if den else 0.0"
+  },
+  {
+    "id": "stacked_area_05_q10",
+    "question": "For guided_practice on week_index 1 through 8, what is the population z-score of its maximum study_hours relative to the mean of those eight values?",
+    "solution_code": "import math\nvalues = [float(r.get('study_hours') or 0) for r in ds.get('_records', []) if r.get('activity_type') == 'guided_practice' and 1 <= int(float(r.get('week_index') or 0)) <= 8]\nmean = sum(values) / len(values) if values else 0.0\nstd = math.sqrt(sum((v - mean) ** 2 for v in values) / len(values)) if values else 0.0\nanswer = round((max(values) - mean) / std if std > 0 else 0.0, 4)"
+  },
+  {
+    "id": "stacked_area_05_q11",
+    "question": "Which activity shows a positive trend in study_hours over time? (A) live_class (B) guided_practice (C) revision_drill (D) peer_group. Answer with the option letter only.",
+    "solution_code": "directions = ds['subgroup_slope_direction']\nif directions.get('revision_drill') == 'positive':\n    answer = 'C'\nelif directions.get('live_class') == 'positive':\n    answer = 'A'\nelif directions.get('guided_practice') == 'positive':\n    answer = 'B'\nelif directions.get('peer_group') == 'positive':\n    answer = 'D'\nelse:\n    answer = 'C'"
+  },
+  {
+    "id": "stacked_area_05_q12",
+    "question": "Among the listed activities, which has the highest mean readiness_score? Break an exact tie alphabetically. (A) live_class (B) guided_practice (C) revision_drill (D) last_minute_cram. Answer with the option letter only.",
+    "solution_code": "o=['live_class','guided_practice','revision_drill','last_minute_cram']\nm=((ds.get('multi_y_stats')or{}).get('readiness_score')or{}).get('group_mean',{})\na={x:float(m[x])for x in o if x in m};b=min(a,key=lambda x:(-a[x],x))if a else ''\nanswer={'live_class':'A','guided_practice':'B','revision_drill':'C','last_minute_cram':'D'}.get(b,'D')"
+  },
+  {
+    "id": "stacked_area_05_q13",
+    "question": "In the default chart view, what is the largest study_hours value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'study_hours'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0"
+  },
+  {
+    "id": "stacked_area_05_q14",
+    "question": "At week_index 156, is live_class the top contributor by study_hours? (A) Yes (B) No (C) It ties for first (D) Cannot determine. Answer with the option letter only.",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if int(float(r.get('week_index') or 0)) == 156]\nif not rows:\n    answer = 'D'\nelse:\n    best = max(float(r.get('study_hours') or 0) for r in rows)\n    leaders = [str(r.get('activity_type')) for r in rows if float(r.get('study_hours') or 0) == best]\n    answer = 'C' if 'live_class' in leaders and len(leaders) > 1 else ('A' if leaders == ['live_class'] else 'B')"
+  },
+  {
+    "id": "stacked_area_05_q15",
+    "question": "In weeks 130-156 inclusive, which listed activity has the largest total study_hours? Break an exact tie alphabetically. (A) live_class (B) guided_practice (C) revision_drill (D) last_minute_cram. Answer with the option letter only.",
+    "solution_code": "o=['live_class','guided_practice','revision_drill','last_minute_cram'];t={x:0.0 for x in o}\nfor r in ds.get('_records',[]):\n x=str(r.get('activity_type')or'')\n if x in t and 130<=int(r.get('week_index')or 0)<=156:t[x]+=float(r.get('study_hours')or 0)\nb=min(o,key=lambda x:(-t[x],x))if any(t.values())else''\nanswer={'live_class':'A','guided_practice':'B','revision_drill':'C','last_minute_cram':'D'}.get(b,'D')"
+  },
+  {
+    "id": "stacked_area_05_q16",
+    "question": "The stable total study_hours masks a decline in high-quality activities. Which pair of activities loses the most combined share after week 52? (A) live_class and guided_practice (B) peer_group and independent_study (C) revision_drill and assessment_prep (D) last_minute_cram and peer_group. Answer with the option letter only.",
+    "solution_code": "pairs = [('live_class', 'guided_practice'), ('peer_group', 'independent_study'), ('revision_drill', 'assessment_prep'), ('last_minute_cram', 'peer_group')]\nrecords = ds.get('_records', [])\ndef combined_share(pair, lo, hi):\n    rows = [r for r in records if lo <= int(r.get('week_index') or 0) <= hi]\n    total = sum(float(r.get('study_hours') or 0) for r in rows)\n    value = sum(float(r.get('study_hours') or 0) for r in rows if str(r.get('activity_type')) in pair)\n    return value / total if total else 0.0\nlosses = [combined_share(pair, 1, 52) - combined_share(pair, 53, 156) for pair in pairs]\nanswer = 'ABCD'[max(range(len(losses)), key=lambda index: losses[index])]"
+  },
+  {
+    "id": "stacked_area_05_q17",
+    "question": "For week_index 1 through 4, what is the mean readiness_score for live_class minus the mean for last_minute_cram?",
+    "solution_code": "rows = ds.get('_records', [])\nlive = [float(r.get('readiness_score') or 0) for r in rows if r.get('activity_type') == 'live_class' and 1 <= int(float(r.get('week_index') or 0)) <= 4]\ncram = [float(r.get('readiness_score') or 0) for r in rows if r.get('activity_type') == 'last_minute_cram' and 1 <= int(float(r.get('week_index') or 0)) <= 4]\nlive_mean = sum(live) / len(live) if live else 0.0\ncram_mean = sum(cram) / len(cram) if cram else 0.0\nanswer = round(live_mean - cram_mean, 4)"
+  },
+  {
+    "id": "stacked_area_05_q18",
+    "question": "What is the median study_hours for assessment_prep minus the median study_hours for peer_group? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "median_assess = ds['group_median_y']['assessment_prep']\nmedian_peer = ds['group_median_y']['peer_group']\ndiff = median_assess - median_peer\nanswer = round(diff, 4)"
+  },
+  {
+    "id": "stacked_area_05_q19",
+    "question": "Switching to readiness_score metric would reverse the ranking of which two activities? (A) live_class and last_minute_cram (B) guided_practice and revision_drill (C) peer_group and independent_study (D) assessment_prep and peer_group. Answer with the option letter only.",
+    "solution_code": "hours_order = ds['group_rank_by_mean_y_desc']\nreadiness_order = ds['multi_y_stats']['readiness_score']['group_rank_desc']\noptions = {\n    'A': ('live_class', 'last_minute_cram'),\n    'B': ('guided_practice', 'revision_drill'),\n    'C': ('peer_group', 'independent_study'),\n    'D': ('assessment_prep', 'peer_group'),\n}\n\ndef higher_first(order, a, b):\n    return order.index(a) < order.index(b)\n\nanswer = None\nfor letter, (a, b) in options.items():\n    try:\n        if higher_first(hours_order, a, b) != higher_first(readiness_order, a, b):\n            answer = letter\n            break\n    except ValueError:\n        continue\nif answer is None:\n    answer = 'A'"
+  },
+  {
+    "id": "stacked_area_05_q20",
+    "question": "The initial view suggests consistent effort. After toggling to normalized share, which activity shows the steepest decline post-week 52? (A) live_class (B) guided_practice (C) peer_group (D) independent_study. Answer with the option letter only.",
+    "solution_code": "activities = ['live_class', 'guided_practice', 'peer_group', 'independent_study']\nrecords = ds.get('_records', [])\ndef share(activity, lo, hi):\n    rows = [r for r in records if lo <= int(r.get('week_index') or 0) <= hi]\n    total = sum(float(r.get('study_hours') or 0) for r in rows)\n    value = sum(float(r.get('study_hours') or 0) for r in rows if str(r.get('activity_type')) == activity)\n    return value / total if total else 0.0\nlosses = {activity: share(activity, 1, 52) - share(activity, 53, 156) for activity in activities}\nworst = max(losses, key=losses.get)\nanswer = {'live_class': 'A', 'guided_practice': 'B', 'peer_group': 'C', 'independent_study': 'D'}[worst]"
+  }
+]

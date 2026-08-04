@@ -1,0 +1,102 @@
+[
+  {
+    "id": "bar_02_q01",
+    "question": "What type of chart is displayed in the visualization? (A) Line chart (B) Scatter plot (C) Bar chart (D) Pie chart. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type') or ds.get('chart_type') or 'bar'\nif chart_type == 'bar':\n    answer = 'C'\nelif chart_type == 'line':\n    answer = 'A'\nelif chart_type == 'scatter':\n    answer = 'B'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "bar_02_q02",
+    "question": "Which field is encoded on the y-axis of the default view? (A) food_sales_per_occupied_seat (B) occupied_seats (C) food_sales (D) seat_capacity. Answer with the option letter only.",
+    "solution_code": "y_field = ds['field_mapping']['y_field']\nif y_field == 'food_sales':\n    answer = 'C'\nelif y_field == 'food_sales_per_occupied_seat':\n    answer = 'A'\nelif y_field == 'occupied_seats':\n    answer = 'B'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "bar_02_q03",
+    "question": "What is the food_sales value for Premium_Sleeper_A in the commuter_morning route band? Answer as an integer.",
+    "solution_code": "records = ds.get('_records', [])\nfor r in records:\n    if r.get('service_class') == 'Premium_Sleeper_A' and r.get('route_band') == 'commuter_morning':\n        answer = int(r['food_sales'])\n        break\nelse:\n    answer = 0"
+  },
+  {
+    "id": "bar_02_q04",
+    "question": "What is the maximum food_sales value across all records? Answer as an integer.",
+    "solution_code": "answer = int(ds['y_global']['max'])"
+  },
+  {
+    "id": "bar_02_q05",
+    "question": "Use the regional_day legend series. Among exactly these eight service classes—Business_Premier_A, Business_Premier_B, Business_Premier_C, Business_Premier_D, Business_Premier_E, Business_Premier_F, Business_Premier_G, and Business_Premier_H—what proportion have tooltip phase post_policy? Answer as a decimal.",
+    "solution_code": "want = {'Business_Premier_A', 'Business_Premier_B', 'Business_Premier_C', 'Business_Premier_D', 'Business_Premier_E', 'Business_Premier_F', 'Business_Premier_G', 'Business_Premier_H'}\nrows = [r for r in ds.get('_records', []) if str(r.get('route_band') or '') == 'regional_day' and str(r.get('service_class') or '') in want]\npost = sum(1 for r in rows if str(r.get('trip_phase_policy') or '') == 'post_policy')\nanswer = round(post / len(rows), 4) if len(rows) == 8 else 0.0"
+  },
+  {
+    "id": "bar_02_q06",
+    "question": "How many distinct route bands are present in the dataset? Answer as an integer.",
+    "solution_code": "answer = len(ds['group_counts'])"
+  },
+  {
+    "id": "bar_02_q07",
+    "question": "After switching to food_sales_per_occupied_seat, what is the value for Express_Standard_A in the commuter_morning route band? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\nfor r in records:\n    if r.get('service_class') == 'Express_Standard_A' and r.get('route_band') == 'commuter_morning':\n        answer = round(float(r['food_sales_per_occupied_seat']), 4)\n        break\nelse:\n    answer = 0.0"
+  },
+  {
+    "id": "bar_02_q08",
+    "question": "Use the default Food sales (total) metric. In the regional day legend series, what is the mean across exactly these eight service classes: Business_Premier_A, Business_Premier_B, Business_Premier_C, Business_Premier_D, Business_Premier_E, Business_Premier_F, Business_Premier_G, and Business_Premier_H?",
+    "solution_code": "want = {'Business_Premier_A', 'Business_Premier_B', 'Business_Premier_C', 'Business_Premier_D', 'Business_Premier_E', 'Business_Premier_F', 'Business_Premier_G', 'Business_Premier_H'}\nvals = [float(r.get('food_sales') or 0) for r in ds.get('_records', []) if str(r.get('route_band') or '') == 'regional_day' and str(r.get('service_class') or '') in want]\nanswer = round(sum(vals) / len(vals), 4) if len(vals) == 8 else 0.0\n"
+  },
+  {
+    "id": "bar_02_q09",
+    "question": "What is the minimum food_sales value in the commuter_evening route band? Answer as an integer.",
+    "solution_code": "min_val = ds['group_min_y'].get('commuter_evening', 0)\nanswer = int(min_val)"
+  },
+  {
+    "id": "bar_02_q10",
+    "question": "Use the default Food sales (total) metric and the overnight_short legend series. What is the median across exactly these eight service classes: Business_Premier_A, Business_Premier_B, Business_Premier_C, Business_Premier_D, Business_Premier_E, Business_Premier_F, Business_Premier_G, and Business_Premier_H? Answer as a number.",
+    "solution_code": "import statistics\nwant = {'Business_Premier_A', 'Business_Premier_B', 'Business_Premier_C', 'Business_Premier_D', 'Business_Premier_E', 'Business_Premier_F', 'Business_Premier_G', 'Business_Premier_H'}\nvals = [float(r.get('food_sales') or 0) for r in ds.get('_records', []) if str(r.get('route_band') or '') == 'overnight_short' and str(r.get('service_class') or '') in want]\nanswer = round(float(statistics.median(vals)), 2) if len(vals) == 8 else 0.0\n"
+  },
+  {
+    "id": "bar_02_q11",
+    "question": "Among commuter_morning, overnight_short, seasonal_tourist, and regional_day, which route band has the highest mean food_sales? (A) commuter_morning (B) overnight_short (C) seasonal_tourist (D) regional_day. Answer with the option letter only.",
+    "solution_code": "choices = {'commuter_morning': 'A', 'overnight_short': 'B', 'seasonal_tourist': 'C', 'regional_day': 'D'}\nvalues = {band: [] for band in choices}\nfor r in ds.get('_records', []):\n    band = str(r.get('route_band') or '')\n    if band in values:\n        values[band].append(float(r.get('food_sales') or 0))\nmeans = {band: sum(rows) / len(rows) for band, rows in values.items() if rows}\nleader = max(means, key=means.get)\nanswer = choices[leader]"
+  },
+  {
+    "id": "bar_02_q12",
+    "question": "In the default view, does Premium_Sleeper_A have higher food_sales than Express_Standard_A in the overnight_long route band? (A) Yes (B) No (C) Cannot be determined (D) They are equal. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nps_val = 0\nes_val = 0\nfor r in records:\n    if r.get('route_band') == 'overnight_long':\n        if r.get('service_class') == 'Premium_Sleeper_A':\n            ps_val = r['food_sales']\n        elif r.get('service_class') == 'Express_Standard_A':\n            es_val = r['food_sales']\nif ps_val > es_val:\n    answer = 'A'\nelif ps_val < es_val:\n    answer = 'B'\nelif ps_val == es_val:\n    answer = 'D'\nelse:\n    answer = 'C'"
+  },
+  {
+    "id": "bar_02_q13",
+    "question": "The title states that the revenue champion disappears after seat-normalized comparison. Is Premium_Sleeper_A still the top performer under food_sales_per_occupied_seat in the commuter_morning route band? (A) Yes (B) No (C) Cannot be determined (D) Only in some cases. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\ncommuter_records = [r for r in records if r.get('route_band') == 'commuter_morning']\nif not commuter_records:\n    answer = 'C'\nelse:\n    best = max(commuter_records, key=lambda x: x['food_sales_per_occupied_seat'])\n    if best.get('service_class') == 'Premium_Sleeper_A':\n        answer = 'A'\n    else:\n        answer = 'B'"
+  },
+  {
+    "id": "bar_02_q14",
+    "question": "Does Express_Standard_A outperform Premium_Sleeper_A in food_sales_per_occupied_seat in the regional_day route band? (A) Yes (B) No (C) Cannot be determined (D) They tie. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nps_val = 0\nes_val = 0\nfor r in records:\n    if r.get('route_band') == 'regional_day':\n        if r.get('service_class') == 'Premium_Sleeper_A':\n            ps_val = r['food_sales_per_occupied_seat']\n        elif r.get('service_class') == 'Express_Standard_A':\n            es_val = r['food_sales_per_occupied_seat']\nif es_val > ps_val:\n    answer = 'A'\nelif es_val < ps_val:\n    answer = 'B'\nelif es_val == ps_val:\n    answer = 'D'\nelse:\n    answer = 'C'"
+  },
+  {
+    "id": "bar_02_q15",
+    "question": "After excluding overnight route bands, does Premium_Sleeper_A have the highest total food_sales? (A) Yes (B) No (C) Data is insufficient (D) It ties for first. Answer with the option letter only.",
+    "solution_code": "records = [r for r in ds.get('_records', []) if str(r.get('route_band') or '') not in {'overnight_long', 'overnight_short'}]\ntotals = {}\nfor r in records:\n    service_class = str(r.get('service_class') or '')\n    totals[service_class] = totals.get(service_class, 0.0) + float(r.get('food_sales') or 0)\nif not totals or 'Premium_Sleeper_A' not in totals:\n    answer = 'C'\nelse:\n    top = max(totals.values())\n    leaders = {service_class for service_class, total in totals.items() if abs(total - top) < 1e-12}\n    if 'Premium_Sleeper_A' not in leaders:\n        answer = 'B'\n    elif len(leaders) > 1:\n        answer = 'D'\n    else:\n        answer = 'A'"
+  },
+  {
+    "id": "bar_02_q16",
+    "question": "Across all route-band records, does the same service class lead both in total food_sales and in mean food_sales_per_occupied_seat? (A) Yes (B) No (C) Data is insufficient (D) There is a tie for first in at least one ranking. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\ntotals, efficiencies = {}, {}\nfor r in records:\n    service_class = str(r.get('service_class') or '')\n    if not service_class:\n        continue\n    totals[service_class] = totals.get(service_class, 0.0) + float(r.get('food_sales') or 0)\n    efficiencies.setdefault(service_class, []).append(float(r.get('food_sales_per_occupied_seat') or 0))\nmeans = {service_class: sum(values) / len(values) for service_class, values in efficiencies.items() if values}\nif not totals or not means:\n    answer = 'C'\nelse:\n    total_best = max(totals.values())\n    mean_best = max(means.values())\n    total_leaders = {service_class for service_class, value in totals.items() if abs(value - total_best) < 1e-12}\n    mean_leaders = {service_class for service_class, value in means.items() if abs(value - mean_best) < 1e-12}\n    if len(total_leaders) != 1 or len(mean_leaders) != 1:\n        answer = 'D'\n    else:\n        answer = 'A' if total_leaders == mean_leaders else 'B'"
+  },
+  {
+    "id": "bar_02_q17",
+    "question": "Set the Metric control to Per occupied seat. What Food sales per occupied seat value is shown for Express_Standard_A in the commuter_evening legend series? Answer to 2 decimal places.",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if str(r.get('service_class') or '') == 'Express_Standard_A' and str(r.get('route_band') or '') == 'commuter_evening']\nanswer = round(float(rows[0].get('food_sales_per_occupied_seat') or 0), 2) if len(rows) == 1 else 0.0"
+  },
+  {
+    "id": "bar_02_q18",
+    "question": "What is the rank of Premium_Sleeper_A by food_sales in the regional_weekend route band? (Assume rank 1 is highest.) Answer as an integer.",
+    "solution_code": "records = ds.get('_records', [])\nregional_weekend_records = [r for r in records if r.get('route_band') == 'regional_weekend']\nsorted_records = sorted(regional_weekend_records, key=lambda x: x['food_sales'], reverse=True)\nrank = 1\nfor r in sorted_records:\n    if r.get('service_class') == 'Premium_Sleeper_A':\n        answer = rank\n        break\n    rank += 1\nelse:\n    answer = len(sorted_records) + 1"
+  },
+  {
+    "id": "bar_02_q19",
+    "question": "Set the Metric control to Per occupied seat. In the commuter_evening legend series, does Express_Standard_A have a higher Food sales per occupied seat value than Premium_Sleeper_A? (A) Yes (B) No (C) They are equal. Answer with the option letter only.",
+    "solution_code": "vals = {str(r.get('service_class') or ''): float(r.get('food_sales_per_occupied_seat') or 0) for r in ds.get('_records', []) if str(r.get('route_band') or '') == 'commuter_evening' and str(r.get('service_class') or '') in {'Express_Standard_A', 'Premium_Sleeper_A'}}\na, b = vals.get('Express_Standard_A'), vals.get('Premium_Sleeper_A')\nanswer = 'A' if a is not None and b is not None and a > b else ('B' if a is not None and b is not None and a < b else 'C')"
+  },
+  {
+    "id": "bar_02_q20",
+    "question": "In how many route bands does Express_Standard_A have a higher food_sales_per_occupied_seat than Premium_Sleeper_A? Answer as an integer.",
+    "solution_code": "records = ds.get('_records', [])\nby_band = {}\nfor r in records:\n    band = str(r.get('route_band') or '')\n    service_class = str(r.get('service_class') or '')\n    if service_class in {'Express_Standard_A', 'Premium_Sleeper_A'}:\n        by_band.setdefault(band, {})[service_class] = float(r.get('food_sales_per_occupied_seat') or 0)\nanswer = sum(1 for values in by_band.values() if 'Express_Standard_A' in values and 'Premium_Sleeper_A' in values and values['Express_Standard_A'] > values['Premium_Sleeper_A'])"
+  }
+]

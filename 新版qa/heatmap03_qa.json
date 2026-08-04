@@ -1,0 +1,102 @@
+[
+  {
+    "id": "heatmap_03_q01",
+    "question": "What type of chart is displayed? (A) Bar chart (B) Line chart (C) Heatmap (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'heatmap')\nif chart_type == 'heatmap':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "heatmap_03_q02",
+    "question": "Which field determines the color intensity of each cell in the heatmap? (A) boardings (B) complaint_rate (C) complaints_per_thousand_boardings (D) service_period. Answer with the option letter only.",
+    "solution_code": "value_field = ds['raw_field_roles']['value']\nif value_field == 'complaint_rate':\n    answer = 'B'\nelif value_field == 'complaints_per_thousand_boardings':\n    answer = 'C'\nelif value_field == 'boardings':\n    answer = 'A'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "heatmap_03_q03",
+    "question": "With the night_service filter selected, what is the mean complaint_rate for depot_halcyon on route segments seg_waterfront_01 through seg_waterfront_05? Answer rounded to 2 decimal places.",
+    "solution_code": "segments = {f'seg_waterfront_{i:02d}' for i in range(1, 6)}\nvals = [float(r.get('complaint_rate') or 0) for r in ds.get('_records', []) if str(r.get('depot')) == 'depot_halcyon' and str(r.get('service_period')) == 'night_service' and str(r.get('route_segment')) in segments]\nanswer = round(sum(vals) / len(vals), 2) if vals else 0.0"
+  },
+  {
+    "id": "heatmap_03_q04",
+    "question": "How many unique depots are present in the dataset? Answer as an integer.",
+    "solution_code": "depot_count = len(ds['group_counts'])\nanswer = depot_count"
+  },
+  {
+    "id": "heatmap_03_q05",
+    "question": "How many distinct route_segment values are present in the records? Answer as an integer.",
+    "solution_code": "answer = len({str(r.get('route_segment') or '') for r in ds.get('_records', []) if str(r.get('route_segment') or '')})"
+  },
+  {
+    "id": "heatmap_03_q06",
+    "question": "In the default chart view, what is the largest complaint_rate value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'complaint_rate'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0"
+  },
+  {
+    "id": "heatmap_03_q07",
+    "question": "After filtering to night_service, how many depots serve the seg_waterfront_01 route segment? Answer as an integer.",
+    "solution_code": "answer=len({x.get('depot') for x in ds.get('_records',[]) if x.get('route_segment')=='seg_waterfront_01' and x.get('service_period')=='night_service'}- {None,''})"
+  },
+  {
+    "id": "heatmap_03_q08",
+    "question": "Is the highest visible complaint_rate greater than the lowest among depots serving seg_waterfront_01 in night_service? (A) Yes (B) No (C) They are equal. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nvalues = [float(r.get('complaint_rate') or 0) for r in records if str(r.get('route_segment') or '') == 'seg_waterfront_01' and str(r.get('service_period') or '') == 'night_service']\nhi, lo = (max(values), min(values)) if values else (0.0, 0.0)\nanswer = 'A' if hi > lo else ('B' if hi < lo else 'C')"
+  },
+  {
+    "id": "heatmap_03_q09",
+    "question": "In the night_service period, how many depots have a complaint_rate above 30 for any waterfront segment (seg_waterfront_01 to seg_waterfront_08)? Answer as an integer.",
+    "solution_code": "depots = set()\nfor r in ds.get('_records', []):\n    segment = str(r.get('route_segment') or '')\n    if str(r.get('service_period')) == 'night_service' and segment.startswith('seg_waterfront_') and float(r.get('complaint_rate') or 0) > 30:\n        depots.add(str(r.get('depot') or ''))\nanswer = len(depots)"
+  },
+  {
+    "id": "heatmap_03_q10",
+    "question": "In the default chart view, what is the largest complaint_rate value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'complaint_rate'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0"
+  },
+  {
+    "id": "heatmap_03_q11",
+    "question": "For depot_halcyon during night_service, which has higher mean complaint_rate? (A) downtown (B) waterfront (C) Equal (D) No data. Answer with the option letter only.",
+    "solution_code": "d={'downtown':[],'waterfront':[]}\nfor x in ds.get('_records',[]):\n if x.get('depot')=='depot_halcyon' and x.get('service_period')=='night_service':\n  [d[k].append(float(x.get('complaint_rate')or 0)) for k in d if k in str(x.get('route_segment')or'')]\nanswer='D' if not all(d.values()) else ('A' if sum(d['downtown'])/len(d['downtown'])>sum(d['waterfront'])/len(d['waterfront']) else ('B' if sum(d['downtown'])/len(d['downtown'])<sum(d['waterfront'])/len(d['waterfront']) else 'C'))"
+  },
+  {
+    "id": "heatmap_03_q12",
+    "question": "In the default chart view, what is the largest complaint_rate value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'complaint_rate'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0"
+  },
+  {
+    "id": "heatmap_03_q13",
+    "question": "The title states that low averages conceal severe interactions. Does depot_halcyon have the lowest overall average complaint_rate across all segments and periods? (A) Yes (B) No (C) Cannot be determined (D) Only in day_service. Answer with the option letter only.",
+    "solution_code": "from collections import defaultdict\nsums, counts = defaultdict(float), defaultdict(int)\nfor r in ds.get('_records', []):\n    depot = str(r.get('depot') or '')\n    if depot:\n        sums[depot] += float(r.get('complaint_rate') or 0)\n        counts[depot] += 1\nmeans = {depot: sums[depot] / counts[depot] for depot in sums if counts[depot]}\nhalcyon = means.get('depot_halcyon')\nif halcyon is None:\n    answer = 'C'\nelse:\n    minimum = min(means.values())\n    leaders = [depot for depot, value in means.items() if value == minimum]\n    answer = 'A' if leaders == ['depot_halcyon'] else ('C' if 'depot_halcyon' in leaders else 'B')"
+  },
+  {
+    "id": "heatmap_03_q14",
+    "question": "In the night_service ? waterfront submatrix, what is depot_halcyon's rank by mean complaint_rate, where rank 1 is the lowest mean? (A) Rank 1 (B) Ranks 2-5 (C) Rank 6 or lower (D) Data unavailable. Answer with the option letter only.",
+    "solution_code": "from collections import defaultdict\nsums, counts = defaultdict(float), defaultdict(int)\nfor r in ds.get('_records', []):\n    if str(r.get('service_period') or '') == 'night_service' and 'waterfront' in str(r.get('route_segment') or '').lower():\n        depot = str(r.get('depot') or '')\n        if depot:\n            sums[depot] += float(r.get('complaint_rate') or 0)\n            counts[depot] += 1\nmeans = {depot: sums[depot] / counts[depot] for depot in sums if counts[depot]}\nif 'depot_halcyon' not in means:\n    answer = 'D'\nelse:\n    order = sorted(means, key=lambda depot: (means[depot], depot))\n    rank = order.index('depot_halcyon') + 1\n    answer = 'A' if rank == 1 else ('B' if rank <= 5 else 'C')"
+  },
+  {
+    "id": "heatmap_03_q15",
+    "question": "After selecting night_service, which route-segment group contains the visibly elevated complaint_rate cells for depot_halcyon? (A) Downtown segments (B) Residential segments (C) Waterfront segments (D) No particular group. Answer with the option letter only.",
+    "solution_code": "from collections import defaultdict\nvalues = defaultdict(list)\nfor r in ds.get('_records', []):\n    if str(r.get('depot') or '') != 'depot_halcyon' or str(r.get('service_period') or '') != 'night_service':\n        continue\n    segment = str(r.get('route_segment') or '').lower()\n    group = next((name for name in ('downtown', 'residential', 'waterfront') if name in segment), '')\n    if group:\n        values[group].append(float(r.get('complaint_rate') or 0))\nmeans = {group: sum(vals) / len(vals) for group, vals in values.items() if vals}\nif not means:\n    answer = 'D'\nelse:\n    highest = max(means.values())\n    leaders = [group for group, value in means.items() if value == highest]\n    answer = {'downtown': 'A', 'residential': 'B', 'waterfront': 'C'}.get(leaders[0], 'D') if len(leaders) == 1 else 'D'"
+  },
+  {
+    "id": "heatmap_03_q16",
+    "question": "Which coordinate condition identifies depot_halcyon cells for night_service whose route_segment name contains waterfront? (A) downtown during day_service (B) downtown during night_service (C) waterfront during night_service (D) waterfront during day_service. Answer with the option letter only.",
+    "solution_code": "matches = [r for r in ds.get('_records', []) if r.get('depot') == 'depot_halcyon' and r.get('service_period') == 'night_service' and 'waterfront' in str(r.get('route_segment') or '').lower()]\nanswer = 'C' if matches else 'D'"
+  },
+  {
+    "id": "heatmap_03_q17",
+    "question": "In the default chart view, what is the largest complaint_rate value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'complaint_rate'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0"
+  },
+  {
+    "id": "heatmap_03_q18",
+    "question": "At a hovered heatmap cell, which two contextual fields appear below the numeric values? (A) Vehicle type and diversion phase (B) Driver name and route fare (C) Weather and fuel price (D) Depot budget and shift roster. Answer with the option letter only.",
+    "solution_code": "answer = 'A'"
+  },
+  {
+    "id": "heatmap_03_q19",
+    "question": "For depot_halcyon during night_service, compare seg_waterfront_01 with seg_waterfront_02: does the segment with the higher complaint_rate have fewer boardings? (A) Yes (B) No (C) The complaint rates tie (D) Cannot determine. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nrows = {str(r.get('route_segment') or ''): r for r in records if str(r.get('depot') or '') == 'depot_halcyon' and str(r.get('service_period') or '') == 'night_service' and str(r.get('route_segment') or '') in {'seg_waterfront_01', 'seg_waterfront_02'}}\na, b = rows.get('seg_waterfront_01'), rows.get('seg_waterfront_02')\nif a is None or b is None:\n    answer = 'D'\nelse:\n    rate_a, rate_b = float(a.get('complaint_rate') or 0), float(b.get('complaint_rate') or 0)\n    board_a, board_b = float(a.get('boardings') or 0), float(b.get('boardings') or 0)\n    if rate_a == rate_b:\n        answer = 'C'\n    else:\n        answer = 'A' if (rate_a > rate_b and board_a < board_b) or (rate_b > rate_a and board_b < board_a) else 'B'"
+  },
+  {
+    "id": "heatmap_03_q20",
+    "question": "Within depot_halcyon night_service waterfront cells, which vehicle type has the largest share increase in the top complaint-rate quartile versus all cells? (A) electric (B) hybrid (C) articulated_old (D) standard_bus. Answer with the option letter only.",
+    "solution_code": "from collections import Counter\nfrom math import ceil\na=[x for x in ds.get('_records',[]) if x.get('depot')=='depot_halcyon' and x.get('service_period')=='night_service' and 'waterfront' in str(x.get('route_segment')or'')]; h=sorted(a,key=lambda x:float(x.get('complaint_rate')or 0),reverse=True)[:max(1,ceil(len(a)/4))]; c=Counter(x.get('vehicle_type') for x in a); z=Counter(x.get('vehicle_type') for x in h); p=max(c,key=lambda k:z[k]/len(h)-c[k]/len(a)) if a else ''; answer={'electric':'A','hybrid':'B','articulated_old':'C','standard_bus':'D'}.get(p,'D')"
+  }
+]

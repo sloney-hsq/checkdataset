@@ -1,0 +1,102 @@
+[
+  {
+    "id": "line_07_q01",
+    "question": "What type of chart is displayed? (A) Bar chart (B) Line chart (C) Scatter plot (D) Histogram. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg['chart_type']\nif chart_type == 'line':\n    answer = 'B'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'scatter':\n    answer = 'C'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "line_07_q02",
+    "question": "Which field is encoded on the x-axis? (A) service_hub (B) resolution_minutes (C) week_index (D) repeat_complaint_rate. Answer with the option letter only.",
+    "solution_code": "x_field = ds['raw_field_roles']['x_axis_field']\nif x_field == 'week_index':\n    answer = 'C'\nelif x_field == 'service_hub':\n    answer = 'A'\nelif x_field == 'resolution_minutes':\n    answer = 'B'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "line_07_q03",
+    "question": "What is the mean resolution_minutes for the alphabetically first service_hub label over week_index 1 through 8 inclusive (8 weekly values for that hub)?",
+    "solution_code": "gf = ds['raw_field_roles'].get('group_by_field') or 'service_hub'\nxf = ds['raw_field_roles'].get('x_axis_field') or 'week_index'\nrecs = ds.get('_records', [])\nlabels = sorted({str(r.get(gf, '')) for r in recs if str(r.get(gf, '')).strip()})\nif not labels:\n    answer = round(0.0, 4)\nelse:\n    h0 = labels[0]\n    vals = []\n    for r in recs:\n        if str(r.get(gf, '')) != h0:\n            continue\n        try:\n            w = float(r.get(xf, r.get('week_index', -999)))\n        except (TypeError, ValueError):\n            continue\n        if 1.0 <= w <= 8.0:\n            try:\n                vals.append(float(r.get('resolution_minutes') or 0))\n            except (TypeError, ValueError):\n                continue\n    answer = round(sum(vals) / len(vals), 4) if vals else round(0.0, 4)"
+  },
+  {
+    "id": "line_07_q04",
+    "question": "What is the minimum resolution_minutes value observed across all hubs and weeks? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "min_val = ds['y_global']['min']\nanswer = round(min_val, 4)"
+  },
+  {
+    "id": "line_07_q05",
+    "question": "Are any line-chart records in the post_launch phase? (A) Yes (B) No. Answer with the option letter only.",
+    "solution_code": "answer = 'A' if int(ds.get('stage_counts', {}).get('post_launch', 0)) > 0 else 'B'"
+  },
+  {
+    "id": "line_07_q06",
+    "question": "What is the mean resolution_minutes for Hub_H over week_index 1 through 8 inclusive (8 weekly points)?",
+    "solution_code": "vals=[float(r.get('resolution_minutes') or 0) for r in ds.get('_records', []) if str(r.get('service_hub')) == 'Hub_H' and 1 <= int(float(r.get('week_index') or 0)) <= 8]\nanswer=round(sum(vals)/len(vals),4) if vals else 0.0"
+  },
+  {
+    "id": "line_07_q07",
+    "question": "What is the average repeat_complaint_rate for the alphabetically second service_hub label (lexicographically second-smallest among hubs present) during week_index 24 through 31 inclusive (8 weekly values for that hub)?",
+    "solution_code": "gf = ds['raw_field_roles'].get('group_by_field') or 'service_hub'\nxf = ds['raw_field_roles'].get('x_axis_field') or 'week_index'\nrecs = ds.get('_records', [])\nlabels = sorted({str(r.get(gf, '')) for r in recs if str(r.get(gf, '')).strip()})\nif len(labels) < 2:\n    answer = round(0.0, 4)\nelse:\n    h1 = labels[1]\n    vals = []\n    for r in recs:\n        if str(r.get(gf, '')) != h1:\n            continue\n        try:\n            w = float(r.get(xf, r.get('week_index', -999)))\n        except (TypeError, ValueError):\n            continue\n        if 24.0 <= w <= 31.0:\n            try:\n                vals.append(float(r.get('repeat_complaint_rate') or 0))\n            except (TypeError, ValueError):\n                continue\n    answer = round(sum(vals) / len(vals), 4) if vals else round(0.0, 4)"
+  },
+  {
+    "id": "line_07_q08",
+    "question": "What is the speed improvement rate (decline per week) for Hub_D from week 1 to week 16? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "rows = ds.get('_records', [])\ndef _value(week):\n    row = next((r for r in rows if str(r.get('service_hub')) == 'Hub_D' and int(r.get('week_index') or 0) == week), None)\n    return float(row.get('resolution_minutes') or 0) if row else None\nw1, w16 = _value(1), _value(16)\nanswer = round((w1 - w16) / 15.0, 4) if w1 is not None and w16 is not None else 0.0"
+  },
+  {
+    "id": "line_07_q09",
+    "question": "What is the mean resolution_minutes for Hub_H over weeks 1-4 minus the mean for Hub_A over weeks 1-4? (8 points total.)",
+    "solution_code": "a=[float(r.get('resolution_minutes') or 0) for r in ds.get('_records', []) if str(r.get('service_hub')) == 'Hub_H' and 1 <= int(float(r.get('week_index') or 0)) <= 4]\nb=[float(r.get('resolution_minutes') or 0) for r in ds.get('_records', []) if str(r.get('service_hub')) == 'Hub_A' and 1 <= int(float(r.get('week_index') or 0)) <= 4]\nanswer=round((sum(a)/len(a) if a else 0.0)-(sum(b)/len(b) if b else 0.0),4)"
+  },
+  {
+    "id": "line_07_q10",
+    "question": "What is the maximum visible resolution_minutes for Hub_D? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(float(ds.get('group_max_y', {}).get('Hub_D', 0.0)), 4)"
+  },
+  {
+    "id": "line_07_q11",
+    "question": "Which hub has the lowest mean repeat_complaint_rate over the entire period? (A) Hub_A (B) Hub_E (C) Hub_B (D) Hub_C. Answer with the option letter only.",
+    "solution_code": "means = ds['multi_y_stats']['repeat_complaint_rate']['group_mean']\nchoices = ['Hub_A', 'Hub_E', 'Hub_B', 'Hub_C']\navailable = [name for name in choices if name in means]\nleader = min(available, key=lambda name: (float(means[name]), name)) if available else ''\nanswer = {'Hub_A': 'A', 'Hub_E': 'B', 'Hub_B': 'C', 'Hub_C': 'D'}.get(leader, 'D')"
+  },
+  {
+    "id": "line_07_q12",
+    "question": "For Hub_D, what is the overall trend direction of resolution_minutes across all weeks? (A) positive (B) negative (C) high_variance (D) flat. Answer with the option letter only.",
+    "solution_code": "direction = ds['subgroup_slope_direction']['Hub_D']\nif direction == 'negative':\n    answer = 'B'\nelif direction == 'positive':\n    answer = 'A'\nelif direction == 'high_variance':\n    answer = 'C'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "line_07_q13",
+    "question": "What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)"
+  },
+  {
+    "id": "line_07_q14",
+    "question": "For Hub_D and Hub_F, is the ordering by mean resolution_minutes (lower is better) the reverse of the ordering by mean repeat_complaint_rate (lower is better)? (A) Yes (B) No (C) They tie on at least one metric (D) Data unavailable. Answer with the option letter only.",
+    "solution_code": "speed = ds['group_mean_y']\nquality = ds['multi_y_stats']['repeat_complaint_rate']['group_mean']\nif 'Hub_D' not in speed or 'Hub_F' not in speed or 'Hub_D' not in quality or 'Hub_F' not in quality:\n    answer = 'D'\nelse:\n    speed_diff = float(speed['Hub_D']) - float(speed['Hub_F'])\n    quality_diff = float(quality['Hub_D']) - float(quality['Hub_F'])\n    if speed_diff == 0 or quality_diff == 0:\n        answer = 'C'\n    else:\n        answer = 'A' if speed_diff * quality_diff < 0 else 'B'"
+  },
+  {
+    "id": "line_07_q15",
+    "question": "What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)"
+  },
+  {
+    "id": "line_07_q16",
+    "question": "Does the overall mean repeat_complaint_rate hide that either Hub_D or Hub_F has a higher mean repeat_complaint_rate than the overall mean? (A) Yes (B) No (C) Cannot be determined (D) Not applicable. Answer with the option letter only.",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if r.get('repeat_complaint_rate') is not None]\nby_hub = {}\nfor r in rows:\n    hub = str(r.get('hub') or r.get('hub_name') or r.get('series_id') or '')\n    if hub in {'Hub_D', 'Hub_F'}:\n        by_hub.setdefault(hub, []).append(float(r['repeat_complaint_rate']))\nif not rows or not by_hub:\n    answer = 'C'\nelse:\n    overall = sum(float(r['repeat_complaint_rate']) for r in rows) / len(rows)\n    answer = 'A' if max(sum(v) / len(v) for v in by_hub.values() if v) > overall else 'B'"
+  },
+  {
+    "id": "line_07_q17",
+    "question": "For the alphabetically first visible service_hub label, what is the Pearson correlation coefficient between week_index and resolution_minutes on weeks 1 through 5? Answer rounded to 2 decimal places.",
+    "solution_code": "import math\nrecords = ds.get('_records', [])\nlabels = sorted({str(r.get('service_hub') or '') for r in records if str(r.get('service_hub') or '')})\ntarget = labels[0] if labels else ''\npairs = sorted([(float(r.get('week_index') or 0), float(r.get('resolution_minutes') or 0)) for r in records if str(r.get('service_hub')) == target and 1 <= int(r.get('week_index') or 0) <= 5])\nxs, ys = [p[0] for p in pairs], [p[1] for p in pairs]\nn = len(xs); mx, my = (sum(xs) / n, sum(ys) / n) if n else (0.0, 0.0)\nnum = sum((x - mx) * (y - my) for x, y in zip(xs, ys))\ndx = math.sqrt(sum((x - mx) ** 2 for x in xs)); dy = math.sqrt(sum((y - my) ** 2 for y in ys))\nanswer = round(num / (dx * dy), 2) if n >= 2 and dx * dy else 0.0"
+  },
+  {
+    "id": "line_07_q18",
+    "question": "For Hub_D, at which week is repeat_complaint_rate higher: week 21 or week 22? (A) Week 21 (B) Week 22 (C) They are equal (D) Data unavailable. Answer with the option letter only.",
+    "solution_code": "rows = ds.get('_records', [])\ndef _rate(week):\n    hit = next((r for r in rows if str(r.get('service_hub')) == 'Hub_D' and int(r.get('week_index') or 0) == week), None)\n    return round(float(hit.get('repeat_complaint_rate')) * 100, 2) if hit and hit.get('repeat_complaint_rate') is not None else None\na = _rate(21)\nb = _rate(22)\nif a is None or b is None:\n    answer = 'D'\nelif a > b:\n    answer = 'A'\nelif b > a:\n    answer = 'B'\nelse:\n    answer = 'C'"
+  },
+  {
+    "id": "line_07_q19",
+    "question": "Is the triage script launch at week 12 uniformly beneficial for all hubs when considering both speed and quality? (A) Yes (B) No (C) Mostly yes (D) Unclear. Answer with the option letter only.",
+    "solution_code": "rows = ds.get('_records', [])\nhubs = sorted({str(r.get('service_hub') or '') for r in rows if r.get('service_hub')})\nuniform = True\nfor hub in hubs:\n    pre = [r for r in rows if str(r.get('service_hub')) == hub and int(r.get('week_index') or 0) <= 11]\n    post = [r for r in rows if str(r.get('service_hub')) == hub and int(r.get('week_index') or 0) >= 13]\n    if not pre or not post:\n        uniform = False\n        break\n    pre_speed = sum(float(r.get('resolution_minutes') or 0) for r in pre) / len(pre)\n    post_speed = sum(float(r.get('resolution_minutes') or 0) for r in post) / len(post)\n    pre_quality = sum(float(r.get('repeat_complaint_rate') or 0) for r in pre) / len(pre)\n    post_quality = sum(float(r.get('repeat_complaint_rate') or 0) for r in post) / len(post)\n    if not (post_speed < pre_speed and post_quality < pre_quality):\n        uniform = False\nanswer = 'A' if uniform else 'B'"
+  },
+  {
+    "id": "line_07_q20",
+    "question": "What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)"
+  }
+]

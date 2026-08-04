@@ -1,0 +1,102 @@
+[
+  {
+    "id": "parallel_06_q01",
+    "question": "What type of chart is displayed? (A) Bar chart (B) Scatter plot (C) Parallel coordinates (D) Line chart. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', ds.get('chart_type', 'parallel'))\nif chart_type == 'parallel':\n    answer = 'C'\nelse:\n    answer = 'A'"
+  },
+  {
+    "id": "parallel_06_q02",
+    "question": "Which field is used to group or color the lines in the chart? (A) region_cluster (B) stage_code (C) underwriting_regime (D) branch_period_id. Answer with the option letter only.",
+    "solution_code": "group_field = ds['raw_field_roles']['group_by_field']\nif group_field == 'underwriting_regime':\n    answer = 'C'\nelif group_field == 'region_cluster':\n    answer = 'A'\nelif group_field == 'stage_code':\n    answer = 'B'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "parallel_06_q03",
+    "question": "On the approval_rate dimension, which underwriting regime reaches the highest maximum approval_rate among its records? (A) balanced_standard (B) conservative_tight (C) loosened_screening (D) resilient_partner.",
+    "solution_code": "gm = ds.get('group_max_y') or {}\norder = [('balanced_standard', 'A'), ('conservative_tight', 'B'), ('loosened_screening', 'C'), ('resilient_partner', 'D')]\nsub = {k: gm[k] for k, _ in order if k in gm}\nif not sub:\n    answer = 'D'\nelse:\n    mx = max(sub.values())\n    best = sorted([k for k, v in sub.items() if v == mx])[0]\n    answer = next(ch for k, ch in order if k == best)"
+  },
+  {
+    "id": "parallel_06_q04",
+    "question": "What is the largest booked_volume value shown in a data-point tooltip? Answer as an integer.",
+    "solution_code": "values = [float(r.get('booked_volume') or 0) for r in ds.get('_records', []) if r.get('booked_volume') is not None]\nanswer = int(round(max(values))) if values else 0"
+  },
+  {
+    "id": "parallel_06_q05",
+    "question": "What is the maximum 'approval_rate' observed in the 'conservative_tight' regime? Answer as a decimal rounded to 2 places.",
+    "solution_code": "max_ar = ds['group_max_y']['conservative_tight']\nanswer = round(max_ar, 2)"
+  },
+  {
+    "id": "parallel_06_q06",
+    "question": "For branch_period_id RP_00001 at the tooltip-visible Stage 'During Rate Shock', what restructuring_rate is shown? Answer rounded to 2 decimal places.",
+    "solution_code": "hit = next((r for r in ds.get('_records', []) if str(r.get('branch_period_id') or '') == 'RP_00001' and str(r.get('stage_code') or '') == 'in_rate_shock'), None)\nanswer = round(float(hit.get('restructuring_rate') or 0), 2) if hit else 0.0"
+  },
+  {
+    "id": "parallel_06_q07",
+    "question": "What is the maximum visible primary plotted value in this parallel-coordinates chart? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)"
+  },
+  {
+    "id": "parallel_06_q08",
+    "question": "What is the maximum visible primary plotted value in this parallel-coordinates chart? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)"
+  },
+  {
+    "id": "parallel_06_q09",
+    "question": "How many 'balanced_standard' records have 'restructuring_rate' above 12.0? Answer as an integer.",
+    "solution_code": "records = ds.get('_records', [])\ncount = sum(1 for r in records if r['underwriting_regime'] == 'balanced_standard' and r['restructuring_rate'] > 12.0)\nanswer = count"
+  },
+  {
+    "id": "parallel_06_q10",
+    "question": "For resilient_partner branches RP_00001-RP_00004, what is the average delinquency_90d change from before_rate_shock to in_rate_shock? (4 pairs, 8 points total.)",
+    "solution_code": "v=[]\nfor i in range(1,5):\n b=[r for r in ds.get('_records',[]) if str(r.get('branch_period_id'))==f'RP_{i:05d}' and r.get('stage_code')=='before_rate_shock'][0]\n e=[r for r in ds.get('_records',[]) if str(r.get('branch_period_id'))==f'RP_{i:05d}' and r.get('stage_code')=='in_rate_shock'][0]\n v.append(float(e['delinquency_90d'])-float(b['delinquency_90d']))\nanswer=round(sum(v)/len(v),2) if v else 0.0"
+  },
+  {
+    "id": "parallel_06_q11",
+    "question": "After brushing to select only records with 'approval_rate' > 85 and 'booked_volume' > 6,000,000, which regime dominates this subset? (A) conservative_tight (B) balanced_standard (C) resilient_partner (D) loosened_screening. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nfiltered = [r for r in records if r['approval_rate'] > 85 and r['booked_volume'] > 6000000]\nif not filtered:\n    answer = 'D'  # fallback\nelse:\n    regime_counts = {}\n    for r in filtered:\n        reg = r['underwriting_regime']\n        regime_counts[reg] = regime_counts.get(reg, 0) + 1\n    dominant = max(regime_counts, key=regime_counts.get)\n    if dominant == 'loosened_screening':\n        answer = 'D'\n    elif dominant == 'resilient_partner':\n        answer = 'C'\n    elif dominant == 'balanced_standard':\n        answer = 'B'\n    else:\n        answer = 'A'"
+  },
+  {
+    "id": "parallel_06_q12",
+    "question": "When comparing regimes on 'collateral_quality', which statement is true after filtering to high 'approval_rate' (>80)? (A) conservative_tight has the highest mean (B) resilient_partner has the highest mean (C) loosened_screening has the highest mean (D) balanced_standard has the highest mean. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nhigh_ar = [r for r in records if r['approval_rate'] > 80]\nregimes = ['resilient_partner', 'loosened_screening', 'balanced_standard', 'conservative_tight']\nmeans = {}\nfor reg in regimes:\n    vals = [r['collateral_quality'] for r in high_ar if r['underwriting_regime'] == reg]\n    if vals:\n        means[reg] = sum(vals) / len(vals)\n    else:\n        means[reg] = -1\nbest_regime = max(means, key=means.get)\nif best_regime == 'resilient_partner':\n    answer = 'B'\nelif best_regime == 'loosened_screening':\n    answer = 'C'\nelif best_regime == 'balanced_standard':\n    answer = 'D'\nelse:\n    answer = 'A'"
+  },
+  {
+    "id": "parallel_06_q13",
+    "question": "Is the Pearson correlation between approval_rate and collateral_quality across all visible records positive? (A) Yes (B) No (C) Cannot be determined (D) Only for some regimes. Answer with the option letter only.",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if r.get('approval_rate') is not None and r.get('collateral_quality') is not None]\nxs, ys = [float(r['approval_rate']) for r in rows], [float(r['collateral_quality']) for r in rows]\nif len(xs) < 2:\n    answer = 'C'\nelse:\n    mx, my = sum(xs) / len(xs), sum(ys) / len(ys)\n    den = (sum((x-mx)**2 for x in xs) * sum((y-my)**2 for y in ys)) ** 0.5\n    if not den:\n        answer = 'C'\n    else:\n        corr = sum((x-mx)*(y-my) for x,y in zip(xs,ys)) / den\n        answer = 'A' if corr > 0 else 'B'"
+  },
+  {
+    "id": "parallel_06_q14",
+    "question": "Comparing the visible collateral_quality values for loosened_screening and resilient_partner, does loosened_screening lead on collateral_quality? (A) Yes (B) No (C) Only before rate shock (D) They tie. Answer with the option letter only.",
+    "solution_code": "from statistics import mean\nls = [float(r.get('collateral_quality') or 0) for r in ds.get('_records', []) if str(r.get('underwriting_regime') or '') == 'loosened_screening' and r.get('collateral_quality') is not None]\nrp = [float(r.get('collateral_quality') or 0) for r in ds.get('_records', []) if str(r.get('underwriting_regime') or '') == 'resilient_partner' and r.get('collateral_quality') is not None]\nif not ls or not rp:\n    answer = 'B'\nelse:\n    ls_mean, rp_mean = mean(ls), mean(rp)\n    answer = 'A' if ls_mean > rp_mean else ('D' if ls_mean == rp_mean else 'B')"
+  },
+  {
+    "id": "parallel_06_q15",
+    "question": "After brushing records with 'approval_rate' above 80 and 'booked_volume' above 5,000,000, which listed underwriting regime has the highest mean 'collateral_quality'? (A) loosened_screening (B) conservative_tight (C) resilient_partner (D) balanced_standard. Answer with the option letter only.",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if float(r.get('approval_rate') or 0) > 80 and float(r.get('booked_volume') or 0) > 5000000]\nchoices = {'A': 'loosened_screening', 'B': 'conservative_tight', 'C': 'resilient_partner', 'D': 'balanced_standard'}\nmeans = {}\nfor letter, name in choices.items():\n    values = [float(r.get('collateral_quality') or 0) for r in rows if r.get('underwriting_regime') == name]\n    if values:\n        means[letter] = sum(values) / len(values)\nif not means:\n    answer = 'D'\nelse:\n    best = max(means.values())\n    answer = min(letter for letter, value in means.items() if value == best)"
+  },
+  {
+    "id": "parallel_06_q16",
+    "question": "After brushing records with approval_rate above 80 and booked_volume above 5,000,000, how many distinct underwriting regimes are present? (A) 0 (B) 1 (C) 2 (D) 3 or more. Answer with the option letter only.",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if r.get('approval_rate') is not None and r.get('booked_volume') is not None and float(r['approval_rate']) > 80 and float(r['booked_volume']) > 5000000]\ncount = len({str(r.get('underwriting_regime') or '') for r in rows if r.get('underwriting_regime')})\nanswer = 'A' if count == 0 else ('B' if count == 1 else ('C' if count == 2 else 'D'))"
+  },
+  {
+    "id": "parallel_06_q17",
+    "question": "Among records with 'approval_rate' above 80, what fraction belong to underwriting regimes whose every record has 'collateral_quality' above 85? Answer as a decimal rounded to 4 places.",
+    "solution_code": "records = ds.get('_records', [])\nby_regime = {}\nfor r in records:\n    regime = r.get('underwriting_regime')\n    if regime:\n        by_regime.setdefault(regime, []).append(float(r.get('collateral_quality') or 0))\ngood_regimes = {regime for regime, values in by_regime.items() if values and min(values) > 85}\nhigh = [r for r in records if float(r.get('approval_rate') or 0) > 80]\nanswer = round(sum(1 for r in high if r.get('underwriting_regime') in good_regimes) / len(high), 4) if high else 0.0"
+  },
+  {
+    "id": "parallel_06_q18",
+    "question": "During in_rate_shock, what is the mean restructuring_rate for LS_00001-LS_00004 minus RP_00001-RP_00004? (8 points total.)",
+    "solution_code": "a=[float(r['restructuring_rate']) for r in ds.get('_records',[]) if str(r.get('branch_period_id')) in {f'LS_{i:05d}' for i in range(1,5)} and r.get('stage_code')=='in_rate_shock']\nb=[float(r['restructuring_rate']) for r in ds.get('_records',[]) if str(r.get('branch_period_id')) in {f'RP_{i:05d}' for i in range(1,5)} and r.get('stage_code')=='in_rate_shock']\nanswer=round((sum(a)/len(a) if a else 0)-(sum(b)/len(b) if b else 0),2)"
+  },
+  {
+    "id": "parallel_06_q19",
+    "question": "Is the mean 'restructuring_rate' for 'resilient_partner' lower than the mean for all other underwriting regimes combined? (A) Yes (B) No (C) Equal (D) Data unavailable. Answer with the option letter only.",
+    "solution_code": "rows = ds.get('_records', [])\na = [float(r.get('restructuring_rate') or 0) for r in rows if r.get('underwriting_regime') == 'resilient_partner']\nb = [float(r.get('restructuring_rate') or 0) for r in rows if r.get('underwriting_regime') != 'resilient_partner']\nif not a or not b:\n    answer = 'D'\nelse:\n    left, right = sum(a) / len(a), sum(b) / len(b)\n    answer = 'A' if left < right else ('B' if left > right else 'C')"
+  },
+  {
+    "id": "parallel_06_q20",
+    "question": "Overall, 'loosened_screening' has the highest mean 'approval_rate'. Is it also the best performer on 'delinquency_90d'? (A) Yes (B) No (C) Only before rate shock (D) It is average. Answer with the option letter only.",
+    "solution_code": "ls_mean_delinq = ds['multi_y_stats']['delinquency_90d']['group_mean']['loosened_screening']\nbest_regime = ds['multi_y_stats']['delinquency_90d']['group_rank_asc'][0]  # lowest delinquency\nif best_regime == 'loosened_screening':\n    answer = 'A'\nelse:\n    answer = 'B'"
+  }
+]

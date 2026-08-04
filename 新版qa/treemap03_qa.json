@@ -1,0 +1,102 @@
+[
+  {
+    "id": "treemap_03_q01",
+    "question": "What type of chart is used to visualize the storage mesh data? (A) Bar chart (B) Line chart (C) Treemap (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'treemap')\nif chart_type == 'treemap':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "treemap_03_q02",
+    "question": "In the default view, what data field determines the area of each rectangle? (A) access_density (B) recoverable_index (C) used_capacity_tb (D) repair_ticket_count. Answer with the option letter only.",
+    "solution_code": "ts = pkg.get('theme_spec') or {}\nscfg = ts.get('series_configuration') or {}\narea_field = scfg.get('value_field', 'used_capacity_tb')\nif area_field == 'used_capacity_tb':\n    answer = 'C'\nelif area_field == 'access_density':\n    answer = 'A'\nelif area_field == 'recoverable_index':\n    answer = 'B'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "treemap_03_q03",
+    "question": "What is the maximum visible used capacity (in TB) of a storage-mesh treemap leaf? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "values=[float(r.get('used_capacity_tb') or 0) for r in ds.get('_records',[]) if int(r.get('level_depth') or 0)>=3]\nanswer=round(max(values),4) if values else 0.0"
+  },
+  {
+    "id": "treemap_03_q04",
+    "question": "What is the maximum used capacity (in TB) among all leaf-level blocks? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "leaves = [r for r in ds.get('_records', []) if int(r.get('level_depth', 0)) >= 3]\nmax_capacity = max([float(r.get('used_capacity_tb', 0)) for r in leaves]) if leaves else 0\nanswer = round(max_capacity, 4)"
+  },
+  {
+    "id": "treemap_03_q05",
+    "question": "How many distinct sector clusters (top-level groups, level_depth=1) are visible in this treemap? Answer as an integer.",
+    "solution_code": "records = ds.get('_records', [])\nsectors = {str(r.get('sector_cluster') or '').strip() for r in records if int(r.get('level_depth', 0)) == 1 and str(r.get('sector_cluster') or '').strip()}\nanswer = len(sectors)"
+  },
+  {
+    "id": "treemap_03_q06",
+    "question": "What is the maximum visible used_capacity_tb among leaf blocks with level_depth at least 3? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\nvalues = [float(r.get('used_capacity_tb') or 0) for r in records if int(r.get('level_depth') or 0) >= 3]\nanswer = round(max(values), 4) if values else 0.0"
+  },
+  {
+    "id": "treemap_03_q07",
+    "question": "What is the used capacity (in TB) of the largest leaf block named 'Auralith Span / Bulk Archive / B1'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "target_name = 'Auralith Span / Bulk Archive / B1'\nrecords = ds.get('_records', [])\nfor r in records:\n    if r.get('node_name') == target_name and int(r.get('level_depth', 0)) >= 3:\n        answer = round(float(r.get('used_capacity_tb', 0)), 4)\n        break\nelse:\n    answer = 0.0"
+  },
+  {
+    "id": "treemap_03_q08",
+    "question": "What is the repair ticket count of the leaf block with the highest repair burden? Answer as an integer.",
+    "solution_code": "leaves = [r for r in ds.get('_records', []) if int(r.get('level_depth', 0)) >= 3]\nhighest_repair = max(leaves, key=lambda r: int(r.get('repair_ticket_count', 0)))\nanswer = int(highest_repair.get('repair_ticket_count', 0))"
+  },
+  {
+    "id": "treemap_03_q09",
+    "question": "What is the absolute difference in used capacity (in TB) between the Auralith_Span sector and the Frostmere_Grid sector? Answer as a decimal rounded to 4 places.",
+    "solution_code": "auralith_cap = ds['chart_specific']['group_totals']['Auralith_Span']\nfrostmere_cap = ds['chart_specific']['group_totals']['Frostmere_Grid']\nanswer = round(abs(auralith_cap - frostmere_cap), 4)"
+  },
+  {
+    "id": "treemap_03_q10",
+    "question": "How many storage bands are present in the Auralith_Span sector? Answer as an integer.",
+    "solution_code": "sector_records = [r for r in ds.get('_records', []) if r.get('sector_cluster') == 'Auralith_Span' and int(r.get('level_depth', 0)) == 2]\nanswer = len(sector_records)"
+  },
+  {
+    "id": "treemap_03_q11",
+    "question": "Does parity_mirror appear in both Auralith_Span and Frostmere_Grid sectors? (A) Yes (B) No (C) Cannot be determined (D) Not applicable. Answer with the option letter only.",
+    "solution_code": "a=set(); b=set()\nfor r in ds.get('_records',[]):\n    if int(r.get('level_depth') or 0)==2 and str(r.get('sector_cluster') or '')=='Auralith_Span': a.add(str(r.get('storage_band') or ''))\n    if int(r.get('level_depth') or 0)==2 and str(r.get('sector_cluster') or '')=='Frostmere_Grid': b.add(str(r.get('storage_band') or ''))\nanswer='A' if 'parity_mirror' in a and 'parity_mirror' in b else 'B'"
+  },
+  {
+    "id": "treemap_03_q12",
+    "question": "After drilling down into Auralith_Span, which band has the lowest average access density? (A) bulk_archive (B) parity_mirror (C) relay_buffer (D) cold_stack. Answer with the option letter only.",
+    "solution_code": "options = ['bulk_archive', 'parity_mirror', 'relay_buffer', 'cold_stack']\nmeans = {}\nfor band in options:\n    values = [float(r.get('access_density') or 0) for r in ds.get('_records', []) if str(r.get('sector_cluster')) == 'Auralith_Span' and str(r.get('storage_band')) == band and int(r.get('level_depth') or 0) >= 3]\n    if values:\n        means[band] = sum(values) / len(values)\nlowest = min(means, key=means.get) if means else ''\nanswer = {'bulk_archive': 'A', 'parity_mirror': 'B', 'relay_buffer': 'C', 'cold_stack': 'D'}.get(lowest, 'D')"
+  },
+  {
+    "id": "treemap_03_q13",
+    "question": "In the default chart view, what is the largest recoverable_index value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "values=[float(r.get('recoverable_index') or 0) for r in ds.get('_records',[]) if int(r.get('level_depth') or 0) == 1]\nanswer=round(max(values),4) if values else 0.0"
+  },
+  {
+    "id": "treemap_03_q14",
+    "question": "In the default chart view, what is the largest recoverable_index value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "values=[float(r.get('recoverable_index') or 0) for r in ds.get('_records',[]) if int(r.get('level_depth') or 0) == 1]\nanswer=round(max(values),4) if values else 0.0"
+  },
+  {
+    "id": "treemap_03_q15",
+    "question": "In the default chart view, what is the largest recoverable_index value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "values=[float(r.get('recoverable_index') or 0) for r in ds.get('_records',[]) if int(r.get('level_depth') or 0) == 1]\nanswer=round(max(values),4) if values else 0.0"
+  },
+  {
+    "id": "treemap_03_q16",
+    "question": "In the default chart view, what is the largest recoverable_index value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "values=[float(r.get('recoverable_index') or 0) for r in ds.get('_records',[]) if int(r.get('level_depth') or 0) == 1]\nanswer=round(max(values),4) if values else 0.0"
+  },
+  {
+    "id": "treemap_03_q17",
+    "question": "What is the access density of the 'Auralith Span / Bulk Archive' band? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "target_name = 'Auralith Span / Bulk Archive'\nrecords = ds.get('_records', [])\nfor r in records:\n    if r.get('node_name') == target_name and int(r.get('level_depth', 0)) == 2:\n        answer = round(float(r.get('access_density', 0)), 4)\n        break\nelse:\n    answer = 0.0"
+  },
+  {
+    "id": "treemap_03_q18",
+    "question": "What is the recoverable index of the Frostmere_Grid sector? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "sector_records = [r for r in ds.get('_records', []) if r.get('sector_cluster') == 'Frostmere_Grid' and int(r.get('level_depth', 0)) == 1]\nif sector_records:\n    recoverable = float(sector_records[0].get('recoverable_index', 0))\n    answer = round(recoverable, 4)\nelse:\n    answer = 0.0"
+  },
+  {
+    "id": "treemap_03_q19",
+    "question": "Using top-level sector records, is the sector with the highest used_capacity_tb also the sector with the highest repair_ticket_count? (A) Yes (B) No (C) Data unavailable (D) Not applicable. Answer with the option letter only.",
+    "solution_code": "capacity = {}\nrepairs = {}\nfor r in ds.get('_records', []):\n    if int(r.get('level_depth') or 0) == 1:\n        sector = str(r.get('sector_cluster') or '')\n        if sector:\n            capacity[sector] = float(r.get('used_capacity_tb') or 0)\n            repairs[sector] = float(r.get('repair_ticket_count') or 0)\nif not capacity or not repairs:\n    answer = 'C'\nelse:\n    capacity_top = {name for name, value in capacity.items() if value == max(capacity.values())}\n    repair_top = {name for name, value in repairs.items() if value == max(repairs.values())}\n    answer = 'A' if capacity_top & repair_top else 'B'"
+  },
+  {
+    "id": "treemap_03_q20",
+    "question": "When comparing average access density, is Frostmere_Grid's live_cache band higher than Auralith_Span's bulk_archive band? (A) Yes (B) No (C) They are equal (D) Data unavailable. Answer with the option letter only.",
+    "solution_code": "frostmere = [float(r.get('access_density') or 0) for r in ds.get('_records', []) if str(r.get('sector_cluster')) == 'Frostmere_Grid' and str(r.get('storage_band')) == 'live_cache' and int(r.get('level_depth') or 0) >= 3]\nauralith = [float(r.get('access_density') or 0) for r in ds.get('_records', []) if str(r.get('sector_cluster')) == 'Auralith_Span' and str(r.get('storage_band')) == 'bulk_archive' and int(r.get('level_depth') or 0) >= 3]\nif not frostmere or not auralith:\n    answer = 'D'\nelse:\n    frost_mean = sum(frostmere) / len(frostmere)\n    auralith_mean = sum(auralith) / len(auralith)\n    answer = 'A' if frost_mean > auralith_mean else ('B' if frost_mean < auralith_mean else 'C')"
+  }
+]

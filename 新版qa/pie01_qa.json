@@ -1,0 +1,102 @@
+[
+  {
+    "id": "pie_01_q01",
+    "question": "What type of chart is displayed in the visualization? (A) Bar chart (B) Line chart (C) Pie chart (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'pie')\nif chart_type == 'pie':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "pie_01_q02",
+    "question": "Which field is used to label each slice of the pie chart? (A) customer_status (B) order_count (C) channel (D) avg_order_value. Answer with the option letter only.",
+    "solution_code": "label_field = ds['raw_field_roles']['category_field']\nif label_field == 'channel':\n    answer = 'C'\nelif label_field == 'customer_status':\n    answer = 'A'\nelif label_field == 'order_count':\n    answer = 'B'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "pie_01_q03",
+    "question": "What is the conditioned_share percentage for referral_links among first_time customers? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if str(r.get('customer_status')) == 'first_time']\ntotal = sum(float(r.get('order_count') or 0) for r in rows)\nreferral = sum(float(r.get('order_count') or 0) for r in rows if str(r.get('channel')) == 'referral_links')\nanswer = round(referral / total, 4) if total else 0.0"
+  },
+  {
+    "id": "pie_01_q04",
+    "question": "Are any orders from first_time customers? (A) Yes (B) No. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nanswer = 'A' if any(str(r.get('customer_status') or '') == 'first_time' and float(r.get('order_count') or 0) > 0 for r in records) else 'B'"
+  },
+  {
+    "id": "pie_01_q05",
+    "question": "What is the maximum conditioned_share percentage among all channels for first_time customers? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if str(r.get('customer_status')) == 'first_time']\ntotals = {}\nfor r in rows:\n    channel = str(r.get('channel') or '')\n    if channel:\n        totals[channel] = totals.get(channel, 0.0) + float(r.get('order_count') or 0)\ndenominator = sum(totals.values())\nanswer = round(max(totals.values()) / denominator, 4) if totals and denominator else 0.0"
+  },
+  {
+    "id": "pie_01_q06",
+    "question": "What is the rank of search_ads among channels by conditioned_share for first_time customers? (Rank 1 is highest.) Answer as an integer.",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if str(r.get('customer_status')) == 'first_time']\ntotals = {}\nfor r in rows:\n    channel = str(r.get('channel') or '')\n    if channel:\n        totals[channel] = totals.get(channel, 0.0) + float(r.get('order_count') or 0)\nranked = sorted(totals, key=lambda channel: (-totals[channel], channel))\nanswer = ranked.index('search_ads') + 1 if 'search_ads' in ranked else 0"
+  },
+  {
+    "id": "pie_01_q07",
+    "question": "What is the conditioned_share percentage for referral_links minus that for search_ads among first_time customers? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if str(r.get('customer_status')) == 'first_time']\ntotals = {}\nfor r in rows:\n    channel = str(r.get('channel') or '')\n    if channel:\n        totals[channel] = totals.get(channel, 0.0) + float(r.get('order_count') or 0)\ndenominator = sum(totals.values())\nanswer = round((totals.get('referral_links', 0.0) - totals.get('search_ads', 0.0)) / denominator, 4) if denominator else 0.0"
+  },
+  {
+    "id": "pie_01_q08",
+    "question": "What is the sum of conditioned_share percentages for the top 3 channels among first_time customers? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if str(r.get('customer_status')) == 'first_time']\ntotals = {}\nfor r in rows:\n    channel = str(r.get('channel') or '')\n    if channel:\n        totals[channel] = totals.get(channel, 0.0) + float(r.get('order_count') or 0)\nranked = sorted(totals, key=lambda channel: (-totals[channel], channel))\ndenominator = sum(totals.values())\nanswer = round(sum(totals[channel] for channel in ranked[:3]) / denominator, 4) if denominator else 0.0"
+  },
+  {
+    "id": "pie_01_q09",
+    "question": "What is the conditioned_share percentage for email_campaigns among first_time customers? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if str(r.get('customer_status')) == 'first_time']\ntotal = sum(float(r.get('order_count') or 0) for r in rows)\nemail = sum(float(r.get('order_count') or 0) for r in rows if str(r.get('channel')) == 'email_campaigns')\nanswer = round(email / total, 4) if total else 0.0"
+  },
+  {
+    "id": "pie_01_q10",
+    "question": "How many channels have a conditioned_share percentage below 1% for first_time customers? Answer as an integer.",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if str(r.get('customer_status')) == 'first_time']\ntotals = {}\nfor r in rows:\n    channel = str(r.get('channel') or '')\n    if channel:\n        totals[channel] = totals.get(channel, 0.0) + float(r.get('order_count') or 0)\ndenominator = sum(totals.values())\nanswer = sum(1 for value in totals.values() if denominator and value / denominator < 0.01)"
+  },
+  {
+    "id": "pie_01_q11",
+    "question": "Among influencer_codes, seasonal_promo_codes, loyalty_member_invites, and partner_bundles, which channel ranks second by total order_count among first_time customers? (A) influencer_codes (B) seasonal_promo_codes (C) loyalty_member_invites (D) partner_bundles. Answer with the option letter only.",
+    "solution_code": "choices={'influencer_codes':'A','seasonal_promo_codes':'B','loyalty_member_invites':'C','partner_bundles':'D'}; totals={c:0.0 for c in choices}\nfor r in ds.get('_records',[]):\n if r.get('customer_status')=='first_time' and r.get('channel') in totals: totals[r.get('channel')]+=float(r.get('order_count') or 0)\nranked=sorted(totals,key=lambda c:(-totals[c],c)); answer=choices[ranked[1]]"
+  },
+  {
+    "id": "pie_01_q12",
+    "question": "Does referral_links have a higher conditioned_share than influencer_codes among first_time customers? (A) Yes (B) No (C) Cannot be determined (D) They are equal. Answer with the option letter only.",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if str(r.get('customer_status')) == 'first_time']\ntotals = {}\nfor r in rows:\n    channel = str(r.get('channel') or '')\n    if channel:\n        totals[channel] = totals.get(channel, 0.0) + float(r.get('order_count') or 0)\nreferral = totals.get('referral_links', 0.0)\ninfluencer = totals.get('influencer_codes', 0.0)\nanswer = 'A' if referral > influencer else ('B' if referral < influencer else 'D')"
+  },
+  {
+    "id": "pie_01_q13",
+    "question": "The default pie chart shows search_ads as the leader. Does this leadership hold when considering only first_time customers? (A) Yes (B) No (C) Cannot be determined (D) Only for some metrics. Answer with the option letter only.",
+    "solution_code": "all_totals = {}\nfirst_totals = {}\nfor r in ds.get('_records', []):\n    channel = str(r.get('channel') or '')\n    value = float(r.get('order_count') or 0)\n    if channel:\n        all_totals[channel] = all_totals.get(channel, 0.0) + value\n        if str(r.get('customer_status')) == 'first_time':\n            first_totals[channel] = first_totals.get(channel, 0.0) + value\naggregate_leader = max(all_totals, key=all_totals.get) if all_totals else ''\nfirst_time_leader = max(first_totals, key=first_totals.get) if first_totals else ''\nanswer = 'A' if aggregate_leader == first_time_leader == 'search_ads' else 'B'"
+  },
+  {
+    "id": "pie_01_q14",
+    "question": "Is referral_links the hidden winner that becomes the leader only after filtering to first_time customers? (A) Yes (B) No (C) It was already leading (D) Another channel leads. Answer with the option letter only.",
+    "solution_code": "all_totals = {}\nfirst_totals = {}\nfor r in ds.get('_records', []):\n    channel = str(r.get('channel') or '')\n    value = float(r.get('order_count') or 0)\n    if channel:\n        all_totals[channel] = all_totals.get(channel, 0.0) + value\n        if str(r.get('customer_status')) == 'first_time':\n            first_totals[channel] = first_totals.get(channel, 0.0) + value\naggregate_leader = max(all_totals, key=all_totals.get) if all_totals else ''\nfirst_time_leader = max(first_totals, key=first_totals.get) if first_totals else ''\nanswer = 'A' if first_time_leader == 'referral_links' and aggregate_leader != 'referral_links' else ('C' if first_time_leader == aggregate_leader == 'referral_links' else ('D' if first_time_leader and first_time_leader != 'referral_links' else 'B'))"
+  },
+  {
+    "id": "pie_01_q15",
+    "question": "In the default chart view, what is the largest order_count value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'order_count'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0"
+  },
+  {
+    "id": "pie_01_q16",
+    "question": "What happens to search_ads' rank when switching from all_customers to first_time view? (A) Remains 1st (B) Drops to 2nd (C) Drops to 3rd or lower (D) Rises. Answer with the option letter only.",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if str(r.get('customer_status')) == 'first_time']\ntotals = {}\nfor r in rows:\n    channel = str(r.get('channel') or '')\n    if channel:\n        totals[channel] = totals.get(channel, 0.0) + float(r.get('order_count') or 0)\nranked = sorted(totals, key=lambda channel: (-totals[channel], channel))\nrank = ranked.index('search_ads') + 1 if 'search_ads' in ranked else 0\nanswer = 'A' if rank == 1 else ('B' if rank == 2 else ('C' if rank >= 3 else 'D'))"
+  },
+  {
+    "id": "pie_01_q17",
+    "question": "What is the conditioned_share percentage for influencer_codes among first_time customers? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if str(r.get('customer_status')) == 'first_time']\ntotal = sum(float(r.get('order_count') or 0) for r in rows)\nvalue = sum(float(r.get('order_count') or 0) for r in rows if str(r.get('channel')) == 'influencer_codes')\nanswer = round(value / total, 4) if total else 0.0"
+  },
+  {
+    "id": "pie_01_q18",
+    "question": "What is the conditioned_share percentage for seasonal_promo_codes among first_time customers? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if str(r.get('customer_status')) == 'first_time']\ntotal = sum(float(r.get('order_count') or 0) for r in rows)\nvalue = sum(float(r.get('order_count') or 0) for r in rows if str(r.get('channel')) == 'seasonal_promo_codes')\nanswer = round(value / total, 4) if total else 0.0"
+  },
+  {
+    "id": "pie_01_q19",
+    "question": "Does email_campaigns perform better among first_time customers than its aggregate share suggests? (A) Yes (B) No (C) Cannot be determined (D) It performs equally. Answer with the option letter only.",
+    "solution_code": "rows = ds.get('_records', [])\nall_total = sum(float(r.get('order_count') or 0) for r in rows)\nall_email = sum(float(r.get('order_count') or 0) for r in rows if str(r.get('channel')) == 'email_campaigns')\nfirst_rows = [r for r in rows if str(r.get('customer_status')) == 'first_time']\nfirst_total = sum(float(r.get('order_count') or 0) for r in first_rows)\nfirst_email = sum(float(r.get('order_count') or 0) for r in first_rows if str(r.get('channel')) == 'email_campaigns')\naggregate_share = all_email / all_total if all_total else 0.0\nfirst_share = first_email / first_total if first_total else 0.0\nanswer = 'A' if first_share > aggregate_share else ('D' if first_share == aggregate_share else 'B')"
+  },
+  {
+    "id": "pie_01_q20",
+    "question": "Which pair of channels has the largest sum of absolute rank changes between aggregate and first_time views? (A) search_ads and referral_links (B) influencer_codes and email_campaigns (C) direct_app and retargeting_display (D) podcast_sponsorships and loyalty_member_invites. Answer with the option letter only.",
+    "solution_code": "all_totals = {}\nfirst_totals = {}\nfor r in ds.get('_records', []):\n    channel = str(r.get('channel') or '')\n    value = float(r.get('order_count') or 0)\n    if channel:\n        all_totals[channel] = all_totals.get(channel, 0.0) + value\n        if str(r.get('customer_status')) == 'first_time':\n            first_totals[channel] = first_totals.get(channel, 0.0) + value\nall_rank = {channel: rank for rank, channel in enumerate(sorted(all_totals, key=lambda c: (-all_totals[c], c)), 1)}\nfirst_rank = {channel: rank for rank, channel in enumerate(sorted(first_totals, key=lambda c: (-first_totals[c], c)), 1)}\npairs = [('search_ads', 'referral_links'), ('influencer_codes', 'email_campaigns'), ('direct_app', 'retargeting_display'), ('podcast_sponsorships', 'loyalty_member_invites')]\nscores = [sum(abs(all_rank.get(c, 0) - first_rank.get(c, 0)) for c in pair) for pair in pairs]\nbest = max(range(len(scores)), key=lambda i: scores[i]) if scores else 0\nanswer = 'ABCD'[best]"
+  }
+]

@@ -1,0 +1,102 @@
+[
+  {
+    "id": "line_08_q01",
+    "question": "What type of chart is displayed? (A) Bar chart (B) Line chart (C) Scatter plot (D) Heatmap. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'line')\nif chart_type == 'line':\n    answer = 'B'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'scatter':\n    answer = 'C'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "line_08_q02",
+    "question": "Which field is encoded on the x-axis? (A) trainee_group (B) accuracy_rate (C) session_index (D) module_family. Answer with the option letter only.",
+    "solution_code": "x_field = ds['raw_field_roles']['x_axis_field']\nif x_field == 'session_index':\n    answer = 'C'\nelif x_field == 'trainee_group':\n    answer = 'A'\nelif x_field == 'accuracy_rate':\n    answer = 'B'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "line_08_q03",
+    "question": "For the alphabetically first trainee group, for session_index 1 through 8 inclusive, take one accuracy_rate per session (if several rows share a session, use their average for that session). What is the mean of those per-session values? Require at least six sessions with data; otherwise answer 0.",
+    "solution_code": "names = sorted(ds.get('group_mean_y') or {})\nif not names:\n    answer = round(0.0, 4)\nelse:\n    g = names[0]\n    by_s = {}\n    for r in ds.get('_records', []):\n        if str(r.get('trainee_group')) != g:\n            continue\n        if r.get('accuracy_rate') is None:\n            continue\n        s = r.get('session_index')\n        if s is None:\n            continue\n        si = int(s)\n        if not (1 <= si <= 8):\n            continue\n        by_s.setdefault(si, []).append(float(r['accuracy_rate']))\n    vals = []\n    for si in range(1, 9):\n        if si in by_s:\n            v = by_s[si]\n            vals.append(sum(v) / len(v))\n    if len(vals) < 6:\n        answer = round(0.0, 4)\n    else:\n        answer = round(sum(vals) / len(vals), 4)"
+  },
+  {
+    "id": "line_08_q04",
+    "question": "What is the maximum accuracy_rate observed for Group_Epsilon? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_eps = ds['group_max_y']['Group_Epsilon']\nanswer = round(max_eps, 4)"
+  },
+  {
+    "id": "line_08_q05",
+    "question": "Which module_difficulty value occurs in the most records? (A) easy (B) medium (C) hard (D) Two or more tie for the largest count.",
+    "solution_code": "sc = ds.get('stage_counts') or {}\nif not sc:\n    answer = 'D'\nelse:\n    mx = max(sc.values())\n    tops = [k for k, v in sc.items() if v == mx]\n    if len(tops) > 1:\n        answer = 'D'\n    elif tops[0] == 'easy':\n        answer = 'A'\n    elif tops[0] == 'medium':\n        answer = 'B'\n    elif tops[0] == 'hard':\n        answer = 'C'\n    else:\n        answer = 'D'"
+  },
+  {
+    "id": "line_08_q06",
+    "question": "What is the rank of Group_Epsilon when groups are ordered by mean accuracy_rate in ascending order? (Rank 1 = lowest mean.) Answer as an integer.",
+    "solution_code": "rank_list = ds['group_rank_by_mean_y_asc']\nrank = rank_list.index('Group_Epsilon') + 1\nanswer = rank"
+  },
+  {
+    "id": "line_08_q07",
+    "question": "For the alphabetically second trainee group, for session_index 1 through 8 inclusive, take one accuracy_rate per session (average within the same session if needed). What is the mean of those per-session values? Require at least six sessions with data; otherwise answer 0.",
+    "solution_code": "names = sorted(ds.get('group_mean_y') or {})\nif len(names) < 2:\n    answer = round(0.0, 4)\nelse:\n    g = names[1]\n    by_s = {}\n    for r in ds.get('_records', []):\n        if str(r.get('trainee_group')) != g:\n            continue\n        if r.get('accuracy_rate') is None:\n            continue\n        s = r.get('session_index')\n        if s is None:\n            continue\n        si = int(s)\n        if not (1 <= si <= 8):\n            continue\n        by_s.setdefault(si, []).append(float(r['accuracy_rate']))\n    vals = []\n    for si in range(1, 9):\n        if si in by_s:\n            v = by_s[si]\n            vals.append(sum(v) / len(v))\n    if len(vals) < 6:\n        answer = round(0.0, 4)\n    else:\n        answer = round(sum(vals) / len(vals), 4)"
+  },
+  {
+    "id": "line_08_q08",
+    "question": "What is the minimum accuracy_rate observed for Group_Eta? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "min_eta = ds['group_min_y']['Group_Eta']\nanswer = round(min_eta, 4)"
+  },
+  {
+    "id": "line_08_q09",
+    "question": "What is the mean accuracy_rate for Group_Alpha over sessions 1-4 minus the mean for Group_Beta over sessions 1-4? (8 points total.)",
+    "solution_code": "a=[float(r.get('accuracy_rate') or 0) for r in ds.get('_records', []) if str(r.get('trainee_group')) == 'Group_Alpha' and 1 <= int(r.get('session_index') or 0) <= 4]\nb=[float(r.get('accuracy_rate') or 0) for r in ds.get('_records', []) if str(r.get('trainee_group')) == 'Group_Beta' and 1 <= int(r.get('session_index') or 0) <= 4]\nanswer=round((sum(a)/len(a) if a else 0.0)-(sum(b)/len(b) if b else 0.0),4)"
+  },
+  {
+    "id": "line_08_q10",
+    "question": "For the alphabetically first visible trainee group, what is the Pearson correlation coefficient between session_index and accuracy_rate on sessions 1 through 5? Answer rounded to 2 decimal places.",
+    "solution_code": "import math\nrecords = ds.get('_records', [])\nlabels = sorted({str(r.get('trainee_group') or '') for r in records if str(r.get('trainee_group') or '')})\ntarget = labels[0] if labels else ''\npairs = sorted([(float(r.get('session_index') or 0), float(r.get('accuracy_rate') or 0)) for r in records if str(r.get('trainee_group')) == target and 1 <= int(r.get('session_index') or 0) <= 5])\nxs, ys = [p[0] for p in pairs], [p[1] for p in pairs]\nn = len(xs); mx, my = (sum(xs) / n, sum(ys) / n) if n else (0.0, 0.0)\nnum = sum((x - mx) * (y - my) for x, y in zip(xs, ys))\ndx = math.sqrt(sum((x - mx) ** 2 for x in xs)); dy = math.sqrt(sum((y - my) ** 2 for y in ys))\nanswer = round(num / (dx * dy), 2) if n >= 2 and dx * dy else 0.0"
+  },
+  {
+    "id": "line_08_q11",
+    "question": "Which listed group has the largest population standard deviation of accuracy_rate? If tied, choose the alphabetically earliest listed group. (A) Group_Alpha (B) Group_Epsilon (C) Group_Zeta (D) Group_Eta. Answer with the option letter only.",
+    "solution_code": "stds = ds['group_std_y']\nchoices = ['Group_Alpha', 'Group_Epsilon', 'Group_Zeta', 'Group_Eta']\navailable = [name for name in choices if name in stds]\nleader = max(available, key=lambda name: (float(stds[name]), tuple(-ord(c) for c in name))) if available else ''\nanswer = {'Group_Alpha': 'A', 'Group_Epsilon': 'B', 'Group_Zeta': 'C', 'Group_Eta': 'D'}.get(leader, 'D')"
+  },
+  {
+    "id": "line_08_q12",
+    "question": "After session 100, which listed group has the highest mean accuracy_rate on calibration modules? If tied, choose the alphabetically earliest listed group. (A) Group_Alpha (B) Group_Epsilon (C) Group_Zeta (D) Group_Eta. Answer with the option letter only.",
+    "solution_code": "choices = ['Group_Alpha', 'Group_Epsilon', 'Group_Zeta', 'Group_Eta']\ngrouped = {name: [] for name in choices}\nfor r in ds.get('_records', []):\n    name = str(r.get('trainee_group') or '')\n    if name in grouped and int(r.get('session_index') or 0) > 100 and str(r.get('module_family') or '') == 'calibration' and r.get('accuracy_rate') is not None:\n        grouped[name].append(float(r['accuracy_rate']))\nmeans = {name: sum(values) / len(values) for name, values in grouped.items() if values}\nleader = max(means, key=lambda name: (means[name], tuple(-ord(c) for c in name))) if means else ''\nanswer = {'Group_Alpha': 'A', 'Group_Epsilon': 'B', 'Group_Zeta': 'C', 'Group_Eta': 'D'}.get(leader, 'D')"
+  },
+  {
+    "id": "line_08_q13",
+    "question": "What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)"
+  },
+  {
+    "id": "line_08_q14",
+    "question": "In the default view, Group_Alpha appears superior throughout. Does Group_Epsilon surpass Group_Alpha in mean accuracy on calibration modules after session 100? (A) Yes (B) No (C) They tie (D) Not applicable. Answer with the option letter only.",
+    "solution_code": "rows = ds.get('_records', [])\ndef _mean(group):\n    vals = [float(r.get('accuracy_rate') or 0) for r in rows if str(r.get('trainee_group')) == group and str(r.get('module_family')) == 'calibration' and int(r.get('session_index') or 0) > 100]\n    return sum(vals) / len(vals) if vals else None\ne, a = _mean('Group_Epsilon'), _mean('Group_Alpha')\nif e is None or a is None:\n    answer = 'D'\nelif e > a:\n    answer = 'A'\nelif abs(e - a) < 1e-12:\n    answer = 'C'\nelse:\n    answer = 'B'"
+  },
+  {
+    "id": "line_08_q15",
+    "question": "What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)"
+  },
+  {
+    "id": "line_08_q16",
+    "question": "For Group_Epsilon calibration modules, is the mean accuracy_rate of the latest five sessions higher than that of the earliest five sessions? (A) Yes (B) No (C) Equal (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "values = [(int(float(r.get('session_index') or 0)), float(r['accuracy_rate'])) for r in ds.get('_records', []) if str(r.get('trainee_group') or '') == 'Group_Epsilon' and str(r.get('module_family') or '') == 'calibration' and r.get('accuracy_rate') is not None]\nvalues.sort()\nif len(values) < 5:\n    answer = 'D'\nelse:\n    early = sum(value for _, value in values[:5]) / 5\n    late = sum(value for _, value in values[-5:]) / 5\n    answer = 'A' if late > early else ('B' if late < early else 'C')"
+  },
+  {
+    "id": "line_08_q17",
+    "question": "What is the session index where Group_Epsilon first exceeds Group_Alpha in accuracy_rate on a calibration module? Answer as an integer.",
+    "solution_code": "rows = ds.get('_records', [])\nsessions = sorted({int(r.get('session_index') or 0) for r in rows if str(r.get('module_family')) == 'calibration'})\nanswer = 0\nfor session in sessions:\n    epsilon = next((float(r.get('accuracy_rate') or 0) for r in rows if str(r.get('trainee_group')) == 'Group_Epsilon' and str(r.get('module_family')) == 'calibration' and int(r.get('session_index') or 0) == session), None)\n    alpha = next((float(r.get('accuracy_rate') or 0) for r in rows if str(r.get('trainee_group')) == 'Group_Alpha' and str(r.get('module_family')) == 'calibration' and int(r.get('session_index') or 0) == session), None)\n    if epsilon is not None and alpha is not None and epsilon > alpha:\n        answer = session\n        break"
+  },
+  {
+    "id": "line_08_q18",
+    "question": "At the named equipment-swap boundary, is the average accuracy_rate at session 75 lower than at session 74? (A) Yes (B) No (C) They are equal. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\ndef mean_at(session):\n    values = [float(r.get('accuracy_rate') or 0) for r in records if int(float(r.get('session_index') or 0)) == session]\n    return sum(values) / len(values) if values else 0.0\na, b = mean_at(75), mean_at(74)\nanswer = 'A' if a < b else ('B' if a > b else 'C')"
+  },
+  {
+    "id": "line_08_q19",
+    "question": "Group_Eta enters at session 90 and shows rapid initial learning. Does it maintain top-3 ranking in the late phase (sessions 101–150)? (A) Yes (B) No (C) Only in easy modules (D) Data insufficient. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nby_session = {}\nfor r in records:\n    session = int(float(r.get('session_index') or 0))\n    if 101 <= session <= 150 and r.get('accuracy_rate') is not None:\n        by_session.setdefault(session, []).append((str(r.get('trainee_group') or ''), float(r.get('accuracy_rate') or 0)))\nranks = []\nfor rows in by_session.values():\n    ordered = sorted(rows, key=lambda item: item[1], reverse=True)\n    names = [name for name, _ in ordered]\n    if 'Group_Eta' in names:\n        ranks.append(names.index('Group_Eta') + 1)\nanswer = 'A' if ranks and all(rank <= 3 for rank in ranks) else ('B' if ranks else 'D')"
+  },
+  {
+    "id": "line_08_q20",
+    "question": "Which mechanism explains why the default view misleads about learning progress? (A) Crossing trajectories (B) Regime shift (C) Secondary metric qualification (D) Sequencing artifact from mixed difficulty. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\ndef _gain(family):\n    vals = [(int(float(r.get('session_index') or 0)), float(r.get('accuracy_rate') or 0)) for r in records if str(r.get('trainee_group') or '') == 'Group_Epsilon' and str(r.get('module_family') or '') == family and r.get('accuracy_rate') is not None]\n    vals.sort()\n    if len(vals) < 2:\n        return None\n    k = min(5, len(vals) // 2)\n    return sum(v for _, v in vals[-k:]) / k - sum(v for _, v in vals[:k]) / k\ncalibration_gain = _gain('calibration')\nother_gains = [g for family in ('assembly', 'testing', 'maintenance') for g in [_gain(family)] if g is not None]\nanswer = 'D' if calibration_gain is not None and other_gains and calibration_gain > max(other_gains) else 'A'"
+  }
+]

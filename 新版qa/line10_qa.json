@@ -1,0 +1,102 @@
+[
+  {
+    "id": "line_10_q01",
+    "question": "What type of chart is displayed? (A) Bar chart (B) Line chart (C) Scatter plot (D) Pie chart. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg['chart_type']\nif chart_type == 'line':\n    answer = 'B'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'scatter':\n    answer = 'C'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "line_10_q02",
+    "question": "Which field is encoded on the x-axis? (A) series_id (B) fulfillment_accuracy (C) week_index (D) substitution_rate. Answer with the option letter only.",
+    "solution_code": "x_field = ds['raw_field_roles']['x_axis_field']\nif x_field == 'week_index':\n    answer = 'C'\nelif x_field == 'series_id':\n    answer = 'A'\nelif x_field == 'fulfillment_accuracy':\n    answer = 'B'\nelif x_field == 'substitution_rate':\n    answer = 'D'\nelse:\n    answer = 'C'"
+  },
+  {
+    "id": "line_10_q03",
+    "question": "What is the fulfillment accuracy of series_7_premium_curated in week 156? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "row = next((r for r in ds.get('_records', []) if str(r.get('series_id')) == 'series_7_premium_curated' and int(r.get('week_index') or 0) == 156), None)\nanswer = round(float(row.get('fulfillment_accuracy') or 0), 4) if row else 0.0"
+  },
+  {
+    "id": "line_10_q04",
+    "question": "What is the minimum fulfillment accuracy observed for series_7_premium_curated across all weeks? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "min_val = ds['group_min_y']['series_7_premium_curated']\nanswer = round(min_val, 4)"
+  },
+  {
+    "id": "line_10_q05",
+    "question": "Where does the high-complexity profile segment (focus series) fall on mean fulfillment accuracy versus other series? (A) Highest mean (B) Lowest mean (C) Strictly between the lowest and highest series means (D) Ties for highest or lowest with at least one other series",
+    "solution_code": "fs = ds.get('focus_series_id')\ngm = ds.get('group_mean_y') or {}\nif not fs or not gm or fs not in gm:\n    answer = 'D'\nelse:\n    seg = float(gm[fs])\n    vals = [float(v) for v in gm.values()]\n    mx = max(vals)\n    mn = min(vals)\n    eps = 1e-12\n    at_max = [k for k, v in gm.items() if abs(float(v) - mx) < eps]\n    at_min = [k for k, v in gm.items() if abs(float(v) - mn) < eps]\n    if abs(seg - mx) < eps and abs(seg - mn) < eps:\n        answer = 'D'\n    elif abs(seg - mx) < eps and len(at_max) > 1:\n        answer = 'D'\n    elif abs(seg - mn) < eps and len(at_min) > 1:\n        answer = 'D'\n    elif abs(seg - mx) < eps:\n        answer = 'A'\n    elif abs(seg - mn) < eps:\n        answer = 'B'\n    else:\n        answer = 'C'"
+  },
+  {
+    "id": "line_10_q06",
+    "question": "What is the mean fulfillment_accuracy for series_7_premium_curated over week_index 1 through 8 inclusive (8 weekly points)?",
+    "solution_code": "vals=[float(r.get('fulfillment_accuracy') or 0) for r in ds.get('_records', []) if str(r.get('series_id')) == 'series_7_premium_curated' and 1 <= int(float(r.get('week_index') or 0)) <= 8]\nanswer=round(sum(vals)/len(vals),4) if vals else 0.0"
+  },
+  {
+    "id": "line_10_q07",
+    "question": "In week 23, what is the absolute difference in fulfillment accuracy between series_1_general_fiction and series_7_premium_curated? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\ns1_val = None\ns7_val = None\nfor r in records:\n    if r['week_index'] == 23:\n        if r['series_id'] == 'series_1_general_fiction':\n            s1_val = r['fulfillment_accuracy']\n        elif r['series_id'] == 'series_7_premium_curated':\n            s7_val = r['fulfillment_accuracy']\nif s1_val is not None and s7_val is not None:\n    answer = round(abs(s1_val - s7_val), 4)\nelse:\n    answer = 0.0"
+  },
+  {
+    "id": "line_10_q08",
+    "question": "What is the average fulfillment accuracy of series_7_premium_curated during the failure window weeks 23-24? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\nvalues = []\nfor r in records:\n    if r['series_id'] == 'series_7_premium_curated' and r['week_index'] in [23, 24]:\n        values.append(r['fulfillment_accuracy'])\nif values:\n    answer = round(sum(values) / len(values), 4)\nelse:\n    answer = 0.0"
+  },
+  {
+    "id": "line_10_q09",
+    "question": "For the alphabetically first visible series_id, using weeks 21 through 25 inclusive (5 weekly points), what is the Pearson correlation between week_index and fulfillment_accuracy? Answer rounded to 2 decimal places.",
+    "solution_code": "import math\nlabels = sorted({str(r.get('series_id') or '') for r in ds.get('_records', []) if str(r.get('series_id') or '')})\nfs = labels[0] if labels else ''\nrows = []\nif fs:\n    for r in ds.get('_records', []):\n        if str(r.get('series_id')) != str(fs):\n            continue\n        wk = r.get('week_index')\n        if wk is None or not (21 <= int(wk) <= 25):\n            continue\n        fa = r.get('fulfillment_accuracy')\n        if fa is not None:\n            rows.append((float(wk), float(fa)))\nxs = [p[0] for p in rows]\nys = [p[1] for p in rows]\nn = len(xs)\nif n < 2:\n    answer = round(0.0, 4)\nelse:\n    mx, my = sum(xs) / n, sum(ys) / n\n    num = sum((x - mx) * (y - my) for x, y in zip(xs, ys))\n    dx = math.sqrt(sum((x - mx) ** 2 for x in xs))\n    dy = math.sqrt(sum((y - my) ** 2 for y in ys))\n    answer = round(num / (dx * dy), 2) if dx * dy else round(0.0, 2)"
+  },
+  {
+    "id": "line_10_q10",
+    "question": "How many weeks does series_7_premium_curated have fulfillment accuracy below 0.85? Answer as an integer.",
+    "solution_code": "records = ds.get('_records', [])\ncount = 0\nfor r in records:\n    if r['series_id'] == 'series_7_premium_curated' and r['fulfillment_accuracy'] < 0.85:\n        count += 1\nanswer = count"
+  },
+  {
+    "id": "line_10_q11",
+    "question": "What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)"
+  },
+  {
+    "id": "line_10_q12",
+    "question": "Which listed series has the highest mean substitution_rate? If tied, choose the alphabetically earliest listed series. (A) series_1_general_fiction (B) series_4_romance (C) series_7_premium_curated (D) series_3_mystery_thriller. Answer with the option letter only.",
+    "solution_code": "means = ds['multi_y_stats']['substitution_rate']['group_mean']\nchoices = ['series_1_general_fiction', 'series_4_romance', 'series_7_premium_curated', 'series_3_mystery_thriller']\navailable = [name for name in choices if name in means]\nleader = max(available, key=lambda name: (float(means[name]), tuple(-ord(c) for c in name))) if available else ''\nanswer = {'series_1_general_fiction': 'A', 'series_4_romance': 'B', 'series_7_premium_curated': 'C', 'series_3_mystery_thriller': 'D'}.get(leader, 'D')"
+  },
+  {
+    "id": "line_10_q13",
+    "question": "Is fulfillment_accuracy for series_7_premium_curated at week 23 above 92%? (A) Yes (B) No (C) Cannot be determined (D) Only during promotions. Answer with the option letter only.",
+    "solution_code": "values = [float(r['fulfillment_accuracy']) for r in ds.get('_records', []) if int(r.get('week_index') or 0) == 23 and str(r.get('series_id') or '') == 'series_7_premium_curated' and r.get('fulfillment_accuracy') is not None]\nif not values:\n    answer = 'C'\nelse:\n    answer = 'A' if sum(values) / len(values) > 0.92 else 'B'"
+  },
+  {
+    "id": "line_10_q14",
+    "question": "Does series_7_premium_curated rank last in fulfillment accuracy during pre_promotion weeks (1-20)? (A) Yes (B) No (C) Only in some weeks (D) Ranks first. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nlast_count = 0\ntotal_weeks = 0\nfor week in range(1, 21):\n    week_records = [r for r in records if r['week_index'] == week]\n    if not week_records:\n        continue\n    accuracies = {r['series_id']: r['fulfillment_accuracy'] for r in week_records}\n    sorted_series = sorted(accuracies, key=accuracies.get)\n    if sorted_series[0] == 'series_7_premium_curated':\n        last_count += 1\n    total_weeks += 1\nif last_count == total_weeks:\n    answer = 'A'\nelif last_count == 0:\n    answer = 'B'\nelse:\n    answer = 'C'"
+  },
+  {
+    "id": "line_10_q15",
+    "question": "What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)"
+  },
+  {
+    "id": "line_10_q16",
+    "question": "Using a fulfillment_accuracy drop defined as a value at or below 0.82, when do all such drops for series_7_premium_curated occur relative to promotion pulses? (A) During promotion-pulse weeks (B) 1-2 weeks after a promotion pulse ends (C) 2-3 weeks after a promotion pulse starts (D) No single listed timing applies or data are unavailable. Answer with the option letter only.",
+    "solution_code": "records = [r for r in ds.get('_records', []) if str(r.get('series_id') or '') == 'series_7_premium_curated']\nby_week = {int(float(r.get('week_index') or 0)): r for r in records}\npromo_weeks = {week for week, row in by_week.items() if bool(row.get('promotion_pulse'))}\nstarts = {week for week in promo_weeks if week - 1 not in promo_weeks}\nends = {week for week in promo_weeks if week + 1 not in promo_weeks}\ndrops = [week for week, row in by_week.items() if row.get('fulfillment_accuracy') is not None and float(row['fulfillment_accuracy']) <= 0.82]\nif not drops:\n    answer = 'D'\nelif all(week in promo_weeks for week in drops):\n    answer = 'A'\nelse:\n    after_end = [week - max((end for end in ends if end < week), default=-999) for week in drops]\n    after_start = [week - max((start for start in starts if start <= week), default=-999) for week in drops]\n    if all(offset in (1, 2) for offset in after_end):\n        answer = 'B'\n    elif all(offset in (2, 3) for offset in after_start):\n        answer = 'C'\n    else:\n        answer = 'D'"
+  },
+  {
+    "id": "line_10_q17",
+    "question": "What is the fulfillment accuracy of series_7_premium_curated in the first failure week (week 23)? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\nfor r in records:\n    if r['week_index'] == 23 and r['series_id'] == 'series_7_premium_curated':\n        answer = round(r['fulfillment_accuracy'], 4)\n        break\nelse:\n    answer = 0.0"
+  },
+  {
+    "id": "line_10_q18",
+    "question": "What is the substitution rate for series_7_premium_curated in week 24? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\nfor r in records:\n    if r['week_index'] == 24 and r['series_id'] == 'series_7_premium_curated':\n        answer = round(r['substitution_rate'], 4)\n        break\nelse:\n    answer = 0.0"
+  },
+  {
+    "id": "line_10_q19",
+    "question": "Is the fulfillment accuracy of non-series_7 segments always at least 0.94? (A) Yes (B) No (C) Only during promotions (D) Only after week 100. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nvalid = True\nfor r in records:\n    if r['series_id'] != 'series_7_premium_curated' and r['fulfillment_accuracy'] < 0.94:\n        valid = False\n        break\nanswer = 'A' if valid else 'B'"
+  },
+  {
+    "id": "line_10_q20",
+    "question": "What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)"
+  }
+]

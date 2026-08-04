@@ -1,0 +1,102 @@
+[
+  {
+    "id": "heatmap_01_q01",
+    "question": "What type of chart is displayed? (A) Bar chart  (B) Line chart  (C) Heatmap  (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'heatmap')\nif chart_type == 'heatmap':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "heatmap_01_q02",
+    "question": "Which field is encoded on the x-axis? (A) tutor_team  (B) session_slot  (C) average_wait_minutes  (D) season_phase. Answer with the option letter only.",
+    "solution_code": "x_field = ds['raw_field_roles']['x']\nif x_field == 'session_slot':\n    answer = 'B'\nelif x_field == 'tutor_team':\n    answer = 'A'\nelif x_field == 'average_wait_minutes':\n    answer = 'C'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "heatmap_01_q03",
+    "question": "What is the average_wait_minutes for the juniper team in slot_fri_19_30? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\nfor r in records:\n    if r.get('tutor_team') == 'juniper' and r.get('session_slot') == 'slot_fri_19_30':\n        answer = round(float(r.get('average_wait_minutes', 0)), 4)\n        break\nelse:\n    answer = 0.0"
+  },
+  {
+    "id": "heatmap_01_q04",
+    "question": "What is the highest average_wait_minutes value among all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\nmax_val = max(float(r.get('average_wait_minutes', 0)) for r in records)\nanswer = round(max_val, 4)"
+  },
+  {
+    "id": "heatmap_01_q05",
+    "question": "Are any heatmap records labeled senior_weekday_priority? (A) Yes (B) No. Answer with the option letter only.",
+    "solution_code": "answer = 'A' if int(ds.get('stage_counts', {}).get('senior_weekday_priority', 0)) > 0 else 'B'"
+  },
+  {
+    "id": "heatmap_01_q06",
+    "question": "In the default chart view, what is the largest average wait time shown in a heatmap tooltip? Answer as displayed.",
+    "solution_code": "values = [float(r.get('average_wait_minutes') or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 2) if values else 0.0"
+  },
+  {
+    "id": "heatmap_01_q07",
+    "question": "What is the average_wait_minutes for the oak team in the weekend slots (slot_index 1 to 12)? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\noak_weekend = [float(r.get('average_wait_minutes', 0)) for r in records if r.get('tutor_team') == 'oak' and 1 <= int(r.get('slot_index', 0)) <= 12]\navg = sum(oak_weekend) / len(oak_weekend) if oak_weekend else 0\nanswer = round(avg, 4)"
+  },
+  {
+    "id": "heatmap_01_q08",
+    "question": "In slot_fri_20_00, what is the gap_to_oak value for the juniper team? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\nfor r in records:\n    if r.get('tutor_team') == 'juniper' and r.get('session_slot') == 'slot_fri_20_00':\n        answer = round(float(r.get('gap_to_oak', 0)), 4)\n        break\nelse:\n    answer = 0.0"
+  },
+  {
+    "id": "heatmap_01_q09",
+    "question": "What is the session_volume for the juniper team in slot_fri_18_30? Answer as an integer.",
+    "solution_code": "records = ds.get('_records', [])\nfor r in records:\n    if r.get('tutor_team') == 'juniper' and r.get('session_slot') == 'slot_fri_18_30':\n        answer = int(r.get('session_volume', 0))\n        break\nelse:\n    answer = 0"
+  },
+  {
+    "id": "heatmap_01_q10",
+    "question": "How many consecutive weekend slots (slot_index 1 to 12) does juniper have average_wait_minutes above 25? Answer as an integer.",
+    "solution_code": "records = ds.get('_records', [])\nby_idx = {}\nfor r in records:\n    if r.get('tutor_team') == 'juniper':\n        si = int(r.get('slot_index', 0))\n        if 1 <= si <= 12:\n            by_idx[si] = float(r.get('average_wait_minutes', 0))\nbest = 0\ncur = 0\nfor si in range(1, 13):\n    if by_idx.get(si, 0) > 25:\n        cur += 1\n        best = max(best, cur)\n    else:\n        cur = 0\nanswer = best"
+  },
+  {
+    "id": "heatmap_01_q11",
+    "question": "Which team has the lowest variance in average_wait_minutes across all slots? (A) juniper  (B) oak  (C) pine  (D) cedar. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nteams = ['juniper', 'oak', 'pine', 'cedar']\nvariances = {}\nfor team in teams:\n    vals = [float(r.get('average_wait_minutes', 0)) for r in records if r.get('tutor_team') == team]\n    if len(vals) < 2:\n        var = 0.0\n    else:\n        mean_val = sum(vals) / len(vals)\n        var = sum((x - mean_val) ** 2 for x in vals) / len(vals)\n    variances[team] = var\nmin_var_team = min(variances, key=variances.get)\nif min_var_team == 'juniper':\n    answer = 'A'\nelif min_var_team == 'oak':\n    answer = 'B'\nelif min_var_team == 'pine':\n    answer = 'C'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "heatmap_01_q12",
+    "question": "In the exam_peak season_phase, which team has the highest average_wait_minutes in slot_fri_19_30? (A) juniper  (B) oak  (C) pine  (D) cedar. Answer with the option letter only.",
+    "solution_code": "a=[x for x in ds.get('_records',[]) if x.get('session_slot')=='slot_fri_19_30' and x.get('season_phase')=='exam_peak']\nif not a:answer='D'\nelse:\n t=max(a,key=lambda x:float(x.get('average_wait_minutes')or 0)).get('tutor_team'); answer={'juniper':'A','oak':'B','pine':'C','cedar':'D'}.get(t,'D')"
+  },
+  {
+    "id": "heatmap_01_q13",
+    "question": "Does Team Juniper have the lowest global volume-weighted average_wait_minutes, using session_volume as the weight? (A) Yes (B) No (C) Cannot be determined (D) Depends on metric. Answer with the option letter only.",
+    "solution_code": "weighted = {}\nfor r in ds.get('_records', []):\n    team = str(r.get('tutor_team') or '')\n    volume = float(r.get('session_volume') or 0)\n    total, weight = weighted.get(team, (0.0, 0.0))\n    weighted[team] = (total + float(r.get('average_wait_minutes') or 0) * volume, weight + volume)\nmeans = {team: total / weight for team, (total, weight) in weighted.items() if weight > 0}\nanswer = 'A' if 'juniper' in means and means['juniper'] == min(means.values()) else ('B' if means else 'C')"
+  },
+  {
+    "id": "heatmap_01_q14",
+    "question": "Does Team Juniper have the lowest volume-weighted average_wait_minutes across weekend slots 1 through 12? (A) Yes (B) No (C) Cannot be determined (D) Only in exam_peak. Answer with the option letter only.",
+    "solution_code": "weighted = {}\nfor r in ds.get('_records', []):\n    if not 1 <= int(r.get('slot_index') or 0) <= 12:\n        continue\n    team = str(r.get('tutor_team') or '')\n    volume = float(r.get('session_volume') or 0)\n    total, weight = weighted.get(team, (0.0, 0.0))\n    weighted[team] = (total + float(r.get('average_wait_minutes') or 0) * volume, weight + volume)\nmeans = {team: total / weight for team, (total, weight) in weighted.items() if weight > 0}\nanswer = 'C' if 'juniper' not in means or not means else ('A' if means['juniper'] == min(means.values()) else 'B')"
+  },
+  {
+    "id": "heatmap_01_q15",
+    "question": "Across weekend slots 1 through 12, which listed team has the highest mean long_wait_share? If tied, choose alphabetically first. (A) oak (B) pine (C) juniper (D) cedar. Answer with the option letter only.",
+    "solution_code": "choices = {'oak': 'A', 'pine': 'B', 'juniper': 'C', 'cedar': 'D'}\nvalues = {team: [] for team in choices}\nfor r in ds.get('_records', []):\n    team = str(r.get('tutor_team') or '')\n    if team in values and 1 <= int(r.get('slot_index') or 0) <= 12:\n        values[team].append(float(r.get('long_wait_share') or 0))\nmeans = {team: sum(items) / len(items) for team, items in values.items() if items}\nleader = min((team for team, value in means.items() if value == max(means.values())), default='', key=str) if means else ''\nanswer = choices.get(leader, 'D')"
+  },
+  {
+    "id": "heatmap_01_q16",
+    "question": "Which team has senior_weekday_priority in weekend slots 1 through 12 where average_wait_minutes is greater than 26? (A) oak (B) pine (C) juniper (D) all teams. Answer with the option letter only.",
+    "solution_code": "teams = set()\nfor r in ds.get('_records', []):\n    if r.get('staffing_policy') == 'senior_weekday_priority' and 1 <= int(r.get('slot_index') or 0) <= 12 and float(r.get('average_wait_minutes') or 0) > 26:\n        teams.add(str(r.get('tutor_team') or ''))\nif teams == {'juniper'}:\n    answer = 'C'\nelif teams == {'oak'}:\n    answer = 'A'\nelif teams == {'pine'}:\n    answer = 'B'\nelif len(teams) > 1:\n    answer = 'D'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "heatmap_01_q17",
+    "question": "When hovering a heatmap cell, which additional percentage is displayed below the main metric? (A) Long Wait Share (B) Satisfaction Index (C) Attendance Rate (D) Cancellation Rate. Answer with the option letter only.",
+    "solution_code": "answer = 'A'"
+  },
+  {
+    "id": "heatmap_01_q18",
+    "question": "When hovering a heatmap cell, which quantity is shown alongside Long Wait Share to describe the amount of activity? (A) Session volume (B) Teacher salary (C) Classroom capacity (D) Course price. Answer with the option letter only.",
+    "solution_code": "answer = 'A'"
+  },
+  {
+    "id": "heatmap_01_q19",
+    "question": "Is Team Oak's maximum average_wait_minutes across all slots below 12 minutes? (A) Yes  (B) No  (C) Cannot be determined  (D) Only on weekdays. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\noak_max = max(float(r.get('average_wait_minutes', 0)) for r in records if r.get('tutor_team') == 'oak')\nif oak_max < 12.0:\n    answer = 'A'\nelse:\n    answer = 'B'"
+  },
+  {
+    "id": "heatmap_01_q20",
+    "question": "Does the team with the lowest global average wait time also have the highest weekend long-wait share? (A) Yes  (B) No  (C) Cannot be determined  (D) Only for pine. Answer with the option letter only.",
+    "solution_code": "rows = ds.get('_records', [])\ndef _weighted(field, weekend_only=False):\n    acc = {}\n    for r in rows:\n        if weekend_only and not (1 <= int(r.get('slot_index') or 0) <= 12):\n            continue\n        team = str(r.get('tutor_team') or '')\n        w = float(r.get('session_volume') or 0)\n        total, weight = acc.get(team, (0.0, 0.0))\n        acc[team] = (total + float(r.get(field) or 0) * w, weight + w)\n    return {t: total / weight for t, (total, weight) in acc.items() if weight > 0}\nglobal_wait = _weighted('average_wait_minutes')\nweekend_long = _weighted('long_wait_share', True)\nif not global_wait or not weekend_long:\n    answer = 'C'\nelse:\n    low_team = sorted(global_wait, key=lambda t: (global_wait[t], t))[0]\n    high_team = sorted(weekend_long, key=lambda t: (-weekend_long[t], t))[0]\n    answer = 'A' if low_team == high_team else 'B'"
+  }
+]

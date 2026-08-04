@@ -1,0 +1,102 @@
+[
+  {
+    "id": "calendar_01_q01",
+    "question": "What type of chart is used to display the dispatch completion rates over time? (A) Line chart  (B) Calendar heatmap  (C) Bar chart  (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'calendar')\nif chart_type == 'calendar':\n    answer = 'B'\nelif chart_type == 'line':\n    answer = 'A'\nelif chart_type == 'bar':\n    answer = 'C'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "calendar_01_q02",
+    "question": "Which field is used to color the cells in the default view of the chart? (A) order_volume  (B) staffing_gap  (C) dispatch_completion_rate  (D) weekday. Answer with the option letter only.",
+    "solution_code": "value_field = ds['raw_field_roles']['value']\nif value_field == 'dispatch_completion_rate':\n    answer = 'C'\nelif value_field == 'order_volume':\n    answer = 'A'\nelif value_field == 'staffing_gap':\n    answer = 'B'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "calendar_01_q03",
+    "question": "Are any calendar days labeled post_promotion? (A) Yes (B) No. Answer with the option letter only.",
+    "solution_code": "answer = 'A' if int(ds.get('stage_counts', {}).get('post_promotion', 0)) > 0 else 'B'"
+  },
+  {
+    "id": "calendar_01_q04",
+    "question": "What is the lowest dispatch completion rate observed on any Friday? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "min_friday = ds['group_min_y'].get('Friday', 0)\nanswer = round(min_friday, 4)"
+  },
+  {
+    "id": "calendar_01_q05",
+    "question": "What is the mean dispatch completion rate over the first eight daily observations in chronological order (by calendar date)? Use every available day if fewer than eight exist.",
+    "solution_code": "records = ds.get('_records', [])\nfr = ds['raw_field_roles']\ndf, vf = fr['date'], fr['value']\nchron = sorted(records, key=lambda r: str(r.get(df) or ''))\nslice_r = chron[:8]\nif not slice_r:\n    answer = 0.0\nelse:\n    answer = round(sum(float(r.get(vf) or 0) for r in slice_r) / len(slice_r), 4)"
+  },
+  {
+    "id": "calendar_01_q06",
+    "question": "In the default chart view, what is the largest dispatch completion rate shown in a calendar tooltip? Answer as displayed.",
+    "solution_code": "by_date = {}\nfor r in ds.get('_records', []):\n    date = str(r.get('date') or '')\n    by_date.setdefault(date, []).append(float(r.get('dispatch_completion_rate') or 0))\nvalues = [round(sum(vals) / len(vals), 2) for vals in by_date.values() if vals]\nanswer = max(values) if values else 0.0"
+  },
+  {
+    "id": "calendar_01_q07",
+    "question": "What is the mean dispatch completion rate on Fridays in the 'post_promotion' window, using only the first eight such Friday observations in chronological order (by calendar date)? Use every matching day if fewer than eight exist.",
+    "solution_code": "records = ds.get('_records', [])\nfr = ds['raw_field_roles']\ndf, gf, vf = fr['date'], fr['group'], fr['value']\nfiltered = [r for r in records if r.get(gf) == 'Friday' and r.get('promotion_cycle') == 'post_promotion']\nfiltered = sorted(filtered, key=lambda r: str(r.get(df) or ''))[:8]\nif filtered:\n    total = sum(float(r[vf]) for r in filtered)\n    answer = round(total / len(filtered), 4)\nelse:\n    answer = 0.0"
+  },
+  {
+    "id": "calendar_01_q08",
+    "question": "Take the first four Tuesday observations and the first four Friday observations in chronological order. What is the mean dispatch completion rate of the Tuesday four minus the mean of the Friday four?",
+    "solution_code": "records = ds.get('_records', [])\nfr = ds['raw_field_roles']\ndf, gf, vf = fr['date'], fr['group'], fr['value']\nchron = sorted(records, key=lambda r: str(r.get(df) or ''))\ntue = [float(r.get(vf) or 0) for r in chron if r.get(gf) == 'Tuesday'][:4]\nfri = [float(r.get(vf) or 0) for r in chron if r.get(gf) == 'Friday'][:4]\nanswer = round(sum(tue) / 4 - sum(fri) / 4, 4) if len(tue) == 4 and len(fri) == 4 else 0.0"
+  },
+  {
+    "id": "calendar_01_q09",
+    "question": "How many Fridays have a dispatch completion rate below 65.0? Answer as an integer.",
+    "solution_code": "records = ds.get('_records', [])\nfr = ds['raw_field_roles']\ngf, vf = fr['group'], fr['value']\ncount = sum(1 for r in records if r.get(gf) == 'Friday' and float(r.get(vf, 0) or 0) < 65.0)\nanswer = int(count)"
+  },
+  {
+    "id": "calendar_01_q10",
+    "question": "Which weekday has the higher visible maximum dispatch completion rate: (A) Saturday (B) Friday (C) They are equal. Answer with the option letter only.",
+    "solution_code": "sat = float(ds.get('group_max_y', {}).get('Saturday', 0.0))\nfri = float(ds.get('group_max_y', {}).get('Friday', 0.0))\nanswer = 'A' if sat > fri else ('B' if fri > sat else 'C')"
+  },
+  {
+    "id": "calendar_01_q11",
+    "question": "Which weekday shows the greatest standard deviation in dispatch completion rates, indicating highest variability? (A) Monday  (B) Wednesday  (C) Friday  (D) Sunday. Answer with the option letter only.",
+    "solution_code": "stds = ds['group_std_y']\nmax_weekday = max(stds, key=stds.get)\nif max_weekday == 'Friday':\n    answer = 'C'\nelif max_weekday == 'Monday':\n    answer = 'A'\nelif max_weekday == 'Wednesday':\n    answer = 'B'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "calendar_01_q12",
+    "question": "Does the mean dispatch completion rate increase or decrease from Monday to Friday? (A) Increases  (B) Decreases  (C) No clear trend  (D) Peaks on Wednesday. Answer with the option letter only.",
+    "solution_code": "means = ds['group_mean_y']\nmon_to_fri = [means.get(d, 0) for d in ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']]\nif mon_to_fri == sorted(mon_to_fri, reverse=True):\n    answer = 'B'\nelif mon_to_fri == sorted(mon_to_fri):\n    answer = 'A'\nelif means.get('Wednesday', 0) == max(mon_to_fri):\n    answer = 'D'\nelse:\n    answer = 'C'"
+  },
+  {
+    "id": "calendar_01_q13",
+    "question": "Is the mean dispatch completion rate for post-promotion Fridays lower than the mean for other post-promotion dates? (A) Yes (B) No (C) No data (D) Equal. Answer with the option letter only.",
+    "solution_code": "rows=ds.get('_records',[]); v=(ds.get('raw_field_roles')or{}).get('value','dispatch_completion_rate'); post=[r for r in rows if r.get('promotion_cycle')=='post_promotion']; a=[float(r.get(v)or 0) for r in post if r.get('weekday')=='Friday']; b=[float(r.get(v)or 0) for r in post if r.get('weekday')!='Friday']; answer='C' if not a or not b else ('A' if sum(a)/len(a)<sum(b)/len(b) else ('D' if sum(a)/len(a)==sum(b)/len(b) else 'B'))"
+  },
+  {
+    "id": "calendar_01_q14",
+    "question": "Are post-promotion Fridays lower on average than promotion days for the displayed metric? (A) Yes (B) No (C) They are equal (D) Data unavailable. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nfr = ds['raw_field_roles']\ngf, vf = fr['group'], fr['value']\npromo = [float(r.get(vf) or 0) for r in records if r.get('promotion_flag')]\npost_friday = [float(r.get(vf) or 0) for r in records if r.get(gf) == 'Friday' and r.get('promotion_cycle') == 'post_promotion']\nif not promo or not post_friday:\n    answer = 'D'\nelse:\n    a, b = sum(post_friday)/len(post_friday), sum(promo)/len(promo)\n    answer = 'A' if a < b else ('B' if a > b else 'C')"
+  },
+  {
+    "id": "calendar_01_q15",
+    "question": "Monthly averages suggest stable performance above 85%. Does this hold true for every individual Friday in post-promotion windows? (A) Yes  (B) No  (C) Only in Q1  (D) Cannot be verified. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nfr = ds['raw_field_roles']\ngf, vf = fr['group'], fr['value']\npost_fridays = [r for r in records if r.get(gf) == 'Friday' and r.get('promotion_cycle') == 'post_promotion']\nall_above_85 = all(float(r[vf]) >= 85.0 for r in post_fridays)\nanswer = 'B' if not all_above_85 else 'A'"
+  },
+  {
+    "id": "calendar_01_q16",
+    "question": "Is the mean dispatch completion rate for post-promotion Fridays lower than the full-calendar mean? (A) Yes (B) No (C) No data (D) Equal. Answer with the option letter only.",
+    "solution_code": "rows=ds.get('_records',[]); v=(ds.get('raw_field_roles')or{}).get('value','dispatch_completion_rate'); a=[float(r.get(v)or 0) for r in rows if r.get('weekday')=='Friday' and r.get('promotion_cycle')=='post_promotion']; b=[float(r.get(v)or 0) for r in rows]; answer='C' if not a or not b else ('A' if sum(a)/len(a)<sum(b)/len(b) else ('D' if sum(a)/len(a)==sum(b)/len(b) else 'B'))"
+  },
+  {
+    "id": "calendar_01_q17",
+    "question": "What is the mean dispatch completion rate for the eight consecutive calendar dates from 2023-01-09 through 2023-01-16, inclusive?",
+    "solution_code": "records = ds.get('_records', [])\nfr = ds['raw_field_roles']\ndf, vf = fr['date'], fr['value']\nwant = {'2023-01-09', '2023-01-10', '2023-01-11', '2023-01-12', '2023-01-13', '2023-01-14', '2023-01-15', '2023-01-16'}\nrows = [r for r in records if str(r.get(df) or '') in want]\nanswer = round(sum(float(r.get(vf) or 0) for r in rows) / len(rows), 4) if len(rows) == 8 else 0.0"
+  },
+  {
+    "id": "calendar_01_q18",
+    "question": "What is the maximum visible dispatch completion rate among post_promotion Fridays? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\nfr = ds.get('raw_field_roles') or {}\ngf, vf = fr.get('group', 'weekday'), fr.get('value', 'dispatch_completion_rate')\nvalues = [float(r.get(vf) or 0) for r in records if str(r.get(gf) or '') == 'Friday' and str(r.get('promotion_cycle') or '') == 'post_promotion']\nanswer = round(max(values), 4) if values else 0.0"
+  },
+  {
+    "id": "calendar_01_q19",
+    "question": "Across all six after-event windows, is the mean Friday dispatch completion rate lower than the mean for other dates within every window? (A) Yes (B) No (C) No data (D) Fewer than six windows. Answer with the option letter only.",
+    "solution_code": "rows=ds.get('_records',[]); v=(ds.get('raw_field_roles')or{}).get('value','dispatch_completion_rate'); w={};\nfor r in rows:\n s=str(r.get('stage_code')or'');\n if s.startswith('after_event_'): w.setdefault(s,[[],[]])[0 if r.get('weekday')=='Friday' else 1].append(float(r.get(v)or 0))\nanswer='D' if len(w)!=6 else ('C' if any(not x[0] or not x[1] for x in w.values()) else ('A' if all(sum(x[0])/len(x[0])<sum(x[1])/len(x[1]) for x in w.values()) else 'B'))"
+  },
+  {
+    "id": "calendar_01_q20",
+    "question": "When comparing weekdays by mean dispatch completion rate, does Friday rank last both in the full dataset and within the post-promotion window? (A) Yes for both  (B) Yes overall, but not in post-promotion  (C) No overall, but yes in post-promotion  (D) No for both. Answer with the option letter only.",
+    "solution_code": "rank_map = ds['group_rank_by_mean_y_asc']\noverall_rank = min(rank_map, key=lambda k: rank_map[k])\nrecords = ds.get('_records', [])\nfr = ds['raw_field_roles']\ngf, vf = fr['group'], fr['value']\npost_records = [r for r in records if r.get('promotion_cycle') == 'post_promotion']\nif not post_records:\n    post_rank = ''\nelse:\n    weekday_means = {}\n    for r in post_records:\n        wd = r[gf]\n        if wd not in weekday_means:\n            weekday_means[wd] = []\n        weekday_means[wd].append(float(r[vf]))\n    post_means = {wd: sum(vals)/len(vals) for wd, vals in weekday_means.items()}\n    post_rank = min(post_means, key=post_means.get)\n\nif overall_rank == 'Friday' and post_rank == 'Friday':\n    answer = 'A'\nelif overall_rank == 'Friday' and post_rank != 'Friday':\n    answer = 'B'\nelif overall_rank != 'Friday' and post_rank == 'Friday':\n    answer = 'C'\nelse:\n    answer = 'D'"
+  }
+]

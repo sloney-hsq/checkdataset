@@ -1,0 +1,102 @@
+[
+  {
+    "id": "funnel_04_q01",
+    "question": "What type of chart is displayed? (A) Bar chart (B) Line chart (C) Funnel chart (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'funnel')\nif chart_type == 'funnel':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "funnel_04_q02",
+    "question": "Which field is used to group the data series in the funnel chart? (A) pipeline_stage (B) patient_count (C) channel (D) survival_rate. Answer with the option letter only.",
+    "solution_code": "group_field = ds['raw_field_roles']['group']\nif group_field == 'channel':\n    answer = 'C'\nelif group_field == 'pipeline_stage':\n    answer = 'A'\nelif group_field == 'patient_count':\n    answer = 'B'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "funnel_04_q03",
+    "question": "What is the patient_count for the 'transfer' channel at the 'intake' stage? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "count = ds['chart_specific']['group_stage_aggregates']['transfer']['intake']\nanswer = round(count, 4)"
+  },
+  {
+    "id": "funnel_04_q04",
+    "question": "What is the maximum patient_count value across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_val = ds['y_global']['max']\nanswer = round(max_val, 4)"
+  },
+  {
+    "id": "funnel_04_q05",
+    "question": "For the emergency channel at the intake stage, what is the patient_count? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(float(ds['chart_specific']['group_stage_aggregates']['emergency']['intake']), 4)"
+  },
+  {
+    "id": "funnel_04_q06",
+    "question": "For the referral channel, what is the patient_count at the registration_complete stage?",
+    "solution_code": "gsa = ds['chart_specific']['group_stage_aggregates'].get('referral') or {}\ncount = float(gsa.get('registration_complete', 0.0))\nanswer = round(count, 4)"
+  },
+  {
+    "id": "funnel_04_q07",
+    "question": "What is transfer's patient_count minus emergency's patient_count at intake? Answer as a decimal rounded to 4 places.",
+    "solution_code": "transfer_intake = ds['chart_specific']['group_stage_aggregates']['transfer']['intake']\nemergency_intake = ds['chart_specific']['group_stage_aggregates']['emergency']['intake']\nanswer = round(transfer_intake - emergency_intake, 4)"
+  },
+  {
+    "id": "funnel_04_q08",
+    "question": "What is the sum of patient_count values for the 'screening_program' channel across stages 1 to 3 (intake, triage, screening)? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "stages = ['intake', 'triage', 'screening']\ntotal = sum(ds['chart_specific']['group_stage_aggregates']['screening_program'][stage] for stage in stages)\nanswer = round(total, 4)"
+  },
+  {
+    "id": "funnel_04_q09",
+    "question": "What is the aggregate intake-to-triage conversion rate across all channels, calculated as total triage patient_count divided by total intake patient_count? Answer as a decimal rounded to 4 places.",
+    "solution_code": "intake = 0.0\ntriage = 0.0\nfor r in ds.get('_records', []):\n    stage = str(r.get('pipeline_stage') or '')\n    if stage == 'intake':\n        intake += float(r.get('patient_count') or 0)\n    elif stage == 'triage':\n        triage += float(r.get('patient_count') or 0)\nanswer = round(triage / intake, 4) if intake else 0.0"
+  },
+  {
+    "id": "funnel_04_q10",
+    "question": "What is the survival_rate for the 'emergency' channel at the 'recovery_complete' stage? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\nfor r in records:\n    if r.get('channel') == 'emergency' and r.get('pipeline_stage') == 'recovery_complete':\n        answer = round(r['survival_rate'], 4)\n        break\nelse:\n    answer = 0.0"
+  },
+  {
+    "id": "funnel_04_q11",
+    "question": "Among emergency, referral, self_present, and transfer, which has the highest patient_count at intake? (A) emergency (B) referral (C) self_present (D) transfer. Answer with the option letter only.",
+    "solution_code": "data=ds.get('chart_specific',{}).get('group_stage_aggregates',{})\nchoices={'emergency':'A','referral':'B','self_present':'C','transfer':'D'}\nleader=max(choices,key=lambda channel:(float(data.get(channel,{}).get('intake',float('-inf'))),channel))\nanswer=choices[leader]"
+  },
+  {
+    "id": "funnel_04_q12",
+    "question": "Does the 'referral' channel have a higher mean survival_rate than the 'emergency' channel? (A) Yes (B) No (C) Cannot be determined (D) They are equal. Answer with the option letter only.",
+    "solution_code": "ref_surv = ds['multi_y_stats']['survival_rate']['group_mean']['referral']\nemg_surv = ds['multi_y_stats']['survival_rate']['group_mean']['emergency']\nif ref_surv > emg_surv:\n    answer = 'A'\nelif ref_surv < emg_surv:\n    answer = 'B'\nelif ref_surv == emg_surv:\n    answer = 'D'\nelse:\n    answer = 'C'"
+  },
+  {
+    "id": "funnel_04_q13",
+    "question": "Is the mean survival_rate at screening lower than the mean survival_rate across all other stages? (A) Yes (B) No (C) Cannot be determined (D) Only for some channels. Answer with the option letter only.",
+    "solution_code": "rows=ds.get('_records',[])\nscreen=[float(r.get('survival_rate') or 0) for r in rows if str(r.get('pipeline_stage') or '') == 'screening']\nother=[float(r.get('survival_rate') or 0) for r in rows if str(r.get('pipeline_stage') or '') != 'screening']\nif not screen or not other:\n    answer='C'\nelse:\n    answer='A' if sum(screen)/len(screen) < sum(other)/len(other) else 'B'"
+  },
+  {
+    "id": "funnel_04_q14",
+    "question": "In the patient_count view, 'transfer' has the highest volume. Does 'transfer' also have the highest mean survival_rate? (A) Yes (B) No (C) Cannot be determined (D) Only at early stages. Answer with the option letter only.",
+    "solution_code": "surv_means = ds['multi_y_stats']['survival_rate']['group_mean']\nbest_surv = max(surv_means, key=surv_means.get)\nif best_surv == 'transfer':\n    answer = 'A'\nelse:\n    answer = 'B'"
+  },
+  {
+    "id": "funnel_04_q15",
+    "question": "Among emergency, referral, self_present, and transfer, which has the highest mean survival_rate across all stages? (A) emergency (B) referral (C) self_present (D) transfer. Answer with the option letter only.",
+    "solution_code": "means=ds.get('multi_y_stats',{}).get('survival_rate',{}).get('group_mean',{})\nchoices={'emergency':'A','referral':'B','self_present':'C','transfer':'D'}\nleader=max(choices,key=lambda channel:(float(means.get(channel,float('-inf'))),channel))\nanswer=choices[leader]"
+  },
+  {
+    "id": "funnel_04_q16",
+    "question": "Is the mean survival_rate at screening higher than the mean survival_rate over all stages after screening? (A) Yes (B) No (C) They are equal (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "rows = ds.get('_records', [])\nscreening_orders = [int(r.get('stage_order') or 0) for r in rows if str(r.get('pipeline_stage') or '') == 'screening']\nif not screening_orders:\n    answer = 'D'\nelse:\n    screening_order = screening_orders[0]\n    screening = [float(r.get('survival_rate') or 0) for r in rows if int(r.get('stage_order') or 0) == screening_order]\n    downstream = [float(r.get('survival_rate') or 0) for r in rows if int(r.get('stage_order') or 0) > screening_order]\n    if not screening or not downstream:\n        answer = 'D'\n    else:\n        a = sum(screening) / len(screening)\n        b = sum(downstream) / len(downstream)\n        answer = 'A' if a > b else ('B' if a < b else 'C')"
+  },
+  {
+    "id": "funnel_04_q17",
+    "question": "What is referral's survival_rate minus emergency's survival_rate at recovery_complete? Answer as a decimal rounded to 4 places.",
+    "solution_code": "records = ds.get('_records', [])\nref_surv = None\nemg_surv = None\nfor r in records:\n    if r['pipeline_stage'] == 'recovery_complete':\n        if r['channel'] == 'referral':\n            ref_surv = r['survival_rate']\n        elif r['channel'] == 'emergency':\n            emg_surv = r['survival_rate']\nif ref_surv is not None and emg_surv is not None:\n    diff = ref_surv - emg_surv\n    answer = round(diff, 4)\nelse:\n    answer = 0.0"
+  },
+  {
+    "id": "funnel_04_q18",
+    "question": "What is the patient_count drop ratio at the screening stage (stage 3) relative to triage? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "triage_total = ds['chart_specific']['stage_aggregates']['triage']\nscreening_total = ds['chart_specific']['stage_aggregates']['screening']\ndrop_ratio = (triage_total - screening_total) / triage_total\nanswer = round(drop_ratio, 4)"
+  },
+  {
+    "id": "funnel_04_q19",
+    "question": "Is the 'emergency' channel the largest contributor to patient volume at intake? (A) Yes (B) No (C) Cannot be determined (D) Only after event 1. Answer with the option letter only.",
+    "solution_code": "intake_counts = {\n    ch: ds['chart_specific']['group_stage_aggregates'][ch]['intake']\n    for ch in ds['group_counts'].keys()\n}\nmax_channel = max(intake_counts, key=intake_counts.get)\nif max_channel == 'emergency':\n    answer = 'A'\nelse:\n    answer = 'B'"
+  },
+  {
+    "id": "funnel_04_q20",
+    "question": "Among screening, detailed_diagnosis, procedure_day, and recovery_complete, which has the lowest mean survival_rate? (A) screening (B) detailed_diagnosis (C) procedure_day (D) recovery_complete. Answer with the option letter only.",
+    "solution_code": "rows=ds.get('_records',[])\nchoices={'screening':'A','detailed_diagnosis':'B','procedure_day':'C','recovery_complete':'D'}\nmeans={stage:[float(r.get('survival_rate') or 0) for r in rows if str(r.get('pipeline_stage') or '') == stage] for stage in choices}\nleader=min((stage for stage,values in means.items() if values),key=lambda stage:(sum(means[stage])/len(means[stage]),stage),default=None)\nanswer=choices.get(leader,'D')"
+  }
+]

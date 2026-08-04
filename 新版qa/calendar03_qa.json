@@ -1,0 +1,102 @@
+[
+  {
+    "id": "calendar_03_q01",
+    "question": "What type of chart is used to display the complaint incidence data? (A) Bar chart (B) Line chart (C) Calendar heatmap (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = str(pkg.get('chart_type') or '')\nanswer = 'C' if chart_type == 'calendar' else 'D'"
+  },
+  {
+    "id": "calendar_03_q02",
+    "question": "What is the title of the chart? (A) Customer Complaint Trends by Firmware Branch (B) Patch Release Days Mask Delayed Thursday-to-Saturday Complaint Recovery Failures (C) Weekly Support Coverage and Complaint Incidence (D) Delta-Branch Patch Impact Analysis. Answer with the option letter only.",
+    "solution_code": "title = str((pkg.get('theme') or {}).get('title') or '')\nif 'Patch Release Days Mask' in title:\n    answer = 'B'\nelif 'Customer Complaint Trends' in title:\n    answer = 'A'\nelif 'Weekly Support' in title:\n    answer = 'C'\nelif 'Delta-Branch' in title:\n    answer = 'D'\nelse:\n    answer = 'B'"
+  },
+  {
+    "id": "calendar_03_q03",
+    "question": "What is the maximum complaint incidence per thousand units observed in the entire dataset? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_val = float(ds['y_global']['max'])\nanswer = round(max_val, 4)"
+  },
+  {
+    "id": "calendar_03_q04",
+    "question": "In the default chart view, what is the largest complaints_per_thousand value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'complaints_per_thousand'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0"
+  },
+  {
+    "id": "calendar_03_q05",
+    "question": "In the default chart view, what is the largest complaints_per_thousand value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'complaints_per_thousand'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0"
+  },
+  {
+    "id": "calendar_03_q06",
+    "question": "What is the maximum visible complaint incidence per thousand units in the calendar? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)"
+  },
+  {
+    "id": "calendar_03_q07",
+    "question": "In the default chart view, what is the largest complaints_per_thousand value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'complaints_per_thousand'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0"
+  },
+  {
+    "id": "calendar_03_q08",
+    "question": "How many days have complaint incidence strictly greater than the 90th percentile of daily values? Answer as an integer.",
+    "solution_code": "p90 = float(ds['y_global']['p90'])\nvf = ds['field_mapping']['y_field']\nanswer = sum(1 for r in ds.get('_records', []) if float(r.get(vf) or 0) > p90)"
+  },
+  {
+    "id": "calendar_03_q09",
+    "question": "Is the largest visible complaint incidence per thousand units greater than the smallest? (A) Yes (B) No (C) They are equal. Answer with the option letter only.",
+    "solution_code": "hi = float(ds.get('y_global', {}).get('max', 0.0))\nlo = float(ds.get('y_global', {}).get('min', 0.0))\nanswer = 'A' if hi > lo else ('B' if hi < lo else 'C')"
+  },
+  {
+    "id": "calendar_03_q10",
+    "question": "What is the maximum visible daily complaint incidence in the calendar? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)"
+  },
+  {
+    "id": "calendar_03_q11",
+    "question": "In the default chart view, what is the largest complaints_per_thousand value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'complaints_per_thousand'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0"
+  },
+  {
+    "id": "calendar_03_q12",
+    "question": "In the default chart view, what is the largest complaints_per_thousand value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'complaints_per_thousand'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0"
+  },
+  {
+    "id": "calendar_03_q13",
+    "question": "In the default chart view, what is the largest complaints_per_thousand value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'complaints_per_thousand'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0"
+  },
+  {
+    "id": "calendar_03_q14",
+    "question": "In the default chart view, what is the largest complaints_per_thousand value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'complaints_per_thousand'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0"
+  },
+  {
+    "id": "calendar_03_q15",
+    "question": "Across all displayed dates, is the mean complaints_per_thousand higher from Thursday through Saturday than from Monday through Wednesday? (A) Yes (B) No (C) Equal (D) Cannot determine. Answer with the option letter only.",
+    "solution_code": "from datetime import datetime\nrecords = ds.get('_records', [])\ndef weekday(r):\n    try:\n        return datetime.strptime(str(r.get('date') or '')[:10], '%Y-%m-%d').weekday()\n    except ValueError:\n        return None\nlate = [float(r.get('complaints_per_thousand') or 0) for r in records if weekday(r) in {3, 4, 5}]\nearly = [float(r.get('complaints_per_thousand') or 0) for r in records if weekday(r) in {0, 1, 2}]\nlate_mean = sum(late) / len(late) if late else None\nearly_mean = sum(early) / len(early) if early else None\nanswer = 'D' if late_mean is None or early_mean is None else ('A' if late_mean > early_mean else ('B' if late_mean < early_mean else 'C'))"
+  },
+  {
+    "id": "calendar_03_q16",
+    "question": "Which weekday window has the larger total complaints_per_thousand across all displayed dates? (A) Tuesday only (B) Thursday through Saturday (C) They are equal (D) Cannot determine. Answer with the option letter only.",
+    "solution_code": "from datetime import datetime\nrecords = ds.get('_records', [])\ndef weekday(r):\n    try:\n        return datetime.strptime(str(r.get('date') or '')[:10], '%Y-%m-%d').weekday()\n    except ValueError:\n        return None\ntuesday = [float(r.get('complaints_per_thousand') or 0) for r in records if weekday(r) == 1]\nthu_sat = [float(r.get('complaints_per_thousand') or 0) for r in records if weekday(r) in {3, 4, 5}]\nif not tuesday or not thu_sat:\n    answer = 'D'\nelif sum(tuesday) > sum(thu_sat):\n    answer = 'A'\nelif sum(tuesday) < sum(thu_sat):\n    answer = 'B'\nelse:\n    answer = 'C'"
+  },
+  {
+    "id": "calendar_03_q17",
+    "question": "In the default chart view, what is the largest complaints-per-thousand value shown in a calendar tooltip? Answer as displayed.",
+    "solution_code": "by_date = {}\nfor r in ds.get('_records', []):\n    date = str(r.get('date') or '')\n    by_date.setdefault(date, []).append(float(r.get('complaints_per_thousand') or 0))\nvalues = [round(sum(vals) / len(vals), 2) for vals in by_date.values() if vals]\nanswer = max(values) if values else 0.0"
+  },
+  {
+    "id": "calendar_03_q18",
+    "question": "In the default chart view, what is the smallest complaints-per-thousand value shown in a calendar tooltip? Answer as displayed.",
+    "solution_code": "by_date = {}\nfor r in ds.get('_records', []):\n    date = str(r.get('date') or '')\n    by_date.setdefault(date, []).append(float(r.get('complaints_per_thousand') or 0))\nvalues = [round(sum(vals) / len(vals), 2) for vals in by_date.values() if vals]\nanswer = min(values) if values else 0.0"
+  },
+  {
+    "id": "calendar_03_q19",
+    "question": "For Thursday through Saturday dates, is mean complaints_per_thousand after the first 90 calendar days higher than in the first 90 days? (A) Yes (B) No (C) No data (D) Equal. Answer with the option letter only.",
+    "solution_code": "from datetime import date\nr=[]\nfor x in ds.get('_records',[]):\n try:r.append((date.fromisoformat(str(x.get('date'))[:10]),x))\n except (ValueError,TypeError):pass\ns=min((d for d,x in r),default=None); a=[float(x.get('complaints_per_thousand')or 0) for d,x in r if x.get('weekday_name') in {'Thursday','Friday','Saturday'} and (d-s).days<90]; b=[float(x.get('complaints_per_thousand')or 0) for d,x in r if x.get('weekday_name') in {'Thursday','Friday','Saturday'} and (d-s).days>=90]; answer='C' if not a or not b else ('A' if sum(b)/len(b)>sum(a)/len(a) else ('D' if sum(a)/len(a)==sum(b)/len(b) else 'B'))"
+  },
+  {
+    "id": "calendar_03_q20",
+    "question": "Which has the larger average complaints_per_thousand: Tuesday or the combined Thursday-through-Saturday window? (A) Tuesday (B) Thursday through Saturday (C) Equal (D) Cannot determine. Answer with the option letter only.",
+    "solution_code": "from datetime import datetime\nrecords = ds.get('_records', [])\ndef weekday(r):\n    try:\n        return datetime.strptime(str(r.get('date') or '')[:10], '%Y-%m-%d').weekday()\n    except ValueError:\n        return None\ntuesday = [float(r.get('complaints_per_thousand') or 0) for r in records if weekday(r) == 1]\nthu_sat = [float(r.get('complaints_per_thousand') or 0) for r in records if weekday(r) in {3, 4, 5}]\nt_mean = sum(tuesday) / len(tuesday) if tuesday else None\nw_mean = sum(thu_sat) / len(thu_sat) if thu_sat else None\nanswer = 'D' if t_mean is None or w_mean is None else ('A' if t_mean > w_mean else ('B' if t_mean < w_mean else 'C'))"
+  }
+]

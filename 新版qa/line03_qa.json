@@ -1,0 +1,102 @@
+[
+  {
+    "id": "line_03_q01",
+    "question": "What type of chart is displayed? (A) Bar chart (B) Line chart (C) Scatter plot (D) Heatmap. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg['chart_type']\nif chart_type == 'line':\n    answer = 'B'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'scatter':\n    answer = 'C'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "line_03_q02",
+    "question": "Which field is encoded on the x-axis? (A) series_id (B) clearance_minutes (C) day_index (D) queue_overrun_rate. Answer with the option letter only.",
+    "solution_code": "x_field = ds['raw_field_roles']['x_axis_field']\nif x_field == 'day_index':\n    answer = 'C'\nelif x_field == 'series_id':\n    answer = 'A'\nelif x_field == 'clearance_minutes':\n    answer = 'B'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "line_03_q03",
+    "question": "What is the mean clearance_minutes for Coastal-B on day_index 1 through 8 inclusive (8 daily points)?",
+    "solution_code": "vals=[float(r.get('clearance_minutes') or 0) for r in ds.get('_records', []) if str(r.get('series_id')) == 'Coastal-B' and 1 <= int(r.get('day_index') or 0) <= 8]\nanswer=round(sum(vals)/len(vals),4) if vals else 0.0"
+  },
+  {
+    "id": "line_03_q04",
+    "question": "What is the minimum clearance_minutes value recorded for any terminal cluster on any day? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "min_val = ds['y_global']['min']\nanswer = round(min_val, 4)"
+  },
+  {
+    "id": "line_03_q05",
+    "question": "Are any line-chart records marked storm_alert_flag true? (A) Yes (B) No. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nanswer = 'A' if any(bool(r.get('storm_alert_flag')) for r in records) else 'B'"
+  },
+  {
+    "id": "line_03_q06",
+    "question": "What is the mean clearance_minutes for Inland-A on day_index 1 through 8 inclusive (8 daily points)?",
+    "solution_code": "vals=[float(r.get('clearance_minutes') or 0) for r in ds.get('_records', []) if str(r.get('series_id')) == 'Inland-A' and 1 <= int(r.get('day_index') or 0) <= 8]\nanswer=round(sum(vals)/len(vals),4) if vals else 0.0"
+  },
+  {
+    "id": "line_03_q07",
+    "question": "What is the average clearance_minutes for Coastal-B specifically during pre-storm days (days 11-12, 27-28, 43-44)? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = []\nfor day in range(1, 53):\n    if day in [11, 12, 27, 28, 43, 44]:\n        for r in ds.get('_records', []):\n            if r.get('day_index') == day and r.get('series_id') == 'Coastal-B':\n                records.append(r['clearance_minutes'])\nif records:\n    answer = round(sum(records) / len(records), 4)\nelse:\n    answer = 0.0"
+  },
+  {
+    "id": "line_03_q08",
+    "question": "What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)"
+  },
+  {
+    "id": "line_03_q09",
+    "question": "For the alphabetically first visible series label, what is the Pearson correlation between day_index and clearance_minutes on days 1 through 5? Answer rounded to 2 decimal places.",
+    "solution_code": "import math\nrecords = ds.get('_records', [])\nlabels = sorted({str(r.get('series_id') or '') for r in records if str(r.get('series_id') or '')})\ntarget = labels[0] if labels else ''\npairs = sorted([(float(r.get('day_index') or 0), float(r.get('clearance_minutes') or 0)) for r in records if str(r.get('series_id')) == target and 1 <= int(r.get('day_index') or 0) <= 5])\nxs, ys = [p[0] for p in pairs], [p[1] for p in pairs]\nn = len(xs); mx, my = (sum(xs) / n, sum(ys) / n) if n else (0.0, 0.0)\nnum = sum((x - mx) * (y - my) for x, y in zip(xs, ys))\ndx = math.sqrt(sum((x - mx) ** 2 for x in xs)); dy = math.sqrt(sum((y - my) ** 2 for y in ys))\nanswer = round(num / (dx * dy), 2) if n >= 2 and dx * dy else 0.0"
+  },
+  {
+    "id": "line_03_q10",
+    "question": "How many days does Inland-A have clearance_minutes above 35? Answer as an integer.",
+    "solution_code": "count = 0\nfor r in ds.get('_records', []):\n    if r['series_id'] == 'Inland-A' and r['clearance_minutes'] > 35:\n        count += 1\nanswer = count"
+  },
+  {
+    "id": "line_03_q11",
+    "question": "Which terminal cluster shows the most consistent performance (lowest standard deviation) in clearance_minutes? (A) Inland-A (B) Inland-B (C) Coastal-B (D) Hybrid-E. Answer with the option letter only.",
+    "solution_code": "stds = ds['group_std_y']\nmin_std_series = min(stds, key=stds.get)\nif min_std_series == 'Inland-A':\n    answer = 'A'\nelif min_std_series == 'Inland-B':\n    answer = 'B'\nelif min_std_series == 'Coastal-B':\n    answer = 'C'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "line_03_q12",
+    "question": "Which listed terminal cluster has the lowest mean queue_overrun_rate? If means tie, choose the alphabetically earliest listed cluster. (A) Inland-A (B) Coastal-B (C) Hybrid-E (D) Inland-C. Answer with the option letter only.",
+    "solution_code": "means = ds['multi_y_stats']['queue_overrun_rate']['group_mean']\nchoices = ['Inland-A', 'Coastal-B', 'Hybrid-E', 'Inland-C']\navailable = [name for name in choices if name in means]\nif not available:\n    answer = 'D'\nelse:\n    leader = min(available, key=lambda name: (float(means[name]), name))\n    answer = {'Inland-A': 'A', 'Coastal-B': 'B', 'Hybrid-E': 'C', 'Inland-C': 'D'}[leader]"
+  },
+  {
+    "id": "line_03_q13",
+    "question": "The chart title suggests a crossover is visible only in the pre-storm window. Does Inland-A have a lower average clearance_minutes than Coastal-B across the full season? (A) Yes (B) No (C) Cannot be determined (D) Only during storm days. Answer with the option letter only.",
+    "solution_code": "inland_a_mean = ds['group_mean_y']['Inland-A']\ncoastal_b_mean = ds['group_mean_y']['Coastal-B']\nif inland_a_mean < coastal_b_mean:\n    answer = 'A'\nelse:\n    answer = 'B'"
+  },
+  {
+    "id": "line_03_q14",
+    "question": "During pre-storm days, which terminal cluster has the best (lowest) average rank for clearance_minutes? (A) Inland-A (B) Coastal-B (C) Hybrid-E (D) Inland-B. Answer with the option letter only.",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if str(r.get('phase_label')) == 'pre_storm']\ndays = sorted({int(r.get('day_index') or 0) for r in rows})\nrank_sums, rank_counts = {}, {}\nfor day in days:\n    day_rows = [r for r in rows if int(r.get('day_index') or 0) == day]\n    ordered = sorted(day_rows, key=lambda r: (float(r.get('clearance_minutes') or 0), str(r.get('series_id') or '')))\n    for rank, r in enumerate(ordered, 1):\n        series = str(r.get('series_id') or '')\n        rank_sums[series] = rank_sums.get(series, 0.0) + rank\n        rank_counts[series] = rank_counts.get(series, 0) + 1\nmeans = {s: rank_sums[s] / rank_counts[s] for s in rank_sums}\nleader = sorted(means, key=lambda s: (means[s], s))[0] if means else ''\nanswer = {'Inland-A': 'A', 'Coastal-B': 'B', 'Hybrid-E': 'C', 'Inland-B': 'D'}.get(leader, 'D')"
+  },
+  {
+    "id": "line_03_q15",
+    "question": "If you only consider the default viewport (days 1-26), which terminal appears to be the consistent leader in clearance_minutes? (A) Coastal-B (B) Inland-B (C) Inland-A (D) Hybrid-E. Answer with the option letter only.",
+    "solution_code": "by_series = {}\nfor r in ds.get('_records', []):\n    if 1 <= int(r.get('day_index') or 0) <= 26:\n        series = str(r.get('series_id') or '')\n        by_series.setdefault(series, []).append(float(r.get('clearance_minutes') or 0))\nmeans = {s: sum(v) / len(v) for s, v in by_series.items() if v}\nleader = sorted(means, key=lambda s: (means[s], s))[0] if means else ''\nanswer = {'Coastal-B': 'A', 'Inland-B': 'B', 'Inland-A': 'C', 'Hybrid-E': 'D'}.get(leader, 'D')"
+  },
+  {
+    "id": "line_03_q16",
+    "question": "What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)"
+  },
+  {
+    "id": "line_03_q17",
+    "question": "What is the mean clearance_minutes for Inland-A on day_index 13 through 20 inclusive (8 daily points)?",
+    "solution_code": "vals=[float(r.get('clearance_minutes') or 0) for r in ds.get('_records', []) if str(r.get('series_id')) == 'Inland-A' and 13 <= int(r.get('day_index') or 0) <= 20]\nanswer=round(sum(vals)/len(vals),4) if vals else 0.0"
+  },
+  {
+    "id": "line_03_q18",
+    "question": "How many days does Coastal-B achieve rank 1 in clearance_minutes? Answer as an integer.",
+    "solution_code": "count = 0\nfor day in range(1, 53):\n    daily_records = [r for r in ds.get('_records', []) if r['day_index'] == day]\n    sorted_records = sorted(daily_records, key=lambda x: x['clearance_minutes'])\n    if sorted_records[0]['series_id'] == 'Coastal-B':\n        count += 1\nanswer = count"
+  },
+  {
+    "id": "line_03_q19",
+    "question": "Is it true that Hybrid-E becomes the top performer when considering queue_overrun_rate in the final phase (days 45-52)? (A) Yes (B) No (C) Cannot be determined (D) Only compared to inland clusters. Answer with the option letter only.",
+    "solution_code": "final_phase_queue = {}\nfor r in ds.get('_records', []):\n    if 45 <= r['day_index'] <= 52:\n        sid = r['series_id']\n        if sid not in final_phase_queue:\n            final_phase_queue[sid] = []\n        final_phase_queue[sid].append(r['queue_overrun_rate'])\n\navg_queue = {sid: sum(vals)/len(vals) for sid, vals in final_phase_queue.items()}\nbest_series = min(avg_queue, key=avg_queue.get)\n\nif best_series == 'Hybrid-E':\n    answer = 'A'\nelse:\n    answer = 'B'"
+  },
+  {
+    "id": "line_03_q20",
+    "question": "What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)"
+  }
+]

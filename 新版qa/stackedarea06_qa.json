@@ -1,0 +1,102 @@
+[
+  {
+    "id": "stacked_area_06_q01",
+    "question": "What type of chart is displayed? (A) Line chart (B) Stacked area chart (C) Bar chart (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg['chart_type']\nif chart_type == 'stacked_area':\n    answer = 'B'\nelif chart_type == 'line':\n    answer = 'A'\nelif chart_type == 'bar':\n    answer = 'C'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "stacked_area_06_q02",
+    "question": "Which field is encoded on the x-axis? (A) donor_segment (B) donation_amount (C) month_index (D) share_value. Answer with the option letter only.",
+    "solution_code": "x_field = ds['raw_field_roles']['x_axis_field']\nif x_field == 'month_index':\n    answer = 'C'\nelif x_field == 'donor_segment':\n    answer = 'A'\nelif x_field == 'donation_amount':\n    answer = 'B'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "stacked_area_06_q03",
+    "question": "For the 'small_recurring' donor segment, what is the mean donation_amount over month_index 1 through 8 inclusive? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "vals = [float(r.get('donation_amount') or 0) for r in ds.get('_records', []) if str(r.get('donor_segment') or '') == 'small_recurring' and 1 <= int(float(r.get('month_index') or 0)) <= 8]\nmean_value = sum(vals) / len(vals) if vals else 0.0\nanswer = round(mean_value, 4)"
+  },
+  {
+    "id": "stacked_area_06_q04",
+    "question": "What is the maximum donation amount recorded for the 'emergency_appeals' segment? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_emergency = ds['group_max_y']['emergency_appeals']\nanswer = round(max_emergency, 4)"
+  },
+  {
+    "id": "stacked_area_06_q05",
+    "question": "With Donation Amount selected, what is the mean donation_amount for the emergency_appeals series at month_index 13 through 18 inclusive? Answer rounded to 2 decimal places.",
+    "solution_code": "vals = [float(r.get('donation_amount') or 0) for r in ds.get('_records', []) if str(r.get('donor_segment')) == 'emergency_appeals' and 13 <= int(r.get('month_index') or 0) <= 18]\nanswer = round(sum(vals) / len(vals), 2) if vals else 0.0\n"
+  },
+  {
+    "id": "stacked_area_06_q06",
+    "question": "What is the rank of 'corporate_match' when segments are ordered by mean donation amount descending? Answer as an integer (e.g. 1).",
+    "solution_code": "rank_list = ds['group_rank_by_mean_y_desc']\nrank = rank_list.index('corporate_match') + 1\nanswer = rank"
+  },
+  {
+    "id": "stacked_area_06_q07",
+    "question": "For the 'emergency_appeals' donor segment, what is the mean donation_amount over month_index 147 through 154 inclusive? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "vals = [float(r.get('donation_amount') or 0) for r in ds.get('_records', []) if str(r.get('donor_segment') or '') == 'emergency_appeals' and 147 <= int(float(r.get('month_index') or 0)) <= 154]\nmean_value = sum(vals) / len(vals) if vals else 0.0\nanswer = round(mean_value, 4)"
+  },
+  {
+    "id": "stacked_area_06_q08",
+    "question": "Over month_index 1 through 4 inclusive, what is the mean donation_amount for 'small_recurring' minus the mean donation_amount for 'emergency_appeals'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\nsmall = [float(r.get('donation_amount') or 0) for r in records if str(r.get('donor_segment') or '') == 'small_recurring' and 1 <= int(float(r.get('month_index') or 0)) <= 4]\nemergency = [float(r.get('donation_amount') or 0) for r in records if str(r.get('donor_segment') or '') == 'emergency_appeals' and 1 <= int(float(r.get('month_index') or 0)) <= 4]\nmean_small = sum(small) / len(small) if small else 0.0\nmean_emergency = sum(emergency) / len(emergency) if emergency else 0.0\nanswer = round(mean_small - mean_emergency, 4)"
+  },
+  {
+    "id": "stacked_area_06_q09",
+    "question": "For the major_gifts series at month_index values 1 through 5 inclusive, what is the Pearson correlation coefficient between month_index and donation_amount? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\nfr = ds.get('raw_field_roles') or {}\ngroup_field = fr.get('group_by_field') or fr.get('group') or ''\nrows = [r for r in records if (not group_field or str(r.get(group_field) or '') == 'major_gifts') and 1 <= int(float(r.get('month_index') or 0)) <= 5]\nxs = [float(r.get('month_index') or 0) for r in rows]\nys = [float(r.get('donation_amount') or 0) for r in rows]\nmx = sum(xs) / len(xs) if xs else 0.0\nmy = sum(ys) / len(ys) if ys else 0.0\nden = (sum((a - mx) ** 2 for a in xs) * sum((b - my) ** 2 for b in ys)) ** 0.5\nanswer = round(sum((a - mx) * (b - my) for a, b in zip(xs, ys)) / den, 4) if den else 0.0"
+  },
+  {
+    "id": "stacked_area_06_q10",
+    "question": "How many records have a donation_amount above the 90th percentile of all donation amounts? Answer as an integer (e.g. 123).",
+    "solution_code": "p90 = ds['y_global']['p90']\nrecords = ds.get('_records', [])\ncount = sum(1 for r in records if float(r['donation_amount']) > p90)\nanswer = count"
+  },
+  {
+    "id": "stacked_area_06_q11",
+    "question": "Which listed donor segment has the highest population standard deviation of donation_amount? If tied, choose the alphabetically earliest listed segment. (A) small_recurring (B) emergency_appeals (C) major_gifts (D) corporate_match. Answer with the option letter only.",
+    "solution_code": "stds = ds['group_std_y']\nchoices = ['small_recurring','emergency_appeals','major_gifts','corporate_match']\navailable = [name for name in choices if name in stds]\nleader = max(available, key=lambda name: (float(stds[name]), tuple(-ord(c) for c in name))) if available else ''\nanswer = {'small_recurring':'A','emergency_appeals':'B','major_gifts':'C','corporate_match':'D'}.get(leader, 'D')"
+  },
+  {
+    "id": "stacked_area_06_q12",
+    "question": "At month_index 13 in the donation_amount view, is emergency_appeals the top contributor? (A) Yes (B) No (C) It ties for first (D) Cannot determine. Answer with the option letter only.",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if int(float(r.get('month_index') or 0)) == 13]\nif not rows:\n    answer = 'D'\nelse:\n    best = max(float(r.get('donation_amount') or 0) for r in rows)\n    leaders = [str(r.get('donor_segment')) for r in rows if float(r.get('donation_amount') or 0) == best]\n    answer = 'C' if 'emergency_appeals' in leaders and len(leaders) > 1 else ('A' if leaders == ['emergency_appeals'] else 'B')"
+  },
+  {
+    "id": "stacked_area_06_q13",
+    "question": "For every non-event month after month 42, does small_recurring have the largest absolute donation_amount among donor segments? (A) Yes (B) No (C) Cannot be determined (D) Only partially. Answer with the option letter only.",
+    "solution_code": "records = [r for r in ds.get('_records', []) if r.get('donation_amount') is not None]\nmonths = sorted({int(r.get('month_index') or 0) for r in records if int(r.get('month_index') or 0) > 42 and 'in_event' not in str(r.get('campaign_phase') or '')})\nif not months:\n    answer = 'C'\nelse:\n    leaders = []\n    for month in months:\n        totals = {}\n        for r in records:\n            if int(r.get('month_index') or 0) == month:\n                segment = str(r.get('donor_segment') or '')\n                if segment:\n                    totals[segment] = totals.get(segment, 0.0) + float(r['donation_amount'])\n        if not totals:\n            leaders = []; break\n        top = max(totals.values())\n        leaders.append({segment for segment,value in totals.items() if value == top})\n    answer = 'A' if leaders and all(group == {'small_recurring'} for group in leaders) else 'B'"
+  },
+  {
+    "id": "stacked_area_06_q14",
+    "question": "In the default view, 'small_recurring' appears dominant overall. Does it maintain the highest mean share_value across all segments? (A) Yes (B) No (C) Only in early months (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "mean_shares = ds['multi_y_stats']['share_value']['group_mean']\ntop_share_seg = max(mean_shares, key=mean_shares.get)\nif top_share_seg == 'small_recurring':\n    answer = 'A'\nelse:\n    answer = 'B'"
+  },
+  {
+    "id": "stacked_area_06_q15",
+    "question": "In the default chart view, what is the largest donation_amount value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'donation_amount'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0"
+  },
+  {
+    "id": "stacked_area_06_q16",
+    "question": "At month_index 43 in the share_value view, is small_recurring the top contributor? (A) Yes (B) No (C) It ties for first (D) Cannot determine. Answer with the option letter only.",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if int(float(r.get('month_index') or 0)) == 43]\nif not rows:\n    answer = 'D'\nelse:\n    best = max(float(r.get('share_value') or 0) for r in rows)\n    leaders = [str(r.get('donor_segment')) for r in rows if float(r.get('share_value') or 0) == best]\n    answer = 'C' if 'small_recurring' in leaders and len(leaders) > 1 else ('A' if leaders == ['small_recurring'] else 'B')"
+  },
+  {
+    "id": "stacked_area_06_q17",
+    "question": "For the 'small_recurring' donor segment, what is the mean share_value over month_index 1 through 8 inclusive? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "vals = [float(r.get('share_value') or 0) for r in ds.get('_records', []) if str(r.get('donor_segment') or '') == 'small_recurring' and 1 <= int(float(r.get('month_index') or 0)) <= 8]\nmean_value = sum(vals) / len(vals) if vals else 0.0\nanswer = round(mean_value, 4)"
+  },
+  {
+    "id": "stacked_area_06_q18",
+    "question": "In the default chart view, what is the largest donation_amount value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'donation_amount'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0"
+  },
+  {
+    "id": "stacked_area_06_q19",
+    "question": "At month_index 43 in the share_value view, do the four smallest segment values sum to less than 8%? (A) Yes (B) No (C) Exactly 8% (D) Cannot determine. Answer with the option letter only.",
+    "solution_code": "shares = sorted(round(float(r.get('share_value') or 0), 2) for r in ds.get('_records', []) if int(float(r.get('month_index') or 0)) == 43)\nif len(shares) < 4:\n    answer = 'D'\nelse:\n    total = sum(shares[:4])\n    answer = 'A' if total < 8.0 else ('B' if total > 8.0 else 'C')"
+  },
+  {
+    "id": "stacked_area_06_q20",
+    "question": "Does emergency_appeals have a higher mean donation_amount than small_recurring overall, only during event phases, or neither? (A) Higher overall (B) Neither (C) Only during event phases (D) Equal overall. Answer with the option letter only.",
+    "solution_code": "records = [r for r in ds.get('_records', []) if r.get('donation_amount') is not None]\ndef mean(segment, event_only=False):\n    values = [float(r['donation_amount']) for r in records if str(r.get('donor_segment') or '') == segment and (not event_only or 'in_event' in str(r.get('campaign_phase') or ''))]\n    return sum(values) / len(values) if values else None\noverall_e, overall_s = mean('emergency_appeals'), mean('small_recurring')\nevent_e, event_s = mean('emergency_appeals', True), mean('small_recurring', True)\nif overall_e is None or overall_s is None:\n    answer = 'B'\nelif overall_e > overall_s:\n    answer = 'A'\nelif overall_e == overall_s:\n    answer = 'D'\nelif event_e is not None and event_s is not None and event_e > event_s:\n    answer = 'C'\nelse:\n    answer = 'B'"
+  }
+]

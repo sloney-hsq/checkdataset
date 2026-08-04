@@ -1,0 +1,102 @@
+[
+  {
+    "id": "parallel_09_q01",
+    "question": "What type of chart is used to display the transit depot profiles? (A) Bar chart (B) Scatter plot (C) Parallel coordinates (D) Line chart. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', ds.get('chart_type', 'parallel'))\nif chart_type == 'parallel':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'scatter':\n    answer = 'B'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "parallel_09_q02",
+    "question": "Which field is used to group or color the lines in the parallel coordinates chart? (A) service_zone (B) fleet_age_band (C) operational_regime (D) labor_event_stage. Answer with the option letter only.",
+    "solution_code": "group_field = ds['raw_field_roles']['group_by_field']\nif group_field == 'operational_regime':\n    answer = 'C'\nelif group_field == 'service_zone':\n    answer = 'A'\nelif group_field == 'fleet_age_band':\n    answer = 'B'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "parallel_09_q03",
+    "question": "On the `peak_gap_coverage` dimension, which group-by regime has the highest group mean? (A) reserve_dependent (B) genuinely_efficient (C) strained (D) underperforming.",
+    "solution_code": "pgm = (ds.get('multi_y_stats') or {}).get('peak_gap_coverage') or {}\ngm = pgm.get('group_mean') or {}\norder = ['reserve_dependent', 'genuinely_efficient', 'strained', 'underperforming']\nbest = max(order, key=lambda k: float(gm.get(k, float('-inf'))))\nanswer = {'reserve_dependent': 'A', 'genuinely_efficient': 'B', 'strained': 'C', 'underperforming': 'D'}[best]"
+  },
+  {
+    "id": "parallel_09_q04",
+    "question": "What is the largest fuel_efficiency value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "values = [float(r.get('fuel_efficiency') or 0) for r in ds.get('_records', []) if r.get('fuel_efficiency') is not None]\nanswer = round(max(values), 4) if values else 0.0"
+  },
+  {
+    "id": "parallel_09_q05",
+    "question": "What is the maximum 'breakdown_rate' observed among 'reserve_dependent' depots? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "gf = ds['raw_field_roles']['group_by_field']\nvals = [float(r['breakdown_rate']) for r in ds['_records'] if str(r.get(gf)) == 'reserve_dependent']\nanswer = round(max(vals), 4) if vals else 0.0"
+  },
+  {
+    "id": "parallel_09_q06",
+    "question": "In the default chart view, what is the largest breakdown_rate value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'breakdown_rate'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0"
+  },
+  {
+    "id": "parallel_09_q07",
+    "question": "In the default chart view, what is the largest breakdown_rate value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'breakdown_rate'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0"
+  },
+  {
+    "id": "parallel_09_q08",
+    "question": "Within the strained operational regime, is the Pearson correlation of on_time_departure with itself positive? (A) Positive (B) Negative (C) Zero (D) Cannot be determined because the series is too short or constant. Answer with the option letter only.",
+    "solution_code": "values = [float(r['on_time_departure']) for r in ds.get('_records', []) if str(r.get('operational_regime') or '') == 'strained' and r.get('on_time_departure') is not None]\nif len(values) < 2:\n    answer = 'D'\nelse:\n    mean_value = sum(values) / len(values)\n    answer = 'A' if sum((value-mean_value)**2 for value in values) > 0 else 'D'"
+  },
+  {
+    "id": "parallel_09_q09",
+    "question": "What is the mean peak_gap_coverage for D0007 and D0012 during before_labor_shortage and during_labor_shortage minus that for D0019 and D0024 in those stages? (8 points total.)",
+    "solution_code": "a=[float(r['peak_gap_coverage']) for r in ds.get('_records',[]) if str(r.get('depot_id')) in {'D0007','D0012'} and r.get('labor_event_stage') in {'before_labor_shortage','during_labor_shortage'}]\nb=[float(r['peak_gap_coverage']) for r in ds.get('_records',[]) if str(r.get('depot_id')) in {'D0019','D0024'} and r.get('labor_event_stage') in {'before_labor_shortage','during_labor_shortage'}]\nanswer=round((sum(a)/len(a) if a else 0)-(sum(b)/len(b) if b else 0),4)"
+  },
+  {
+    "id": "parallel_09_q10",
+    "question": "What is the 90th percentile of driver_absence across all records, using linear interpolation at sorted-list position (n-1) × 0.90? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "p90 = ds['multi_y_stats']['driver_absence']['p90']\nanswer = round(p90, 4)"
+  },
+  {
+    "id": "parallel_09_q11",
+    "question": "For reserve_dependent and genuinely_efficient depots, which statement best describes the correlation between reserve_vehicle_ratio and breakdown_rate? (A) Both are negative (B) reserve_dependent is positive and genuinely_efficient is negative (C) Both are positive (D) Cannot determine. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\ndef correlation(rows):\n    xs = [float(r.get('reserve_vehicle_ratio') or 0) for r in rows]\n    ys = [float(r.get('breakdown_rate') or 0) for r in rows]\n    n = len(xs)\n    if n < 2:\n        return None\n    mx, my = sum(xs) / n, sum(ys) / n\n    den = (sum((x - mx) ** 2 for x in xs) * sum((y - my) ** 2 for y in ys)) ** 0.5\n    return sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / den if den else None\nby_regime = {name: [r for r in records if str(r.get('operational_regime') or '') == name] for name in ('reserve_dependent', 'genuinely_efficient')}\nreserve_r, efficient_r = correlation(by_regime['reserve_dependent']), correlation(by_regime['genuinely_efficient'])\nif reserve_r is None or efficient_r is None:\n    answer = 'D'\nelif reserve_r > 0 and efficient_r < 0:\n    answer = 'B'\nelif reserve_r > 0 and efficient_r > 0:\n    answer = 'C'\nelif reserve_r < 0 and efficient_r < 0:\n    answer = 'A'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "parallel_09_q12",
+    "question": "Comparing the 'underperforming' and 'strained' regimes, which has a higher mean 'overtime_hours'? (A) underperforming (B) strained (C) They are equal (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "mean_under = ds['multi_y_stats']['overtime_hours']['group_mean']['underperforming']\nmean_strained = ds['multi_y_stats']['overtime_hours']['group_mean']['strained']\nif mean_under > mean_strained:\n    answer = 'A'\nelif mean_strained > mean_under:\n    answer = 'B'\nelif mean_under == mean_strained:\n    answer = 'C'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "parallel_09_q13",
+    "question": "During the labor_shortage stage, which depot has the higher breakdown_rate: D0019 or D0007? (A) D0019 (B) D0007 (C) Equal (D) Cannot determine. Answer with the option letter only.",
+    "solution_code": "rows = {str(r.get('depot_id') or ''): r for r in ds.get('_records', []) if str(r.get('labor_event_stage') or '') == 'during_labor_shortage' and str(r.get('depot_id') or '') in {'D0007', 'D0019'}}\na, b = rows.get('D0019'), rows.get('D0007')\nif a is None or b is None:\n    answer = 'D'\nelse:\n    av, bv = float(a.get('breakdown_rate') or 0), float(b.get('breakdown_rate') or 0)\n    answer = 'A' if av > bv else ('B' if av < bv else 'C')"
+  },
+  {
+    "id": "parallel_09_q14",
+    "question": "Among records with 'reserve_vehicle_ratio' at least 24.5, is the mean 'breakdown_rate' during_labor_shortage higher than before_labor_shortage? (A) Yes (B) No (C) Equal (D) Data unavailable. Answer with the option letter only.",
+    "solution_code": "rows = ds.get('_records', [])\ndef mean_for(stage):\n    values = [float(r.get('breakdown_rate') or 0) for r in rows if r.get('labor_event_stage') == stage and float(r.get('reserve_vehicle_ratio') or 0) >= 24.5]\n    return sum(values) / len(values) if values else None\nduring, before = mean_for('during_labor_shortage'), mean_for('before_labor_shortage')\nif during is None or before is None:\n    answer = 'D'\nelse:\n    answer = 'A' if during > before else ('B' if during < before else 'C')"
+  },
+  {
+    "id": "parallel_09_q15",
+    "question": "For D0007 and D0019 during the labor_shortage stage, does the depot with the larger reserve_vehicle_ratio also have the larger breakdown_rate? (A) Yes (B) No (C) Their reserve ratios tie (D) Cannot determine. Answer with the option letter only.",
+    "solution_code": "rows = {str(r.get('depot_id') or ''): r for r in ds.get('_records', []) if str(r.get('labor_event_stage') or '') == 'during_labor_shortage' and str(r.get('depot_id') or '') in {'D0007', 'D0019'}}\na, b = rows.get('D0007'), rows.get('D0019')\nif a is None or b is None:\n    answer = 'D'\nelse:\n    ar, br = float(a.get('reserve_vehicle_ratio') or 0), float(b.get('reserve_vehicle_ratio') or 0)\n    ab, bb = float(a.get('breakdown_rate') or 0), float(b.get('breakdown_rate') or 0)\n    answer = 'C' if ar == br else ('A' if (ar > br and ab > bb) or (br > ar and bb > ab) else 'B')"
+  },
+  {
+    "id": "parallel_09_q16",
+    "question": "During the labor_shortage stage, which depot has the higher breakdown_rate: D0019 or D0024? (A) D0019 (B) D0024 (C) Equal (D) Cannot determine. Answer with the option letter only.",
+    "solution_code": "rows = {str(r.get('depot_id') or ''): r for r in ds.get('_records', []) if str(r.get('labor_event_stage') or '') == 'during_labor_shortage' and str(r.get('depot_id') or '') in {'D0019', 'D0024'}}\na, b = rows.get('D0019'), rows.get('D0024')\nif a is None or b is None:\n    answer = 'D'\nelse:\n    av, bv = float(a.get('breakdown_rate') or 0), float(b.get('breakdown_rate') or 0)\n    answer = 'A' if av > bv else ('B' if av < bv else 'C')"
+  },
+  {
+    "id": "parallel_09_q17",
+    "question": "In the default chart view, what is the largest breakdown_rate value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'breakdown_rate'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0"
+  },
+  {
+    "id": "parallel_09_q18",
+    "question": "In the default chart view, what is the largest breakdown_rate value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'breakdown_rate'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0"
+  },
+  {
+    "id": "parallel_09_q19",
+    "question": "During the labor_shortage stage, does D0024 have both higher peak_gap_coverage and lower reserve_vehicle_ratio than D0019? (A) Yes (B) No (C) They tie on at least one measure (D) Cannot determine. Answer with the option letter only.",
+    "solution_code": "rows = {str(r.get('depot_id') or ''): r for r in ds.get('_records', []) if str(r.get('labor_event_stage') or '') == 'during_labor_shortage' and str(r.get('depot_id') or '') in {'D0019', 'D0024'}}\na, b = rows.get('D0024'), rows.get('D0019')\nif a is None or b is None:\n    answer = 'D'\nelse:\n    coverage_a, coverage_b = float(a.get('peak_gap_coverage') or 0), float(b.get('peak_gap_coverage') or 0)\n    reserve_a, reserve_b = float(a.get('reserve_vehicle_ratio') or 0), float(b.get('reserve_vehicle_ratio') or 0)\n    answer = 'C' if coverage_a == coverage_b or reserve_a == reserve_b else ('A' if coverage_a > coverage_b and reserve_a < reserve_b else 'B')"
+  },
+  {
+    "id": "parallel_09_q20",
+    "question": "In the default chart view, what is the largest breakdown_rate value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'breakdown_rate'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0"
+  }
+]

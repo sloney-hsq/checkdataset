@@ -1,0 +1,102 @@
+[
+  {
+    "id": "sankey_04_q01",
+    "question": "What type of chart is displayed? (A) Bar chart  (B) Line chart  (C) Sankey diagram  (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'sankey')\nif chart_type == 'sankey':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "sankey_04_q02",
+    "question": "Among diagnostic_score_band values on discount_channel links, which band has the greatest total flow_value? If tied, choose alphabetically first. (A) premium_tier (B) standard_tier (C) reject_grade (D) borderline. Answer with the option letter only.",
+    "solution_code": "choices = {'premium_tier': 'A', 'standard_tier': 'B', 'reject_grade': 'C', 'borderline': 'D'}\ntotals = {name: 0.0 for name in choices}\nfor r in ds.get('_records', []):\n    if str(r.get('resale_channel') or '') == 'discount_channel':\n        name = str(r.get('diagnostic_score_band') or '')\n        if name in totals:\n            totals[name] += float(r.get('flow_value') or 0)\nleader = min((name for name, value in totals.items() if value == max(totals.values())), key=str) if totals else ''\nanswer = choices.get(leader, 'D')"
+  },
+  {
+    "id": "sankey_04_q03",
+    "question": "Which diagnostic score band has the most records in this instance? (A) premium_tier  (B) borderline  (C) standard_tier  (D) reject_grade.",
+    "solution_code": "bands = ('premium_tier', 'borderline', 'standard_tier', 'reject_grade')\ncounts = ds.get('group_counts') or {}\ntop = max(bands, key=lambda b: counts.get(b, 0))\nm = {'premium_tier': 'A', 'borderline': 'B', 'standard_tier': 'C', 'reject_grade': 'D'}\nanswer = m.get(top, 'B')"
+  },
+  {
+    "id": "sankey_04_q04",
+    "question": "What is the maximum visible flow_value link in the Sankey diagram? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)"
+  },
+  {
+    "id": "sankey_04_q05",
+    "question": "What is the maximum flow_value among all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_flow = ds['y_global']['max']\nanswer = round(max_flow, 4)"
+  },
+  {
+    "id": "sankey_04_q06",
+    "question": "In the default chart view, what is the largest flow_value value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'flow_value'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0"
+  },
+  {
+    "id": "sankey_04_q07",
+    "question": "How many more records are there in the 'standard_tier' band compared to the 'premium_tier' band? Answer as an integer.",
+    "solution_code": "std_count = ds['group_counts'].get('standard_tier', 0)\nprem_count = ds['group_counts'].get('premium_tier', 0)\nanswer = std_count - prem_count"
+  },
+  {
+    "id": "sankey_04_q08",
+    "question": "What is the maximum visible flow_value for the borderline diagnostic score band? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(float(ds.get('group_max_y', {}).get('borderline', 0.0)), 4)"
+  },
+  {
+    "id": "sankey_04_q09",
+    "question": "What is the minimum flow_value observed in the 'reject_grade' diagnostic score band? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "min_reject = ds['group_min_y'].get('reject_grade', 0)\nanswer = round(min_reject, 4)"
+  },
+  {
+    "id": "sankey_04_q10",
+    "question": "What is the maximum visible flow_value for the premium_tier diagnostic score band? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(float(ds.get('group_max_y', {}).get('premium_tier', 0.0)), 4)"
+  },
+  {
+    "id": "sankey_04_q11",
+    "question": "Which diagnostic score band has the highest mean flow_value? (A) premium_tier  (B) borderline  (C) reject_grade  (D) standard_tier. Answer with the option letter only.",
+    "solution_code": "means = ds['group_mean_y']\nbest_band = max(means, key=means.get)\nif best_band == 'standard_tier':\n    answer = 'D'\nelif best_band == 'borderline':\n    answer = 'B'\nelif best_band == 'reject_grade':\n    answer = 'C'\nelse:\n    answer = 'A'"
+  },
+  {
+    "id": "sankey_04_q12",
+    "question": "Which resale channel has the most records? (A) discount_channel  (B) premium_outlet  (C) export_market  (D) certified_reseller. Answer with the option letter only.",
+    "solution_code": "opts = ['discount_channel', 'premium_outlet', 'export_market', 'certified_reseller']\ncounts = ds['stage_counts']\nleader = max(opts, key=lambda c: counts.get(c, 0))\nif leader == 'discount_channel':\n    answer = 'A'\nelif leader == 'premium_outlet':\n    answer = 'B'\nelif leader == 'export_market':\n    answer = 'C'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "sankey_04_q13",
+    "question": "In the default chart view, what is the largest flow_value value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'flow_value'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0"
+  },
+  {
+    "id": "sankey_04_q14",
+    "question": "Is the 'borderline' diagnostic band the largest by record count? (A) Yes  (B) No  (C) Cannot be determined  (D) Only after interaction. Answer with the option letter only.",
+    "solution_code": "counts = ds['group_counts']\nlargest_band = max(counts, key=counts.get)\nif largest_band == 'borderline':\n    answer = 'A'\nelse:\n    answer = 'B'"
+  },
+  {
+    "id": "sankey_04_q15",
+    "question": "Among bulk_liquidator, certified_reseller, premium_outlet, and export_market, which channel has the largest total flow_value? If tied, choose alphabetically first. (A) bulk_liquidator (B) certified_reseller (C) premium_outlet (D) export_market. Answer with the option letter only.",
+    "solution_code": "choices = {'bulk_liquidator': 'A', 'certified_reseller': 'B', 'premium_outlet': 'C', 'export_market': 'D'}\ntotals = {name: 0.0 for name in choices}\nfor r in ds.get('_records', []):\n    name = str(r.get('resale_channel') or '')\n    if name in totals:\n        totals[name] += float(r.get('flow_value') or 0)\nleader = min((name for name, value in totals.items() if value == max(totals.values())), key=str) if totals else ''\nanswer = choices.get(leader, 'D')"
+  },
+  {
+    "id": "sankey_04_q16",
+    "question": "Among stages 1, 2, 5, and 6, which has the highest total warranty_claims divided by total flow_value? If tied, choose the lowest numbered stage. (A) Stage 6 warranty node (B) Stage 5 resale distribution (C) Stage 2 diagnostic threshold (D) Stage 1 intake grading. Answer with the option letter only.",
+    "solution_code": "choices = {'6': 'A', '5': 'B', '2': 'C', '1': 'D'}\nby_stage = {stage: [0.0, 0.0] for stage in choices}\nfor r in ds.get('_records', []):\n    stage = str(r.get('stage_id') or '')\n    if stage in by_stage:\n        by_stage[stage][0] += float(r.get('warranty_claims') or 0)\n        by_stage[stage][1] += float(r.get('flow_value') or 0)\nrates = {stage: claims / flow for stage, (claims, flow) in by_stage.items() if flow}\nleader = min((stage for stage, value in rates.items() if value == max(rates.values())), default='', key=int) if rates else ''\nanswer = choices.get(leader, 'D')"
+  },
+  {
+    "id": "sankey_04_q17",
+    "question": "In the default chart view, what is the largest flow_value value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'flow_value'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0"
+  },
+  {
+    "id": "sankey_04_q18",
+    "question": "In the default chart view, what is the largest flow_value value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'flow_value'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0"
+  },
+  {
+    "id": "sankey_04_q19",
+    "question": "Among links whose tooltip shows diagnostic_score_band 'borderline', which source_node to target_node link has the highest warranty_claims? If tied, choose the lexicographically smallest 'source_node -> target_node' label. Answer as 'source_node -> target_node'.",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if str(r.get('diagnostic_score_band') or '') == 'borderline' and r.get('warranty_claims') is not None]\nif rows:\n    best = min(rows, key=lambda r: (-float(r['warranty_claims']), str(r.get('source_node') or ''), str(r.get('target_node') or '')))\n    answer = f\"{best.get('source_node', '')} -> {best.get('target_node', '')}\"\nelse:\n    answer = ''"
+  },
+  {
+    "id": "sankey_04_q20",
+    "question": "In the default chart view, what is the largest flow_value value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "metric = 'flow_value'\nvalues = [float(r.get(metric) or 0) for r in ds.get('_records', [])]\nanswer = round(max(values), 4) if values else 0.0"
+  }
+]

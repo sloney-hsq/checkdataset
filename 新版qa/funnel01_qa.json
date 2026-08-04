@@ -1,0 +1,102 @@
+[
+  {
+    "id": "funnel_01_q01",
+    "question": "What type of chart is displayed? (A) Bar chart (B) Line chart (C) Funnel chart (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'funnel')\nif chart_type == 'funnel':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "funnel_01_q02",
+    "question": "Which field is used to group the data series in the funnel chart? (A) pipeline_stage (B) stage_order (C) payment_method (D) return_rate. Answer with the option letter only.",
+    "solution_code": "group_field = ds['raw_field_roles']['group']\nif group_field == 'payment_method':\n    answer = 'C'\nelif group_field == 'pipeline_stage':\n    answer = 'A'\nelif group_field == 'stage_order':\n    answer = 'B'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "funnel_01_q03",
+    "question": "What is the conversion_count for express_checkout at the shipment_confirmed stage? Answer as a number rounded to 2 decimal places (e.g., 12345.67).",
+    "solution_code": "value = ds['chart_specific']['group_stage_aggregates']['express_checkout']['shipment_confirmed']\nanswer = round(value, 2)"
+  },
+  {
+    "id": "funnel_01_q04",
+    "question": "What is the maximum conversion_count value across all records? Answer as a number rounded to 2 decimal places.",
+    "solution_code": "max_val = ds['y_global']['max']\nanswer = round(max_val, 2)"
+  },
+  {
+    "id": "funnel_01_q05",
+    "question": "For the wallet_payment cohort at stage_order 1, what is the conversion_count? Answer as a number rounded to 2 decimal places.",
+    "solution_code": "records = ds.get('_records', [])\nanswer = round(next((float(r['conversion_count']) for r in records if r.get('payment_method') == 'wallet_payment' and int(r.get('stage_order', 0)) == 1), 0.0), 2)"
+  },
+  {
+    "id": "funnel_01_q06",
+    "question": "For the wallet_payment cohort only, what is the mean conversion_count across stage_order 1 through 8?",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if str(r.get('payment_method') or '') == 'wallet_payment' and 1 <= int(r.get('stage_order') or 0) <= 8]\nrows = sorted(rows, key=lambda r: int(r.get('stage_order') or 0))\nvals = [float(r.get('conversion_count') or 0) for r in rows]\nanswer = round(sum(vals) / len(vals), 4) if len(vals) == 8 else 0.0"
+  },
+  {
+    "id": "funnel_01_q07",
+    "question": "What is the difference in conversion_count between wallet_payment and express_checkout at the product_view stage? Answer as a positive number rounded to 2 decimal places.",
+    "solution_code": "wallet_val = ds['chart_specific']['group_stage_aggregates']['wallet_payment']['product_view']\nexpress_val = ds['chart_specific']['group_stage_aggregates']['express_checkout']['product_view']\ndiff = abs(wallet_val - express_val)\nanswer = round(diff, 2)"
+  },
+  {
+    "id": "funnel_01_q08",
+    "question": "What is the sum of conversion_count values for standard_checkout across stages 16 to 18 (out_for_delivery to shipment_confirmed)? Answer as a number rounded to 2 decimal places.",
+    "solution_code": "stages = ['out_for_delivery', 'delivery_confirmed', 'shipment_confirmed']\ntotal = sum(ds['chart_specific']['group_stage_aggregates']['standard_checkout'][stage] for stage in stages)\nanswer = round(total, 2)"
+  },
+  {
+    "id": "funnel_01_q09",
+    "question": "What is the conversion_count for installment_plan at the payment_completed stage? Answer as a number rounded to 2 decimal places.",
+    "solution_code": "value = ds['chart_specific']['group_stage_aggregates']['installment_plan']['payment_completed']\nanswer = round(value, 2)"
+  },
+  {
+    "id": "funnel_01_q10",
+    "question": "What is the return_rate for express_checkout at the shipment_confirmed stage? Answer as a decimal rounded to 4 places.",
+    "solution_code": "records = ds.get('_records', [])\nfor r in records:\n    if r.get('payment_method') == 'express_checkout' and r.get('pipeline_stage') == 'shipment_confirmed':\n        answer = round(float(r.get('return_rate', 0)), 4)\n        break\nelse:\n    answer = 0.0"
+  },
+  {
+    "id": "funnel_01_q11",
+    "question": "Among express_checkout, wallet_payment, installment_plan, and pay_on_delivery, which has the highest conversion_count at product_view? (A) express_checkout (B) wallet_payment (C) installment_plan (D) pay_on_delivery. Answer with the option letter only.",
+    "solution_code": "data = ds.get('chart_specific',{}).get('group_stage_aggregates',{})\nchoices={'express_checkout':'A','wallet_payment':'B','installment_plan':'C','pay_on_delivery':'D'}\nleader=max(choices,key=lambda cohort:(float(data.get(cohort,{}).get('product_view',float('-inf'))),cohort))\nanswer=choices[leader]"
+  },
+  {
+    "id": "funnel_01_q12",
+    "question": "Among loyalty_points, crypto_payment, gift_card, and standard_checkout, which has the lowest conversion_count at shipment_confirmed? (A) loyalty_points (B) crypto_payment (C) gift_card (D) standard_checkout. Answer with the option letter only.",
+    "solution_code": "data=ds.get('chart_specific',{}).get('group_stage_aggregates',{})\nchoices={'loyalty_points':'A','crypto_payment':'B','gift_card':'C','standard_checkout':'D'}\nleader=min(choices,key=lambda cohort:(float(data.get(cohort,{}).get('shipment_confirmed',float('inf'))),cohort))\nanswer=choices[leader]"
+  },
+  {
+    "id": "funnel_01_q13",
+    "question": "After switching to return_rate, does express_checkout have the lowest mean return_rate among all payment methods? (A) Yes (B) No (C) Cannot be determined (D) Only at early stages. Answer with the option letter only.",
+    "solution_code": "means=ds.get('multi_y_stats',{}).get('return_rate',{}).get('group_mean',{})\nif 'express_checkout' not in means or not means:\n    answer='C'\nelse:\n    answer='A' if abs(means['express_checkout']-min(means.values()))<1e-12 else 'B'"
+  },
+  {
+    "id": "funnel_01_q14",
+    "question": "Using all payment methods, compare the conversion_count ranking at stage_order 12 with the return_rate ranking at stage_order 18 (lower return_rate ranks higher). Ties are broken alphabetically. (A) Same complete order (B) Complete reverse order (C) Partially different (D) Cannot compare. Answer with the option letter only.",
+    "solution_code": "rows=ds.get('_records',[])\nby={}\nfor r in rows:\n    group=str(r.get('payment_method') or r.get('checkout_cohort') or '')\n    stage=int(float(r.get('stage_order') or 0))\n    if group and stage in (12,18):\n        by.setdefault(group,{})[stage]=float(r.get('conversion_count') if stage==12 else r.get('return_rate'))\nif not by or any(12 not in values or 18 not in values for values in by.values()):\n    answer='D'\nelse:\n    count_rank=sorted(by,key=lambda group:(-by[group][12],group))\n    rate_rank=sorted(by,key=lambda group:(by[group][18],group))\n    answer='A' if count_rank==rate_rank else ('B' if count_rank==list(reversed(rate_rank)) else 'C')"
+  },
+  {
+    "id": "funnel_01_q15",
+    "question": "Among express_checkout, standard_checkout, installment_plan, and pay_on_delivery, which has the largest conversion_count drop from order_processing to payment_verification? (A) express_checkout (B) standard_checkout (C) installment_plan (D) pay_on_delivery. Answer with the option letter only.",
+    "solution_code": "rows=ds.get('_records',[])\nchoices={'express_checkout':'A','standard_checkout':'B','installment_plan':'C','pay_on_delivery':'D'}\nvalues={group:{} for group in choices}\nfor r in rows:\n    group=str(r.get('payment_method') or r.get('checkout_cohort') or '')\n    stage=str(r.get('pipeline_stage') or '')\n    if group in values and stage in {'order_processing','payment_verification'}:\n        values[group][stage]=float(r.get('conversion_count') or 0)\ndrops={group:values[group]['order_processing']-values[group]['payment_verification'] for group in choices if {'order_processing','payment_verification'} <= values[group].keys()}\nleader=max(drops,key=lambda group:(drops[group],group)) if drops else None\nanswer=choices.get(leader,'D')"
+  },
+  {
+    "id": "funnel_01_q16",
+    "question": "At the shipment_confirmed stage after selecting return_rate, which listed payment method has the lowest return_rate? If tied, choose the earliest listed method. (A) express_checkout (B) standard_checkout (C) wallet_payment (D) loyalty_points. Answer with the option letter only.",
+    "solution_code": "methods = ['express_checkout', 'standard_checkout', 'wallet_payment', 'loyalty_points']\nrates = {}\nfor r in ds.get('_records', []):\n    method = str(r.get('payment_method') or '')\n    if str(r.get('pipeline_stage') or '') == 'shipment_confirmed' and method in methods and r.get('return_rate') is not None:\n        rates[method] = round(float(r['return_rate']) * 100, 2)\nif not rates:\n    answer = 'D'\nelse:\n    best = min(rates, key=lambda m: (rates[m], methods.index(m)))\n    answer = {'express_checkout': 'A', 'standard_checkout': 'B', 'wallet_payment': 'C', 'loyalty_points': 'D'}[best]"
+  },
+  {
+    "id": "funnel_01_q17",
+    "question": "What is the return_rate for standard_checkout at the shipment_confirmed stage? Answer as a decimal rounded to 4 places.",
+    "solution_code": "records = ds.get('_records', [])\nfor r in records:\n    if r.get('payment_method') == 'standard_checkout' and r.get('pipeline_stage') == 'shipment_confirmed':\n        answer = round(float(r.get('return_rate', 0)), 4)\n        break\nelse:\n    answer = 0.0"
+  },
+  {
+    "id": "funnel_01_q18",
+    "question": "What is the conversion_count for standard_checkout at the payment_completed stage? Answer as a number rounded to 2 decimal places.",
+    "solution_code": "value = ds['chart_specific']['group_stage_aggregates']['standard_checkout']['payment_completed']\nanswer = round(value, 2)"
+  },
+  {
+    "id": "funnel_01_q19",
+    "question": "Is express_checkout's return_rate at shipment_confirmed higher, lower, or equal to standard_checkout's? (A) Higher (B) Lower (C) Equal (D) Data unavailable. Answer with the option letter only.",
+    "solution_code": "express_rr = None\nstandard_rr = None\nfor r in ds.get('_records', []):\n    if r.get('pipeline_stage') != 'shipment_confirmed':\n        continue\n    if r.get('payment_method') == 'express_checkout':\n        express_rr = float(r.get('return_rate') or 0)\n    elif r.get('payment_method') == 'standard_checkout':\n        standard_rr = float(r.get('return_rate') or 0)\nif express_rr is None or standard_rr is None:\n    answer = 'D'\nelif express_rr > standard_rr:\n    answer = 'A'\nelif express_rr < standard_rr:\n    answer = 'B'\nelse:\n    answer = 'C'"
+  },
+  {
+    "id": "funnel_01_q20",
+    "question": "After switching to return_rate at shipment_confirmed, which of these four payment methods has the highest return_rate? If tied, choose the alphabetically first method. (A) express_checkout (B) crypto_payment (C) loyalty_points (D) installment_plan. Answer with the option letter only.",
+    "solution_code": "choices = {'express_checkout': 'A', 'crypto_payment': 'B', 'loyalty_points': 'C', 'installment_plan': 'D'}\nrates = {name: [] for name in choices}\nfor r in ds.get('_records', []):\n    name = str(r.get('payment_method') or '')\n    if r.get('pipeline_stage') == 'shipment_confirmed' and name in rates:\n        rates[name].append(float(r.get('return_rate') or 0))\nmeans = {name: sum(values) / len(values) for name, values in rates.items() if values}\nleader = min((name for name, value in means.items() if value == max(means.values())), default='', key=str) if means else ''\nanswer = choices.get(leader, 'D')"
+  }
+]

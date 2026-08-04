@@ -1,0 +1,102 @@
+[
+  {
+    "id": "scatter_03_q01",
+    "question": "What type of chart is displayed? (A) Bar chart (B) Line chart (C) Scatter plot (D) Histogram. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg['chart_type']\nif chart_type == 'scatter':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "scatter_03_q02",
+    "question": "Which field is encoded by the size of the points? (A) crack_rate (B) batch_size (C) cooling_time_minutes (D) chamber_humidity. Answer with the option letter only.",
+    "solution_code": "size_field = ds['raw_field_roles']['size_field']\nif size_field == 'batch_size':\n    answer = 'B'\nelif size_field == 'crack_rate':\n    answer = 'A'\nelif size_field == 'cooling_time_minutes':\n    answer = 'C'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "scatter_03_q03",
+    "question": "Among kaolin_base batches, sort records by record_id and use the first 8 records only. What is their mean cooling_time_minutes?",
+    "solution_code": "records = sorted([r for r in ds.get('_records', []) if str(r.get('clay_blend') or '') == 'kaolin_base'], key=lambda r: str(r.get('record_id') or ''))[:8]\nanswer = round(sum(float(r.get('cooling_time_minutes') or 0) for r in records) / len(records), 4) if records else 0.0"
+  },
+  {
+    "id": "scatter_03_q04",
+    "question": "What is the maximum cooling time in minutes observed for the silica_rich clay blend? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_cooling_silica = ds['group_max_y']['silica_rich']\nanswer = round(max_cooling_silica, 4)"
+  },
+  {
+    "id": "scatter_03_q05",
+    "question": "What is the largest number of batches (points) belonging to any single clay blend? Answer as an integer.",
+    "solution_code": "gc = ds.get('group_counts') or {}\nanswer = int(max(gc.values())) if gc else 0\n"
+  },
+  {
+    "id": "scatter_03_q06",
+    "question": "What is the maximum visible plotted y-value for the grog_heavy subgroup? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(float(ds.get('group_max_y', {}).get('grog_heavy', 0.0)), 4)"
+  },
+  {
+    "id": "scatter_03_q07",
+    "question": "How many records fall within the critical humidity band [27.19, 32.23]? Answer as an integer.",
+    "solution_code": "records_in_band = [r for r in ds.get('_records', []) if 27.19 <= float(r.get('chamber_humidity') or 0) <= 32.23]\nanswer = len(records_in_band)"
+  },
+  {
+    "id": "scatter_03_q08",
+    "question": "For kaolin_base and silica_rich separately, sort records by record_id and take the first 4 of each. What is the mean cooling_time_minutes difference (kaolin_base minus silica_rich)?",
+    "solution_code": "records = ds.get('_records', [])\na = sorted([r for r in records if str(r.get('clay_blend') or '') == 'kaolin_base'], key=lambda r: str(r.get('record_id') or ''))[:4]\nb = sorted([r for r in records if str(r.get('clay_blend') or '') == 'silica_rich'], key=lambda r: str(r.get('record_id') or ''))[:4]\nma = sum(float(r.get('cooling_time_minutes') or 0) for r in a) / len(a) if a else 0.0\nmb = sum(float(r.get('cooling_time_minutes') or 0) for r in b) / len(b) if b else 0.0\nanswer = round(ma - mb, 4)"
+  },
+  {
+    "id": "scatter_03_q09",
+    "question": "Is the Pearson correlation coefficient between chamber_humidity and cooling_time_minutes for the feldspar_mix blend? positive, negative, or exactly zero? (A) Positive (B) Negative (C) Zero. Answer with the option letter only.",
+    "solution_code": "r_feldspar = ds['subgroup_pearson_r']['feldspar_mix']\nanswer = round(r_feldspar, 4)\ncorrelation = float(answer)\nif correlation > 0:\n    answer = 'A'\nelif correlation < 0:\n    answer = 'B'\nelse:\n    answer = 'C'"
+  },
+  {
+    "id": "scatter_03_q10",
+    "question": "How many clay blends have a standard deviation of cooling time greater than 26 minutes? Answer as an integer.",
+    "solution_code": "count = 0\nfor blend, std_val in ds['group_std_y'].items():\n    if std_val > 26:\n        count += 1\nanswer = count"
+  },
+  {
+    "id": "scatter_03_q11",
+    "question": "Which listed clay blend has the most negative Pearson correlation coefficient between humidity and cooling time? Break an exact tie alphabetically. (A) silica_rich (B) kaolin_base (C) grog_heavy (D) ball_clay_std. Answer with the option letter only.",
+    "solution_code": "o=['silica_rich','kaolin_base','grog_heavy','ball_clay_std'];c=ds.get('subgroup_pearson_r')or{};a={x:float(c[x])for x in o if x in c};b=min(a,key=lambda x:(a[x],x))if a else ''\nanswer={'silica_rich':'A','kaolin_base':'B','grog_heavy':'C','ball_clay_std':'D'}.get(b,'D')"
+  },
+  {
+    "id": "scatter_03_q12",
+    "question": "When comparing the median cooling times of all blends, which blend has the lowest median? (A) silica_rich (B) feldspar_mix (C) porcelain_lite (D) ball_clay_std. Answer with the option letter only.",
+    "solution_code": "medians = ds['group_median_y']\nbest_blend = min(medians, key=medians.get)\nif best_blend == 'silica_rich':\n    answer = 'A'\nelif best_blend == 'feldspar_mix':\n    answer = 'B'\nelif best_blend == 'porcelain_lite':\n    answer = 'C'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "scatter_03_q13",
+    "question": "The title states that a stable cooling trend hides a short humidity band where scrap spikes. Does the default view (cooling_time vs humidity) show this scrap spike? (A) Yes (B) No (C) Cannot be determined (D) Only after switching metrics. Answer with the option letter only.",
+    "solution_code": "roles=ds.get('raw_field_roles') or {}; y=str(roles.get('y_field') or (ds.get('field_mapping') or {}).get('y_field') or '')\nanswer='B' if y=='cooling_time_minutes' else ('A' if y=='crack_rate' else 'C')"
+  },
+  {
+    "id": "scatter_03_q14",
+    "question": "The aggregate data shows a strong negative correlation between humidity and cooling time. Does the silica_rich blend follow this same negative trend within the critical humidity band [27.19, 32.23]? (A) Yes (B) No (C) Cannot be determined (D) Only outside the band. Answer with the option letter only.",
+    "solution_code": "rows=[r for r in ds.get('_records',[]) if str(r.get('clay_blend') or '')=='silica_rich' and 27.19<=float(r.get('chamber_humidity') or 0)<=32.23]\nx=[float(r.get('chamber_humidity') or 0) for r in rows]; y=[float(r.get('cooling_time_minutes') or 0) for r in rows]; mx=sum(x)/len(x) if x else 0; my=sum(y)/len(y) if y else 0; den=(sum((a-mx)**2 for a in x)*sum((b-my)**2 for b in y))**.5; corr=sum((a-mx)*(b-my) for a,b in zip(x,y))/den if den else 0\nanswer='A' if corr<0 else ('B' if len(rows)>=2 else 'C')"
+  },
+  {
+    "id": "scatter_03_q15",
+    "question": "Based on the initial scatter plot of cooling time vs humidity, which clay blend appears most efficient (lowest cooling time) on average? (A) kaolin_base (B) feldspar_mix (C) silica_rich (D) grog_heavy. Answer with the option letter only.",
+    "solution_code": "rank_asc = ds['group_rank_by_mean_y_asc']\ntop_blend = rank_asc[0]  # feldspar_mix has lowest mean\nif top_blend == 'feldspar_mix':\n    answer = 'B'\nelif top_blend == 'silica_rich':\n    answer = 'C'\nelif top_blend == 'kaolin_base':\n    answer = 'A'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "scatter_03_q16",
+    "question": "Within silica_rich records whose chamber_humidity is from 27.19 through 32.23, is the Pearson correlation between humidity and cooling time positive? (A) Yes (B) No (C) Cannot be determined (D) It is zero. Answer with the option letter only.",
+    "solution_code": "r=[x for x in ds.get('_records',[]) if str(x.get('clay_blend'))=='silica_rich' and 27.19<=float(x.get('chamber_humidity')or 0)<=32.23];x=[float(v.get('chamber_humidity')or 0)for v in r];y=[float(v.get('cooling_time_minutes')or 0)for v in r];mx=sum(x)/len(x)if x else 0;my=sum(y)/len(y)if y else 0;d=(sum((v-mx)**2 for v in x)*sum((v-my)**2 for v in y))**.5;c=sum((v-mx)*(w-my)for v,w in zip(x,y))/d if d else None\nanswer='C'if c is None else('A'if c>0 else('B'if c<0 else'D'))"
+  },
+  {
+    "id": "scatter_03_q17",
+    "question": "Among silica_rich batches with humidity_stage 'in_critical_band', sort records by record_id and use the first 8 records only. What is their mean crack_rate?",
+    "solution_code": "records = [r for r in ds.get('_records', []) if str(r.get('clay_blend') or '') == 'silica_rich' and str(r.get('humidity_stage') or '') == 'in_critical_band']\nrecords.sort(key=lambda r: str(r.get('record_id') or ''))\nrecords = records[:8]\nanswer = round(sum(float(r.get('crack_rate') or 0) for r in records) / len(records), 4) if records else 0.0"
+  },
+  {
+    "id": "scatter_03_q18",
+    "question": "What fraction of the total humidity range (52-8=44 units) does the critical band occupy? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer=round((32.23-27.19)/(52.0-8.0),4)"
+  },
+  {
+    "id": "scatter_03_q19",
+    "question": "The package states that non-silica_rich blends have crack rates below 8% in the critical band. Is this claim supported by the data? (A) Yes (B) No (C) Cannot verify (D) Only for some blends. Answer with the option letter only.",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if str(r.get('clay_blend')) != 'silica_rich' and 27.19 <= float(r.get('chamber_humidity') or 0) <= 32.23]\nif not rows:\n    answer = 'C'\nelse:\n    under = [float(r.get('crack_rate') or 0) < 8.0 for r in rows]\n    answer = 'A' if all(under) else ('D' if any(under) else 'B')"
+  },
+  {
+    "id": "scatter_03_q20",
+    "question": "After switching the y-axis to crack_rate, which clay blend becomes the highest-risk performer in the critical humidity band? (A) kaolin_base (B) feldspar_mix (C) silica_rich (D) grog_heavy. Answer with the option letter only.",
+    "solution_code": "options = ['kaolin_base', 'feldspar_mix', 'silica_rich', 'grog_heavy']\nmeans = {}\nfor blend in options:\n    values = [float(r.get('crack_rate') or 0) for r in ds.get('_records', []) if str(r.get('clay_blend')) == blend and 27.19 <= float(r.get('chamber_humidity') or 0) <= 32.23]\n    if values:\n        means[blend] = sum(values) / len(values)\nworst = max(means, key=means.get) if means else ''\nanswer = {'kaolin_base': 'A', 'feldspar_mix': 'B', 'silica_rich': 'C', 'grog_heavy': 'D'}.get(worst, 'D')"
+  }
+]

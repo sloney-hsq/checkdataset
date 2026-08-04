@@ -1,0 +1,102 @@
+[
+  {
+    "id": "bar_03_q01",
+    "question": "What type of chart is displayed? (A) Line chart (B) Bar chart (C) Scatter plot (D) Pie chart. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg['chart_type']\nif chart_type == 'bar':\n    answer = 'B'\nelif chart_type == 'line':\n    answer = 'A'\nelif chart_type == 'scatter':\n    answer = 'C'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "bar_03_q02",
+    "question": "What does the bar height represent in the default view? (A) pass_margin_over_threshold (B) program_type (C) completed_learners (D) learner_status. Answer with the option letter only.",
+    "solution_code": "y_field = ds['raw_field_roles']['value_field']\nif y_field == 'completed_learners':\n    answer = 'C'\nelif y_field == 'pass_margin_over_threshold':\n    answer = 'A'\nelif y_field == 'program_type':\n    answer = 'B'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "bar_03_q03",
+    "question": "What is the total number of records in the dataset? Answer as an integer.",
+    "solution_code": "answer = ds['total_records']"
+  },
+  {
+    "id": "bar_03_q04",
+    "question": "What is the completed_learners value for Program_A in the returning legend series? Answer as an integer.",
+    "solution_code": "records = ds.get('_records', [])\nanswer = next((int(r['completed_learners']) for r in records if r.get('program_name') == 'Program_A' and r.get('learner_status') == 'returning'), 0)"
+  },
+  {
+    "id": "bar_03_q05",
+    "question": "What is the maximum value of completed_learners across all records? Answer as an integer.",
+    "solution_code": "answer = int(ds['y_global']['max'])"
+  },
+  {
+    "id": "bar_03_q06",
+    "question": "For the first time legend series only, what is the mean Completed learners over exactly these eight programs on the category axis: Program_A, Program_B, Program_C, Program_D, Program_E, Program_F, Program_G, and Program_H?",
+    "solution_code": "want = {'Program_A', 'Program_B', 'Program_C', 'Program_D', 'Program_E', 'Program_F', 'Program_G', 'Program_H'}\nvals = [float(r.get('completed_learners') or 0) for r in ds.get('_records', []) if str(r.get('learner_status') or '') == 'first_time' and str(r.get('program_name') or '') in want]\nanswer = round(sum(vals) / len(vals), 4) if len(vals) == 8 else 0.0"
+  },
+  {
+    "id": "bar_03_q07",
+    "question": "In the post_rule_change period, what is returning completed_learners minus first_time completed_learners for Program_G? Answer as an integer.",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if str(r.get('program_name') or '') == 'Program_G' and str(r.get('rule_change_period') or '') == 'post_rule_change']\nvalues = {str(r.get('learner_status') or ''): float(r.get('completed_learners') or 0) for r in rows}\nanswer = int(values['returning'] - values['first_time'])"
+  },
+  {
+    "id": "bar_03_q08",
+    "question": "How many distinct program names have program_type advanced_welding, counting a program once regardless of learner_status or rule_change_period? Answer as an integer.",
+    "solution_code": "programs = {str(r.get('program_name') or '') for r in ds.get('_records', []) if str(r.get('program_type') or '') == 'advanced_welding' and str(r.get('program_name') or '')}\nanswer = len(programs)"
+  },
+  {
+    "id": "bar_03_q09",
+    "question": "For Program_M in the first_time learner_status and post_rule_change period, what is pass_margin_over_threshold? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "row = next(r for r in ds.get('_records', []) if str(r.get('program_name') or '') == 'Program_M' and str(r.get('learner_status') or '') == 'first_time' and str(r.get('rule_change_period') or '') == 'post_rule_change')\nanswer = round(float(row.get('pass_margin_over_threshold') or 0), 4)"
+  },
+  {
+    "id": "bar_03_q10",
+    "question": "What is the minimum completed_learners value among all 'first_time' learners? Answer as an integer.",
+    "solution_code": "min_val = ds['group_min_y'].get('first_time', 0)\nanswer = int(min_val)"
+  },
+  {
+    "id": "bar_03_q11",
+    "question": "Among hvac_systems, advanced_welding, culinary_arts, and medical_assisting, which program_type has the highest count of distinct program names? If there is a tie, choose the alphabetically earliest program_type. (A) hvac_systems (B) advanced_welding (C) culinary_arts (D) medical_assisting. Answer with the option letter only.",
+    "solution_code": "choices = {'hvac_systems': 'A', 'advanced_welding': 'B', 'culinary_arts': 'C', 'medical_assisting': 'D'}\nprograms = {program_type: set() for program_type in choices}\nfor r in ds.get('_records', []):\n    program_type = str(r.get('program_type') or '')\n    program_name = str(r.get('program_name') or '')\n    if program_type in programs and program_name:\n        programs[program_type].add(program_name)\ncounts = {program_type: len(names) for program_type, names in programs.items()}\nbest_count = max(counts.values())\nleader = min(program_type for program_type, count in counts.items() if count == best_count)\nanswer = choices[leader]"
+  },
+  {
+    "id": "bar_03_q12",
+    "question": "Does the 'returning' group have a higher mean completed_learners than the 'first_time' group? (A) Yes (B) No (C) Cannot be determined (D) They are equal. Answer with the option letter only.",
+    "solution_code": "mean_returning = ds['group_mean_y'].get('returning', 0)\nmean_first = ds['group_mean_y'].get('first_time', 0)\nif mean_returning > mean_first:\n    answer = 'A'\nelif mean_returning < mean_first:\n    answer = 'B'\nelif mean_returning == mean_first:\n    answer = 'D'\nelse:\n    answer = 'C'"
+  },
+  {
+    "id": "bar_03_q13",
+    "question": "After switching to pass_margin_over_threshold and selecting post_rule_change, is Program_G's first_time value lower than its returning value? (A) Yes (B) No (C) Data is insufficient (D) They are equal. Answer with the option letter only.",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if str(r.get('program_name') or '') == 'Program_G' and str(r.get('rule_change_period') or '') == 'post_rule_change']\nvalues = {str(r.get('learner_status') or ''): float(r.get('pass_margin_over_threshold') or 0) for r in rows}\nif 'first_time' not in values or 'returning' not in values:\n    answer = 'C'\nelif abs(values['first_time'] - values['returning']) < 1e-12:\n    answer = 'D'\nelif values['first_time'] < values['returning']:\n    answer = 'A'\nelse:\n    answer = 'B'"
+  },
+  {
+    "id": "bar_03_q14",
+    "question": "After switching to pass_margin_over_threshold and selecting post_rule_change, does Program_G have the highest mean across its first_time and returning bars? (A) Yes (B) No (C) It ties for first (D) Data is insufficient. Answer with the option letter only.",
+    "solution_code": "by_program = {}\nfor r in ds.get('_records', []):\n    if str(r.get('rule_change_period') or '') == 'post_rule_change':\n        program = str(r.get('program_name') or '')\n        by_program.setdefault(program, []).append(float(r.get('pass_margin_over_threshold') or 0))\nmeans = {program: sum(values) / len(values) for program, values in by_program.items() if values}\nif not means or 'Program_G' not in means:\n    answer = 'D'\nelse:\n    best = max(means.values())\n    leaders = {program for program, value in means.items() if abs(value - best) < 1e-12}\n    if 'Program_G' not in leaders:\n        answer = 'B'\n    elif len(leaders) > 1:\n        answer = 'C'\n    else:\n        answer = 'A'"
+  },
+  {
+    "id": "bar_03_q15",
+    "question": "In the post_rule_change period, which listed program has the highest total completed_learners across first_time and returning? If there is a tie, choose the alphabetically earliest program name. (A) Program_G (B) Program_M (C) Program_N (D) Program_O. Answer with the option letter only.",
+    "solution_code": "choices = {'Program_G': 'A', 'Program_M': 'B', 'Program_N': 'C', 'Program_O': 'D'}\ntotals = {program: 0.0 for program in choices}\nfor r in ds.get('_records', []):\n    program = str(r.get('program_name') or '')\n    if program in totals and str(r.get('rule_change_period') or '') == 'post_rule_change':\n        totals[program] += float(r.get('completed_learners') or 0)\nbest = max(totals.values())\nleader = min(program for program, total in totals.items() if total == best)\nanswer = choices[leader]"
+  },
+  {
+    "id": "bar_03_q16",
+    "question": "After switching to pass_margin_over_threshold, which listed program has the lowest mean value? (A) Program_G (B) Program_N (C) Program_O (D) Program_M. Answer with the option letter only.",
+    "solution_code": "opts={'Program_G':'A','Program_N':'B','Program_O':'C','Program_M':'D'}\nby={k:[] for k in opts}\nfor r in ds.get('_records', []):\n p=str(r.get('program_name') or '');\n if p in by: by[p].append(float(r.get('pass_margin_over_threshold') or 0))\nmeans={k:sum(v)/len(v) for k,v in by.items() if v}\nanswer=opts[min(means,key=means.get)] if means else 'D'"
+  },
+  {
+    "id": "bar_03_q17",
+    "question": "For Program_M in the returning learner_status and post_rule_change period, what is pass_margin_over_threshold? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "row = next(r for r in ds.get('_records', []) if str(r.get('program_name') or '') == 'Program_M' and str(r.get('learner_status') or '') == 'returning' and str(r.get('rule_change_period') or '') == 'post_rule_change')\nanswer = round(float(row.get('pass_margin_over_threshold') or 0), 4)"
+  },
+  {
+    "id": "bar_03_q18",
+    "question": "In the post_rule_change period, by how many percentage points does Program_M's returning pass_margin_over_threshold exceed its first_time pass_margin_over_threshold? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "rows = [r for r in ds.get('_records', []) if str(r.get('program_name') or '') == 'Program_M' and str(r.get('rule_change_period') or '') == 'post_rule_change']\nvalues = {str(r.get('learner_status') or ''): float(r.get('pass_margin_over_threshold') or 0) for r in rows}\nanswer = round(values['returning'] - values['first_time'], 4)"
+  },
+  {
+    "id": "bar_03_q19",
+    "question": "After switching to pass_margin_over_threshold and selecting post_rule_change, how many of Program_M, Program_N, and Program_O have a mean across first_time and returning below 3.0? (A) 0 (B) 1 (C) 2 (D) 3. Answer with the option letter only.",
+    "solution_code": "programs = ['Program_M', 'Program_N', 'Program_O']\nvalues = {program: [] for program in programs}\nfor r in ds.get('_records', []):\n    program = str(r.get('program_name') or '')\n    if program in values and str(r.get('rule_change_period') or '') == 'post_rule_change':\n        values[program].append(float(r.get('pass_margin_over_threshold') or 0))\nmeans = {program: sum(rows) / len(rows) for program, rows in values.items() if len(rows) == 2}\nif len(means) != len(programs):\n    raise ValueError('The question requires two visible post-period bars for each named program.')\ncount = sum(1 for value in means.values() if value < 3.0)\nanswer = {0: 'A', 1: 'B', 2: 'C', 3: 'D'}[count]"
+  },
+  {
+    "id": "bar_03_q20",
+    "question": "After switching to pass_margin_over_threshold and selecting post_rule_change, which listed program has the lowest mean across its first_time and returning bars? If there is a tie, choose the alphabetically earliest program name. (A) Program_G (B) Program_M (C) Program_N (D) Program_O. Answer with the option letter only.",
+    "solution_code": "choices = {'Program_G': 'A', 'Program_M': 'B', 'Program_N': 'C', 'Program_O': 'D'}\nvalues = {program: [] for program in choices}\nfor r in ds.get('_records', []):\n    program = str(r.get('program_name') or '')\n    if program in values and str(r.get('rule_change_period') or '') == 'post_rule_change':\n        values[program].append(float(r.get('pass_margin_over_threshold') or 0))\nmeans = {program: sum(rows) / len(rows) for program, rows in values.items() if len(rows) == 2}\nif len(means) != len(choices):\n    raise ValueError('The question requires two visible post-period bars for each listed program.')\nlowest = min(means.values())\nleader = min(program for program, value in means.items() if abs(value - lowest) < 1e-12)\nanswer = choices[leader]"
+  }
+]

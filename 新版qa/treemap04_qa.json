@@ -1,0 +1,102 @@
+[
+  {
+    "id": "treemap_04_q01",
+    "question": "What type of chart is displayed? (A) Bar chart (B) Line chart (C) Treemap (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'treemap')\nif chart_type == 'treemap':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "treemap_04_q02",
+    "question": "In the default chart view, what is the largest allocation_2043 value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "values=[float(r.get('allocation_2043') or 0) for r in ds.get('_records',[]) if str(r.get('hierarchy_level') or '') == 'division']\nanswer=round(max(values),4) if values else 0.0"
+  },
+  {
+    "id": "treemap_04_q03",
+    "question": "In the default chart view, what is the largest allocation_2043 value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "values=[float(r.get('allocation_2043') or 0) for r in ds.get('_records',[]) if str(r.get('hierarchy_level') or '') == 'division']\nanswer=round(max(values),4) if values else 0.0"
+  },
+  {
+    "id": "treemap_04_q04",
+    "question": "What is the maximum growth_pct value among all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_growth = ds['multi_y_stats']['growth_pct']['max']\nanswer = round(max_growth, 4)"
+  },
+  {
+    "id": "treemap_04_q05",
+    "question": "Are any treemap records at the cell hierarchy level? (A) Yes (B) No. Answer with the option letter only.",
+    "solution_code": "answer = 'A' if int(ds.get('stage_counts', {}).get('cell', 0)) > 0 else 'B'"
+  },
+  {
+    "id": "treemap_04_q06",
+    "question": "In the default chart view, what is the largest allocation_2043 value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "values=[float(r.get('allocation_2043') or 0) for r in ds.get('_records',[]) if str(r.get('hierarchy_level') or '') == 'division']\nanswer=round(max(values),4) if values else 0.0"
+  },
+  {
+    "id": "treemap_04_q07",
+    "question": "What is allocation_2043 for Aurora Transit Grid minus allocation_2043 for Canopy Water Mesh? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "aurora_alloc = 0\ncanopy_alloc = 0\nfor r in ds.get('_records', []):\n    if r.get('hierarchy_level') == 'division':\n        if r.get('node_name') == 'Aurora Transit Grid':\n            aurora_alloc = r['allocation_2043']\n        elif r.get('node_name') == 'Canopy Water Mesh':\n            canopy_alloc = r['allocation_2043']\ndiff = aurora_alloc - canopy_alloc\nanswer = round(diff, 4)"
+  },
+  {
+    "id": "treemap_04_q08",
+    "question": "What is the maximum allocation_2043 among program-level records under Helio Health Array? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records=ds.get('_records',[])\nvalues=[float(r.get('allocation_2043') or 0) for r in records if str(r.get('hierarchy_level') or '') == 'program' and str(r.get('division_name') or '') == 'Helio Health Array']\nanswer=round(max(values),4) if values else 0.0"
+  },
+  {
+    "id": "treemap_04_q09",
+    "question": "In the default chart view, what is the largest allocation_2043 value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "values=[float(r.get('allocation_2043') or 0) for r in ds.get('_records',[]) if str(r.get('hierarchy_level') or '') == 'division']\nanswer=round(max(values),4) if values else 0.0"
+  },
+  {
+    "id": "treemap_04_q10",
+    "question": "How many divisions have negative growth_pct? Answer as an integer.",
+    "solution_code": "count = 0\nfor r in ds.get('_records', []):\n    if r.get('hierarchy_level') == 'division' and r.get('growth_pct', 0) < 0:\n        count += 1\nanswer = count"
+  },
+  {
+    "id": "treemap_04_q11",
+    "question": "In the default chart view, what is the largest allocation_2043 value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "values=[float(r.get('allocation_2043') or 0) for r in ds.get('_records',[]) if str(r.get('hierarchy_level') or '') == 'division']\nanswer=round(max(values),4) if values else 0.0"
+  },
+  {
+    "id": "treemap_04_q12",
+    "question": "In the default chart view, what is the largest allocation_2043 value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "values=[float(r.get('allocation_2043') or 0) for r in ds.get('_records',[]) if str(r.get('hierarchy_level') or '') == 'division']\nanswer=round(max(values),4) if values else 0.0"
+  },
+  {
+    "id": "treemap_04_q13",
+    "question": "In the default chart view, what is the largest allocation_2043 value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "values=[float(r.get('allocation_2043') or 0) for r in ds.get('_records',[]) if str(r.get('hierarchy_level') or '') == 'division']\nanswer=round(max(values),4) if values else 0.0"
+  },
+  {
+    "id": "treemap_04_q14",
+    "question": "In the default chart view, what is the largest allocation_2043 value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "values=[float(r.get('allocation_2043') or 0) for r in ds.get('_records',[]) if str(r.get('hierarchy_level') or '') == 'division']\nanswer=round(max(values),4) if values else 0.0"
+  },
+  {
+    "id": "treemap_04_q15",
+    "question": "In the default chart view, what is the largest allocation_2043 value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "values=[float(r.get('allocation_2043') or 0) for r in ds.get('_records',[]) if str(r.get('hierarchy_level') or '') == 'division']\nanswer=round(max(values),4) if values else 0.0"
+  },
+  {
+    "id": "treemap_04_q16",
+    "question": "Is the root node's growth_pct equal to the simple arithmetic mean of all division growth_pct values? (A) Yes (B) No (C) Data unavailable (D) Not applicable. Answer with the option letter only.",
+    "solution_code": "root_values = [float(r.get('growth_pct') or 0) for r in ds.get('_records', []) if str(r.get('hierarchy_level') or '') == 'root']\ndivision_values = [float(r.get('growth_pct') or 0) for r in ds.get('_records', []) if str(r.get('hierarchy_level') or '') == 'division']\nif not root_values or not division_values:\n    answer = 'C'\nelse:\n    average = sum(division_values) / len(division_values)\n    answer = 'A' if root_values[0] == average else 'B'"
+  },
+  {
+    "id": "treemap_04_q17",
+    "question": "In the default chart view, what is the largest allocation_2043 value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "values=[float(r.get('allocation_2043') or 0) for r in ds.get('_records',[]) if str(r.get('hierarchy_level') or '') == 'division']\nanswer=round(max(values),4) if values else 0.0"
+  },
+  {
+    "id": "treemap_04_q18",
+    "question": "In the default chart view, what is the largest allocation_2043 value shown in a data-point tooltip? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "values=[float(r.get('allocation_2043') or 0) for r in ds.get('_records',[]) if str(r.get('hierarchy_level') or '') == 'division']\nanswer=round(max(values),4) if values else 0.0"
+  },
+  {
+    "id": "treemap_04_q19",
+    "question": "All divisions with negative growth_pct are smaller than the median division size in 2043. Is this true? (A) Yes (B) No (C) Cannot be determined (D) Only for baseline mode. Answer with the option letter only.",
+    "solution_code": "div_allocs = sorted(float(r.get('allocation_2043') or 0) for r in ds.get('_records', []) if r.get('hierarchy_level') == 'division')\nn = len(div_allocs)\nif n == 0:\n    answer = 'C'\nelse:\n    median_2043 = div_allocs[n // 2] if n % 2 else (div_allocs[n // 2 - 1] + div_allocs[n // 2]) / 2.0\n    negative_divisions = []\n    for r in ds.get('_records', []):\n        if r.get('hierarchy_level') == 'division' and float(r.get('growth_pct') or 0) < 0:\n            negative_divisions.append(float(r.get('allocation_2043') or 0))\n    if not negative_divisions:\n        answer = 'A'\n    else:\n        all_smaller = all(alloc < median_2043 for alloc in negative_divisions)\n        answer = 'A' if all_smaller else 'B'"
+  },
+  {
+    "id": "treemap_04_q20",
+    "question": "Does the program with the highest allocation_2043 in 'Aurora Transit Grid' also have the highest growth_pct within that division? (A) Yes (B) No (C) Cannot be determined (D) They are equal. Answer with the option letter only.",
+    "solution_code": "aurora_programs = []\nfor r in ds.get('_records', []):\n    if r.get('division_name') == 'Aurora Transit Grid' and r.get('hierarchy_level') == 'program':\n        aurora_programs.append(r)\nif not aurora_programs:\n    answer = 'C'\nelse:\n    max_alloc_prog = max(aurora_programs, key=lambda x: x['allocation_2043'])\n    max_growth_prog = max(aurora_programs, key=lambda x: x['growth_pct'])\n    answer = 'A' if max_alloc_prog['node_name'] == max_growth_prog['node_name'] else 'B'"
+  }
+]

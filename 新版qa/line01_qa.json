@@ -1,0 +1,102 @@
+[
+  {
+    "id": "line_01_q01",
+    "question": "What type of chart is displayed? (A) Bar chart (B) Scatter plot (C) Line chart (D) Pie chart. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'line')\nif chart_type == 'line':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'scatter':\n    answer = 'B'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "line_01_q02",
+    "question": "Which field is encoded on the x-axis? (A) series_id (B) pass_yield (C) day_index (D) rework_rate. Answer with the option letter only.",
+    "solution_code": "x_field = ds['raw_field_roles']['x_axis_field']\nif x_field == 'day_index':\n    answer = 'C'\nelif x_field == 'series_id':\n    answer = 'A'\nelif x_field == 'pass_yield':\n    answer = 'B'\nelse:\n    answer = 'D'"
+  },
+  {
+    "id": "line_01_q03",
+    "question": "What is the pass_yield value for formulation F3 on day 70? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "row = next((r for r in ds.get('_records', []) if str(r.get('series_id')) == 'F3' and int(r.get('day_index') or 0) == 70), None)\nanswer = round(float(row.get('pass_yield') or 0), 4) if row else 0.0"
+  },
+  {
+    "id": "line_01_q04",
+    "question": "What is the maximum pass_yield observed across all formulations and days? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(ds['y_global']['max'], 4)"
+  },
+  {
+    "id": "line_01_q05",
+    "question": "Are any line-chart records in the stress_test phase? (A) Yes (B) No. Answer with the option letter only.",
+    "solution_code": "answer = 'A' if int(ds.get('stage_counts', {}).get('stress_test', 0)) > 0 else 'B'"
+  },
+  {
+    "id": "line_01_q06",
+    "question": "What is the mean pass_yield for formulation F5 on days 173, 174, 175, 176, 177, 178, 179, and 180 (8 days)? (Numeric.)",
+    "solution_code": "fr = ds['raw_field_roles']\ngf = fr['group_by_field']\nxf = fr['x_axis_field']\nyf = ds['field_mapping']['y_field']\nvals = []\nfor r in ds['_records']:\n    if str(r.get(gf)) != 'F5':\n        continue\n    d = int(float(r[xf]))\n    if d < 173 or d > 180:\n        continue\n    vals.append(float(r.get(yf) or 0))\nanswer = round(sum(vals) / len(vals), 4) if vals else 0.0"
+  },
+  {
+    "id": "line_01_q07",
+    "question": "What is the pass_yield for formulation F5 on day 180? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "row = next((r for r in ds.get('_records', []) if str(r.get('series_id')) == 'F5' and int(r.get('day_index') or 0) == 180), None)\nanswer = round(float(row.get('pass_yield') or 0), 4) if row else 0.0"
+  },
+  {
+    "id": "line_01_q08",
+    "question": "On day 100, what is the difference in rework_rate between F3 and F5? (F3 rework_rate minus F5 rework_rate). Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "fr = ds['raw_field_roles']\ngf = fr['group_by_field']\nxf = fr['x_axis_field']\n\ndef _rr_at(series, day):\n    for r in ds['_records']:\n        if str(r.get(gf)) == series and int(float(r[xf])) == day:\n            return float(r['rework_rate'])\n    return 0.0\n\nanswer = round(_rr_at('F3', 100) - _rr_at('F5', 100), 4)"
+  },
+  {
+    "id": "line_01_q09",
+    "question": "For formulation F5, what is the Pearson correlation between day_index and pass_yield on days 1, 2, 3, 4, and 5 (5 points)? Answer rounded to 2 decimal places.",
+    "solution_code": "import math\nfr = ds['raw_field_roles']\ngf = fr['group_by_field']\nxf = fr['x_axis_field']\nyf = ds['field_mapping']['y_field']\nxs, ys = [], []\nfor r in ds['_records']:\n    if str(r.get(gf)) != 'F5':\n        continue\n    d = int(float(r[xf]))\n    if d < 1 or d > 5:\n        continue\n    xs.append(float(d))\n    ys.append(float(r.get(yf) or 0))\nn = len(xs)\nif n < 2:\n    pr = 0.0\nelse:\n    mx, my = sum(xs) / n, sum(ys) / n\n    num = sum((x - mx) * (y - my) for x, y in zip(xs, ys))\n    dx = math.sqrt(sum((x - mx) ** 2 for x in xs))\n    dy = math.sqrt(sum((y - my) ** 2 for y in ys))\n    pr = (num / (dx * dy)) if dx * dy else 0.0\nanswer = round(pr, 2)"
+  },
+  {
+    "id": "line_01_q10",
+    "question": "What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)"
+  },
+  {
+    "id": "line_01_q11",
+    "question": "What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)"
+  },
+  {
+    "id": "line_01_q12",
+    "question": "After day 140, which formulation leads in pass_yield? (A) F3 (B) F5 (C) F1 (D) F8. Answer with the option letter only.",
+    "solution_code": "from collections import defaultdict\nfr = ds['raw_field_roles']\ngf = fr['group_by_field']\nxf = fr['x_axis_field']\nyf = ds['field_mapping']['y_field']\nlate = defaultdict(list)\nfor r in ds['_records']:\n    if float(r[xf]) >= 141:\n        late[str(r[gf])].append(float(r[yf]))\nmeans = {k: sum(v) / len(v) for k, v in late.items()}\nwinner = max(means, key=means.get)\nm = {'F3': 'A', 'F5': 'B', 'F1': 'C', 'F8': 'D'}\nanswer = m.get(winner, 'B')"
+  },
+  {
+    "id": "line_01_q13",
+    "question": "The initial view (days 1-70) suggests F3 is the best performer. At day 180, is F3 the top performer by pass_yield? (A) Yes (B) No (C) Cannot be determined (D) Only if rework is ignored. Answer with the option letter only.",
+    "solution_code": "fr = ds['raw_field_roles']\ngf = fr['group_by_field']\nxf = fr['x_axis_field']\nyf = ds['field_mapping']['y_field']\nday180 = {}\nfor r in ds.get('_records', []):\n    if int(float(r.get(xf) or 0)) == 180 and r.get(yf) is not None:\n        day180[str(r.get(gf) or '')] = float(r[yf])\nif not day180:\n    answer = 'C'\nelse:\n    top = max(day180.values())\n    answer = 'A' if set(name for name, value in day180.items() if value == top) == {'F3'} else 'B'"
+  },
+  {
+    "id": "line_01_q14",
+    "question": "Does the formulation with the highest average pass_yield also have the lowest average rework_rate? (A) Yes (B) No (C) Cannot be determined (D) Only before thermal shock. Answer with the option letter only.",
+    "solution_code": "best_yield = ds['group_rank_by_mean_y_desc'][0]  # F3\nbest_rework = ds['multi_y_stats']['rework_rate']['group_rank_asc'][0]  # F6\nif best_yield == best_rework:\n    answer = 'A'\nelse:\n    answer = 'B'"
+  },
+  {
+    "id": "line_01_q15",
+    "question": "What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)"
+  },
+  {
+    "id": "line_01_q16",
+    "question": "What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)"
+  },
+  {
+    "id": "line_01_q17",
+    "question": "Over days 96 through 103 inclusive (8 days), what is the maximum rework_rate for formulation F3 minus the mean rework_rate for F3 over those same days? Answer as a decimal rounded to 4 places.",
+    "solution_code": "vals = [float(r.get('rework_rate') or 0) for r in ds.get('_records', []) if str(r.get('series_id')) == 'F3' and 96 <= int(float(r.get('day_index') or 0)) <= 103]\nanswer = round((max(vals) - sum(vals) / len(vals)), 4) if vals else 0.0"
+  },
+  {
+    "id": "line_01_q18",
+    "question": "How many days are in the thermal shock window? Answer as an integer.",
+    "solution_code": "days = {int(r.get('day_index') or 0) for r in ds.get('_records', []) if str(r.get('event_1_stage_label')) == 'in_thermal_shock'}\nanswer = len(days)"
+  },
+  {
+    "id": "line_01_q19",
+    "question": "What is the maximum visible primary y-axis value in this line chart? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(float(ds.get('y_global', {}).get('max', 0.0)), 4)"
+  },
+  {
+    "id": "line_01_q20",
+    "question": "In the default viewport (days 1-70), F3 leads in pass_yield. After day 140, does F5 surpass F3 in pass_yield? (A) Yes (B) No (C) They tie (D) F3 regains lead. Answer with the option letter only.",
+    "solution_code": "m = ds['group_mean_y_post_day_140']\nanswer = 'A' if m['F5'] > m['F3'] else 'B'"
+  }
+]
