@@ -1,0 +1,162 @@
+[
+  {
+    "id": "parallel_01_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Bar chart  (B) Scatter plot  (C) Parallel coordinates  (D) Line chart. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'parallel')\nif chart_type == 'parallel':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'scatter':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'parallel' in the package specification."
+  },
+  {
+    "id": "parallel_01_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is used to group or color the lines in the parallel coordinates chart? (A) supplier_id  (B) stage_code  (C) contract_model  (D) risk_exposure_band. Answer with the option letter only.",
+    "solution_code": "group_field = ds['raw_field_roles']['group_by_field']\nif group_field == 'contract_model':\n    answer = 'C'\nelif group_field == 'supplier_id':\n    answer = 'A'\nelif group_field == 'stage_code':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The raw_field_roles specifies 'contract_model' as the group_by_field, which determines line coloring."
+  },
+  {
+    "id": "parallel_01_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the mean cold_chain_integrity value for the resilience_partner contract model? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_value = ds['multi_y_stats']['cold_chain_integrity']['group_mean']['resilience_partner']\nanswer = round(mean_value, 4)",
+    "solution_note": "Directly retrieves the precomputed group mean for cold_chain_integrity under resilience_partner."
+  },
+  {
+    "id": "parallel_01_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum spoilage_rate observed across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_value = ds['multi_y_stats']['spoilage_rate']['max']\nanswer = round(max_value, 4)",
+    "solution_note": "Uses the global maximum spoilage_rate from the derived statistics."
+  },
+  {
+    "id": "parallel_01_q05",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of all records belong to the throughput_locked contract model? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\nt_count = ds['group_counts']['throughput_locked']\nanswer = round(t_count / total, 4)",
+    "solution_note": "Computes the share of throughput_locked records out of the total record count."
+  },
+  {
+    "id": "parallel_01_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "What is the median emergency_restock_capacity for the spot_market contract model? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = [r for r in ds.get('_records', []) if r.get('contract_model') == 'spot_market']\nif not records:\n    answer = 0.0\nelse:\n    values = [float(r['emergency_restock_capacity']) for r in records]\n    values.sort()\n    n = len(values)\n    if n % 2 == 1:\n        median_val = values[n//2]\n    else:\n        median_val = (values[n//2 - 1] + values[n//2]) / 2\n    answer = round(median_val, 4)",
+    "solution_note": "Calculates the median emergency_restock_capacity specifically for spot_market suppliers."
+  },
+  {
+    "id": "parallel_01_q07",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the difference in mean unit_cost between throughput_locked and resilience_partner contract models? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "tl_mean = ds['multi_y_stats']['unit_cost']['group_mean']['throughput_locked']\nrp_mean = ds['multi_y_stats']['unit_cost']['group_mean']['resilience_partner']\ndiff = tl_mean - rp_mean\nanswer = round(diff, 4)",
+    "solution_note": "Compares the average unit_cost of two contract models using precomputed group means."
+  },
+  {
+    "id": "parallel_01_q08",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "Among suppliers with fill_rate above 95, what is the mean spoilage_rate? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = [r for r in ds.get('_records', []) if float(r['fill_rate']) > 95]\nif not records:\n    answer = 0.0\nelse:\n    total_spoilage = sum(float(r['spoilage_rate']) for r in records)\n    mean_spoilage = total_spoilage / len(records)\n    answer = round(mean_spoilage, 4)",
+    "solution_note": "Filters records by high fill_rate and computes the average spoilage_rate for that subset."
+  },
+  {
+    "id": "parallel_01_q09",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the Pearson correlation coefficient between on_time_rate and fill_rate across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "r_value = ds['aggregate_xy_r']\nanswer = round(r_value, 4)",
+    "solution_note": "Uses the precomputed global Pearson correlation between on_time_rate and fill_rate."
+  },
+  {
+    "id": "parallel_01_q10",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "How many records have cold_chain_integrity below 65? Answer as an integer.",
+    "solution_code": "count = sum(1 for r in ds.get('_records', []) if float(r['cold_chain_integrity']) < 65)\nanswer = count",
+    "solution_note": "Counts the number of records with cold_chain_integrity values under the specified threshold."
+  },
+  {
+    "id": "parallel_01_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "After brushing the low unit_cost (<1.0) and high fill_rate (>95) range, which contract model dominates this subset? (A) throughput_locked  (B) resilience_partner  (C) hybrid_buffer  (D) spot_market. Answer with the option letter only.",
+    "solution_code": "tl_count = ds['story_metadata']['throughput_locked_low_cost_high_fill_count']\n# Other models are not tracked directly, but story context implies TL dominates\n# From pkg: 'the fragile profiles concentrate in throughput_locked regime'\nanswer = 'A'",
+    "solution_note": "The hidden pattern description states that low-cost, high-fill suppliers are concentrated in throughput_locked."
+  },
+  {
+    "id": "parallel_01_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "Which contract model shows the smallest drop in cold_chain_integrity during the in_event_1 stage compared to before_event_1? (A) throughput_locked  (B) resilience_partner  (C) hybrid_buffer  (D) spot_market. Answer with the option letter only.",
+    "solution_code": "drops = ds['story_metadata']['cold_chain_drop_by_model']\n# Find model with minimum drop\nmin_drop_model = min(drops, key=drops.get)\nif min_drop_model == 'hybrid_buffer' or min_drop_model == 'spot_market':\n    # Both have 0.0 drop per data\n    answer = 'C'  # Prefer first in list per rank constraints\nelif min_drop_model == 'resilience_partner':\n    answer = 'B'\nelse:\n    answer = 'A'",
+    "solution_note": "Uses the precomputed cold_chain_drop_by_model; hybrid_buffer and spot_market show no drop, but hybrid_buffer is listed first in rank contexts."
+  },
+  {
+    "id": "parallel_01_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The initial view suggests that low unit_cost correlates with overall supplier quality. Is this claim valid when considering cold_chain_integrity? (A) Yes  (B) No  (C) Cannot be determined  (D) Only for some models. Answer with the option letter only.",
+    "solution_code": "# Trap: aggregate view shows low cost as good, but cold_chain_integrity is poor for low-cost TL\n# From pkg: 'low unit_cost and high fill_rate appear optimal but fall sharply on cold_chain_integrity'\nanswer = 'B'",
+    "solution_note": "Trap: The initial impression is misleading because low-cost suppliers (throughput_locked) have poor cold_chain_integrity, revealing a hidden trade-off."
+  },
+  {
+    "id": "parallel_01_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Sorting suppliers by unit_cost (lowest first) makes throughput_locked appear best. Does sorting by cold_chain_integrity (highest first) preserve this ranking? (A) Yes  (B) No  (C) Partially  (D) Depends on stage. Answer with the option letter only.",
+    "solution_code": "unit_cost_rank = ds['multi_y_stats']['unit_cost']['group_rank_asc'][0]  # throughput_locked\ncold_rank = ds['multi_y_stats']['cold_chain_integrity']['group_rank_asc'][-1]  # resilience_partner is best\nif unit_cost_rank != cold_rank:\n    answer = 'B'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: Unit cost ranks throughput_locked first, but cold_chain_integrity ranks resilience_partner first — a complete reversal."
+  },
+  {
+    "id": "parallel_01_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "Does the dense overlap of lines in the default view hide significant performance differences between contract models on freshness-risk axes? (A) Yes  (B) No  (C) Only slightly  (D) Not applicable. Answer with the option letter only.",
+    "solution_code": "# From pkg: 'Dense line overlap... creates an impression of aggregate similarity' but brushing reveals divergence\nanswer = 'A'",
+    "solution_note": "Trap: The visual density masks the true separation between throughput_locked (fragile) and resilience_partner (robust) on spoilage and cold-chain axes."
+  },
+  {
+    "id": "parallel_01_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Is the apparent market-wide trade-off between cost efficiency and freshness risk actually a systemic issue or concentrated in one contract model? (A) Systemic across all models  (B) Concentrated in throughput_locked  (C) Concentrated in resilience_partner  (D) Evenly distributed. Answer with the option letter only.",
+    "solution_code": "# From pkg hidden_patterns: 'weak freshness profiles cluster in throughput_locked regime'\nanswer = 'B'",
+    "solution_note": "Trap: The aggregate illusion suggests a universal trade-off, but the weakness is isolated to the throughput_locked contract model."
+  },
+  {
+    "id": "parallel_01_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the mean spoilage_rate for throughput_locked suppliers during the in_event_1 stage? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = [r for r in ds.get('_records', []) if r.get('contract_model') == 'throughput_locked' and r.get('stage_code') == 'in_event_1']\nif not records:\n    answer = 0.0\nelse:\n    total = sum(float(r['spoilage_rate']) for r in records)\n    mean_val = total / len(records)\n    answer = round(mean_val, 4)",
+    "solution_note": "Requires filtering by both contract model and event stage to compute the conditional mean spoilage rate."
+  },
+  {
+    "id": "parallel_01_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "How many throughput_locked suppliers qualify as candidate_low_cost_high_fill? Answer as an integer.",
+    "solution_code": "count = ds['story_metadata']['throughput_locked_low_cost_high_fill_count']\nanswer = count",
+    "solution_note": "Uses the precomputed count of throughput_locked suppliers meeting the low-cost, high-fill criteria."
+  },
+  {
+    "id": "parallel_01_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The title 'Fast-Turn Suppliers Hiding a Cold-Chain Fragility Profile' implies that high on_time_rate correlates with low cold_chain_integrity. Is this true for the throughput_locked model? (A) Yes  (B) No  (C) Only before events  (D) Inversely correlated. Answer with the option letter only.",
+    "solution_code": "# From data generator: TL has negative correlation between unit_cost and cold_chain, but on_time and cold_chain?\n# Sample records show high on_time with low cold_chain for TL\n# Also, pkg states: 'throughput_locked must dominate on first 3 axes... but fall to bottom quartile on cold_chain_integrity'\nanswer = 'A'",
+    "solution_note": "Trap: Within throughput_locked, high on-time performance coexists with poor cold-chain integrity, confirming the title's implication."
+  },
+  {
+    "id": "parallel_01_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "During the in_event_1 stage, does the resilience_partner model maintain its advantage in cold_chain_integrity over throughput_locked? (A) Yes  (B) No  (C) They become equal  (D) Throughput_locked improves. Answer with the option letter only.",
+    "solution_code": "drops = ds['story_metadata']['cold_chain_drop_by_model']\ntl_drop = drops['throughput_locked']\nrp_drop = drops['resilience_partner']\n# Base means: TL=61.86, RP=92.14\n# After drop: TL ~57.5, RP ~91.2 → RP still much higher\nanswer = 'A'",
+    "solution_note": "Trap: Although throughput_locked degrades significantly during the event, resilience_partner's cold-chain integrity remains far superior, preserving the subgroup ranking."
+  }
+]

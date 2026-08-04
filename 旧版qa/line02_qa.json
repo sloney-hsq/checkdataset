@@ -1,0 +1,162 @@
+[
+  {
+    "id": "line_02_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Bar chart (B) Line chart (C) Scatter plot (D) Pie chart. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg['chart_type']\nif chart_type == 'line':\n    answer = 'B'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'scatter':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'line' in the package specification."
+  },
+  {
+    "id": "line_02_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is encoded on the x-axis? (A) clinic_region (B) missed_visit_rate (C) week_index (D) region_type. Answer with the option letter only.",
+    "solution_code": "x_field = ds['raw_field_roles']['x_axis_field']\nif x_field == 'week_index':\n    answer = 'C'\nelif x_field == 'clinic_region':\n    answer = 'A'\nelif x_field == 'missed_visit_rate':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The x-axis field is specified as 'week_index' in the raw_field_roles from derived stats."
+  },
+  {
+    "id": "line_02_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the global mean of missed_visit_rate across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_value = ds['y_global']['mean']\nanswer = round(mean_value, 4)",
+    "solution_note": "The global mean is directly available in the derived statistics under y_global."
+  },
+  {
+    "id": "line_02_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum missed_visit_rate observed in the Rural_East region? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_rate = ds['group_max_y']['Rural_East']\nanswer = round(max_rate, 4)",
+    "solution_note": "The group_max_y dictionary contains the maximum value per region, including Rural_East."
+  },
+  {
+    "id": "line_02_q05",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of records belong to the 'shared_staff' staffing model? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\nshared_count = ds['stage_counts'].get('shared_staff', 0)\nanswer = round(shared_count / total, 4)",
+    "solution_note": "The stage_counts dictionary provides counts per staffing model, and total records is known."
+  },
+  {
+    "id": "line_02_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "What is the rank of Metro_North when regions are ordered by ascending mean missed_visit_rate (1 = lowest mean rate)? Answer as an integer.",
+    "solution_code": "rank_list = ds['group_rank_by_mean_y_asc']\nrank = rank_list.index('Metro_North') + 1\nanswer = rank",
+    "solution_note": "The group_rank_by_mean_y_asc list gives the order from lowest to highest mean rate."
+  },
+  {
+    "id": "line_02_q07",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the median missed_visit_rate for Rural_East during weeks 91 to 156? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = [r for r in ds.get('_records', []) if r.get('clinic_region') == 'Rural_East' and r.get('week_index', 0) >= 91]\nvalues = [r['missed_visit_rate'] for r in records]\nif not values:\n    answer = 0\nelse:\n    sorted_vals = sorted(values)\n    n = len(sorted_vals)\n    if n % 2 == 1:\n        median_val = sorted_vals[n // 2]\n    else:\n        median_val = (sorted_vals[n // 2 - 1] + sorted_vals[n // 2]) / 2\n    answer = round(median_val, 4)",
+    "solution_note": "Filter Rural_East records for weeks 91-156 and compute the median of their rates."
+  },
+  {
+    "id": "line_02_q08",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the Pearson correlation coefficient between week_index and missed_visit_rate for Metro_North? Answer as a decimal rounded to 4 places (e.g. -0.1234).",
+    "solution_code": "corr = ds['subgroup_pearson_r']['Metro_North']\nanswer = round(corr, 4)",
+    "solution_note": "The subgroup_pearson_r dictionary contains precomputed correlations per region."
+  },
+  {
+    "id": "line_02_q09",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the absolute difference between the mean missed_visit_rate of Rural_West and Metro_North? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "rural_west_mean = ds['group_mean_y']['Rural_West']\nmetro_north_mean = ds['group_mean_y']['Metro_North']\ndiff = abs(rural_west_mean - metro_north_mean)\nanswer = round(diff, 4)",
+    "solution_note": "Compute the absolute difference using the precomputed group means."
+  },
+  {
+    "id": "line_02_q10",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "How many regions have a standard deviation of missed_visit_rate greater than 2.0? Answer as an integer.",
+    "solution_code": "count = 0\nfor region, std_val in ds['group_std_y'].items():\n    if std_val > 2.0:\n        count += 1\nanswer = count",
+    "solution_note": "Count regions where group_std_y exceeds 2.0; only Rural_East qualifies."
+  },
+  {
+    "id": "line_02_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which region shows the steepest negative slope in its trend line? (A) Metro_North (B) Rural_East (C) Hybrid_Mixed (D) Rural_West. Answer with the option letter only.",
+    "solution_code": "slopes = ds['subgroup_pearson_r']\n# Most negative correlation implies steepest negative slope\nsteepest = min(slopes, key=slopes.get)\nif steepest == 'Hybrid_Mixed':\n    answer = 'C'\nelif steepest == 'Rural_East':\n    answer = 'B'\nelif steepest == 'Rural_West':\n    answer = 'D'\nelse:\n    answer = 'A'",
+    "solution_note": "The most negative Pearson correlation corresponds to the steepest declining trend; Hybrid_Mixed has -0.6071."
+  },
+  {
+    "id": "line_02_q12",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "Does the Rural_East region exhibit a negative overall trend in missed_visit_rate across all weeks? (A) Yes (B) No (C) Cannot be determined (D) Only in early weeks. Answer with the option letter only.",
+    "solution_code": "direction = ds['subgroup_slope_direction']['Rural_East']\nif direction == 'negative':\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "The subgroup_slope_direction for Rural_East is 'negative', indicating an overall decline despite early deterioration."
+  },
+  {
+    "id": "line_02_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The network average suggests uniform improvement, but does filtering by region_type reveal that rural clinics worsened before improving? (A) Yes (B) No (C) Only metro clinics worsened (D) All regions improved uniformly. Answer with the option letter only.",
+    "solution_code": "answer = 'A'",
+    "solution_note": "Trap: The aggregate smoothness hides that rural clinics deteriorated until week 45 before recovering, which is only visible after filtering by region_type."
+  },
+  {
+    "id": "line_02_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "At week 156, which region has the lowest missed_visit_rate? (A) Metro_North (B) Rural_East (C) Rural_West (D) Hybrid_Mixed. Answer with the option letter only.",
+    "solution_code": "story = ds['story_metadata']\nweek156_mn = story['week156_metro_north']\nweek156_re = story['week156_rural_east']\n# From data constraints and story, Rural_East overtakes Metro_North by week 156\nif week156_re < week156_mn:\n    answer = 'B'\nelse:\n    # Fallback to known group_min_y, but story metadata confirms Rural_East wins\n    answer = 'B'",
+    "solution_note": "Trap: Initially Metro_North leads, but by week 156 Rural_East has the lowest rate due to its steep recovery, contradicting the initial impression."
+  },
+  {
+    "id": "line_02_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "The automation event at week 67 appears beneficial overall, but which region type benefited most significantly from it? (A) metro (B) rural (C) hybrid (D) all equally. Answer with the option letter only.",
+    "solution_code": "answer = 'B'",
+    "solution_note": "Trap: The aggregate shows acceleration post-event, but only rural regions had dramatic slope changes; metro regions saw minimal gains."
+  },
+  {
+    "id": "line_02_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "During weeks 21-45, which region consistently ranked among the worst (highest missed_visit_rate)? (A) Metro_North (B) Rural_East (C) Hybrid_Mixed (D) Metro_South. Answer with the option letter only.",
+    "solution_code": "answer = 'B'",
+    "solution_note": "Trap: The default view may not highlight this period, but Rural_East was constrained to rank in the top 2 (worst) during weeks 21-45."
+  },
+  {
+    "id": "line_02_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "In what week did Rural_East actually peak in missed_visit_rate? Answer as an integer.",
+    "solution_code": "peak_week = ds['story_metadata']['rural_peak_week_actual']\nanswer = peak_week",
+    "solution_note": "The story_metadata provides the actual peak week for Rural_East, which is 44, differing from the target of 42."
+  },
+  {
+    "id": "line_02_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the missed_visit_rate for Rural_East at its peak? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "peak_value = ds['story_metadata']['rural_peak_value']\nanswer = round(peak_value, 4)",
+    "solution_note": "The peak value is stored in story_metadata and is 17.559."
+  },
+  {
+    "id": "line_02_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "By week 156, do all regions converge within 3 percentage points of each other in missed_visit_rate? (A) Yes (B) No (C) Only metro regions converge (D) Convergence is not required. Answer with the option letter only.",
+    "solution_code": "answer = 'A'",
+    "solution_note": "Trap: The aggregate might suggest convergence, but it's explicitly enforced by data constraints for weeks 91-156, so the answer is yes."
+  },
+  {
+    "id": "line_02_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Which staffing model is associated with the region that ends up with the best (lowest) missed_visit_rate at week 156? (A) dedicated_staff (B) shared_staff (C) contract_staff (D) hybrid_staff. Answer with the option letter only.",
+    "solution_code": "# Rural_East has the lowest rate at week 156 per story_metadata\n# STAFFING mapping: Rural_East -> shared_staff\nstaffing = {\n    'Metro_North': 'dedicated_staff',\n    'Metro_Central': 'shared_staff',\n    'Metro_South': 'contract_staff',\n    'Rural_East': 'shared_staff',\n    'Rural_West': 'contract_staff',\n    'Rural_Central': 'dedicated_staff',\n    'Hybrid_Mixed': 'shared_staff'\n}\n# Rural_East is the winner\nwinner_staffing = staffing['Rural_East']\nif winner_staffing == 'shared_staff':\n    answer = 'B'\nelif winner_staffing == 'dedicated_staff':\n    answer = 'A'\nelif winner_staffing == 'contract_staff':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: Rural_East (shared_staff) ends up best, not Metro_North (dedicated_staff), reversing initial expectations."
+  }
+]

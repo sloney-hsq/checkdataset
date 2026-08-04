@@ -1,0 +1,162 @@
+[
+  {
+    "id": "funnel_01_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Bar chart (B) Line chart (C) Funnel chart (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'funnel')\nif chart_type == 'funnel':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'funnel' in the package specification."
+  },
+  {
+    "id": "funnel_01_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is used to group the data series in the funnel chart? (A) pipeline_stage (B) stage_order (C) payment_method (D) return_rate. Answer with the option letter only.",
+    "solution_code": "group_field = ds['raw_field_roles']['group']\nif group_field == 'payment_method':\n    answer = 'C'\nelif group_field == 'pipeline_stage':\n    answer = 'A'\nelif group_field == 'stage_order':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The grouping field is specified as 'payment_method' in the raw_field_roles from derived stats."
+  },
+  {
+    "id": "funnel_01_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the conversion_count for express_checkout at the shipment_confirmed stage? Answer as a number rounded to 2 decimal places (e.g., 12345.67).",
+    "solution_code": "value = ds['chart_specific']['group_stage_aggregates']['express_checkout']['shipment_confirmed']\nanswer = round(value, 2)",
+    "solution_note": "Direct lookup of conversion_count for express_checkout at the final stage."
+  },
+  {
+    "id": "funnel_01_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum conversion_count value across all records? Answer as a number rounded to 2 decimal places.",
+    "solution_code": "max_val = ds['y_global']['max']\nanswer = round(max_val, 2)",
+    "solution_note": "The global maximum conversion_count is precomputed in y_global statistics."
+  },
+  {
+    "id": "funnel_01_q05",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of total records belong to the 'in_event_1' stage_code? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\nin_event_count = ds['stage_counts']['in_event_1']\nanswer = round(in_event_count / total, 4)",
+    "solution_note": "Compute proportion using precomputed stage_counts and total_records."
+  },
+  {
+    "id": "funnel_01_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "What is the mean conversion_count for the wallet_payment cohort? Answer as a number rounded to 4 decimal places.",
+    "solution_code": "mean_val = ds['group_mean_y']['wallet_payment']\nanswer = round(mean_val, 4)",
+    "solution_note": "Retrieve precomputed group mean for wallet_payment from group_mean_y."
+  },
+  {
+    "id": "funnel_01_q07",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the difference in conversion_count between wallet_payment and express_checkout at the product_view stage? Answer as a positive number rounded to 2 decimal places.",
+    "solution_code": "wallet_val = ds['chart_specific']['group_stage_aggregates']['wallet_payment']['product_view']\nexpress_val = ds['chart_specific']['group_stage_aggregates']['express_checkout']['product_view']\ndiff = abs(wallet_val - express_val)\nanswer = round(diff, 2)",
+    "solution_note": "Compare conversion counts of two cohorts at the first stage using group_stage_aggregates."
+  },
+  {
+    "id": "funnel_01_q08",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the sum of conversion_count values for standard_checkout across stages 16 to 18 (out_for_delivery to shipment_confirmed)? Answer as a number rounded to 2 decimal places.",
+    "solution_code": "stages = ['out_for_delivery', 'delivery_confirmed', 'shipment_confirmed']\ntotal = sum(ds['chart_specific']['group_stage_aggregates']['standard_checkout'][stage] for stage in stages)\nanswer = round(total, 2)",
+    "solution_note": "Sum conversion counts for standard_checkout over the last three stages."
+  },
+  {
+    "id": "funnel_01_q09",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the conversion_count for installment_plan at the payment_completed stage? Answer as a number rounded to 2 decimal places.",
+    "solution_code": "value = ds['chart_specific']['group_stage_aggregates']['installment_plan']['payment_completed']\nanswer = round(value, 2)",
+    "solution_note": "Direct retrieval of conversion_count at a specific stage where a known bottleneck occurs."
+  },
+  {
+    "id": "funnel_01_q10",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "What is the return_rate for express_checkout at the shipment_confirmed stage? Answer as a decimal rounded to 4 places.",
+    "solution_code": "records = ds.get('_records', [])\nfor r in records:\n    if r.get('payment_method') == 'express_checkout' and r.get('pipeline_stage') == 'shipment_confirmed':\n        answer = round(float(r.get('return_rate', 0)), 4)\n        break\nelse:\n    answer = 0.0",
+    "solution_note": "Find the return_rate value for express_checkout at the final stage by scanning records."
+  },
+  {
+    "id": "funnel_01_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which payment method shows the highest conversion_count at the product_view stage? (A) express_checkout (B) wallet_payment (C) installment_plan (D) pay_on_delivery. Answer with the option letter only.",
+    "solution_code": "stage_data = ds['chart_specific']['group_stage_aggregates']\nmax_cohort = max(stage_data.keys(), key=lambda k: stage_data[k]['product_view'])\nif max_cohort == 'wallet_payment':\n    answer = 'B'\nelif max_cohort == 'express_checkout':\n    answer = 'A'\nelif max_cohort == 'installment_plan':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Identify the cohort with the highest initial conversion count by comparing product_view values."
+  },
+  {
+    "id": "funnel_01_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "At the shipment_confirmed stage, which payment method has the lowest conversion_count? (A) loyalty_points (B) crypto_payment (C) gift_card (D) standard_checkout. Answer with the option letter only.",
+    "solution_code": "stage_data = ds['chart_specific']['group_stage_aggregates']\nmin_cohort = min(stage_data.keys(), key=lambda k: stage_data[k]['shipment_confirmed'])\nif min_cohort == 'loyalty_points':\n    answer = 'A'\nelif min_cohort == 'crypto_payment':\n    answer = 'B'\nelif min_cohort == 'gift_card':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Find the cohort with the smallest conversion count at the final stage."
+  },
+  {
+    "id": "funnel_01_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The default view suggests express_checkout is the best performer due to high conversion volume. After switching to return_rate metric, is express_checkout still the best? (A) Yes (B) No (C) Cannot be determined (D) Only at early stages. Answer with the option letter only.",
+    "solution_code": "express_return = ds['multi_y_stats']['return_rate']['group_mean']['express_checkout']\nstandard_return = ds['multi_y_stats']['return_rate']['group_mean']['standard_checkout']\n# Lower return rate is better\nif express_return > standard_return:\n    answer = 'B'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: High conversion volume masks high return rate; express_checkout has worse (higher) return rate than standard_checkout."
+  },
+  {
+    "id": "funnel_01_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Does the ranking of payment methods by conversion_count at stage 12 match the ranking by return_rate at stage 18? (A) Yes, same order (B) No, complete reversal (C) Partially different (D) Cannot compare. Answer with the option letter only.",
+    "solution_code": "count_rank = ds['group_rank_by_mean_y_desc']\nrate_rank_asc = ds['multi_y_stats']['return_rate']['group_rank_asc']\n# Higher conversion count is better; lower return rate is better\n# So best in count is first in count_rank; best in rate is first in rate_rank_asc\nbest_count = count_rank[0] if count_rank else ''\nbest_rate = rate_rank_asc[0] if rate_rank_asc else ''\nif best_count != best_rate:\n    answer = 'B'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: The top performer by conversion count (wallet_payment) is not the top by return rate (standard_checkout is best due to lowest rate)."
+  },
+  {
+    "id": "funnel_01_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "The aggregate funnel appears smooth, but which cohort reveals a hidden bottleneck at payment_verification? (A) express_checkout (B) standard_checkout (C) installment_plan (D) pay_on_delivery. Answer with the option letter only.",
+    "solution_code": "answer = 'C'",
+    "solution_note": "Trap: Aggregate view hides the sharp drop in installment_plan at stage 13 (payment_verification), which is a designed bottleneck."
+  },
+  {
+    "id": "funnel_01_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Which payment method is described as the 'hidden winner' in the story metadata? (A) express_checkout (B) standard_checkout (C) wallet_payment (D) loyalty_points. Answer with the option letter only.",
+    "solution_code": "hidden_winner = ds['story_metadata']['hidden_winner']\nif hidden_winner == 'standard_checkout':\n    answer = 'B'\nelif hidden_winner == 'express_checkout':\n    answer = 'A'\nelif hidden_winner == 'wallet_payment':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: Despite lower conversion volume, standard_checkout is the hidden winner due to lower return rates."
+  },
+  {
+    "id": "funnel_01_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the return_rate for standard_checkout at the shipment_confirmed stage? Answer as a decimal rounded to 4 places.",
+    "solution_code": "records = ds.get('_records', [])\nfor r in records:\n    if r.get('payment_method') == 'standard_checkout' and r.get('pipeline_stage') == 'shipment_confirmed':\n        answer = round(float(r.get('return_rate', 0)), 4)\n        break\nelse:\n    answer = 0.0",
+    "solution_note": "Trap: While express_checkout has high volume, standard_checkout has a much lower return rate at the final stage, making it the quality leader."
+  },
+  {
+    "id": "funnel_01_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the conversion_count for standard_checkout at the payment_completed stage? Answer as a number rounded to 2 decimal places.",
+    "solution_code": "value = ds['chart_specific']['group_stage_aggregates']['standard_checkout']['payment_completed']\nanswer = round(value, 2)",
+    "solution_note": "Trap: Although standard_checkout has lower conversion counts than express_checkout at this stage, it leads in quality-adjusted performance."
+  },
+  {
+    "id": "funnel_01_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Is it true that express_checkout has a higher return_rate than standard_checkout at the shipment_confirmed stage? (A) Yes (B) No (C) They are equal (D) Data unavailable. Answer with the option letter only.",
+    "solution_code": "express_rr = None\nstandard_rr = None\nrecords = ds.get('_records', [])\nfor r in records:\n    if r.get('pipeline_stage') == 'shipment_confirmed':\n        if r.get('payment_method') == 'express_checkout':\n            express_rr = float(r.get('return_rate', 0))\n        elif r.get('payment_method') == 'standard_checkout':\n            standard_rr = float(r.get('return_rate', 0))\nif express_rr is not None and standard_rr is not None:\n    answer = 'A' if express_rr > standard_rr else 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: The aggregate view suggests express_checkout is superior, but its return rate is actually higher (worse) than standard_checkout's."
+  },
+  {
+    "id": "funnel_01_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "After switching the metric to return_rate, which payment method becomes the worst performer at shipment_confirmed? (A) express_checkout (B) crypto_payment (C) loyalty_points (D) installment_plan. Answer with the option letter only.",
+    "solution_code": "stage = 'shipment_confirmed'\nmax_rate = -1\nworst_cohort = None\nrecords = ds.get('_records', [])\nfor r in records:\n    if r.get('pipeline_stage') == stage:\n        rr = float(r.get('return_rate', 0))\n        if rr > max_rate:\n            max_rate = rr\n            worst_cohort = r.get('payment_method')\nif worst_cohort == 'express_checkout':\n    answer = 'A'\nelif worst_cohort == 'crypto_payment':\n    answer = 'B'\nelif worst_cohort == 'loyalty_points':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: Express_checkout, the volume leader, becomes the worst performer on return rate, revealing the core masking effect."
+  }
+]

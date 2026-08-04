@@ -1,0 +1,162 @@
+[
+  {
+    "id": "treemap_02_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is used to visualize the warehouse network data? (A) Bar chart (B) Line chart (C) Treemap (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'treemap')\nif chart_type == 'treemap':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'treemap' in the package specification."
+  },
+  {
+    "id": "treemap_02_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "In the default view, what determines the area of each rectangle in the treemap? (A) loss_rate (B) recovered_margin_loss (C) shipped_units (D) temperature_breach_count. Answer with the option letter only.",
+    "solution_code": "default_metric = (pkg.get('chart_config') or {}).get('default_metric', 'shipped_units')\nif default_metric == 'shipped_units':\n    answer = 'C'\nelif default_metric == 'loss_rate':\n    answer = 'A'\nelif default_metric == 'recovered_margin_loss':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The default metric for area encoding is 'shipped_units' as per chart_config."
+  },
+  {
+    "id": "treemap_02_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the total shipped_units for the Central Belt zone? Answer as an integer rounded to the nearest whole number (e.g. 1234567).",
+    "solution_code": "total = ds['chart_specific']['group_totals']['central_belt']\nanswer = round(total)",
+    "solution_note": "The group_totals in chart_specific provides precomputed shipped_units per logistics_zone."
+  },
+  {
+    "id": "treemap_02_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum shipped_units among all individual warehouses (leaf nodes)? Answer as an integer rounded to the nearest whole number (e.g. 123456).",
+    "solution_code": "max_value = ds['chart_specific']['leaf_value_stats']['max']\nanswer = round(max_value)",
+    "solution_note": "The leaf_value_stats contains the max shipped_units across all leaf records."
+  },
+  {
+    "id": "treemap_02_q05",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of all warehouses are of type 'refrigerated'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total_warehouses = sum(ds['stage_counts'].values())\nrefrigerated_count = ds['stage_counts'].get('refrigerated', 0)\nanswer = round(refrigerated_count / total_warehouses, 4) if total_warehouses else 0.0",
+    "solution_note": "Stage counts provide warehouse_type frequencies; proportion is refrigerated over total."
+  },
+  {
+    "id": "treemap_02_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "How many logistics zones have a total shipped_units greater than 2,000,000? Answer as an integer (e.g. 3).",
+    "solution_code": "group_totals = ds['chart_specific']['group_totals']\ncount = sum(1 for total in group_totals.values() if total > 2000000)\nanswer = count",
+    "solution_note": "Count zones in group_totals exceeding 2 million shipped_units."
+  },
+  {
+    "id": "treemap_02_q07",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the difference in total shipped_units between North Corridor and Metro Hub zones? Answer as an integer rounded to the nearest whole number (e.g. 12345).",
+    "solution_code": "north = ds['chart_specific']['group_totals']['north_corridor']\nmetro = ds['chart_specific']['group_totals']['metro_hub']\nanswer = round(abs(north - metro))",
+    "solution_note": "Compute absolute difference between two specific zone totals from group_totals."
+  },
+  {
+    "id": "treemap_02_q08",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the median shipped_units of warehouses in the Rural Spoke zone? Answer as a decimal rounded to 4 places (e.g. 12345.6789).",
+    "solution_code": "median_value = ds['group_median_y']['rural_spoke']\nanswer = round(median_value, 4)",
+    "solution_note": "The group_median_y provides precomputed median shipped_units per zone."
+  },
+  {
+    "id": "treemap_02_q09",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "How many warehouses in the Central Belt zone have shipped_units above 500,000? Answer as an integer (e.g. 2).",
+    "solution_code": "records = [r for r in ds.get('_records', []) if r.get('logistics_zone') == 'central_belt' and int(r.get('level_depth') or 0) >= 3]\ncount = sum(1 for r in records if float(r.get('shipped_units', 0) or 0) > 500000)\nanswer = count",
+    "solution_note": "Filter Central Belt leaf records and count those exceeding 500k shipped_units."
+  },
+  {
+    "id": "treemap_02_q10",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the mean shipped_units for Ambient Storage warehouses across all zones? Answer as a decimal rounded to 4 places (e.g. 123456.7890).",
+    "solution_code": "records = [r for r in ds.get('_records', []) if r.get('warehouse_type') == 'ambient_storage' and int(r.get('level_depth') or 0) >= 3]\nif records:\n    total = sum(float(r['shipped_units']) for r in records)\n    mean_val = total / len(records)\nelse:\n    mean_val = 0.0\nanswer = round(mean_val, 4)",
+    "solution_note": "Compute mean shipped_units specifically for ambient_storage leaf records."
+  },
+  {
+    "id": "treemap_02_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which logistics zone has the highest ratio of recovered_margin_loss to shipped_units, indicating highest risk per unit shipped? (A) Central Belt (B) North Corridor (C) Rural Spoke (D) Desert Outpost. Answer with the option letter only.",
+    "solution_code": "zones = ['central_belt', 'north_corridor', 'rural_spoke', 'desert_outpost']\nletters = {'central_belt': 'A', 'north_corridor': 'B', 'rural_spoke': 'C', 'desert_outpost': 'D'}\ngt = ds['chart_specific']['group_totals']\ngr = ds['chart_specific']['group_rml_totals']\nbest_zone = max(zones, key=lambda z: gr.get(z, 0) / gt[z] if gt.get(z) else 0.0)\nanswer = letters[best_zone]",
+    "solution_note": "Compare zone-level recovered_margin_loss / shipped_units from chart_specific aggregates."
+  },
+  {
+    "id": "treemap_02_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "After switching to the recovered_margin_loss metric, which warehouse type becomes visually dominant? (A) ambient_storage (B) refrigerated (C) frozen_deep (D) cross_dock. Answer with the option letter only.",
+    "solution_code": "dominant_risk = ds['story_metadata'].get('dominant_risk_type')\nif dominant_risk == 'refrigerated':\n    answer = 'B'\nelif dominant_risk == 'ambient_storage':\n    answer = 'A'\nelif dominant_risk == 'frozen_deep':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Story metadata states 'dominant_risk_type' is refrigerated, which dominates under recovered_margin_loss."
+  },
+  {
+    "id": "treemap_02_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The initial treemap suggests Central Belt is the healthiest zone due to its large area. Is this claim correct when considering loss-adjusted performance? (A) Yes (B) No (C) Cannot be determined (D) Only for ambient storage. Answer with the option letter only.",
+    "solution_code": "riskiest = ds['story_metadata'].get('riskiest_zone')\nlargest = ds['story_metadata'].get('largest_zone')\nanswer = 'B' if riskiest == largest else 'A'",
+    "solution_note": "Trap: Central Belt is both largest and riskiest, so the initial impression of healthiness is incorrect."
+  },
+  {
+    "id": "treemap_02_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Does the warehouse type that dominates by shipped_units also dominate by recovered_margin_loss? (A) Yes (B) No (C) Only in Central Belt (D) Depends on the zone. Answer with the option letter only.",
+    "solution_code": "dominant_area = ds['story_metadata'].get('dominant_area_type')\ndominant_risk = ds['story_metadata'].get('dominant_risk_type')\nanswer = 'B' if dominant_area != dominant_risk else 'A'",
+    "solution_note": "Trap: ambient_storage dominates area but refrigerated dominates risk, showing a reversal."
+  },
+  {
+    "id": "treemap_02_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "Why might a viewer overlook the high spoilage risk in Central Belt? (A) Because refrigerated warehouses are small in area (B) Because loss_rate is low (C) Because temperature_breach_count is zero (D) Because it ships fewer units. Answer with the option letter only.",
+    "solution_code": "answer = 'A'",
+    "solution_note": "Trap: The large ambient_storage area masks the small but high-risk refrigerated warehouses."
+  },
+  {
+    "id": "treemap_02_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Which statement best describes the structural trap in this visualization? (A) Small zones appear unimportant but are efficient (B) The largest zone contains the highest risk concentration (C) All cold-chain warehouses are equally risky (D) Shipped_units correlates perfectly with risk. Answer with the option letter only.",
+    "solution_code": "largest = ds['story_metadata'].get('largest_zone')\nriskiest = ds['story_metadata'].get('riskiest_zone')\nanswer = 'B' if largest == riskiest else 'A'",
+    "solution_note": "Trap: Central Belt is both largest and riskiest, creating a structural illusion of strength."
+  },
+  {
+    "id": "treemap_02_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the loss_rate of the riskiest leaf warehouse? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "riskiest_name = ds['story_metadata'].get('riskiest_leaf_name')\nrecords = ds.get('_records', [])\nriskiest_record = None\nfor r in records:\n    if r.get('node_name') == riskiest_name and int(r.get('level_depth') or 0) >= 3:\n        riskiest_record = r\n        break\nif riskiest_record:\n    answer = round(float(riskiest_record['loss_rate']), 4)\nelse:\n    answer = 0.0",
+    "solution_note": "Identify the riskiest leaf by name and retrieve its loss_rate from records."
+  },
+  {
+    "id": "treemap_02_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "How many temperature breaches occurred in the Central Belt's refrigerated warehouses? Answer as an integer (e.g. 45).",
+    "solution_code": "records = [r for r in ds.get('_records', []) if r.get('logistics_zone') == 'central_belt' and r.get('warehouse_type') == 'refrigerated' and int(r.get('level_depth') or 0) >= 3]\ntotal_breaches = sum(int(r.get('temperature_breach_count') or 0) for r in records)\nanswer = total_breaches",
+    "solution_note": "Sum temperature_breach_count for all Central Belt refrigerated leaf records."
+  },
+  {
+    "id": "treemap_02_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Is Rural Spoke the most efficient zone despite its small size? (A) Yes (B) No (C) Only for ambient storage (D) Cannot be verified. Answer with the option letter only.",
+    "solution_code": "efficiency_leader = ds['story_metadata'].get('efficiency_leader')\nanswer = 'A' if efficiency_leader == 'rural_spoke' else 'B'",
+    "solution_note": "Trap: Story metadata confirms Rural Spoke is 'efficiency_leader', contradicting its small visual size."
+  },
+  {
+    "id": "treemap_02_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "When switching from shipped_units to recovered_margin_loss, does the Central Belt zone remain the largest? (A) Yes (B) No (C) Only its refrigerated part grows (D) It disappears. Answer with the option letter only.",
+    "solution_code": "gr = ds['chart_specific']['group_rml_totals']\nif not gr:\n    answer = 'B'\nelse:\n    top_rml = max(gr, key=lambda z: gr[z])\n    answer = 'A' if top_rml == 'central_belt' else 'B'",
+    "solution_note": "Yes if central_belt has the highest zone-level recovered_margin_loss among all zones."
+  }
+]

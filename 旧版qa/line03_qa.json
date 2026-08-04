@@ -1,0 +1,162 @@
+[
+  {
+    "id": "line_03_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Bar chart (B) Line chart (C) Scatter plot (D) Heatmap. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg['chart_type']\nif chart_type == 'line':\n    answer = 'B'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'scatter':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'line' in the package specification."
+  },
+  {
+    "id": "line_03_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is encoded on the x-axis? (A) series_id (B) clearance_minutes (C) day_index (D) queue_overrun_rate. Answer with the option letter only.",
+    "solution_code": "x_field = ds['raw_field_roles']['x_axis_field']\nif x_field == 'day_index':\n    answer = 'C'\nelif x_field == 'series_id':\n    answer = 'A'\nelif x_field == 'clearance_minutes':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The x-axis field is specified as 'day_index' in the raw_field_roles from the seed data."
+  },
+  {
+    "id": "line_03_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the average clearance_minutes for Coastal-B across all days? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "avg_clearance = ds['group_mean_y']['Coastal-B']\nanswer = round(avg_clearance, 4)",
+    "solution_note": "The group_mean_y dictionary contains precomputed average clearance minutes per series."
+  },
+  {
+    "id": "line_03_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the minimum clearance_minutes value recorded for any terminal cluster on any day? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "min_val = ds['y_global']['min']\nanswer = round(min_val, 4)",
+    "solution_note": "The global minimum clearance time is stored in y_global statistics."
+  },
+  {
+    "id": "line_03_q05",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of records have storm_alert_flag set to true? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "storm_count = ds['flag_counts']['storm_alert_flag']\ntotal_records = ds['total_records']\nanswer = round(storm_count / total_records, 4)",
+    "solution_note": "There are 42 storm days out of 364 total records (6 days × 7 clusters)."
+  },
+  {
+    "id": "line_03_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "What is the average rank of Inland-A during normal (non-storm) days? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "avg_normal_rank = ds['story_metadata']['avg_normal_rank_clearance']['Inland-A']\nanswer = round(avg_normal_rank, 4)",
+    "solution_note": "The story_metadata contains precomputed average ranks for normal and storm periods."
+  },
+  {
+    "id": "line_03_q07",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the average clearance_minutes for Coastal-B specifically during pre-storm days (days 11-12, 27-28, 43-44)? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = []\nfor day in range(1, 53):\n    if day in [11, 12, 27, 28, 43, 44]:\n        for r in ds.get('_records', []):\n            if r.get('day_index') == day and r.get('series_id') == 'Coastal-B':\n                records.append(r['clearance_minutes'])\nif records:\n    answer = round(sum(records) / len(records), 4)\nelse:\n    answer = 0.0",
+    "solution_note": "We compute the average clearance time for Coastal-B only on the 6 pre-storm days."
+  },
+  {
+    "id": "line_03_q08",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "On day 11, what is the difference in clearance_minutes between Inland-A and Coastal-B? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "inland_a_val = None\ncoastal_b_val = None\nfor r in ds.get('_records', []):\n    if r['day_index'] == 11:\n        if r['series_id'] == 'Inland-A':\n            inland_a_val = r['clearance_minutes']\n        elif r['series_id'] == 'Coastal-B':\n            coastal_b_val = r['clearance_minutes']\nif inland_a_val is not None and coastal_b_val is not None:\n    answer = round(inland_a_val - coastal_b_val, 4)\nelse:\n    answer = 0.0",
+    "solution_note": "We retrieve the specific clearance times for both terminals on day 11 and compute their difference."
+  },
+  {
+    "id": "line_03_q09",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the Pearson correlation coefficient between day_index and clearance_minutes for Coastal-B? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "r_val = ds['subgroup_pearson_r']['Coastal-B']\nanswer = round(r_val, 4)",
+    "solution_note": "The subgroup_pearson_r dictionary provides precomputed correlation coefficients per series."
+  },
+  {
+    "id": "line_03_q10",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "How many days does Inland-A have clearance_minutes above 35? Answer as an integer.",
+    "solution_code": "count = 0\nfor r in ds.get('_records', []):\n    if r['series_id'] == 'Inland-A' and r['clearance_minutes'] > 35:\n        count += 1\nanswer = count",
+    "solution_note": "We count the number of records where Inland-A's clearance time exceeds 35 minutes."
+  },
+  {
+    "id": "line_03_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which terminal cluster shows the most consistent performance (lowest standard deviation) in clearance_minutes? (A) Inland-A (B) Inland-B (C) Coastal-B (D) Hybrid-E. Answer with the option letter only.",
+    "solution_code": "stds = ds['group_std_y']\nmin_std_series = min(stds, key=stds.get)\nif min_std_series == 'Inland-A':\n    answer = 'A'\nelif min_std_series == 'Inland-B':\n    answer = 'B'\nelif min_std_series == 'Coastal-B':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Inland-B has the lowest standard deviation (2.8449) among all terminal clusters."
+  },
+  {
+    "id": "line_03_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "When comparing queue_overrun_rate averages, which statement is true? (A) Inland-A has lower average than Coastal-B (B) Coastal-B has the highest average (C) Coastal-B has the lowest average (D) Hybrid-E has higher average than Inland-C. Answer with the option letter only.",
+    "solution_code": "queue_means = ds['multi_y_stats']['queue_overrun_rate']['group_mean']\ncoastal_b_mean = queue_means['Coastal-B']\n# Find the series with minimum queue_overrun_rate\nmin_series = min(queue_means, key=queue_means.get)\nif min_series == 'Coastal-B':\n    answer = 'C'\nelif queue_means['Inland-A'] < coastal_b_mean:\n    answer = 'A'\nelif coastal_b_mean == max(queue_means.values()):\n    answer = 'B'\nelif queue_means['Hybrid-E'] > queue_means['Inland-C']:\n    answer = 'D'\nelse:\n    answer = 'C'",
+    "solution_note": "Coastal-B has the lowest average queue_overrun_rate (0.0759) among all terminal clusters."
+  },
+  {
+    "id": "line_03_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The chart title suggests a crossover is visible only in the pre-storm window. Does Inland-A have a lower average clearance_minutes than Coastal-B across the full season? (A) Yes (B) No (C) Cannot be determined (D) Only during storm days. Answer with the option letter only.",
+    "solution_code": "inland_a_mean = ds['group_mean_y']['Inland-A']\ncoastal_b_mean = ds['group_mean_y']['Coastal-B']\nif inland_a_mean < coastal_b_mean:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: Inland-A appears better overall (23.77 vs 24.83), but Coastal-B wins during critical pre-storm windows."
+  },
+  {
+    "id": "line_03_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "During pre-storm days, which terminal cluster has the best (lowest) average rank for clearance_minutes? (A) Inland-A (B) Coastal-B (C) Hybrid-E (D) Inland-B. Answer with the option letter only.",
+    "solution_code": "storm_ranks = ds['story_metadata']['avg_storm_rank_clearance']\nbest_series = min(storm_ranks, key=storm_ranks.get)\nif best_series == 'Inland-A':\n    answer = 'A'\nelif best_series == 'Coastal-B':\n    answer = 'B'\nelif best_series == 'Hybrid-E':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: Coastal-B has rank 1.0 during storm days, reversing the normal-day leadership of Inland-A."
+  },
+  {
+    "id": "line_03_q15",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "If you only consider the default viewport (days 1-26), which terminal appears to be the consistent leader in clearance_minutes? (A) Coastal-B (B) Inland-B (C) Inland-A (D) Hybrid-E. Answer with the option letter only.",
+    "solution_code": "normal_rank = ds['story_metadata']['avg_normal_rank_clearance']\n# Days 1-26 include normal days and first storm window\n# But Inland-A leads in normal periods\nleader = min(normal_rank, key=normal_rank.get)\nif leader == 'Inland-A':\n    answer = 'C'\nelif leader == 'Coastal-B':\n    answer = 'A'\nelif leader == 'Inland-B':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: The default viewport hides later storm events, making Inland-A appear consistently best."
+  },
+  {
+    "id": "line_03_q16",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "When evaluating post-storm performance using queue_overrun_rate, which terminal shows the highest risk accumulation? (A) Coastal-B (B) Inland-A (C) Hybrid-E (D) Coastal-C. Answer with the option letter only.",
+    "solution_code": "queue_means = ds['multi_y_stats']['queue_overrun_rate']['group_mean']\nmax_series = max(queue_means, key=queue_means.get)\nif max_series == 'Inland-A':\n    answer = 'B'\nelif max_series == 'Coastal-B':\n    answer = 'A'\nelif max_series == 'Hybrid-E':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: Inland-A has the highest average queue_overrun_rate (0.1073), revealing hidden congestion risk masked by clearance time recovery."
+  },
+  {
+    "id": "line_03_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the average clearance_minutes for Inland-A during post-storm days (defined as days within 5 days after any storm window)? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "post_storm_days = set()\nfor start, end in ds['story_metadata']['storm_windows']:\n    for d in range(end + 1, min(end + 6, 53)):\n        post_storm_days.add(d)\n\nvalues = []\nfor r in ds.get('_records', []):\n    if r['series_id'] == 'Inland-A' and r['day_index'] in post_storm_days:\n        values.append(r['clearance_minutes'])\n\nif values:\n    answer = round(sum(values) / len(values), 4)\nelse:\n    answer = 0.0",
+    "solution_note": "We identify post-storm days (within 5 days after each storm window) and compute Inland-A's average clearance time during those periods."
+  },
+  {
+    "id": "line_03_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "How many days does Coastal-B achieve rank 1 in clearance_minutes? Answer as an integer.",
+    "solution_code": "count = 0\nfor day in range(1, 53):\n    daily_records = [r for r in ds.get('_records', []) if r['day_index'] == day]\n    sorted_records = sorted(daily_records, key=lambda x: x['clearance_minutes'])\n    if sorted_records[0]['series_id'] == 'Coastal-B':\n        count += 1\nanswer = count",
+    "solution_note": "We check each day to see if Coastal-B has the lowest clearance time (rank 1), which occurs primarily during storm days."
+  },
+  {
+    "id": "line_03_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Is it true that Hybrid-E becomes the top performer when considering queue_overrun_rate in the final phase (days 45-52)? (A) Yes (B) No (C) Cannot be determined (D) Only compared to inland clusters. Answer with the option letter only.",
+    "solution_code": "final_phase_queue = {}\nfor r in ds.get('_records', []):\n    if 45 <= r['day_index'] <= 52:\n        sid = r['series_id']\n        if sid not in final_phase_queue:\n            final_phase_queue[sid] = []\n        final_phase_queue[sid].append(r['queue_overrun_rate'])\n\navg_queue = {sid: sum(vals)/len(vals) for sid, vals in final_phase_queue.items()}\nbest_series = min(avg_queue, key=avg_queue.get)\n\nif best_series == 'Hybrid-E':\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: Coastal-B maintains the lowest queue_overrun_rate even in the final phase, not Hybrid-E."
+  },
+  {
+    "id": "line_03_q20",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Based on full-season averages, which terminal cluster would be incorrectly chosen as the best performer if only clearance_minutes is considered? (A) Coastal-B (B) Inland-A (C) Hybrid-E (D) Inland-B. Answer with the option letter only.",
+    "solution_code": "mean_clearance = ds['group_mean_y']\nbest_by_clearance = min(mean_clearance, key=mean_clearance.get)\n# But Coastal-B is better during critical windows\nif best_by_clearance == 'Inland-A':\n    answer = 'B'\nelif best_by_clearance == 'Coastal-B':\n    answer = 'A'\nelif best_by_clearance == 'Hybrid-E':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: Inland-A has the lowest average clearance time (23.77), but this ignores its poor performance during critical pre-storm windows."
+  }
+]

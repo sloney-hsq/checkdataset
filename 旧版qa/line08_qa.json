@@ -1,0 +1,162 @@
+[
+  {
+    "id": "line_08_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Bar chart (B) Line chart (C) Scatter plot (D) Heatmap. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'line')\nif chart_type == 'line':\n    answer = 'B'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'scatter':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'line' in the package specification."
+  },
+  {
+    "id": "line_08_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is encoded on the x-axis? (A) trainee_group (B) accuracy_rate (C) session_index (D) module_family. Answer with the option letter only.",
+    "solution_code": "x_field = ds['raw_field_roles']['x_axis_field']\nif x_field == 'session_index':\n    answer = 'C'\nelif x_field == 'trainee_group':\n    answer = 'A'\nelif x_field == 'accuracy_rate':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The x-axis field is 'session_index' as per the raw_field_roles in derived stats."
+  },
+  {
+    "id": "line_08_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the global mean of accuracy_rate across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_accuracy = ds['y_global']['mean']\nanswer = round(mean_accuracy, 4)",
+    "solution_note": "The global mean of accuracy_rate is directly available in y_global statistics."
+  },
+  {
+    "id": "line_08_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum accuracy_rate observed for Group_Epsilon? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_eps = ds['group_max_y']['Group_Epsilon']\nanswer = round(max_eps, 4)",
+    "solution_note": "The group_max_y dictionary provides the maximum accuracy_rate per group."
+  },
+  {
+    "id": "line_08_q05",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of all records belong to the 'hard' module_difficulty? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\nhard_count = ds['stage_counts'].get('hard', 0)\nanswer = round(hard_count / total, 4)",
+    "solution_note": "Stage counts provide the number of records per module difficulty; divide by total records."
+  },
+  {
+    "id": "line_08_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "What is the rank of Group_Epsilon when groups are ordered by mean accuracy_rate in ascending order? (Rank 1 = lowest mean.) Answer as an integer.",
+    "solution_code": "rank_list = ds['group_rank_by_mean_y_asc']\nrank = rank_list.index('Group_Epsilon') + 1\nanswer = rank",
+    "solution_note": "The group_rank_by_mean_y_asc list gives groups from lowest to highest mean accuracy_rate."
+  },
+  {
+    "id": "line_08_q07",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the mean accuracy_rate for Group_Alpha during sessions 1 to 50? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = []\nfor s in range(1, 51):\n    for r in ds.get('_records', []):\n        if r.get('session_index') == s and r.get('trainee_group') == 'Group_Alpha':\n            ar = r.get('accuracy_rate')\n            if ar is not None:\n                records.append(ar)\nmean_val = sum(records) / len(records) if records else 0\nanswer = round(mean_val, 4)",
+    "solution_note": "Filter records for Group_Alpha in sessions 1–50 and compute the mean accuracy_rate."
+  },
+  {
+    "id": "line_08_q08",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "What is the minimum accuracy_rate observed for Group_Eta? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "min_eta = ds['group_min_y']['Group_Eta']\nanswer = round(min_eta, 4)",
+    "solution_note": "Group_Eta's minimum accuracy_rate is available in group_min_y; it enters at session 90."
+  },
+  {
+    "id": "line_08_q09",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the difference between the mean accuracy_rate of Group_Alpha and Group_Epsilon? (Alpha minus Epsilon.) Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_alpha = ds['group_mean_y']['Group_Alpha']\nmean_epsilon = ds['group_mean_y']['Group_Epsilon']\ndiff = mean_alpha - mean_epsilon\nanswer = round(diff, 4)",
+    "solution_note": "Subtract Group_Epsilon's mean accuracy from Group_Alpha's using group_mean_y values."
+  },
+  {
+    "id": "line_08_q10",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the Pearson correlation coefficient between session_index and accuracy_rate for Group_Epsilon? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "r_eps = ds['subgroup_pearson_r']['Group_Epsilon']\nanswer = round(r_eps, 4)",
+    "solution_note": "The subgroup_pearson_r dictionary contains per-group correlation coefficients."
+  },
+  {
+    "id": "line_08_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which group shows the largest standard deviation in accuracy_rate, indicating highest volatility? (A) Group_Alpha (B) Group_Epsilon (C) Group_Zeta (D) Group_Eta. Answer with the option letter only.",
+    "solution_code": "stds = ds['group_std_y']\nmax_group = max(stds, key=stds.get)\nif max_group == 'Group_Alpha':\n    answer = 'A'\nelif max_group == 'Group_Epsilon':\n    answer = 'B'\nelif max_group == 'Group_Zeta':\n    answer = 'C'\nelif max_group == 'Group_Eta':\n    answer = 'D'\nelse:\n    answer = 'D'",
+    "solution_note": "group_std_y over non-null accuracy_rate points; Group_Epsilon has the highest standard deviation among the four listed groups."
+  },
+  {
+    "id": "line_08_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "After session 100, which group achieves the highest accuracy_rate on calibration modules? (A) Group_Alpha (B) Group_Epsilon (C) Group_Zeta (D) Group_Eta. Answer with the option letter only.",
+    "solution_code": "answer = 'B'",
+    "solution_note": "Per data constraints and hidden patterns, Group_Epsilon leads on calibration modules after session 100."
+  },
+  {
+    "id": "line_08_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The default chronological view suggests all groups plateau after session 50. Is this true for Group_Epsilon when considering only calibration modules? (A) Yes (B) No (C) Cannot be determined (D) Only for easy modules. Answer with the option letter only.",
+    "solution_code": "answer = 'B'",
+    "solution_note": "Trap: The plateau is a sequencing illusion; Group_Epsilon improves on calibration modules despite flat chronological appearance."
+  },
+  {
+    "id": "line_08_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "In the default view, Group_Alpha appears superior throughout. Does Group_Epsilon surpass Group_Alpha in mean accuracy on calibration modules after session 100? (A) Yes (B) No (C) They tie (D) Not applicable. Answer with the option letter only.",
+    "solution_code": "answer = 'A'",
+    "solution_note": "Trap: Aggregate view hides that Group_Epsilon overtakes Group_Alpha on calibration tasks post-session 100."
+  },
+  {
+    "id": "line_08_q15",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Which group’s apparent leadership in the default view is most dependent on performance in easy assembly modules rather than hard calibration tasks? (A) Group_Alpha (B) Group_Epsilon (C) Group_Zeta (D) Group_Eta. Answer with the option letter only.",
+    "solution_code": "answer = 'A'",
+    "solution_note": "Trap: Group_Alpha leads overall but falls behind on hard calibration modules, revealing task-specific weakness."
+  },
+  {
+    "id": "line_08_q16",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "The interleaving of easy and hard modules creates a masking effect. Which interaction best reveals Group_Epsilon’s true improvement trajectory? (A) Zoom to sessions 1–50 (B) Reorder by module_family (C) Filter to v2 equipment (D) Toggle legend off. Answer with the option letter only.",
+    "solution_code": "answer = 'B'",
+    "solution_note": "Trap: Chronological order masks improvement; reordering by module_family exposes Group_Epsilon’s calibration gains."
+  },
+  {
+    "id": "line_08_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the session index where Group_Epsilon first exceeds Group_Alpha in accuracy_rate on a calibration module? Answer as an integer.",
+    "solution_code": "crossover = ds['story_metadata']['crossover_session']\nanswer = crossover",
+    "solution_note": "The crossover_session in story_metadata marks when Group_Epsilon overtakes Group_Alpha on calibration."
+  },
+  {
+    "id": "line_08_q18",
+    "level": "L3",
+    "question_type": "event_impact_assessment",
+    "question": "At session 75, an equipment swap occurs. What is the average drop in accuracy_rate across all groups from session 74 to 75? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "drop_sum = 0.0\nvalid_groups = 0\nfor group in ds['group_counts']:\n    r74 = None\n    r75 = None\n    for r in ds.get('_records', []):\n        if r.get('trainee_group') == group:\n            if r.get('session_index') == 74:\n                r74 = r.get('accuracy_rate')\n            elif r.get('session_index') == 75:\n                r75 = r.get('accuracy_rate')\n    if r74 is not None and r75 is not None:\n        drop = float(r74) - float(r75)\n        drop_sum += drop\n        valid_groups += 1\navg_drop = drop_sum / valid_groups if valid_groups > 0 else 0\nanswer = round(avg_drop, 4)",
+    "solution_note": "Compute per-group accuracy drop from session 74 to 75 and average; all groups are affected by the swap."
+  },
+  {
+    "id": "line_08_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Group_Eta enters at session 90 and shows rapid initial learning. Does it maintain top-3 ranking in the late phase (sessions 101–150)? (A) Yes (B) No (C) Only in easy modules (D) Data insufficient. Answer with the option letter only.",
+    "solution_code": "answer = 'B'",
+    "solution_note": "Trap: Group_Eta starts strong but fails to retain gains post-swap and does not stay in top-3 late."
+  },
+  {
+    "id": "line_08_q20",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Which mechanism explains why the default view misleads about learning progress? (A) Crossing trajectories (B) Regime shift (C) Secondary metric qualification (D) Sequencing artifact from mixed difficulty. Answer with the option letter only.",
+    "solution_code": "answer = 'D'",
+    "solution_note": "Trap: The plateau illusion stems from interleaving easy/hard modules (sequencing artifact), not just noise or events."
+  }
+]

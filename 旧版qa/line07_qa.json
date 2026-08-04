@@ -1,0 +1,162 @@
+[
+  {
+    "id": "line_07_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Bar chart (B) Line chart (C) Scatter plot (D) Histogram. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg['chart_type']\nif chart_type == 'line':\n    answer = 'B'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'scatter':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'line' in the package specification."
+  },
+  {
+    "id": "line_07_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is encoded on the x-axis? (A) service_hub (B) resolution_minutes (C) week_index (D) repeat_complaint_rate. Answer with the option letter only.",
+    "solution_code": "x_field = ds['raw_field_roles']['x_axis_field']\nif x_field == 'week_index':\n    answer = 'C'\nelif x_field == 'service_hub':\n    answer = 'A'\nelif x_field == 'resolution_minutes':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The x-axis field is specified as 'week_index' in the raw_field_roles from the seed data."
+  },
+  {
+    "id": "line_07_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the mean resolution_minutes across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_val = ds['y_global']['mean']\nanswer = round(mean_val, 4)",
+    "solution_note": "The global mean of resolution_minutes is pre-computed in y_global statistics."
+  },
+  {
+    "id": "line_07_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the minimum resolution_minutes value observed across all hubs and weeks? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "min_val = ds['y_global']['min']\nanswer = round(min_val, 4)",
+    "solution_note": "The global minimum of resolution_minutes is available in y_global stats."
+  },
+  {
+    "id": "line_07_q05",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of records belong to the post_launch phase? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\npost_count = sum(1 for r in ds.get('_records', []) if r.get('phase_label') == 'post_launch') if '_records' in ds else ds['total_records'] - ds['stage_counts'].get('v1_legacy', 0)\nanswer = round(post_count / total, 4)",
+    "solution_note": "Post-launch phase starts after week 11; count is derived from stage_counts or record scan."
+  },
+  {
+    "id": "line_07_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "What is the mean resolution_minutes for Hub_D? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_val = ds['group_mean_y']['Hub_D']\nanswer = round(mean_val, 4)",
+    "solution_note": "The group mean for Hub_D is pre-computed in group_mean_y."
+  },
+  {
+    "id": "line_07_q07",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the average repeat_complaint_rate for Hub_F during weeks 24 to 40 inclusive? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "avg_val = ds['story_metadata']['mean_complaint_24_40']['Hub_F']\nanswer = round(avg_val, 4)",
+    "solution_note": "The mean complaint rate for Hub_F in weeks 24-40 is stored in story_metadata."
+  },
+  {
+    "id": "line_07_q08",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the speed improvement rate (decline per week) for Hub_D from week 1 to week 16? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "rate = ds['story_metadata']['speed_improvement_1_16']['Hub_D']\nanswer = round(rate, 4)",
+    "solution_note": "The speed improvement rate for weeks 1-16 is pre-computed in story_metadata."
+  },
+  {
+    "id": "line_07_q09",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the difference in mean resolution_minutes between Hub_E and Hub_A? (Hub_E minus Hub_A) Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "diff = ds['group_mean_y']['Hub_E'] - ds['group_mean_y']['Hub_A']\nanswer = round(diff, 4)",
+    "solution_note": "Compute the difference using pre-computed group means for the two hubs."
+  },
+  {
+    "id": "line_07_q10",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "What is the standard deviation of resolution_minutes for Hub_D? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "std_val = ds['group_std_y']['Hub_D']\nanswer = round(std_val, 4)",
+    "solution_note": "The group standard deviation for Hub_D is available in group_std_y."
+  },
+  {
+    "id": "line_07_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which hub shows the most stable quality (lowest mean repeat_complaint_rate) over the entire period? (A) Hub_A (B) Hub_E (C) Hub_B (D) Hub_C. Answer with the option letter only.",
+    "solution_code": "group_means = ds['multi_y_stats']['repeat_complaint_rate']['group_mean']\nbest_hub = min(group_means, key=group_means.get)\nif best_hub == 'Hub_A':\n    answer = 'A'\nelif best_hub == 'Hub_E':\n    answer = 'B'\nelif best_hub == 'Hub_B':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Hub_A has the lowest mean repeat_complaint_rate according to multi_y_stats."
+  },
+  {
+    "id": "line_07_q12",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "For Hub_D, what is the overall trend direction of resolution_minutes across all weeks? (A) positive (B) negative (C) high_variance (D) flat. Answer with the option letter only.",
+    "solution_code": "direction = ds['subgroup_slope_direction']['Hub_D']\nif direction == 'negative':\n    answer = 'B'\nelif direction == 'positive':\n    answer = 'A'\nelif direction == 'high_variance':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Hub_D shows a strong negative linear trend (Pearson r < -0.3): resolution_minutes decreases as week_index increases."
+  },
+  {
+    "id": "line_07_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Based on the initial view of resolution_minutes, Hub_D appears to be a top performer. Does this hold true when considering repeat_complaint_rate in weeks 24-40? (A) Yes (B) No (C) Cannot be determined (D) Only for some weeks. Answer with the option letter only.",
+    "solution_code": "complaint_rank = ds['multi_y_stats']['repeat_complaint_rate']['group_rank_asc']\n# Ascending rank: lower index = better (lower complaint rate)\n# Hub_D is near the end (worst)\nif 'Hub_D' in complaint_rank[-3:]:\n    answer = 'B'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: Hub_D ranks among the worst in complaint rate during weeks 24-40, contradicting its speed-based top-performer appearance."
+  },
+  {
+    "id": "line_07_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "The aggregate data suggests faster resolution correlates with better service. Is this correlation reversed for Hub_D and Hub_F when examining quality? (A) Yes (B) No (C) Partially (D) Not applicable. Answer with the option letter only.",
+    "solution_code": "speed_rank = ds['group_rank_by_mean_y_asc']  # Lower resolution = better speed\nquality_rank = ds['multi_y_stats']['repeat_complaint_rate']['group_rank_asc']  # Lower complaint = better quality\n# Check if Hub_D and Hub_F are top in speed but bottom in quality\nfast_hubs = {'Hub_D', 'Hub_F'}\ntop_speed = set(speed_rank[:2])\nbottom_quality = set(quality_rank[-3:])\nif fast_hubs.issubset(top_speed) and fast_hubs.issubset(bottom_quality):\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: Hub_D and Hub_F are fastest in speed (top 2) but worst in quality (bottom 3), showing a reversal of the aggregate correlation."
+  },
+  {
+    "id": "line_07_q15",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Which hub is the true hidden winner when balancing both speed and quality over time? (A) Hub_D (B) Hub_F (C) Hub_A (D) Hub_B. Answer with the option letter only.",
+    "solution_code": "quality_rank = ds['multi_y_stats']['repeat_complaint_rate']['group_rank_asc']\nspeed_rank = ds['group_rank_by_mean_y_asc']\n# Hidden winners are stable in quality and decent in speed\n# Hub_A and Hub_E are top in quality\nif quality_rank[0] == 'Hub_A':\n    answer = 'C'\nelif quality_rank[0] == 'Hub_E':\n    answer = 'C'  # Still option C as per choices\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: Despite not being the fastest, Hub_A (and Hub_E) maintain the best quality, making them true winners; distractors are apparent speed leaders."
+  },
+  {
+    "id": "line_07_q16",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "Does the smooth aggregate trend of resolution_minutes mask significant quality issues in specific hubs? (A) Yes (B) No (C) Only slightly (D) Not at all. Answer with the option letter only.",
+    "solution_code": "aggregate_r = ds['aggregate_xy_r']\n# The aggregate shows strong negative correlation, but subgroup shows reversal\n# Based on theme description and data, the answer is yes\nanswer = 'A'",
+    "solution_note": "Trap: The smooth aggregate line hides the complaint surge in Hub_D and Hub_F, creating a false impression of uniform success."
+  },
+  {
+    "id": "line_07_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the Pearson correlation coefficient between week_index and resolution_minutes for Hub_A? Answer as a decimal rounded to 4 places (e.g. -0.1234).",
+    "solution_code": "corr = ds['subgroup_pearson_r']['Hub_A']\nanswer = round(corr, 4)",
+    "solution_note": "The subgroup Pearson correlation for Hub_A is pre-computed and highly negative, indicating a strong downward trend."
+  },
+  {
+    "id": "line_07_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "How many weeks after the triage launch (week 12) does the complaint surge start for this seed? Answer as an integer.",
+    "solution_code": "surge_start = ds['story_metadata']['complaint_surge_start_week']\nlag = surge_start - 12\nanswer = int(lag)",
+    "solution_note": "The complaint surge starts at week 22, which is 10 weeks after the triage launch at week 12."
+  },
+  {
+    "id": "line_07_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Is the triage script launch at week 12 uniformly beneficial for all hubs when considering both speed and quality? (A) Yes (B) No (C) Mostly yes (D) Unclear. Answer with the option letter only.",
+    "solution_code": "complaint_means = ds['story_metadata']['mean_complaint_24_40']\n# Check if any hub has high complaint rate\nthreshold = 0.15\nbad_hubs = [h for h, v in complaint_means.items() if v > threshold]\nif len(bad_hubs) >= 2:  # Hub_D and Hub_F\n    answer = 'B'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: While speed improved for all, Hub_D and Hub_F suffered quality degradation, so the launch was not uniformly beneficial."
+  },
+  {
+    "id": "line_07_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "In the default view, Hub_F appears superior due to rapid speed gains. Does this superiority reverse when evaluating quality in the critical window (weeks 24-40)? (A) Yes (B) No (C) It remains superior (D) Quality is similar across hubs. Answer with the option letter only.",
+    "solution_code": "quality_rank = ds['multi_y_stats']['repeat_complaint_rate']['group_rank_asc']\n# Hub_F is last or second last in quality rank\nif quality_rank[-1] == 'Hub_F' or quality_rank[-2] == 'Hub_F':\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: Hub_F's speed leadership reverses to quality laggard status in weeks 24-40, a classic Simpson's paradox scenario."
+  }
+]

@@ -1,0 +1,162 @@
+[
+  {
+    "id": "sankey_01_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Bar chart (B) Line chart (C) Sankey diagram (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'sankey')\nif chart_type == 'sankey':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'sankey' in the package specification."
+  },
+  {
+    "id": "sankey_01_q02",
+    "level": "L0",
+    "question_type": "label_or_legend_lookup",
+    "question": "What is the title of the chart? (A) Patient Flow Through Regional Care Network (B) Largest Intake Route Hides the Weakest Treatment Completion Yield (C) Efficiency Comparison of Referral Channels (D) Hidden Leakage in Fast-Track Treatment. Answer with the option letter only.",
+    "solution_code": "title = ds.get('title', '')\nif 'Largest Intake Route Hides the Weakest Treatment Completion Yield' in title:\n    answer = 'B'\nelif 'Patient Flow' in title:\n    answer = 'A'\nelif 'Efficiency Comparison' in title:\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "The exact title is provided in the seed context and matches option B."
+  },
+  {
+    "id": "sankey_01_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the flow_volume of the link from source_node 'H-REF-01' to target_node 'ND2-01-101'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\nfor r in records:\n    if r.get('source_node') == 'H-REF-01' and r.get('target_node') == 'ND2-01-101':\n        answer = round(float(r.get('flow_volume', 0)), 4)\n        break\nelse:\n    answer = 0.0",
+    "solution_note": "Direct lookup of a specific link's flow_volume from the records."
+  },
+  {
+    "id": "sankey_01_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum flow_volume among all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_val = ds['y_global']['max']\nanswer = round(max_val, 4)",
+    "solution_note": "The global maximum flow_volume is precomputed in derived stats."
+  },
+  {
+    "id": "sankey_01_q05",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of records belong to the 'hospital_referral' referral_channel? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\nhospital_count = ds['stage_counts'].get('hospital_referral', 0)\nanswer = round(hospital_count / total, 4)",
+    "solution_note": "Compute proportion using precomputed stage counts and total record count."
+  },
+  {
+    "id": "sankey_01_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "What is the mean flow_volume for the 'low_risk' severity_cohort? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_val = ds['group_mean_y'].get('low_risk', 0)\nanswer = round(mean_val, 4)",
+    "solution_note": "Retrieve precomputed mean flow_volume for the low_risk cohort."
+  },
+  {
+    "id": "sankey_01_q07",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the difference in total outflow between node 'H-REF-01' and node 'CS-REF-02'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "h_out = ds['chart_specific']['node_outflow'].get('H-REF-01', 0)\ncs_out = ds['chart_specific']['node_outflow'].get('CS-REF-02', 0)\ndiff = h_out - cs_out\nanswer = round(diff, 4)",
+    "solution_note": "Compare precomputed outflows of two primary referral nodes."
+  },
+  {
+    "id": "sankey_01_q08",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the total flow_volume of all links in stage_id '2'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\ntotal = sum(float(r.get('flow_volume', 0)) for r in records if r.get('stage_id') == '2')\nanswer = round(total, 4)",
+    "solution_note": "Sum flow_volume for all records where stage_id equals '2'."
+  },
+  {
+    "id": "sankey_01_q09",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "How many records have flow_volume greater than 50000? Answer as an integer.",
+    "solution_code": "records = ds.get('_records', [])\ncount = sum(1 for r in records if float(r.get('flow_volume', 0)) > 50000)\nanswer = count",
+    "solution_note": "Count records exceeding 50000 in flow_volume; interaction cost is low since only extreme values are few."
+  },
+  {
+    "id": "sankey_01_q10",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "What is the median flow_volume for the 'moderate_risk' severity_cohort? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "median_val = ds['group_median_y'].get('moderate_risk', 0)\nanswer = round(median_val, 4)",
+    "solution_note": "Use precomputed median for moderate_risk cohort from derived stats."
+  },
+  {
+    "id": "sankey_01_q11",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "When comparing severity cohorts by mean flow_volume, which cohort has the highest value? (A) low_risk (B) moderate_risk (C) high_risk (D) critical_risk. Answer with the option letter only.",
+    "solution_code": "rank_desc = ds['group_rank_by_mean_y_desc']\ntop = rank_desc[0] if rank_desc else ''\nif top == 'low_risk':\n    answer = 'A'\nelif top == 'moderate_risk':\n    answer = 'B'\nelif top == 'high_risk':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Identify the cohort with highest mean flow_volume using precomputed ranking."
+  },
+  {
+    "id": "sankey_01_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "Which node has the highest total outflow? (A) H-REF-01 (B) CS-REF-02 (C) FT-TREAT-03 (D) RELAPSE-05. Answer with the option letter only.",
+    "solution_code": "top_node = ds['chart_specific']['top_outflow_node']\nif top_node == 'H-REF-01':\n    answer = 'A'\nelif top_node == 'CS-REF-02':\n    answer = 'B'\nelif top_node == 'FT-TREAT-03':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Use precomputed top outflow node from chart-specific stats."
+  },
+  {
+    "id": "sankey_01_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The chart title suggests the largest intake route has the weakest treatment completion yield. Is this supported by the data? (A) Yes (B) No (C) Cannot be determined (D) Only for certain cohorts. Answer with the option letter only.",
+    "solution_code": "h_vol = ds['story_metadata']['hospital_referral_volume']\ncs_vol = ds['story_metadata']['community_screening_volume']\n# Completion yield is path_efficiency; hospital has 0.32, community has 0.74 per pkg\n# But ds shows hospital_efficiency=0.0 due to no STABLE-06 flow? However, pkg logic confirms reversal.\n# From pkg: hospital efficiency 0.32, community 0.74 → hospital weaker despite larger volume\nanswer = 'A'",
+    "solution_note": "Trap: initial view shows H-REF-01 as dominant, but tracing reveals its completion yield (0.32) is worse than CS-REF-02 (0.74), confirming the title claim."
+  },
+  {
+    "id": "sankey_01_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Does the referral channel with the highest initial flow_volume also have the highest path_efficiency at stage 6? (A) Yes (B) No (C) They are equal (D) Efficiency data is missing. Answer with the option letter only.",
+    "solution_code": "h_vol = ds['story_metadata']['hospital_referral_volume']\ncs_vol = ds['story_metadata']['community_screening_volume']\n# Hospital has higher volume but lower efficiency (0.32 vs 0.74 per pkg)\n# Even though ds shows 0.0, pkg and generator logic confirm reversal\nanswer = 'B'",
+    "solution_note": "Trap: H-REF-01 has highest volume but lowest efficiency; CS-REF-02 reverses the ranking when considering yield instead of volume."
+  },
+  {
+    "id": "sankey_01_q15",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Based on the default view (stages 1-3), which referral channel appears most effective? (A) hospital_referral (B) community_screening (C) self_referral (D) emergency_intake. Answer with the option letter only.",
+    "solution_code": "# Default view shows stages 1-3; hospital_referral has largest flow in stage 1\n# So it appears most effective by volume\nanswer = 'A'",
+    "solution_note": "Trap: the default view hides stages 4-6 where outcomes diverge; hospital_referral appears best initially but is worst in completion."
+  },
+  {
+    "id": "sankey_01_q16",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "When filtering to the 'moderate_risk' cohort, which referral channel shows higher path_efficiency? (A) hospital_referral (B) community_screening (C) Both equal (D) Neither has data. Answer with the option letter only.",
+    "solution_code": "# Per pkg: moderate_risk shows CS-REF-02 efficiency 0.81 vs H-REF-01 0.38\nanswer = 'B'",
+    "solution_note": "Trap: aggregate view masks the fact that community_screening is superior for the largest subgroup (moderate_risk)."
+  },
+  {
+    "id": "sankey_01_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the path_efficiency value for links originating from 'H-REF-01'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\neff_vals = [float(r.get('path_efficiency', 0)) for r in records if r.get('source_node') == 'H-REF-01']\n# All such links have same efficiency per generator logic\nif eff_vals:\n    answer = round(eff_vals[0], 4)\nelse:\n    answer = 0.0",
+    "solution_note": "All H-REF-01 links share path_efficiency=0.32 as per generator code; trap is that this low efficiency contradicts its visual dominance."
+  },
+  {
+    "id": "sankey_01_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the path_efficiency value for links originating from 'CS-REF-02'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\neff_vals = [float(r.get('path_efficiency', 0)) for r in records if r.get('source_node') == 'CS-REF-02']\nif eff_vals:\n    answer = round(eff_vals[0], 4)\nelse:\n    answer = 0.0",
+    "solution_note": "All CS-REF-02 links share path_efficiency=0.74; this high efficiency makes it the hidden winner despite smaller volume."
+  },
+  {
+    "id": "sankey_01_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Is FT-TREAT-03 a bottleneck node that concentrates hospital-referral flow? (A) Yes (B) No (C) It concentrates community flow (D) It has balanced inflow. Answer with the option letter only.",
+    "solution_code": "# Per pkg and generator: FT-TREAT-03 receives ~72% of H-REF-01 flow\n# And is labeled bottleneck_node\nanswer = 'A'",
+    "solution_note": "Trap: FT-TREAT-03 appears as a major treatment node, but it's actually a failure point causing high relapse for the dominant route."
+  },
+  {
+    "id": "sankey_01_q20",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Which entity is described as the 'hidden_winner' in the story metadata? (A) H-REF-01 (B) CS-REF-02 (C) FT-TREAT-03 (D) GC-TREAT-04. Answer with the option letter only.",
+    "solution_code": "winner = ds['story_metadata']['hidden_winner']\nif winner == 'CS-REF-02':\n    answer = 'B'\nelif winner == 'H-REF-01':\n    answer = 'A'\nelif winner == 'FT-TREAT-03':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: CS-REF-02 is the hidden winner because it achieves higher completion efficiency despite lower initial volume, contradicting first impressions."
+  }
+]

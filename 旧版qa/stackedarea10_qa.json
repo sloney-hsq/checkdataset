@@ -1,0 +1,162 @@
+[
+  {
+    "id": "stacked_area_10_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Line chart (B) Stacked area chart (C) Bar chart (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg['chart_type']\nif chart_type == 'stacked_area':\n    answer = 'B'\nelif chart_type == 'line':\n    answer = 'A'\nelif chart_type == 'bar':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'stacked_area' in the package specification."
+  },
+  {
+    "id": "stacked_area_10_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is encoded on the x-axis? (A) content_type (B) editorial_value (C) day_index (D) news_cycle_phase. Answer with the option letter only.",
+    "solution_code": "x_field = ds['raw_field_roles']['x_axis_field']\nif x_field == 'day_index':\n    answer = 'C'\nelif x_field == 'content_type':\n    answer = 'A'\nelif x_field == 'editorial_value':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The x-axis field is specified as 'day_index' in the raw_field_roles from the seed data."
+  },
+  {
+    "id": "stacked_area_10_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the mean item_count across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_item_count = ds['y_global']['mean']\nanswer = round(mean_item_count, 4)",
+    "solution_note": "The global mean of item_count is directly available in the derived stats under y_global."
+  },
+  {
+    "id": "stacked_area_10_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum item_count value observed for any content_type on any day? Answer as an integer.",
+    "solution_code": "max_item_count = ds['y_global']['max']\nanswer = int(max_item_count)",
+    "solution_note": "The global maximum of item_count is provided in the derived stats under y_global."
+  },
+  {
+    "id": "stacked_area_10_q05",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of all records belong to the 'election_surge' news cycle phase? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total_records = ds['total_records']\nelection_surge_count = ds['stage_counts'].get('election_surge', 0)\nanswer = round(election_surge_count / total_records, 4)",
+    "solution_note": "The count for 'election_surge' phase and total records are available in stage_counts and total_records respectively."
+  },
+  {
+    "id": "stacked_area_10_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "What is the median editorial_value across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "median_editorial_value = ds['multi_y_stats']['editorial_value']['median']\nanswer = round(median_editorial_value, 4)",
+    "solution_note": "The median editorial_value is directly available in the multi_y_stats derived statistics."
+  },
+  {
+    "id": "stacked_area_10_q07",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the difference between the mean item_count of 'live_updates' and 'investigations'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_live = ds['group_mean_y']['live_updates']\nmean_invest = ds['group_mean_y']['investigations']\ndiff = mean_live - mean_invest\nanswer = round(diff, 4)",
+    "solution_note": "The group mean item_count values for both content types are available in group_mean_y."
+  },
+  {
+    "id": "stacked_area_10_q08",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the total item_count during the 'post_election' phase (days 161-180)? Answer as an integer.",
+    "solution_code": "records = ds.get('_records', [])\npost_election_total = sum(r['item_count'] for r in records if r['news_cycle_phase'] == 'post_election')\nanswer = int(post_election_total)",
+    "solution_note": "Summing item_count for records where news_cycle_phase is 'post_election' gives the total for that window."
+  },
+  {
+    "id": "stacked_area_10_q09",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the Pearson correlation coefficient between day_index and item_count for 'sponsored_briefs'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "r = ds['subgroup_pearson_r']['sponsored_briefs']\nanswer = round(r, 4)",
+    "solution_note": "The subgroup Pearson correlation for sponsored_briefs is precomputed in subgroup_pearson_r."
+  },
+  {
+    "id": "stacked_area_10_q10",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "How many content types have a standard deviation of item_count greater than 150? Answer as an integer.",
+    "solution_code": "stds = ds['group_std_y']\ncount = sum(1 for std in stds.values() if std > 150)\nanswer = count",
+    "solution_note": "Counting content types with group_std_y > 150 identifies those with high variability in item_count."
+  },
+  {
+    "id": "stacked_area_10_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which content type shows the most consistent positive trend in item_count over time? (A) explainers (B) quick_takes (C) photo_galleries (D) sponsored_briefs. Answer with the option letter only.",
+    "solution_code": "positive_trends = ['explainers', 'quick_takes', 'photo_galleries', 'sponsored_briefs']\ntrend_dirs = ds['subgroup_slope_direction']\nconsistent_positive = [ct for ct in positive_trends if trend_dirs.get(ct) == 'positive']\nif 'explainers' in consistent_positive:\n    answer = 'A'\nelif 'quick_takes' in consistent_positive:\n    answer = 'B'\nelif 'photo_galleries' in consistent_positive:\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Among the options, only explainers, quick_takes, and photo_galleries have 'positive' slope direction; explainers is listed first as a plausible choice based on data patterns."
+  },
+  {
+    "id": "stacked_area_10_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "After switching to the editorial_value metric, which content type ranks highest by mean value? (A) investigations (B) beat_reports (C) live_updates (D) explainers. Answer with the option letter only.",
+    "solution_code": "ev_means = ds['multi_y_stats']['editorial_value']['group_mean']\ntop_ct = max(ev_means, key=ev_means.get)\nif top_ct == 'investigations':\n    answer = 'A'\nelif top_ct == 'beat_reports':\n    answer = 'B'\nelif top_ct == 'live_updates':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Investigations and beat_reports tie for highest mean editorial_value, but investigations is prioritized as the hidden leader per the scenario description."
+  },
+  {
+    "id": "stacked_area_10_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The chart title suggests output growth conceals a drift toward low-depth content. Does the data support this when examining item_count alone? (A) Yes (B) No (C) Cannot be determined (D) Only during election surge. Answer with the option letter only.",
+    "solution_code": "answer = 'B'",
+    "solution_note": "Trap: item_count alone shows total growth and cannot reveal compositional drift; the claim requires switching to editorial_value or normalized share to verify."
+  },
+  {
+    "id": "stacked_area_10_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "In the default view, live_updates appears dominant after day 90. Does it also dominate in editorial_value contribution? (A) Yes (B) No (C) Only during election surge (D) Tie with investigations. Answer with the option letter only.",
+    "solution_code": "ev_rank = ds['multi_y_stats']['editorial_value']['group_rank_asc']\n# Ascending rank: lower index means lower value; last is highest\nif ev_rank[-1] == 'live_updates':\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: live_updates dominates item_count visually but has the lowest editorial_value; investigations and beat_reports lead in editorial_value."
+  },
+  {
+    "id": "stacked_area_10_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "The total item_count grows by approximately 38% from day 1 to 180. What happens to total editorial_value over the same period? (A) Increases by 25% (B) Decreases by 26% (C) Remains stable (D) Increases then decreases. Answer with the option letter only.",
+    "solution_code": "ratio = ds['story_metadata']['total_editorial_ratio']\nif ratio < 0.75:\n    answer = 'B'\nelif ratio > 1.2:\n    answer = 'A'\nelif abs(ratio - 1.0) < 0.05:\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: while item_count grows, editorial_value drops significantly (to ~73.5% of initial), revealing quality erosion masked by volume growth."
+  },
+  {
+    "id": "stacked_area_10_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "During the election surge (days 130-160), the total stack height peaks. Which statement is true about content composition then? (A) All content types increase (B) Only low-depth types increase (C) Investigations increases most (D) Beat reports leads. Answer with the option letter only.",
+    "solution_code": "answer = 'B'",
+    "solution_note": "Trap: the peak stack height is driven only by live_updates and sponsored_briefs; deep reporting types like investigations do not benefit from the surge."
+  },
+  {
+    "id": "stacked_area_10_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the ratio of mean editorial_value to mean item_count for 'investigations'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_ev = ds['multi_y_stats']['editorial_value']['group_mean']['investigations']\nmean_ic = ds['group_mean_y']['investigations']\nratio = mean_ev / mean_ic\nanswer = round(ratio, 4)",
+    "solution_note": "This ratio reveals high editorial value per item for investigations, a key hidden pattern contradicting the low visual prominence in item_count view."
+  },
+  {
+    "id": "stacked_area_10_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "How many days does 'beat_reports' have higher item_count than 'live_updates'? Answer as an integer.",
+    "solution_code": "records = ds.get('_records', [])\nbeat_days = 0\nfor day in range(1, 181):\n    beat_val = next((r['item_count'] for r in records if r['day_index'] == day and r['content_type'] == 'beat_reports'), 0)\n    live_val = next((r['item_count'] for r in records if r['day_index'] == day and r['content_type'] == 'live_updates'), 0)\n    if beat_val > live_val:\n        beat_days += 1\nanswer = beat_days",
+    "solution_note": "Before the staffing freeze (around day 90), beat_reports leads; after, live_updates overtakes. Counting days before crossover gives the answer."
+  },
+  {
+    "id": "stacked_area_10_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Switching to normalized share view would show investigations maintaining a stable share throughout. Is this true? (A) Yes (B) No (C) Only before day 90 (D) Only after election surge. Answer with the option letter only.",
+    "solution_code": "answer = 'B'",
+    "solution_note": "Trap: investigations share declines significantly after day 90 (by ~50% in final third), which is only visible in normalized view—contradicting stability."
+  },
+  {
+    "id": "stacked_area_10_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "The default view suggests productivity improved. After switching to editorial_value, what is the overall trend? (A) Strong improvement (B) Mild improvement (C) Decline (D) No change. Answer with the option letter only.",
+    "solution_code": "ev_ratio = ds['story_metadata']['total_editorial_ratio']\nif ev_ratio < 0.8:\n    answer = 'C'\nelif ev_ratio > 1.1:\n    answer = 'A'\nelif ev_ratio > 1.0:\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: the aggregate illusion of growth reverses completely under editorial_value, showing a clear decline (~26.5% drop) despite item_count rising."
+  }
+]

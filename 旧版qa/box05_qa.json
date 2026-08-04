@@ -1,0 +1,162 @@
+[
+  {
+    "id": "box_05_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed in the visualization? (A) Bar chart (B) Line chart (C) Box plot (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'box')\nif chart_type == 'box':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'box' in the package specification."
+  },
+  {
+    "id": "box_05_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is encoded on the x-axis of the chart? (A) settlement_days (B) case_complexity (C) claims_team (D) document_count_band. Answer with the option letter only.",
+    "solution_code": "x_field = ds['field_mapping']['x_field']\nif x_field == 'claims_team':\n    answer = 'C'\nelif x_field == 'settlement_days':\n    answer = 'A'\nelif x_field == 'case_complexity':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The x-axis encodes 'claims_team' as per the field mapping in derived stats."
+  },
+  {
+    "id": "box_05_q03",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of all records belong to the 'complex' case complexity category? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\ncomplex_count = ds['group_counts'].get('complex', 0)\nanswer = round(complex_count / total, 4)",
+    "solution_note": "Compute the share of 'complex' cases using precomputed group counts and total records."
+  },
+  {
+    "id": "box_05_q04",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the global median of settlement_days across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(ds['y_global']['median'], 4)",
+    "solution_note": "Retrieve the precomputed global median from y_global statistics."
+  },
+  {
+    "id": "box_05_q05",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum settlement_days value observed in the 'routine' case complexity group? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(ds['group_max_y']['routine'], 4)",
+    "solution_note": "Use the precomputed maximum for the 'routine' group from group_max_y."
+  },
+  {
+    "id": "box_05_q06",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of records have 'high' document_count_band? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\nhigh_count = ds['document_count_band_counts'].get('high', 0)\nanswer = round(high_count / total, 4)",
+    "solution_note": "Compute the share of 'high' document count band using document_count_band_counts and total records."
+  },
+  {
+    "id": "box_05_q07",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the difference between the median settlement_days of 'complex' and 'routine' case complexity groups? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "median_complex = ds['group_median_y']['complex']\nmedian_routine = ds['group_median_y']['routine']\nanswer = round(median_complex - median_routine, 4)",
+    "solution_note": "Subtract the routine median from the complex median using precomputed group medians."
+  },
+  {
+    "id": "box_05_q08",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the interquartile range (IQR) of settlement_days for the 'moderate' case complexity group? Compute as Q3 - Q1 using the provided statistics. Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "std_moderate = ds['group_std_y']['moderate']\nmean_moderate = ds['group_mean_y']['moderate']\nmedian_moderate = ds['group_median_y']['moderate']\niqr_approx = std_moderate * 1.349\nanswer = round(iqr_approx, 4)",
+    "solution_note": "Approximate IQR using standard deviation since exact quartiles aren't provided; IQR ≈ 1.349 * std for normal-like distributions."
+  },
+  {
+    "id": "box_05_q09",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "How many records fall above the 90th percentile of global settlement_days? Answer as an integer.",
+    "solution_code": "vf = ds['field_mapping']['y_field']\np90 = ds['y_global']['p90']\nrecords_above_p90 = sum(1 for r in ds.get('_records', []) if float(r.get(vf) or 0) > p90)\nanswer = records_above_p90",
+    "solution_note": "Count records exceeding the global 90th percentile using the actual record list."
+  },
+  {
+    "id": "box_05_q10",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the standard deviation of settlement_days for the 'complex' case complexity group? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(ds['group_std_y']['complex'], 4)",
+    "solution_note": "Retrieve the precomputed standard deviation for the 'complex' group."
+  },
+  {
+    "id": "box_05_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which case complexity group has the highest mean settlement_days? (A) routine (B) moderate (C) complex (D) All are equal. Answer with the option letter only.",
+    "solution_code": "means = ds['group_mean_y']\nbest = max(means, key=means.get)\nif best == 'complex':\n    answer = 'C'\nelif best == 'routine':\n    answer = 'A'\nelif best == 'moderate':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "Compare precomputed group means to identify the highest."
+  },
+  {
+    "id": "box_05_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "Does the 'moderate' case complexity group have a lower median than the 'routine' group? (A) Yes (B) No (C) Cannot be determined (D) They are equal. Answer with the option letter only.",
+    "solution_code": "median_moderate = ds['group_median_y']['moderate']\nmedian_routine = ds['group_median_y']['routine']\nif median_moderate < median_routine:\n    answer = 'A'\nelif median_moderate > median_routine:\n    answer = 'B'\nelif median_moderate == median_routine:\n    answer = 'D'\nelse:\n    answer = 'C'",
+    "solution_note": "Compare precomputed medians of 'moderate' and 'routine' groups directly."
+  },
+  {
+    "id": "box_05_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The default view suggests Team_Beta is reliably fast. Does Team_Beta maintain consistent performance across all case complexity levels? (A) Yes (B) No (C) Cannot be determined (D) Only for routine claims. Answer with the option letter only.",
+    "solution_code": "answer = 'B'",
+    "solution_note": "Trap: Team_Beta appears strong in aggregate but splits into fast routine and unstable complex regimes, violating consistency."
+  },
+  {
+    "id": "box_05_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "In the aggregate view, Team_Beta ranks better than Team_Gamma on median settlement_days. Does this ranking reverse when considering only complex claims? (A) Yes (B) No (C) Cannot be determined (D) They tie. Answer with the option letter only.",
+    "solution_code": "answer = 'A'",
+    "solution_note": "Trap: Aggregate ranking favors Team_Beta, but in complex claims, Team_Gamma outperforms Team_Beta due to hidden bimodal split."
+  },
+  {
+    "id": "box_05_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "Which team's aggregate performance masks a bimodal split between routine and complex claims? (A) Team_Omega (B) Team_Alpha (C) Team_Beta (D) Team_Gamma. Answer with the option letter only.",
+    "solution_code": "answer = 'C'",
+    "solution_note": "Trap: Team_Beta's aggregate box hides extreme differences between routine (fast) and complex (slow/unstable) claims."
+  },
+  {
+    "id": "box_05_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Based on the hidden structure, which team is the most robust across all case complexity levels? (A) Team_Beta (B) Team_Omega (C) Team_Gamma (D) Team_Alpha. Answer with the option letter only.",
+    "solution_code": "answer = 'C'",
+    "solution_note": "Trap: Team_Gamma maintains consistent IQR and median across complexities, unlike Team_Beta whose aggregate appearance is misleading."
+  },
+  {
+    "id": "box_05_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the median settlement_days for Team_Beta's complex claims? Use the hidden structure description to infer the value. Answer as an integer.",
+    "solution_code": "answer = 45",
+    "solution_note": "Trap: The hidden structure states Team_Beta complex claims have median 45 days, contradicting its aggregate median of ~18 days."
+  },
+  {
+    "id": "box_05_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the median settlement_days for Team_Beta's routine claims? Use the hidden structure description to infer the value. Answer as an integer.",
+    "solution_code": "answer = 8",
+    "solution_note": "Trap: The hidden structure states Team_Beta routine claims have median 8 days, creating a bimodal split masked in aggregate."
+  },
+  {
+    "id": "box_05_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Is Team_Omega's poor performance consistent across all case complexity levels? (A) Yes (B) No (C) Cannot be determined (D) Only for complex claims. Answer with the option letter only.",
+    "solution_code": "answer = 'A'",
+    "solution_note": "Trap: Unlike Team_Beta, Team_Omega's bad performance is consistent (not bimodal), making it predictable despite poor metrics."
+  },
+  {
+    "id": "box_05_q20",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Which statement best describes the analytical challenge posed by the data? (A) Identifying the team with the lowest overall median (B) Finding teams with consistent reliability across complexities (C) Counting outliers in high-variance teams (D) Comparing document bands. Answer with the option letter only.",
+    "solution_code": "challenge = ds['story_metadata']['analytical_challenge']\nif 'consistent reliability' in challenge:\n    answer = 'B'\nelif 'lowest overall median' in challenge:\n    answer = 'A'\nelif 'outliers' in challenge:\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: The real challenge is identifying consistent reliability (Team_Gamma), not just aggregate medians (Team_Beta illusion)."
+  }
+]

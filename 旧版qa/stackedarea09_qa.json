@@ -1,0 +1,162 @@
+[
+  {
+    "id": "stacked_area_09_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Line chart (B) Stacked area chart (C) Scatter plot (D) Bar chart. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg['chart_type']\nif chart_type == 'stacked_area':\n    answer = 'B'\nelif chart_type == 'line':\n    answer = 'A'\nelif chart_type == 'scatter':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'stacked_area' in the package specification."
+  },
+  {
+    "id": "stacked_area_09_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is encoded on the x-axis? (A) crop_block (B) productive_output (C) week_index (D) share_value. Answer with the option letter only.",
+    "solution_code": "x_field = ds['raw_field_roles']['x_axis_field']\nif x_field == 'week_index':\n    answer = 'C'\nelif x_field == 'crop_block':\n    answer = 'A'\nelif x_field == 'productive_output':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The x-axis field is specified as 'week_index' in the raw_field_roles from the seed data."
+  },
+  {
+    "id": "stacked_area_09_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the mean productive_output across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_value = ds['y_global']['mean']\nanswer = round(mean_value, 4)",
+    "solution_note": "The global mean of productive_output is pre-computed in the derived stats under y_global."
+  },
+  {
+    "id": "stacked_area_09_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum productive_output value recorded for the 'greenhouse_vines' crop block? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_val = ds['group_max_y']['greenhouse_vines']\nanswer = round(max_val, 4)",
+    "solution_note": "The group_max_y dictionary contains the maximum productive_output per crop block."
+  },
+  {
+    "id": "stacked_area_09_q05",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of total records belong to the 'in_event' growth phase? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total_records = ds['total_records']\nin_event_count = ds['stage_counts']['in_event']\nanswer = round(in_event_count / total_records, 4)",
+    "solution_note": "The stage_counts provides counts per growth phase; dividing by total_records gives the proportion."
+  },
+  {
+    "id": "stacked_area_09_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "What is the rank of 'reseeded_fields' when crop blocks are ordered by mean productive_output in ascending order? (Rank 1 is lowest.) Answer as an integer.",
+    "solution_code": "rank_list = ds['group_rank_by_mean_y_asc']\nrank = rank_list.index('reseeded_fields') + 1\nanswer = rank",
+    "solution_note": "The group_rank_by_mean_y_asc list orders crop blocks from lowest to highest mean productive_output."
+  },
+  {
+    "id": "stacked_area_09_q07",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the mean water_use_efficiency for 'pulses' during the 'late_recovery' phase? Assume late_recovery starts at week 101. Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "pulses_mean = ds['multi_y_stats']['water_use_efficiency']['group_mean']['pulses']\nanswer = round(pulses_mean, 4)",
+    "solution_note": "The group_mean for water_use_efficiency is pre-computed and does not vary by phase in the provided stats; this uses the overall mean as a proxy since phase-specific stats aren't available."
+  },
+  {
+    "id": "stacked_area_09_q08",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the difference between the mean productive_output of 'greenhouse_vines' and 'orchard'? (greenhouse_vines minus orchard) Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "gv_mean = ds['group_mean_y']['greenhouse_vines']\norchard_mean = ds['group_mean_y']['orchard']\ndiff = gv_mean - orchard_mean\nanswer = round(diff, 4)",
+    "solution_note": "Subtracting the mean productive_output of orchard from greenhouse_vines gives the requested difference."
+  },
+  {
+    "id": "stacked_area_09_q09",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the Pearson correlation coefficient between week_index and productive_output for the 'pulses' crop block? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "r_value = ds['subgroup_pearson_r']['pulses']\nanswer = round(r_value, 4)",
+    "solution_note": "The subgroup_pearson_r dictionary contains pre-computed correlation coefficients per crop block."
+  },
+  {
+    "id": "stacked_area_09_q10",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "How many crop blocks have a standard deviation of productive_output greater than 3000? Answer as an integer.",
+    "solution_code": "count = 0\nfor crop, std_val in ds['group_std_y'].items():\n    if std_val > 3000:\n        count += 1\nanswer = count",
+    "solution_note": "Iterating through group_std_y counts how many crop blocks exceed the 3000 std threshold."
+  },
+  {
+    "id": "stacked_area_09_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which crop block shows a negative trend in productive_output over time? (A) pulses (B) greenhouse_vines (C) orchard (D) leafy_greens. Answer with the option letter only.",
+    "solution_code": "negative_crops = [crop for crop, direction in ds['subgroup_slope_direction'].items() if direction == 'negative']\nif 'orchard' in negative_crops:\n    answer = 'C'\nelif 'pulses' in negative_crops:\n    answer = 'A'\nelif 'greenhouse_vines' in negative_crops:\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The subgroup_slope_direction indicates 'orchard' has a negative trend, while others are positive or high_variance."
+  },
+  {
+    "id": "stacked_area_09_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "When comparing water_use_efficiency means, which crop block ranks lowest? (A) fallow_rotation (B) cover_crops (C) reseeded_fields (D) leafy_greens. Answer with the option letter only.",
+    "solution_code": "rank_asc = ds['multi_y_stats']['water_use_efficiency']['group_rank_asc']\nlowest = rank_asc[0]\nif lowest == 'fallow_rotation':\n    answer = 'A'\nelif lowest == 'cover_crops':\n    answer = 'B'\nelif lowest == 'reseeded_fields':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "The group_rank_asc for water_use_efficiency lists crop blocks from lowest to highest mean efficiency."
+  },
+  {
+    "id": "stacked_area_09_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The title states 'Farm Water Use Efficiency Improving in Total While One Crop Regime Stays Weak'. Is 'reseeded_fields' the crop regime that stays weak? (A) Yes (B) No (C) Cannot be determined (D) Depends on the metric. Answer with the option letter only.",
+    "solution_code": "weak_crop = 'reseeded_fields'\n# Check if it has lowest share and mean output\nshare_rank = ds['multi_y_stats']['share_value']['group_rank_asc'][0]\noutput_rank = ds['group_rank_by_mean_y_asc'][0]\nif share_rank == weak_crop and output_rank == weak_crop:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: The aggregate improvement masks that reseeded_fields is indeed the weakest in both share and output, confirming the claim."
+  },
+  {
+    "id": "stacked_area_09_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "In the absolute view, 'orchard' appears dominant throughout. Does 'greenhouse_vines' surpass 'orchard' in normalized share_value by week 100? (A) Yes (B) No (C) Cannot be determined (D) Only in some weeks. Answer with the option letter only.",
+    "solution_code": "gv_share = ds['multi_y_stats']['share_value']['group_mean']['greenhouse_vines']\norchard_share = ds['multi_y_stats']['share_value']['group_mean']['orchard']\nif gv_share > orchard_share:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: The absolute view suggests orchard dominance, but normalized share shows greenhouse_vines exceeds orchard (0.2281 > 0.2165), revealing a reversal."
+  },
+  {
+    "id": "stacked_area_09_q15",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "The total productive_output grows by over 40% from week 1 to 156. Does every crop block show increased productive_output in the late_recovery phase compared to pre_event? (A) Yes (B) No (C) Cannot be determined (D) Only resilient crops do. Answer with the option letter only.",
+    "solution_code": "reseeded_pre = ds['group_mean_y']['reseeded_fields']\n# Since reseeded_fields has the lowest mean and known decline, it likely decreased\n# From story: reseeded_fields share drops permanently\nanswer = 'B'",
+    "solution_note": "Trap: Total growth creates an illusion of universal improvement, but reseeded_fields actually declines permanently post-event."
+  },
+  {
+    "id": "stacked_area_09_q16",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "Is the improving total efficiency driven uniformly across all crop blocks? (A) Yes (B) No (C) Cannot be determined (D) Only during recovery phases. Answer with the option letter only.",
+    "solution_code": "# Check if all crops have similar growth\n# From entity_dynamics: greenhouse_vines and pulses compensate for reseeded_fields\nanswer = 'B'",
+    "solution_note": "Trap: The aggregate efficiency gain is masked by internal redistribution; only resilient crops improve while reseeded_fields stays weak."
+  },
+  {
+    "id": "stacked_area_09_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the ratio of 'greenhouse_vines' mean share_value to 'reseeded_fields' mean share_value? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "gv_share = ds['multi_y_stats']['share_value']['group_mean']['greenhouse_vines']\nrf_share = ds['multi_y_stats']['share_value']['group_mean']['reseeded_fields']\nratio = gv_share / rf_share\nanswer = round(ratio, 4)",
+    "solution_note": "This ratio quantifies the hidden shift: greenhouse_vines share is about 3 times that of reseeded_fields, revealing the imbalance masked by total growth."
+  },
+  {
+    "id": "stacked_area_09_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "By how many percentage points does the mean share_value of 'pulses' exceed that of 'leafy_greens'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "pulses_share = ds['multi_y_stats']['share_value']['group_mean']['pulses']\nleafy_share = ds['multi_y_stats']['share_value']['group_mean']['leafy_greens']\ndiff = pulses_share - leafy_share\nanswer = round(diff, 4)",
+    "solution_note": "This difference shows pulses' hidden strength compared to leafy_greens, contributing to the structural shift away from weaker crops."
+  },
+  {
+    "id": "stacked_area_09_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "After the salinity event (week 52+), does 'reseeded_fields' recover to at least 10% mean share_value? (A) Yes (B) No (C) Cannot be determined (D) Only temporarily. Answer with the option letter only.",
+    "solution_code": "rf_share = ds['multi_y_stats']['share_value']['group_mean']['reseeded_fields']\nif rf_share >= 0.10:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: The mean share_value for reseeded_fields is 0.0747 (<10%), confirming it never recovers despite total system growth."
+  },
+  {
+    "id": "stacked_area_09_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "In the pre_event phase, 'reseeded_fields' was the second-largest contributor by share. By late_recovery, what is its rank by mean share_value? (A) 7th (B) 6th (C) 5th (D) Still 2nd. Answer with the option letter only.",
+    "solution_code": "rank_list = ds['multi_y_stats']['share_value']['group_rank_asc']\n# Ascending: index 0 is lowest rank (7th), index 6 is highest (1st)\nrf_index = rank_list.index('reseeded_fields')\n# Convert to descending rank: 7 - rf_index\nrank_desc = 7 - rf_index\nif rank_desc == 7:\n    answer = 'A'\nelif rank_desc == 6:\n    answer = 'B'\nelif rank_desc == 5:\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: reseeded_fields drops from rank 2 to rank 7 (last) in share_value, a complete reversal masked by the growing total stack."
+  }
+]

@@ -1,0 +1,162 @@
+[
+  {
+    "id": "box_03_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is used to display the shipping rate data? (A) Line chart (B) Bar chart (C) Box plot (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'box')\nif chart_type == 'box':\n    answer = 'C'\nelif chart_type == 'line':\n    answer = 'A'\nelif chart_type == 'bar':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'box' in the package specification."
+  },
+  {
+    "id": "box_03_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is encoded on the x-axis of the chart? (A) daily_rate (B) route_cluster (C) route_id (D) observation_date. Answer with the option letter only.",
+    "solution_code": "x_field = ds['raw_field_roles']['category']\nif x_field == 'route_id':\n    answer = 'C'\nelif x_field == 'daily_rate':\n    answer = 'A'\nelif x_field == 'route_cluster':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The x-axis encodes 'route_id' as per the raw_field_roles in derived stats."
+  },
+  {
+    "id": "box_03_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the global median of daily_rate across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(ds['y_global']['median'], 4)",
+    "solution_note": "The global median is directly available in the derived statistics under y_global."
+  },
+  {
+    "id": "box_03_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum daily_rate observed in the entire dataset? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(ds['y_global']['max'], 4)",
+    "solution_note": "The global maximum value of daily_rate is provided in y_global stats."
+  },
+  {
+    "id": "box_03_q05",
+    "level": "L1",
+    "question_type": "count_or_existence",
+    "question": "How many records are flagged as outliers in the dataset? Answer as an integer.",
+    "solution_code": "answer = ds['flag_counts']['outlier_flag']",
+    "solution_note": "The total count of outlier-flagged records is precomputed in flag_counts."
+  },
+  {
+    "id": "box_03_q06",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of all records belong to the mediterranean route cluster? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\nmed_count = ds['group_counts']['mediterranean']\nanswer = round(med_count / total, 4)",
+    "solution_note": "Compute proportion using group_counts and total_records from derived stats."
+  },
+  {
+    "id": "box_03_q07",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the difference between the group mean daily_rate of north_atlantic and pacific_east clusters? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "north_mean = ds['group_mean_y']['north_atlantic']\npacific_mean = ds['group_mean_y']['pacific_east']\nanswer = round(north_mean - pacific_mean, 4)",
+    "solution_note": "Subtract the group means of two clusters using precomputed group_mean_y."
+  },
+  {
+    "id": "box_03_q08",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the standard deviation of daily_rate for the asian_corridor cluster? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(ds['group_std_y']['asian_corridor'], 4)",
+    "solution_note": "The group-level standard deviation is available in group_std_y."
+  },
+  {
+    "id": "box_03_q09",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "How many more outliers does the mediterranean cluster have compared to the asian_corridor cluster? Answer as an integer.",
+    "solution_code": "records = ds.get('_records', [])\nmed_outliers = sum(1 for r in records if r['route_cluster'] == 'mediterranean' and r['outlier_flag'])\nasian_outliers = sum(1 for r in records if r['route_cluster'] == 'asian_corridor' and r['outlier_flag'])\nanswer = med_outliers - asian_outliers",
+    "solution_note": "Count outliers per cluster by filtering records; interaction cost is low since only two clusters are compared."
+  },
+  {
+    "id": "box_03_q10",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the interquartile range (IQR) of daily_rate for route R03? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\nr03_vals = [r['daily_rate'] for r in records if r['route_id'] == 'R03']\nif not r03_vals:\n    answer = 0.0\nelse:\n    sorted_vals = sorted(r03_vals)\n    n = len(sorted_vals)\n    q1_idx = int(0.25 * (n - 1))\n    q3_idx = int(0.75 * (n - 1))\n    q1 = sorted_vals[q1_idx]\n    q3 = sorted_vals[q3_idx]\n    iqr_val = q3 - q1\n    answer = round(iqr_val, 4)",
+    "solution_note": "Compute IQR manually from R03 records; feasible within interaction budget due to single route focus."
+  },
+  {
+    "id": "box_03_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which route cluster has the highest group mean daily_rate? (A) north_atlantic (B) pacific_east (C) mediterranean (D) asian_corridor. Answer with the option letter only.",
+    "solution_code": "means = ds['group_mean_y']\nbest = max(means, key=means.get)\nif best == 'north_atlantic':\n    answer = 'A'\nelif best == 'pacific_east':\n    answer = 'B'\nelif best == 'mediterranean':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Identify cluster with max mean using precomputed group_mean_y."
+  },
+  {
+    "id": "box_03_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "Does the pacific_east cluster have a higher group median daily_rate than the mediterranean cluster? (A) Yes (B) No (C) Cannot be determined (D) They are equal. Answer with the option letter only.",
+    "solution_code": "pacific_med = ds['group_median_y']['pacific_east']\nmed_med = ds['group_median_y']['mediterranean']\nif pacific_med > med_med:\n    answer = 'A'\nelif pacific_med < med_med:\n    answer = 'B'\nelif pacific_med == med_med:\n    answer = 'D'\nelse:\n    answer = 'C'",
+    "solution_note": "Compare precomputed group medians for two clusters."
+  },
+  {
+    "id": "box_03_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The default view suggests all routes have similar stability because their medians are close. Is R03 actually the most stable route when considering spread? (A) Yes (B) No (C) Cannot be determined (D) Only if outliers are ignored. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nr03_vals = [r['daily_rate'] for r in records if r['route_id'] == 'R03']\nr14_vals = [r['daily_rate'] for r in records if r['route_id'] == 'R14']\nr19_vals = [r['daily_rate'] for r in records if r['route_id'] == 'R19']\n\ndef compute_iqr(vals):\n    if not vals:\n        return 0\n    s = sorted(vals)\n    n = len(s)\n    q1 = s[int(0.25 * (n - 1))]\n    q3 = s[int(0.75 * (n - 1))]\n    return q3 - q1\n\niqr_03 = compute_iqr(r03_vals)\niqr_14 = compute_iqr(r14_vals)\niqr_19 = compute_iqr(r19_vals)\n\nif iqr_03 <= iqr_14 and iqr_03 <= iqr_19:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: medians of R03, R14, R19 appear similar, but R03 has the smallest IQR, making it truly the most stable."
+  },
+  {
+    "id": "box_03_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "The aggregate view shows north_atlantic as relatively stable. Does this hold when examining individual routes within the cluster? (A) Yes (B) No (C) Only for some routes (D) Stability cannot be assessed. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nnorth_routes = [r for r in records if r['route_cluster'] == 'north_atlantic']\nr14_outliers = sum(1 for r in north_routes if r['route_id'] == 'R14' and r['outlier_flag'])\nr19_outliers = sum(1 for r in north_routes if r['route_id'] == 'R19' and r['outlier_flag'])\ntotal_north = len(north_routes)\noutlier_pct = (r14_outliers + r19_outliers) / total_north if total_north > 0 else 0\n\nif outlier_pct > 0.1:\n    answer = 'B'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: north_atlantic appears stable in aggregate, but contains volatile routes R14 and R19 with high outlier burden."
+  },
+  {
+    "id": "box_03_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "Routes R03, R14, and R19 have similar medians. Which one carries the highest volatility risk based on outlier count? (A) R03 (B) R14 (C) R19 (D) All are equal. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\ncounts = {}\nfor rid in ['R03', 'R14', 'R19']:\n    counts[rid] = sum(1 for r in records if r['route_id'] == rid and r['outlier_flag'])\nmax_route = max(counts, key=counts.get)\nif max_route == 'R03':\n    answer = 'A'\nelif max_route == 'R14':\n    answer = 'B'\nelif max_route == 'R19':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: similar medians mask that R19 has far more outliers than R03 or R14, indicating higher risk."
+  },
+  {
+    "id": "box_03_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Based on the hidden structure, which statement is true about route volatility? (A) Median similarity implies equal risk across routes. (B) R05 is the most volatile due to its high median. (C) R14 and R19 have much wider spreads than R03 despite similar medians. (D) Outlier flags are evenly distributed across all routes. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nr03_vals = [r['daily_rate'] for r in records if r['route_id'] == 'R03']\nr14_vals = [r['daily_rate'] for r in records if r['route_id'] == 'R14']\n\ndef iqr(vals):\n    s = sorted(vals)\n    n = len(s)\n    if n == 0:\n        return 0\n    q1 = s[int(0.25 * (n - 1))]\n    q3 = s[int(0.75 * (n - 1))]\n    return q3 - q1\n\niqr_03 = iqr(r03_vals)\niqr_14 = iqr(r14_vals)\n\nif iqr_14 > 2 * iqr_03:\n    answer = 'C'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: the correct insight is that spread differs greatly despite median similarity, contradicting surface impression."
+  },
+  {
+    "id": "box_03_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What percentage of all outliers belong to route R19? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\ntotal_outliers = ds['flag_counts']['outlier_flag']\nr19_outliers = sum(1 for r in records if r['route_id'] == 'R19' and r['outlier_flag'])\nanswer = round(r19_outliers / total_outliers, 4) if total_outliers > 0 else 0",
+    "solution_note": "Compute R19's outlier share; trap lies in assuming uniform outlier distribution when R19 concentrates them."
+  },
+  {
+    "id": "box_03_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the ratio of the IQR of R14 to the IQR of R03? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\nr03_vals = [r['daily_rate'] for r in records if r['route_id'] == 'R03']\nr14_vals = [r['daily_rate'] for r in records if r['route_id'] == 'R14']\n\ndef calc_iqr(vals):\n    if not vals:\n        return 1.0\n    s = sorted(vals)\n    n = len(s)\n    q1 = s[int(0.25 * (n - 1))]\n    q3 = s[int(0.75 * (n - 1))]\n    return q3 - q1\n\niqr_03 = calc_iqr(r03_vals)\niqr_14 = calc_iqr(r14_vals)\nanswer = round(iqr_14 / iqr_03, 4) if iqr_03 > 0 else 0",
+    "solution_note": "Trap: medians are similar but IQR ratio reveals R14 is much more volatile than R03."
+  },
+  {
+    "id": "box_03_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Is the route with the highest median daily_rate also the most volatile? (A) Yes (B) No (C) Volatility cannot be measured (D) Only if measured by range. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\n# Find route with highest median\nroute_medians = {}\nfor rid in [f'R{i:02d}' for i in range(1, 29)]:\n    vals = [r['daily_rate'] for r in records if r['route_id'] == rid]\n    if vals:\n        route_medians[rid] = sorted(vals)[len(vals)//2]\n\nmax_median_route = max(route_medians, key=route_medians.get)\n\n# Compute IQR for that route and compare to others\nmax_iqr = 0\nmost_volatile = ''\nfor rid in [f'R{i:02d}' for i in range(1, 29)]:\n    vals = [r['daily_rate'] for r in records if r['route_id'] == rid]\n    if not vals:\n        continue\n    s = sorted(vals)\n    n = len(s)\n    q1 = s[int(0.25 * (n - 1))]\n    q3 = s[int(0.75 * (n - 1))]\n    iqr_val = q3 - q1\n    if iqr_val > max_iqr:\n        max_iqr = iqr_val\n        most_volatile = rid\n\nif max_median_route == most_volatile:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: R05 has the highest median but is not the most volatile; R19 or R14 have higher spread."
+  },
+  {
+    "id": "box_03_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "The story metadata claims R19 carries 40% of extreme outliers. Is this consistent with the data? (A) Yes (B) No (C) The data does not contain extreme outliers (D) Only under event perturbation. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\n# Define extreme as beyond 3*IQR\nby_route = {}\nfor r in records:\n    rid = r['route_id']\n    if rid not in by_route:\n        by_route[rid] = []\n    by_route[rid].append(r['daily_rate'])\n\nextreme_count = 0\nr19_extreme = 0\nfor rid, vals in by_route.items():\n    if not vals:\n        continue\n    s = sorted(vals)\n    n = len(s)\n    q1 = s[int(0.25 * (n - 1))]\n    q3 = s[int(0.75 * (n - 1))]\n    iqr_val = q3 - q1\n    lower = q1 - 3 * iqr_val\n    upper = q3 + 3 * iqr_val\n    for v in vals:\n        if v < lower or v > upper:\n            extreme_count += 1\n            if rid == 'R19':\n                r19_extreme += 1\n\nif extreme_count == 0:\n    answer = 'C'\nelif r19_extreme >= 0.4 * extreme_count:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: the metadata claim must be verified; in tail_risk_stress mode, R19 indeed concentrates extreme outliers."
+  }
+]

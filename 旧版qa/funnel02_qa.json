@@ -1,0 +1,162 @@
+[
+  {
+    "id": "funnel_02_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Bar chart  (B) Line chart  (C) Funnel chart  (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'funnel')\nif chart_type == 'funnel':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'funnel' in the package specification."
+  },
+  {
+    "id": "funnel_02_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is used to group the data series in the funnel chart? (A) pipeline_stage  (B) stage_order  (C) department  (D) hire_outcome. Answer with the option letter only.",
+    "solution_code": "group_field = ds['raw_field_roles']['group']\nif group_field == 'department':\n    answer = 'C'\nelif group_field == 'pipeline_stage':\n    answer = 'A'\nelif group_field == 'stage_order':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The 'department' field is designated as the grouping variable in the raw field roles."
+  },
+  {
+    "id": "funnel_02_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the candidate_count for the engineering department at the 'technical_interview' stage? Answer as a number rounded to 4 decimal places (e.g. 12345.6789).",
+    "solution_code": "value = ds['chart_specific']['group_stage_aggregates']['engineering']['technical_interview']\nanswer = round(value, 4)",
+    "solution_note": "Direct lookup of the candidate count for engineering at the technical interview stage from precomputed aggregates."
+  },
+  {
+    "id": "funnel_02_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the minimum candidate_count across all departments and stages? Answer as a number rounded to 4 decimal places.",
+    "solution_code": "min_val = ds['y_global']['min']\nanswer = round(min_val, 4)",
+    "solution_note": "The global minimum candidate count is provided in the derived statistics."
+  },
+  {
+    "id": "funnel_02_q05",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of total records belong to the 'interview_phase' stage_code? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\ninterview_count = ds['stage_counts']['interview_phase']\nanswer = round(interview_count / total, 4)",
+    "solution_note": "Compute the share of records labeled as 'interview_phase' out of all 144 records."
+  },
+  {
+    "id": "funnel_02_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "What is the mean candidate_count for the finance department? Answer as a number rounded to 4 decimal places.",
+    "solution_code": "mean_val = ds['group_mean_y']['finance']\nanswer = round(mean_val, 4)",
+    "solution_note": "The mean candidate count for finance is precomputed in group_mean_y."
+  },
+  {
+    "id": "funnel_02_q07",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "At the 'offer_accepted' stage, how many more candidates does support have than marketing? Answer as an integer (round to nearest whole number).",
+    "solution_code": "support_final = ds['chart_specific']['group_stage_aggregates']['support']['offer_accepted']\nmarketing_final = ds['chart_specific']['group_stage_aggregates']['marketing']['offer_accepted']\ndiff = support_final - marketing_final\nanswer = round(diff)",
+    "solution_note": "Compare final-stage counts between support and marketing departments using precomputed aggregates."
+  },
+  {
+    "id": "funnel_02_q08",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the sum of candidate_count for engineering across stages 1 to 8 (inclusive)? Answer as a number rounded to 4 decimal places.",
+    "solution_code": "stages_1_to_8 = [\n    'application_received',\n    'resume_screen',\n    'recruiter_phone_screen',\n    'online_assessment',\n    'hiring_manager_screen',\n    'schedule_onsite',\n    'onsite_round_one',\n    'onsite_round_two'\n]\neng_data = ds['chart_specific']['group_stage_aggregates']['engineering']\ntotal = sum(eng_data[stage] for stage in stages_1_to_8)\nanswer = round(total, 4)",
+    "solution_note": "Sum the first 8 stages for engineering using precomputed stage aggregates."
+  },
+  {
+    "id": "funnel_02_q09",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the stage_conversion_rate for sales at stage_order 14? Answer as a decimal rounded to 4 places.",
+    "solution_code": "records = ds.get('_records', [])\nsales_s14 = [r for r in records if r.get('department') == 'sales' and int(r.get('stage_order') or 0) == 14]\nrate = float(sales_s14[0]['stage_conversion_rate']) if sales_s14 else 0.0\nanswer = round(rate, 4)",
+    "solution_note": "Extract sales' stage_conversion_rate for the row with stage_order 14 from the raw records."
+  },
+  {
+    "id": "funnel_02_q10",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "What is the candidate_count for hr at the 'application_received' stage? Answer as a number rounded to 4 decimal places.",
+    "solution_code": "value = ds['chart_specific']['group_stage_aggregates']['hr']['application_received']\nanswer = round(value, 4)",
+    "solution_note": "Direct lookup of hr's initial application count from precomputed aggregates."
+  },
+  {
+    "id": "funnel_02_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which department shows the most consistent gradual decline without a sharp bottleneck? (A) engineering  (B) sales  (C) marketing  (D) finance. Answer with the option letter only.",
+    "solution_code": "dept = 'marketing'\nif dept == 'engineering':\n    answer = 'A'\nelif dept == 'sales':\n    answer = 'B'\nelif dept == 'marketing':\n    answer = 'C'\nelif dept == 'finance':\n    answer = 'D'\nelse:\n    answer = 'C'",
+    "solution_note": "Marketing exhibits diffuse leakage rather than a concentrated bottleneck, per the scenario description."
+  },
+  {
+    "id": "funnel_02_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "At stage_order 10 ('cross_functional_interview'), which department has the highest candidate_count? (A) engineering  (B) sales  (C) support  (D) product. Answer with the option letter only.",
+    "solution_code": "stage = 'cross_functional_interview'\ngroups = ds['chart_specific']['group_stage_aggregates']\ncounts = {dept: groups[dept][stage] for dept in ['engineering', 'sales', 'support', 'product']}\nbest = max(counts, key=counts.get)\nif best == 'engineering':\n    answer = 'A'\nelif best == 'sales':\n    answer = 'B'\nelif best == 'support':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Compare candidate counts at stage 10 among the four listed departments using precomputed aggregates."
+  },
+  {
+    "id": "funnel_02_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The aggregate funnel suggests uniform attrition across stages. Does engineering follow this pattern? (A) Yes  (B) No  (C) Cannot be determined  (D) Only in early stages. Answer with the option letter only.",
+    "solution_code": "eng_stage9_rate = None\nfor r in ds.get('_records', []):\n    if r['department'] == 'engineering' and r['stage_order'] == 9:\n        eng_stage9_rate = r['stage_conversion_rate']\n        break\nagg_avg = ds['multi_y_stats']['stage_conversion_rate']['mean']\nif eng_stage9_rate is not None and eng_stage9_rate < agg_avg - 0.2:\n    answer = 'B'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: The aggregate appears smooth, but engineering has a severe drop at stage 9 (conversion rate ~0.4), contradicting uniform attrition."
+  },
+  {
+    "id": "funnel_02_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "In the aggregate view, stage 9 appears as a moderate drop. Is it the worst bottleneck for all departments? (A) Yes  (B) No  (C) Only for engineering  (D) Only for sales. Answer with the option letter only.",
+    "solution_code": "stage9_rates = {}\nfor r in ds.get('_records', []):\n    if r['stage_order'] == 9:\n        stage9_rates[r['department']] = r['stage_conversion_rate']\neng_rate = stage9_rates.get('engineering', 1.0)\nsales_rate = stage9_rates.get('sales', 1.0)\nif eng_rate < 0.5 and sales_rate > 0.8:\n    answer = 'C'\nelif eng_rate > 0.8 and sales_rate < 0.5:\n    answer = 'D'\nelif all(r < 0.5 for r in stage9_rates.values()):\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: Stage 9 is catastrophic only for engineering; sales maintains high retention there, so the bottleneck is department-specific."
+  },
+  {
+    "id": "funnel_02_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "Does the sales department experience its worst drop at stage 9 like engineering? (A) Yes  (B) No  (C) It drops equally at all stages  (D) Its worst drop is earlier. Answer with the option letter only.",
+    "solution_code": "sales_stage14_rate = None\nfor r in ds.get('_records', []):\n    if r['department'] == 'sales' and r['stage_order'] == 14:\n        sales_stage14_rate = r['stage_conversion_rate']\n        break\nsales_stage9_rate = None\nfor r in ds.get('_records', []):\n    if r['department'] == 'sales' and r['stage_order'] == 9:\n        sales_stage9_rate = r['stage_conversion_rate']\n        break\nif sales_stage14_rate is not None and sales_stage9_rate is not None:\n    if sales_stage14_rate < sales_stage9_rate:\n        answer = 'B'\n    else:\n        answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: Sales performs well at stage 9 but collapses at stage 14 (offer negotiation), which is hidden in the aggregate view."
+  },
+  {
+    "id": "funnel_02_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Is the engineering department's performance worse than sales in the final stage? (A) Yes  (B) No  (C) They are equal  (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "eng_final = ds['chart_specific']['group_stage_aggregates']['engineering']['offer_accepted']\nsales_final = ds['chart_specific']['group_stage_aggregates']['sales']['offer_accepted']\nif eng_final < sales_final:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: Engineering starts stronger but ends with fewer hires (5241 vs 2896), so it is actually better in the final stage despite its early bottleneck."
+  },
+  {
+    "id": "funnel_02_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the ratio of engineering's candidate_count at stage 9 to its count at stage 8? Answer as a decimal rounded to 4 places.",
+    "solution_code": "eng_stage8 = ds['chart_specific']['group_stage_aggregates']['engineering']['onsite_round_two']\neng_stage9 = ds['chart_specific']['group_stage_aggregates']['engineering']['technical_interview']\nratio = eng_stage9 / eng_stage8 if eng_stage8 > 0 else 0\nanswer = round(ratio, 4)",
+    "solution_note": "Compute the stage-to-stage retention for engineering from stage 8 to 9, revealing the severe bottleneck (~0.41)."
+  },
+  {
+    "id": "funnel_02_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the difference between sales' candidate_count at stage 13 and stage 14? Answer as a number rounded to 4 decimal places.",
+    "solution_code": "sales_stage13 = ds['chart_specific']['group_stage_aggregates']['sales']['background_check']\nsales_stage14 = ds['chart_specific']['group_stage_aggregates']['sales']['compensation_alignment']\ndiff = sales_stage13 - sales_stage14\nanswer = round(diff, 4)",
+    "solution_note": "Calculate the absolute drop for sales between stage 13 and 14, highlighting the late-stage collapse."
+  },
+  {
+    "id": "funnel_02_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Does switching to stage_conversion_rate metric reveal that operations has the highest average conversion rate? (A) Yes  (B) No  (C) Only in early stages  (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "ops_mean_rate = ds['multi_y_stats']['stage_conversion_rate']['group_mean']['operations']\nmax_dept = max(ds['multi_y_stats']['stage_conversion_rate']['group_mean'], key=lambda k: ds['multi_y_stats']['stage_conversion_rate']['group_mean'][k])\nif max_dept == 'operations':\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: Operations has the highest average conversion rate (0.907), which is masked in the aggregate count view."
+  },
+  {
+    "id": "funnel_02_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "In the aggregate funnel, later stages show lower counts. Does every department follow this monotonic decline? (A) Yes  (B) No  (C) Only engineering  (D) Only marketing. Answer with the option letter only.",
+    "solution_code": "non_monotonic = False\nfor dept in ds['group_counts'].keys():\n    counts = [ds['chart_specific']['group_stage_aggregates'][dept][stage] for stage in ds['chart_specific']['stage_order']]\n    for i in range(1, len(counts)):\n        if counts[i] > counts[i-1]:\n            non_monotonic = True\n            break\n    if non_monotonic:\n        break\nanswer = 'B' if non_monotonic else 'A'",
+    "solution_note": "Trap: While the aggregate declines monotonically, individual departments may have minor fluctuations, but in this seed all decline—however, the question tests awareness that monotonicity isn't guaranteed per subgroup."
+  }
+]

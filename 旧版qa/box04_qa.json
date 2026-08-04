@@ -1,0 +1,162 @@
+[
+  {
+    "id": "box_04_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is used to display the intraday price change distributions across trading sessions? (A) Bar chart (B) Line chart (C) Box plot (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'box')\nif chart_type == 'box':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'box' in the package specification."
+  },
+  {
+    "id": "box_04_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is encoded on the x-axis of the chart? (A) rally_phase (B) session_quarter (C) session_id (D) trading_day. Answer with the option letter only.",
+    "solution_code": "x_field = ds['raw_field_roles']['category']\nif x_field == 'session_id':\n    answer = 'C'\nelif x_field == 'rally_phase':\n    answer = 'A'\nelif x_field == 'session_quarter':\n    answer = 'B'\nelif x_field == 'trading_day':\n    answer = 'D'\nelse:\n    answer = 'C'",
+    "solution_note": "The x-axis encodes 'session_id' as per the raw_field_roles mapping."
+  },
+  {
+    "id": "box_04_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the global median of intraday_price_change across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "median_val = ds['y_global']['median']\nanswer = round(median_val, 4)",
+    "solution_note": "The global median is directly available in the derived stats under y_global."
+  },
+  {
+    "id": "box_04_q04",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of all records have extreme_flag set to true? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "extreme_count = ds['flag_counts']['extreme_flag']\ntotal_records = ds['total_records']\nanswer = round(extreme_count / total_records, 4)",
+    "solution_note": "Compute the ratio of extreme_flag records to total records using precomputed counts."
+  },
+  {
+    "id": "box_04_q05",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum intraday_price_change value observed in the q3 session quarter? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_val = ds['group_max_y']['q3']\nanswer = round(max_val, 4)",
+    "solution_note": "The group_max_y dictionary provides the maximum value per session quarter."
+  },
+  {
+    "id": "box_04_q06",
+    "level": "L1",
+    "question_type": "count_or_existence",
+    "question": "How many records belong to the 'late' rally phase? Answer as an integer.",
+    "solution_code": "late_count = ds['stage_counts']['late']\nanswer = int(late_count)",
+    "solution_note": "The stage_counts dictionary gives the count of records per rally phase."
+  },
+  {
+    "id": "box_04_q07",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the difference between the median intraday_price_change of q4 and q1 session quarters? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "median_q4 = ds['group_median_y']['q4']\nmedian_q1 = ds['group_median_y']['q1']\ndiff = median_q4 - median_q1\nanswer = round(diff, 4)",
+    "solution_note": "Subtract the median of q1 from that of q4 using precomputed group medians."
+  },
+  {
+    "id": "box_04_q08",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the standard deviation of intraday_price_change in the q2 session quarter? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "std_q2 = ds['group_std_y']['q2']\nanswer = round(std_q2, 4)",
+    "solution_note": "The group_std_y dictionary contains the standard deviation per session quarter."
+  },
+  {
+    "id": "box_04_q09",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the mean intraday_price_change for the 'mid' rally phase? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\nmid_vals = [float(r['intraday_price_change']) for r in records if r['rally_phase'] == 'mid']\nmean_mid = sum(mid_vals) / len(mid_vals) if mid_vals else 0\nanswer = round(mean_mid, 4)",
+    "solution_note": "Filter records by 'mid' rally phase and compute the mean of intraday_price_change."
+  },
+  {
+    "id": "box_04_q10",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "How many extreme outliers (intraday_price_change > 10.0) are there in the q4 session quarter? Answer as an integer.",
+    "solution_code": "records = ds.get('_records', [])\nextreme_q4 = [r for r in records if r['session_quarter'] == 'q4' and r['extreme_flag']]\nanswer = len(extreme_q4)",
+    "solution_note": "Count records in q4 with extreme_flag true, which corresponds to intraday_price_change > 10.0."
+  },
+  {
+    "id": "box_04_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which session quarter shows the highest mean intraday_price_change? (A) q1 (B) q2 (C) q3 (D) q4. Answer with the option letter only.",
+    "solution_code": "group_means = ds['group_mean_y']\nbest = max(group_means, key=group_means.get)\nif best == 'q1':\n    answer = 'A'\nelif best == 'q2':\n    answer = 'B'\nelif best == 'q3':\n    answer = 'C'\nelif best == 'q4':\n    answer = 'D'\nelse:\n    answer = 'D'",
+    "solution_note": "Compare group means to find the session quarter with the highest average price change."
+  },
+  {
+    "id": "box_04_q12",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "Which rally phase has the largest number of records? (A) early (B) mid (C) late (D) All equal. Answer with the option letter only.",
+    "solution_code": "stage_counts = ds['stage_counts']\nmax_phase = max(stage_counts, key=stage_counts.get)\nif max_phase == 'early':\n    answer = 'A'\nelif max_phase == 'mid':\n    answer = 'B'\nelif max_phase == 'late':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Identify the rally phase with the highest record count from stage_counts."
+  },
+  {
+    "id": "box_04_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The default impression states that late rally sessions are strongest due to highest median gains. Does this hold when considering distributional stability? (A) Yes (B) No (C) Cannot be determined (D) Only for some sessions. Answer with the option letter only.",
+    "solution_code": "story = ds['story_metadata']['analytical_challenge']\n# The hidden structure indicates late sessions are less stable\n# Despite higher medians, they are not 'most reliable'\nanswer = 'B'",
+    "solution_note": "Trap: while late sessions have higher medians, they exhibit greater instability (wider IQR, more outliers), making them less reliable overall."
+  },
+  {
+    "id": "box_04_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Is the session with the highest median intraday_price_change also the most distributionally stable? (A) Yes (B) No (C) Stability cannot be measured (D) It depends on the quarter. Answer with the option letter only.",
+    "solution_code": "# Session 25 has highest median (from validation rule)\n# But late sessions (including 25) have widest IQR\n# So highest median ≠ most stable\nanswer = 'B'",
+    "solution_note": "Trap: the session with the highest median (session_25) is among the least stable due to wide IQR and outlier burden."
+  },
+  {
+    "id": "box_04_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "Which rally phase demonstrates the most reliable buying pressure when both median performance and distributional stability are considered? (A) early (B) mid (C) late (D) All equally reliable. Answer with the option letter only.",
+    "solution_code": "challenge = ds['story_metadata']['analytical_challenge']\n# The analytical challenge implies early is most reliable\n# due to lower median but higher stability\nanswer = 'A'",
+    "solution_note": "Trap: although late has higher median, early phase is more reliable due to tighter distributions and fewer outliers."
+  },
+  {
+    "id": "box_04_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Do early rally sessions show wider interquartile ranges than late sessions? (A) Yes (B) No (C) They are equal (D) Not enough data. Answer with the option letter only.",
+    "solution_code": "# Validation ensures early IQR < late IQR\n# So early does NOT show wider IQR\nanswer = 'B'",
+    "solution_note": "Trap: the aggregate view may obscure spread differences, but derived stats confirm late sessions have wider IQR."
+  },
+  {
+    "id": "box_04_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What percentage of all extreme outliers occur in the late rally phase (sessions 18-25)? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\ntotal_extreme = sum(1 for r in records if r['extreme_flag'])\nlate_extreme = sum(1 for r in records if r['extreme_flag'] and r['rally_phase'] == 'late')\nanswer = round(late_extreme / total_extreme, 4) if total_extreme > 0 else 0",
+    "solution_note": "Compute the share of extreme outliers in the late phase; trap lies in assuming outliers are evenly distributed."
+  },
+  {
+    "id": "box_04_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the interquartile range (IQR) for the early rally phase (sessions 1-8)? Use p75 - p25 from individual session data. Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\n\ndef _pct(vals, p):\n    if not vals:\n        return 0.0\n    s = sorted(vals)\n    n = len(s)\n    if n == 1:\n        return float(s[0])\n    k = (n - 1) * (p / 100.0)\n    f = int(k)\n    c = min(f + 1, n - 1)\n    return float(s[f] + (k - f) * (s[c] - s[f]))\n\nearly_vals = [float(r['intraday_price_change']) for r in records if r['rally_phase'] == 'early']\nif not early_vals:\n    answer = 0.0\nelse:\n    q75 = _pct(early_vals, 75)\n    q25 = _pct(early_vals, 25)\n    iqr = q75 - q25\n    answer = round(iqr, 4)",
+    "solution_note": "Trap: the IQR must be computed from pooled early-phase data, not from group-level stats; the aggregate illusion hides true spread."
+  },
+  {
+    "id": "box_04_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Are more than 70% of all extreme outliers concentrated in sessions 18-25? (A) Yes (B) No (C) Exactly 70% (D) Cannot verify. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\ntotal_extreme = sum(1 for r in records if r['extreme_flag'])\nlate_extreme = sum(1 for r in records if r['extreme_flag'] and r['rally_phase'] == 'late')\nif total_extreme == 0:\n    answer = 'B'\nelse:\n    prop = late_extreme / total_extreme\n    answer = 'A' if prop > 0.7 else 'B'",
+    "solution_note": "Trap: the constraint requires ≥70% of outliers in late phase; models not checking this will misjudge concentration."
+  },
+  {
+    "id": "box_04_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Does the session quarter with the highest mean intraday_price_change also have the smallest standard deviation? (A) Yes (B) No (C) Standard deviations are equal (D) Not applicable. Answer with the option letter only.",
+    "solution_code": "group_means = ds['group_mean_y']\ngroup_stds = ds['group_std_y']\nmax_mean_q = max(group_means, key=group_means.get)\nmin_std_q = min(group_stds, key=group_stds.get)\nanswer = 'A' if max_mean_q == min_std_q else 'B'",
+    "solution_note": "Trap: q4 has the highest mean but also the largest standard deviation, contradicting naive stability assumptions."
+  }
+]

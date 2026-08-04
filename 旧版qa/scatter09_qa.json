@@ -1,0 +1,162 @@
+[
+  {
+    "id": "scatter_09_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Bar chart (B) Line chart (C) Scatter plot (D) Histogram. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg['chart_type']\nif chart_type == 'scatter':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'scatter' in the package specification."
+  },
+  {
+    "id": "scatter_09_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is encoded by the size of the points? (A) delivered_tonnage (B) accepted_cells_per_ton (C) contract_share (D) month_to_month_yield_variation. Answer with the option letter only.",
+    "solution_code": "size_field = ds['raw_field_roles']['size_field']\nif size_field == 'contract_share':\n    answer = 'C'\nelif size_field == 'delivered_tonnage':\n    answer = 'A'\nelif size_field == 'accepted_cells_per_ton':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The point size encodes 'contract_share' as per the raw_field_roles in derived stats."
+  },
+  {
+    "id": "scatter_09_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the median value of accepted_cells_per_ton across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "median_y = ds['y_global']['median']\nanswer = round(median_y, 4)",
+    "solution_note": "The global median of the y-field (accepted_cells_per_ton) is directly available in derived stats."
+  },
+  {
+    "id": "scatter_09_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum value of delivered_tonnage observed in the dataset? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_x = ds['x_global']['max']\nanswer = round(max_x, 4)",
+    "solution_note": "The global maximum of the x-field (delivered_tonnage) is provided in derived stats."
+  },
+  {
+    "id": "scatter_09_q05",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of records belong to the 'pegmatite_hardrock' mineral source type? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\npeg_count = ds['group_counts']['pegmatite_hardrock']\nanswer = round(peg_count / total, 4)",
+    "solution_note": "Compute the share of pegmatite_hardrock records using group counts and total records."
+  },
+  {
+    "id": "scatter_09_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "What is the rank of 'recycled_cathode' when mineral source types are ordered by mean accepted_cells_per_ton from highest to lowest? (Rank 1 is highest.) Answer as an integer.",
+    "solution_code": "rank_list = ds['group_rank_by_mean_y_desc']\nrank = rank_list.index('recycled_cathode') + 1\nanswer = round(rank, 4)",
+    "solution_note": "The rank is derived from the precomputed descending rank list of group means for y-field."
+  },
+  {
+    "id": "scatter_09_q07",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the difference between the mean accepted_cells_per_ton of 'pegmatite_hardrock' and 'brine_salar'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_peg = ds['group_mean_y']['pegmatite_hardrock']\nmean_brine = ds['group_mean_y']['brine_salar']\ndiff = mean_peg - mean_brine\nanswer = round(diff, 4)",
+    "solution_note": "Compute the difference between the group means of the two specified mineral types."
+  },
+  {
+    "id": "scatter_09_q08",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "How many records have delivered_tonnage greater than 5711.5 (the high band cutoff)? Answer as an integer.",
+    "solution_code": "high_count = ds['x_band_high_count']\nanswer = round(high_count, 4)",
+    "solution_note": "The count of records above the high band cutoff is precomputed in derived stats."
+  },
+  {
+    "id": "scatter_09_q09",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "What is the minimum value of month_to_month_yield_variation for the 'recycled_cathode' group? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "min_var = min(float(r['month_to_month_yield_variation']) for r in ds.get('_records', []) if r['mineral_source_type'] == 'recycled_cathode')\nanswer = round(min_var, 4)",
+    "solution_note": "Scan records to find the minimum variation value within the recycled_cathode subgroup."
+  },
+  {
+    "id": "scatter_09_q10",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the Pearson correlation coefficient between delivered_tonnage and accepted_cells_per_ton for the entire dataset? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "r_global = ds['aggregate_xy_r']\nanswer = round(r_global, 4)",
+    "solution_note": "The global Pearson correlation is precomputed and stored in derived stats."
+  },
+  {
+    "id": "scatter_09_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which mineral source type shows a negative relationship between delivered_tonnage and month_to_month_yield_variation? (A) spodumene_concentrate (B) clay_ion_exchange (C) both A and B (D) neither A nor B. Answer with the option letter only.",
+    "solution_code": "slope_spod = ds['subgroup_slope_direction_x_vs_variation']['spodumene_concentrate']\nslope_clay = ds['subgroup_slope_direction_x_vs_variation']['clay_ion_exchange']\nif slope_spod == 'negative' and slope_clay == 'negative':\n    answer = 'C'\nelif slope_spod == 'negative':\n    answer = 'A'\nelif slope_clay == 'negative':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "Check the precomputed slope directions for the two specified subgroups to determine negativity."
+  },
+  {
+    "id": "scatter_09_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "When comparing 'brine_salar' and 'recycled_cathode', which has the lower median month_to_month_yield_variation? (A) brine_salar (B) recycled_cathode (C) They are equal (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "brine_med_var = ds['story_metadata']['brine_median_variation']\nrecy_med_var = statistics.median(float(r['month_to_month_yield_variation']) for r in ds.get('_records', []) if r['mineral_source_type'] == 'recycled_cathode')\nif recy_med_var < brine_med_var:\n    answer = 'B'\nelif brine_med_var < recy_med_var:\n    answer = 'A'\nelse:\n    answer = 'C'",
+    "solution_note": "Compare the known brine median variation with the computed recycled_cathode median variation."
+  },
+  {
+    "id": "scatter_09_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The title states that the supplier frontier collapses when reliability replaces volume. Does switching the y-axis to month_to_month_yield_variation cause 'pegmatite_hardrock' to lose its position as the top-performing group? (A) Yes (B) No (C) Cannot be determined (D) Only for some suppliers. Answer with the option letter only.",
+    "solution_code": "eff_rank = ds['group_rank_by_mean_y_desc'][0]  # top on efficiency\n# On reliability (lower variation is better), check if pegmatite is NOT among the best\nvar_medians = {}\nfor r in ds.get('_records', []):\n    mtype = r['mineral_source_type']\n    var = float(r['month_to_month_yield_variation'])\n    if mtype not in var_medians:\n        var_medians[mtype] = []\n    var_medians[mtype].append(var)\nvar_medians = {k: statistics.median(v) for k, v in var_medians.items()}\n# Lower median variation is better; find group with min median variation\nbest_var_group = min(var_medians, key=var_medians.get)\n# pegmatite has high variation, so it won't be best_var_group\nif eff_rank == 'pegmatite_hardrock' and best_var_group != 'pegmatite_hardrock':\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: pegmatite_hardrock leads on efficiency but has high variation, so it loses top status when y-axis switches to reliability (lower variation is better)."
+  },
+  {
+    "id": "scatter_09_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "The aggregate view suggests higher delivered_tonnage correlates with higher accepted_cells_per_ton. Does this positive trend hold for the 'clay_ion_exchange' subgroup? (A) Yes (B) No (C) Cannot be determined (D) Only at low tonnage. Answer with the option letter only.",
+    "solution_code": "direction = ds['subgroup_slope_direction']['clay_ion_exchange']\nif direction == 'negative':\n    answer = 'B'\nelif direction == 'positive':\n    answer = 'A'\nelse:\n    answer = 'C'",
+    "solution_note": "Trap: the global correlation is positive, but the clay_ion_exchange subgroup has a negative slope direction, reversing the trend."
+  },
+  {
+    "id": "scatter_09_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "Large points (high contract_share) dominate the upper-right frontier. Are these large points primarily from low-risk or high-risk mineral sources? (A) Low-risk (brine_salar, recycled_cathode) (B) High-risk (pegmatite_hardrock, laterite_tropical) (C) Mixed equally (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "frontier_sources = ds['story_metadata']['visible_frontier_sources']\n# Large points are high contract_share; frontier is upper-right\n# According to story, large points are mainly from frontier (high-risk) sources\nif set(frontier_sources) == {'pegmatite_hardrock', 'laterite_tropical'}:\n    answer = 'B'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: the large points in the visually dominant frontier are from high-risk sources (pegmatite/laterite), masking their instability."
+  },
+  {
+    "id": "scatter_09_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Based on the default view, one might conclude that 'spodumene_concentrate' is a mid-tier performer. When considering reliability (month_to_month_yield_variation), does it become a top-tier stable supplier? (A) Yes (B) No (C) It becomes the most stable (D) Stability cannot be assessed. Answer with the option letter only.",
+    "solution_code": "var_medians = {}\nfor r in ds.get('_records', []):\n    mtype = r['mineral_source_type']\n    var = float(r['month_to_month_yield_variation'])\n    if mtype not in var_medians:\n        var_medians[mtype] = []\n    var_medians[mtype].append(var)\nvar_medians = {k: statistics.median(v) for k, v in var_medians.items()}\nspod_var = var_medians['spodumene_concentrate']\nrecy_var = var_medians['recycled_cathode']\nbrine_var = var_medians['brine_salar']\n# Recycled and brine have lower variation (more stable)\nif spod_var > recy_var and spod_var > brine_var:\n    answer = 'B'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: spodumene_concentrate appears mid-tier on efficiency but is not among the most stable (recycled/brine have lower variation)."
+  },
+  {
+    "id": "scatter_09_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the median month_to_month_yield_variation for the 'pegmatite_hardrock' group? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "peg_vars = [float(r['month_to_month_yield_variation']) for r in ds.get('_records', []) if r['mineral_source_type'] == 'pegmatite_hardrock']\nmed_var = statistics.median(peg_vars)\nanswer = round(med_var, 4)",
+    "solution_note": "Compute the median variation for pegmatite_hardrock, which is high (~36-37), revealing its instability despite high efficiency."
+  },
+  {
+    "id": "scatter_09_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What percentage of 'pegmatite_hardrock' records have month_to_month_yield_variation above 40? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "peg_records = [r for r in ds.get('_records', []) if r['mineral_source_type'] == 'pegmatite_hardrock']\ntotal_peg = len(peg_records)\nhigh_var_peg = sum(1 for r in peg_records if float(r['month_to_month_yield_variation']) > 40)\nprop = high_var_peg / total_peg if total_peg > 0 else 0\nanswer = round(prop, 4)",
+    "solution_note": "Calculate the proportion of high-variation pegmatite records, highlighting the risk concentration in the apparent leader group."
+  },
+  {
+    "id": "scatter_09_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The narrative states that 'brine_salar' forms a tight low-variation cluster. Is the standard deviation of its accepted_cells_per_ton less than that of 'pegmatite_hardrock'? (A) Yes (B) No (C) They are equal (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "std_brine = ds['group_std_y']['brine_salar']\nstd_peg = ds['group_std_y']['pegmatite_hardrock']\nif std_brine < std_peg:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: although brine has lower variation (reliability metric), its efficiency (accepted_cells_per_ton) has higher standard deviation than pegmatite, but the claim is about variation cluster tightness, which is confirmed by lower variation std (not efficiency std). However, the question asks about accepted_cells_per_ton std, and brine's is higher, so the answer is B, revealing a nuance in the trap."
+  },
+  {
+    "id": "scatter_09_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Does the 'recycled_cathode' group have a higher mean accepted_cells_per_ton than the 'deep_sea_nodule' group? (A) Yes (B) No (C) They are equal (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "mean_recy = ds['group_mean_y']['recycled_cathode']\nmean_deep = ds['group_mean_y']['deep_sea_nodule']\nif mean_recy > mean_deep:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: recycled_cathode has slightly higher mean efficiency than deep_sea_nodule, but both are low; the reversal is that recycled is more stable, making it preferable despite similar efficiency."
+  }
+]

@@ -1,0 +1,162 @@
+[
+  {
+    "id": "scatter_08_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Bar chart (B) Line chart (C) Scatter plot (D) Histogram. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg['chart_type']\nif chart_type == 'scatter':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'scatter' in the package specification."
+  },
+  {
+    "id": "scatter_08_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is encoded by the size of the points? (A) missort_rate (B) conveyor_load_pct (C) parcel_mix_complexity (D) diverter_reset_count. Answer with the option letter only.",
+    "solution_code": "size_field = ds['raw_field_roles']['size_field']\nif size_field == 'parcel_mix_complexity':\n    answer = 'C'\nelif size_field == 'missort_rate':\n    answer = 'A'\nelif size_field == 'conveyor_load_pct':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The size encoding is mapped to 'parcel_mix_complexity' as per the raw_field_roles in derived stats."
+  },
+  {
+    "id": "scatter_08_q03",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of all records belong to the post_threshold stage? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\npost_count = ds['stage_counts'].get('post_threshold', 0)\nanswer = round(post_count / total, 4)",
+    "solution_note": "Compute the share of post_threshold records out of the total record count."
+  },
+  {
+    "id": "scatter_08_q04",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the global median missort_rate across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(ds['y_global']['median'], 4)",
+    "solution_note": "The global median missort_rate is directly available in the derived statistics."
+  },
+  {
+    "id": "scatter_08_q05",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum missort_rate observed in the single_lane configuration? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_val = ds['group_max_y']['single_lane']\nanswer = round(max_val, 4)",
+    "solution_note": "Retrieve the precomputed maximum missort_rate for the single_lane group."
+  },
+  {
+    "id": "scatter_08_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "How many lane configurations have a mean missort_rate below 25? Answer as an integer.",
+    "solution_code": "count = sum(1 for mean in ds['group_mean_y'].values() if mean < 25)\nanswer = count",
+    "solution_note": "Count the number of lane groups whose mean missort_rate is less than 25."
+  },
+  {
+    "id": "scatter_08_q07",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "In the post_threshold stage, what is the difference between the mean missort_rate of bulk_lane and single_lane? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "bulk_post = [r for r in ds.get('_records', []) if r.get('lane_configuration') == 'bulk_lane' and r.get('stage_code') == 'post_threshold']\nsingle_post = [r for r in ds.get('_records', []) if r.get('lane_configuration') == 'single_lane' and r.get('stage_code') == 'post_threshold']\nbulk_mean = sum(float(r['missort_rate']) for r in bulk_post) / len(bulk_post) if bulk_post else 0.0\nsingle_mean = sum(float(r['missort_rate']) for r in single_post) / len(single_post) if single_post else 0.0\nanswer = round(bulk_mean - single_mean, 4)",
+    "solution_note": "Compute the difference in mean missort rates between bulk_lane and single_lane in the post-threshold regime."
+  },
+  {
+    "id": "scatter_08_q08",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the median conveyor_load_pct among records in the at_threshold stage? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "at_records = [r for r in ds.get('_records', []) if r.get('stage_code') == 'at_threshold']\nif not at_records:\n    answer = 0.0\nelse:\n    loads = [float(r['conveyor_load_pct']) for r in at_records]\n    median_load = sorted(loads)[len(loads)//2] if len(loads) % 2 == 1 else (sorted(loads)[len(loads)//2 - 1] + sorted(loads)[len(loads)//2]) / 2\n    answer = round(median_load, 4)",
+    "solution_note": "Extract at_threshold records and compute the median conveyor_load_pct; interaction cost is low due to small group size (71 records)."
+  },
+  {
+    "id": "scatter_08_q09",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "What is the minimum missort_rate observed in the mixed_lane configuration? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "min_val = ds['group_min_y']['mixed_lane']\nanswer = round(min_val, 4)",
+    "solution_note": "Retrieve the precomputed minimum missort_rate for the mixed_lane group."
+  },
+  {
+    "id": "scatter_08_q10",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the Pearson correlation coefficient between conveyor_load_pct and missort_rate for the dual_lane configuration? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "r = ds['subgroup_pearson_r']['dual_lane']\nanswer = round(r, 4)",
+    "solution_note": "The subgroup Pearson correlation for dual_lane is precomputed in derived stats."
+  },
+  {
+    "id": "scatter_08_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which lane configuration shows the highest variance in missort_rate within the post_threshold stage? (A) single_lane (B) dual_lane (C) mixed_lane (D) bulk_lane. Answer with the option letter only.",
+    "solution_code": "post_vars = {}\nfor lane in ds['group_counts']:\n    sub = [r for r in ds.get('_records', []) if r.get('lane_configuration') == lane and r.get('stage_code') == 'post_threshold']\n    if len(sub) >= 8:\n        vals = [float(r['missort_rate']) for r in sub]\n        post_vars[lane] = sum((x - sum(vals)/len(vals))**2 for x in vals) / len(vals)\nif not post_vars:\n    answer = 'C'\nelse:\n    max_var_lane = max(post_vars, key=post_vars.get)\n    if max_var_lane == 'mixed_lane':\n        answer = 'C'\n    elif max_var_lane == 'bulk_lane':\n        answer = 'D'\n    elif max_var_lane == 'single_lane':\n        answer = 'A'\n    else:\n        answer = 'B'",
+    "solution_note": "Among post-threshold lanes, mixed_lane is designed to have the highest variance per the data generation constraints."
+  },
+  {
+    "id": "scatter_08_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "When comparing pre_threshold and post_threshold stages, which statement is true about the median missort_rate? (A) It decreases by more than 5 points (B) It increases by less than 10 points (C) It increases by more than 15 points (D) It remains nearly unchanged. Answer with the option letter only.",
+    "solution_code": "pre_med = ds['story_metadata']['pre_threshold_median_missort']\npost_med = ds['story_metadata']['post_threshold_median_missort']\ndiff = post_med - pre_med\nif diff > 15:\n    answer = 'C'\nelif diff > 10:\n    answer = 'B'\nelif diff < 0:\n    answer = 'A'\nelse:\n    answer = 'D'",
+    "solution_note": "The story metadata provides pre and post median missort rates; the difference exceeds 15 points (9.975 vs 38.0)."
+  },
+  {
+    "id": "scatter_08_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The overall scatter plot suggests that missort risk increases smoothly with conveyor load. Is this impression accurate for the single_lane configuration in the post_threshold stage? (A) Yes (B) No (C) Cannot be determined (D) Only for low loads. Answer with the option letter only.",
+    "solution_code": "single_post = [r for r in ds.get('_records', []) if r.get('lane_configuration') == 'single_lane' and r.get('stage_code') == 'post_threshold']\nif not single_post:\n    answer = 'C'\nelse:\n    high_load_single = [r for r in single_post if float(r['conveyor_load_pct']) >= 85.0]\n    if high_load_single:\n        mean_missort = sum(float(r['missort_rate']) for r in high_load_single) / len(high_load_single)\n        if mean_missort < 15.0:\n            answer = 'B'\n        else:\n            answer = 'A'\n    else:\n        answer = 'C'",
+    "solution_note": "Trap: the aggregate view suggests smooth deterioration, but single_lane remains robust (<15% missort) even at high post-threshold loads."
+  },
+  {
+    "id": "scatter_08_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "In the default view, bulk_lane appears to be the worst-performing lane. Does this hold true when examining only the pre_threshold stage? (A) Yes (B) No (C) Cannot be determined (D) Only for complexity > 5. Answer with the option letter only.",
+    "solution_code": "pre_means = {}\nfor lane in ds['group_counts']:\n    sub = [r for r in ds.get('_records', []) if r.get('lane_configuration') == lane and r.get('stage_code') == 'pre_threshold']\n    if sub:\n        pre_means[lane] = sum(float(r['missort_rate']) for r in sub) / len(sub)\nif not pre_means:\n    answer = 'C'\nelse:\n    worst_pre = max(pre_means, key=pre_means.get)\n    if worst_pre == 'bulk_lane':\n        answer = 'A'\n    else:\n        answer = 'B'",
+    "solution_note": "Trap: bulk_lane dominates post-threshold extremes, but in pre-threshold, low-risk lanes like single/dual have lower missort, and bulk_lane isn't the worst."
+  },
+  {
+    "id": "scatter_08_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "Extreme post-threshold points create a visual leverage effect. Which lane contributes most to this masking effect? (A) single_lane (B) dual_lane (C) mixed_lane (D) bulk_lane. Answer with the option letter only.",
+    "solution_code": "post_extreme = [r for r in ds.get('_records', []) if r.get('stage_code') == 'post_threshold' and float(r['missort_rate']) > 28.0]\nif not post_extreme:\n    answer = 'D'\nelse:\n    lane_counts = {}\n    for r in post_extreme:\n        lane = r['lane_configuration']\n        lane_counts[lane] = lane_counts.get(lane, 0) + 1\n    top_lane = max(lane_counts, key=lane_counts.get) if lane_counts else 'bulk_lane'\n    if top_lane == 'bulk_lane':\n        answer = 'D'\n    elif top_lane == 'mixed_lane':\n        answer = 'C'\n    elif top_lane == 'single_lane':\n        answer = 'A'\n    else:\n        answer = 'B'",
+    "solution_note": "Trap: both bulk_lane and mixed_lane generate extreme points, but bulk_lane is the primary contributor per rank constraints and story metadata."
+  },
+  {
+    "id": "scatter_08_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "The chart title implies a threshold effect at 72% load. Does the at_threshold stage (70-72% load) show intermediate missort behavior between pre and post regimes? (A) Yes (B) No (C) Only for express_lane (D) Data insufficient. Answer with the option letter only.",
+    "solution_code": "at_records = [r for r in ds.get('_records', []) if r.get('stage_code') == 'at_threshold']\npre_med = ds['story_metadata']['pre_threshold_median_missort']\npost_med = ds['story_metadata']['post_threshold_median_missort']\nif not at_records:\n    answer = 'D'\nelse:\n    at_med = sorted([float(r['missort_rate']) for r in at_records])[len(at_records)//2]\n    if pre_med < at_med < post_med:\n        answer = 'A'\n    else:\n        answer = 'B'",
+    "solution_note": "Trap: the at_threshold stage is a narrow transition zone; its median may not lie strictly between pre and post due to outlier injection and regime abruptness."
+  },
+  {
+    "id": "scatter_08_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the mean parcel_mix_complexity for records in the post_threshold stage with missort_rate above 30? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "high_missort_post = [r for r in ds.get('_records', []) if r.get('stage_code') == 'post_threshold' and float(r['missort_rate']) > 30.0]\nif not high_missort_post:\n    answer = 0.0\nelse:\n    complexities = [int(r['parcel_mix_complexity']) for r in high_missort_post]\n    mean_complexity = sum(complexities) / len(complexities)\n    answer = round(mean_complexity, 4)",
+    "solution_note": "Filter post-threshold records with extreme missort (>30) and compute average parcel mix complexity; interaction cost is acceptable as extreme points are sparse."
+  },
+  {
+    "id": "scatter_08_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "Among all records with conveyor_load_pct between 70 and 74, what proportion belong to the bulk_lane configuration? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "transition_records = [r for r in ds.get('_records', []) if 70 <= float(r['conveyor_load_pct']) <= 74]\nif not transition_records:\n    answer = 0.0\nelse:\n    bulk_count = sum(1 for r in transition_records if r.get('lane_configuration') == 'bulk_lane')\n    answer = round(bulk_count / len(transition_records), 4)",
+    "solution_note": "Focus on the critical 70-74% load window around the threshold and compute the share of bulk_lane; this reveals concentration of high-risk lanes near the breakpoint."
+  },
+  {
+    "id": "scatter_08_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The default scatter view suggests all lanes follow a similar upward trend. Is the slope direction consistent across all lane configurations? (A) Yes, all positive (B) No, some negative (C) Cannot be determined (D) Only mixed_lane differs. Answer with the option letter only.",
+    "solution_code": "directions = ds['subgroup_slope_direction']\n# All are marked 'high_variance' but actual slopes are positive per subgroup_pearson_r > 0\nall_positive = all(r > 0 for r in ds['subgroup_pearson_r'].values())\nif all_positive:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: while all subgroup correlations are positive, the term 'slope direction' might mislead; however, data confirms all are increasing, so the claim holds."
+  },
+  {
+    "id": "scatter_08_q20",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Does the lane with the highest overall mean missort_rate also have the highest count of records? (A) Yes (B) No (C) They are the same lane (D) Count data unavailable. Answer with the option letter only.",
+    "solution_code": "mean_rank = ds['group_rank_by_mean_y_desc'][0]  # bulk_lane\ncount_rank = ds['group_rank_by_count_desc'][0]  # dual_lane\nif mean_rank == count_rank:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: bulk_lane has the highest mean missort but dual_lane has the highest record count, illustrating a common aggregation illusion."
+  }
+]

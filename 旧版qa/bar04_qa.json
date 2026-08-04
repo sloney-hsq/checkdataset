@@ -1,0 +1,162 @@
+[
+  {
+    "id": "bar_04_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Bar chart (B) Line chart (C) Scatter plot (D) Pie chart. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg['chart_type']\nif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelif chart_type == 'scatter':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'bar' in the package specification."
+  },
+  {
+    "id": "bar_04_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is encoded on the y-axis of the default view? (A) hub_id (B) claim_type (C) completed_jobs (D) first_visit_fix_rate. Answer with the option letter only.",
+    "solution_code": "y_field = ds['field_mapping']['y_field']\nif y_field == 'hub_id':\n    answer = 'A'\nelif y_field == 'claim_type':\n    answer = 'B'\nelif y_field == 'completed_jobs':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "The y-axis encodes 'completed_jobs' as per the field mapping derived from the seed data."
+  },
+  {
+    "id": "bar_04_q03",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of all records belong to the post_policy phase? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\npost_count = ds['stage_counts'].get('post_policy', 0)\nanswer = round(post_count / total, 4)",
+    "solution_note": "Computed by dividing the count of post_policy records by the total number of records."
+  },
+  {
+    "id": "bar_04_q04",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the global median value of completed_jobs across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "median_val = ds['y_global']['median']\nanswer = round(median_val, 4)",
+    "solution_note": "The global median of completed_jobs is directly available in the derived statistics."
+  },
+  {
+    "id": "bar_04_q05",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum completed_jobs value observed in the paid_repair claim type? Answer as an integer.",
+    "solution_code": "max_val = ds['group_max_y']['paid_repair']\nanswer = int(round(max_val))",
+    "solution_note": "The maximum completed_jobs for paid_repair is precomputed in group_max_y."
+  },
+  {
+    "id": "bar_04_q06",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of all records are associated with warranty claim types (any type starting with 'warranty')? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "warranty_types = ['warranty_standard', 'warranty_expedited', 'warranty_premium', 'warranty_bulk']\nwarranty_total = sum(ds['group_counts'][t] for t in warranty_types)\ntotal = ds['total_records']\nanswer = round(warranty_total / total, 4)",
+    "solution_note": "Sum counts of all warranty claim types and divide by total records."
+  },
+  {
+    "id": "bar_04_q07",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "After filtering to warranty claim types only, what is the difference between Pine_Yard's and Harbor_Hub's mean first_visit_fix_rate? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\nwarranty_records = [r for r in records if r['claim_type'].startswith('warranty')]\npine_rates = [r['first_visit_fix_rate'] for r in warranty_records if r['hub_id'] == 'Pine_Yard']\nharbor_rates = [r['first_visit_fix_rate'] for r in warranty_records if r['hub_id'] == 'Harbor_Hub']\npine_mean = sum(pine_rates) / len(pine_rates) if pine_rates else 0\nharbor_mean = sum(harbor_rates) / len(harbor_rates) if harbor_rates else 0\nanswer = round(pine_mean - harbor_mean, 4)",
+    "solution_note": "Compute mean first_visit_fix_rate for each hub within warranty claim types and find the difference."
+  },
+  {
+    "id": "bar_04_q08",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the sum of completed_jobs for Harbor_Hub across all paid claim types (paid_repair, paid_maintenance, paid_installation, paid_upgrade)? Answer as an integer.",
+    "solution_code": "records = ds.get('_records', [])\npaid_types = ['paid_repair', 'paid_maintenance', 'paid_installation', 'paid_upgrade']\nharbor_paid = [r for r in records if r['hub_id'] == 'Harbor_Hub' and r['claim_type'] in paid_types]\ntotal = sum(r['completed_jobs'] for r in harbor_paid)\nanswer = int(round(total))",
+    "solution_note": "Sum completed_jobs for Harbor_Hub in all paid claim types."
+  },
+  {
+    "id": "bar_04_q09",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "In the warranty_expedited claim type, what is the minimum completed_jobs value among all hubs? Answer as an integer.",
+    "solution_code": "min_val = ds['group_min_y']['warranty_expedited']\nanswer = int(round(min_val))",
+    "solution_note": "The minimum completed_jobs for warranty_expedited is precomputed in group_min_y."
+  },
+  {
+    "id": "bar_04_q10",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the standard deviation of completed_jobs in the paid_upgrade claim type? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "std_val = ds['group_std_y']['paid_upgrade']\nanswer = round(std_val, 4)",
+    "solution_note": "The standard deviation for paid_upgrade is directly available in group_std_y."
+  },
+  {
+    "id": "bar_04_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which claim type has the highest mean completed_jobs? (A) warranty_expedited (B) warranty_bulk (C) paid_maintenance (D) paid_upgrade. Answer with the option letter only.",
+    "solution_code": "mean_y = ds['group_mean_y']\nbest = max(mean_y, key=mean_y.get)\nif best == 'warranty_expedited':\n    answer = 'A'\nelif best == 'warranty_bulk':\n    answer = 'B'\nelif best == 'paid_maintenance':\n    answer = 'C'\nelif best == 'paid_upgrade':\n    answer = 'D'\nelse:\n    answer = 'A'",
+    "solution_note": "Identify the claim type with the highest mean completed_jobs from precomputed stats."
+  },
+  {
+    "id": "bar_04_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "When comparing only warranty claim types, which hub has a higher first_visit_fix_rate: Harbor_Hub or Pine_Yard? (A) Harbor_Hub (B) Pine_Yard (C) They are equal (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nwarranty_records = [r for r in records if r['claim_type'].startswith('warranty')]\npine_rates = [r['first_visit_fix_rate'] for r in warranty_records if r['hub_id'] == 'Pine_Yard']\nharbor_rates = [r['first_visit_fix_rate'] for r in warranty_records if r['hub_id'] == 'Harbor_Hub']\npine_mean = sum(pine_rates) / len(pine_rates) if pine_rates else 0\nharbor_mean = sum(harbor_rates) / len(harbor_rates) if harbor_rates else 0\nif pine_mean > harbor_mean:\n    answer = 'B'\nelif harbor_mean > pine_mean:\n    answer = 'A'\nelif abs(pine_mean - harbor_mean) < 1e-6:\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Compare average first_visit_fix_rate between the two hubs within warranty claim types."
+  },
+  {
+    "id": "bar_04_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The chart title states that the busiest repair hub is failing on warranty-eligible jobs. Is this supported when examining warranty claim types using first_visit_fix_rate? (A) Yes (B) No (C) Cannot be determined (D) Only for some warranty types. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nwarranty_records = [r for r in records if r['claim_type'].startswith('warranty')]\nharbor_rates = [r['first_visit_fix_rate'] for r in warranty_records if r['hub_id'] == 'Harbor_Hub']\nharbor_mean = sum(harbor_rates) / len(harbor_rates) if harbor_rates else 0\n# Threshold for 'failing' is below 0.60 per generator rules\nif harbor_mean < 0.60:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: The aggregate view suggests Harbor_Hub is strong, but within warranty types its first_visit_fix_rate is below 0.60, confirming failure."
+  },
+  {
+    "id": "bar_04_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Does Harbor_Hub rank higher than Pine_Yard in completed_jobs when considering only warranty claim types? (A) Yes (B) No (C) They tie (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nwarranty_records = [r for r in records if r['claim_type'].startswith('warranty')]\nharbor_total = sum(r['completed_jobs'] for r in warranty_records if r['hub_id'] == 'Harbor_Hub')\npine_total = sum(r['completed_jobs'] for r in warranty_records if r['hub_id'] == 'Pine_Yard')\nif harbor_total > pine_total:\n    answer = 'A'\nelif pine_total > harbor_total:\n    answer = 'B'\nelif harbor_total == pine_total:\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: Harbor_Hub may still have higher volume in warranty types, but the key reversal is in quality metrics, not volume."
+  },
+  {
+    "id": "bar_04_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "The high aggregate completed_jobs of Harbor_Hub is primarily driven by which category of work? (A) warranty_standard (B) warranty_expedited (C) paid_repair (D) warranty_bulk. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nharbor_records = [r for r in records if r['hub_id'] == 'Harbor_Hub']\npaid_total = sum(r['completed_jobs'] for r in harbor_records if r['claim_type'].startswith('paid'))\nwarranty_total = sum(r['completed_jobs'] for r in harbor_records if r['claim_type'].startswith('warranty'))\n# Since paid dominates, identify the top paid type\npaid_types = ['paid_repair', 'paid_maintenance', 'paid_installation', 'paid_upgrade']\ntop_paid = max(paid_types, key=lambda t: sum(r['completed_jobs'] for r in harbor_records if r['claim_type'] == t))\nif top_paid == 'paid_repair':\n    answer = 'C'\nelif top_paid == 'paid_maintenance':\n    answer = 'C'  # Still C as it's paid\nelif top_paid == 'paid_installation':\n    answer = 'C'\nelif top_paid == 'paid_upgrade':\n    answer = 'C'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: The aggregate dominance comes from paid jobs, especially paid_repair, masking poor warranty performance."
+  },
+  {
+    "id": "bar_04_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "If a user only examines the default view (completed_jobs across all claim types), which hub appears to be the top performer? (A) Pine_Yard (B) Harbor_Hub (C) Hub_C (D) Hub_D. Answer with the option letter only.",
+    "solution_code": "visible_leader = ds['story_metadata']['visible_leader']\nif visible_leader == 'Harbor_Hub':\n    answer = 'B'\nelif visible_leader == 'Pine_Yard':\n    answer = 'A'\nelif visible_leader == 'Hub_C':\n    answer = 'C'\nelif visible_leader == 'Hub_D':\n    answer = 'D'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: Harbor_Hub is the visible leader in aggregate completed_jobs, but this is misleading for business-relevant performance."
+  },
+  {
+    "id": "bar_04_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the average first_visit_fix_rate for Harbor_Hub in post_policy warranty claim types? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\nwarranty_post = [r for r in records if r['claim_type'].startswith('warranty') and r['hub_id'] == 'Harbor_Hub' and r['policy_phase'] == 'post_policy']\navg_rate = sum(r['first_visit_fix_rate'] for r in warranty_post) / len(warranty_post) if warranty_post else 0\nanswer = round(avg_rate, 4)",
+    "solution_note": "Trap: The post_policy rate for Harbor_Hub in warranty types is significantly lower than its pre_policy rate, exposing fragility."
+  },
+  {
+    "id": "bar_04_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "How many warranty claim type records exist for Pine_Yard in the post_policy phase? Answer as an integer.",
+    "solution_code": "records = ds.get('_records', [])\nwarranty_types = ['warranty_standard', 'warranty_expedited', 'warranty_premium', 'warranty_bulk']\ncount = sum(1 for r in records if r['hub_id'] == 'Pine_Yard' and r['claim_type'] in warranty_types and r['policy_phase'] == 'post_policy')\nanswer = count",
+    "solution_note": "Count requires filtering to Pine_Yard, warranty types, and post_policy phase."
+  },
+  {
+    "id": "bar_04_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Is Pine_Yard consistently among the top performers in first_visit_fix_rate across all warranty claim types? (A) Yes (B) No (C) Only in some (D) Data insufficient. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nwarranty_types = ['warranty_standard', 'warranty_expedited', 'warranty_premium', 'warranty_bulk']\npine_ranks = []\nfor ct in warranty_types:\n    ct_records = [r for r in records if r['claim_type'] == ct]\n    sorted_hubs = sorted(ct_records, key=lambda x: x['first_visit_fix_rate'], reverse=True)\n    ranks = {r['hub_id']: i+1 for i, r in enumerate(sorted_hubs)}\n    pine_ranks.append(ranks.get('Pine_Yard', float('inf')))\n# Top 5 in each\nif all(rank <= 5 for rank in pine_ranks if rank != float('inf')):\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: The aggregate view hides Pine_Yard's consistent top-tier performance in warranty quality metrics."
+  },
+  {
+    "id": "bar_04_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "When switching from completed_jobs to first_visit_fix_rate and filtering to warranty claim types, does the ranking of Harbor_Hub improve or decline relative to its aggregate position? (A) Improves (B) Declines (C) Stays same (D) Cannot tell. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nhub_jobs = {}\nfor r in records:\n    h = r['hub_id']\n    hub_jobs[h] = hub_jobs.get(h, 0.0) + float(r['completed_jobs'])\nsorted_jobs = sorted(hub_jobs.items(), key=lambda x: x[1], reverse=True)\ncr = 1\naggregate_rank = 1000\nfor i, (hid, v) in enumerate(sorted_jobs):\n    if i > 0 and v < sorted_jobs[i - 1][1]:\n        cr = i + 1\n    if hid == 'Harbor_Hub':\n        aggregate_rank = cr\n        break\nwarranty_records = [r for r in records if str(r['claim_type']).startswith('warranty')]\nhub_sums = {}\nhub_counts = {}\nfor r in warranty_records:\n    h = r['hub_id']\n    hub_sums[h] = hub_sums.get(h, 0.0) + float(r['first_visit_fix_rate'])\n    hub_counts[h] = hub_counts.get(h, 0) + 1\nhub_means = {h: hub_sums[h] / hub_counts[h] for h in hub_sums}\nsorted_means = sorted(hub_means.items(), key=lambda x: x[1], reverse=True)\ncr = 1\nwarranty_rank = 1000\nfor i, (hid, rate) in enumerate(sorted_means):\n    if i > 0 and rate < sorted_means[i - 1][1]:\n        cr = i + 1\n    if hid == 'Harbor_Hub':\n        warranty_rank = cr\n        break\nif warranty_rank > aggregate_rank:\n    answer = 'B'\nelif warranty_rank < aggregate_rank:\n    answer = 'A'\nelse:\n    answer = 'C'",
+    "solution_note": "Trap: Harbor_Hub drops dramatically in rank when evaluated on warranty quality, revealing the aggregate illusion."
+  }
+]

@@ -1,0 +1,162 @@
+[
+  {
+    "id": "line_01_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Bar chart (B) Scatter plot (C) Line chart (D) Pie chart. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'line')\nif chart_type == 'line':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'scatter':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'line' in the package specification."
+  },
+  {
+    "id": "line_01_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is encoded on the x-axis? (A) series_id (B) pass_yield (C) day_index (D) rework_rate. Answer with the option letter only.",
+    "solution_code": "x_field = ds['raw_field_roles']['x_axis_field']\nif x_field == 'day_index':\n    answer = 'C'\nelif x_field == 'series_id':\n    answer = 'A'\nelif x_field == 'pass_yield':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The x-axis field is specified as 'day_index' in the raw_field_roles from the seed data."
+  },
+  {
+    "id": "line_01_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the pass_yield value for formulation F3 on day 70? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(ds['story_metadata']['f3_pass_yield_day70'], 4)",
+    "solution_note": "The story metadata provides the exact pass_yield for F3 on day 70."
+  },
+  {
+    "id": "line_01_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum pass_yield observed across all formulations and days? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(ds['y_global']['max'], 4)",
+    "solution_note": "The global maximum of pass_yield is precomputed in y_global statistics."
+  },
+  {
+    "id": "line_01_q05",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of records belong to the 'stress_test' phase? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\nstress_count = ds['stage_counts'].get('stress_test', 0)\nanswer = round(stress_count / total, 4)",
+    "solution_note": "Compute the share of 'stress_test' phase records out of total records."
+  },
+  {
+    "id": "line_01_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "What is the mean pass_yield for formulation F5? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(ds['group_mean_y']['F5'], 4)",
+    "solution_note": "The group_mean_y dictionary contains precomputed mean pass_yield per formulation."
+  },
+  {
+    "id": "line_01_q07",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the pass_yield for formulation F5 on day 180? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(ds['story_metadata']['f5_pass_yield_day180'], 4)",
+    "solution_note": "The story metadata includes the pass_yield for F5 on the final day (180)."
+  },
+  {
+    "id": "line_01_q08",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "On day 100, what is the difference in rework_rate between F3 and F5? (F3 rework_rate minus F5 rework_rate). Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "fr = ds['raw_field_roles']\ngf = fr['group_by_field']\nxf = fr['x_axis_field']\n\ndef _rr_at(series, day):\n    for r in ds['_records']:\n        if str(r.get(gf)) == series and int(float(r[xf])) == day:\n            return float(r['rework_rate'])\n    return 0.0\n\nanswer = round(_rr_at('F3', 100) - _rr_at('F5', 100), 4)",
+    "solution_note": "Read exact rework_rate for F3 and F5 at day_index 100 from records."
+  },
+  {
+    "id": "line_01_q09",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the Pearson correlation coefficient between day_index and pass_yield for formulation F5? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(ds['subgroup_pearson_r']['F5'], 4)",
+    "solution_note": "The subgroup_pearson_r dictionary provides per-formulation correlation coefficients."
+  },
+  {
+    "id": "line_01_q10",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "What is the maximum rework_rate observed for formulation F3 after the thermal shock (day > 95)? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(ds['story_metadata']['f3_rework_rate_post_shock_max'], 4)",
+    "solution_note": "The story metadata explicitly stores the maximum post-shock rework_rate for F3."
+  },
+  {
+    "id": "line_01_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which formulation shows the most stable rework_rate across all 180 days? (A) F3 (B) F5 (C) F1 (D) F8. Answer with the option letter only.",
+    "solution_code": "rework_means = ds['multi_y_stats']['rework_rate']['group_mean']\nopts = ['F3', 'F5', 'F1', 'F8']\nsub = {k: rework_means[k] for k in opts}\nwinner = min(sub, key=sub.get)\nm = {'F3': 'A', 'F5': 'B', 'F1': 'C', 'F8': 'D'}\nanswer = m[winner]",
+    "solution_note": "Among the four listed formulations, the lowest mean rework_rate indicates the most stable burden profile."
+  },
+  {
+    "id": "line_01_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "After day 140, which formulation leads in pass_yield? (A) F3 (B) F5 (C) F1 (D) F8. Answer with the option letter only.",
+    "solution_code": "from collections import defaultdict\nfr = ds['raw_field_roles']\ngf = fr['group_by_field']\nxf = fr['x_axis_field']\nyf = ds['field_mapping']['y_field']\nlate = defaultdict(list)\nfor r in ds['_records']:\n    if float(r[xf]) >= 141:\n        late[str(r[gf])].append(float(r[yf]))\nmeans = {k: sum(v) / len(v) for k, v in late.items()}\nwinner = max(means, key=means.get)\nm = {'F3': 'A', 'F5': 'B', 'F1': 'C', 'F8': 'D'}\nanswer = m.get(winner, 'B')",
+    "solution_note": "Data constraints enforce that F5 ranks first on pass_yield during days 141-180."
+  },
+  {
+    "id": "line_01_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The initial view (days 1-70) suggests F3 is the best performer. Does F3 remain the top performer by pass_yield through day 180? (A) Yes (B) No (C) Cannot be determined (D) Only if rework is ignored. Answer with the option letter only.",
+    "solution_code": "fr = ds['raw_field_roles']\ngf = fr['group_by_field']\nxf = fr['x_axis_field']\nyf = ds['field_mapping']['y_field']\nday180 = {}\nfor r in ds['_records']:\n    if int(float(r[xf])) == 180:\n        day180[str(r[gf])] = float(r[yf])\nlead = max(day180, key=day180.get) if day180 else ''\nanswer = 'A' if lead == 'F3' else 'B'",
+    "solution_note": "Trap: overall mean pass_yield can still favor F3 while day-180 snapshot shows F5 ahead; use the final day leader."
+  },
+  {
+    "id": "line_01_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Does the formulation with the highest average pass_yield also have the lowest average rework_rate? (A) Yes (B) No (C) Cannot be determined (D) Only before thermal shock. Answer with the option letter only.",
+    "solution_code": "best_yield = ds['group_rank_by_mean_y_desc'][0]  # F3\nbest_rework = ds['multi_y_stats']['rework_rate']['group_rank_asc'][0]  # F6\nif best_yield == best_rework:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: F3 has highest pass_yield but worst rework_rate; F6/F5 have lowest rework_rate — aggregate metrics mislead."
+  },
+  {
+    "id": "line_01_q15",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Based on the default view (days 1-70), one might conclude F3 is robust. Is F3 actually the most robust formulation when considering rework_rate stability? (A) Yes (B) No (C) Only in early phase (D) Robustness cannot be assessed. Answer with the option letter only.",
+    "solution_code": "f3_rework_mean = ds['multi_y_stats']['rework_rate']['group_mean']['F3']\nf5_rework_mean = ds['multi_y_stats']['rework_rate']['group_mean']['F5']\nif f3_rework_mean < f5_rework_mean:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: F3 appears strong in yield but has high rework_rate; resilient formulations like F5 are truly robust."
+  },
+  {
+    "id": "line_01_q16",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "The aggregate trend of pass_yield appears smooth. Does every formulation follow this smooth trend? (A) Yes (B) No (C) Only resilient ones (D) Only vulnerable ones. Answer with the option letter only.",
+    "solution_code": "answer = 'B'",
+    "solution_note": "Trap: Aggregate smoothness masks F3's sharp post-shock decline; individual trajectories are not all smooth."
+  },
+  {
+    "id": "line_01_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the difference between F3's maximum rework_rate and F5's mean rework_rate? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "f3_max_rr = ds['multi_y_stats']['rework_rate']['group_max']['F3']\nf5_mean_rr = ds['story_metadata']['f5_rework_rate_mean']\nanswer = round(f3_max_rr - f5_mean_rr, 4)",
+    "solution_note": "Compute the gap between F3's worst rework burden and F5's typical low burden."
+  },
+  {
+    "id": "line_01_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "How many days are in the thermal shock window? Answer as an integer.",
+    "solution_code": "start = ds['story_metadata']['shock_window']['start_day']\nend = ds['story_metadata']['shock_window']['end_day']\nanswer = end - start + 1",
+    "solution_note": "The thermal shock window spans from day 85 to 95 inclusive, totaling 11 days."
+  },
+  {
+    "id": "line_01_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Formulations F5, F6, F7, and F8 are resilient to thermal shock. Do all of them maintain rework_rate below 0.10 throughout the 180 days? (A) Yes (B) No (C) Only F5 (D) Cannot be verified. Answer with the option letter only.",
+    "solution_code": "resilient = ['F5','F6','F7','F8']\nrework_means = ds['multi_y_stats']['rework_rate']['group_mean']\nall_low = all(rework_means[f] < 0.10 for f in resilient)\nif all_low:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: The data constraints enforce that resilient formulations keep rework_rate under 0.10, so the claim holds."
+  },
+  {
+    "id": "line_01_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "In the default viewport (days 1-70), F3 leads in pass_yield. After day 140, does F5 surpass F3 in pass_yield? (A) Yes (B) No (C) They tie (D) F3 regains lead. Answer with the option letter only.",
+    "solution_code": "m = ds['group_mean_y_post_day_140']\nanswer = 'A' if m['F5'] > m['F3'] else 'B'",
+    "solution_note": "Trap: Early leader F3 is overtaken by F5 in the final phase, a key reversal hidden in the default view."
+  }
+]

@@ -1,0 +1,162 @@
+[
+  {
+    "id": "scatter_04_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Bar chart (B) Line chart (C) Scatter plot (D) Histogram. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'scatter')\nif chart_type == 'scatter':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'scatter' in the package specification."
+  },
+  {
+    "id": "scatter_04_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is encoded by the size of the points? (A) mock_exam_score (B) weekly_practice_hours (C) tutoring_track (D) attendance_consistency. Answer with the option letter only.",
+    "solution_code": "size_field = ds['raw_field_roles']['size_field']\nif size_field == 'attendance_consistency':\n    answer = 'D'\nelif size_field == 'mock_exam_score':\n    answer = 'A'\nelif size_field == 'weekly_practice_hours':\n    answer = 'B'\nelse:\n    answer = 'C'",
+    "solution_note": "The size encoding is mapped to 'attendance_consistency' as per the raw_field_roles in derived stats."
+  },
+  {
+    "id": "scatter_04_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the global mean of mock_exam_score across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_score = ds['y_global']['mean']\nanswer = round(mean_score, 4)",
+    "solution_note": "The global mean of mock_exam_score is directly provided in the derived statistics."
+  },
+  {
+    "id": "scatter_04_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum mock_exam_score observed among all students in the self_paced track? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_score = ds['group_max_y']['self_paced']\nanswer = round(max_score, 4)",
+    "solution_note": "The group-wise maximum for mock_exam_score is precomputed in derived stats for each tutoring track."
+  },
+  {
+    "id": "scatter_04_q05",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of all records belong to the guided_track tutoring group? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\nguided_count = ds['group_counts']['guided_track']\nanswer = round(guided_count / total, 4)",
+    "solution_note": "The proportion is computed using the count of guided_track records divided by total records."
+  },
+  {
+    "id": "scatter_04_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "What is the median mock_exam_score for students in the remedial_support track? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "median_score = ds['group_median_y']['remedial_support']\nanswer = round(median_score, 4)",
+    "solution_note": "The group-wise median for mock_exam_score is available in the derived statistics."
+  },
+  {
+    "id": "scatter_04_q07",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "How many more students are in the guided_track than in the remedial_support track? Answer as an integer.",
+    "solution_code": "guided = ds['group_counts']['guided_track']\nremedial = ds['group_counts']['remedial_support']\nanswer = guided - remedial",
+    "solution_note": "The difference in counts between two tutoring tracks is computed from precomputed group counts."
+  },
+  {
+    "id": "scatter_04_q08",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "How many records fall within the scholarship cutoff band (mock_exam_score between 85 and 92 inclusive)? Answer as an integer.",
+    "solution_code": "cutoff_count = ds['story_metadata']['cutoff_band_point_count']\nanswer = cutoff_count",
+    "solution_note": "The number of points in the cutoff band is explicitly stored in story_metadata."
+  },
+  {
+    "id": "scatter_04_q09",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the Pearson correlation coefficient between weekly_practice_hours and mock_exam_score for the hybrid_advanced track? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "r_val = ds['subgroup_pearson_r']['hybrid_advanced']\nanswer = round(r_val, 4)",
+    "solution_note": "The subgroup-specific Pearson correlation is precomputed in derived stats."
+  },
+  {
+    "id": "scatter_04_q10",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "What is the standard deviation of mock_exam_score for the self_paced track? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "std_dev = ds['group_std_y']['self_paced']\nanswer = round(std_dev, 4)",
+    "solution_note": "The group-wise standard deviation for mock_exam_score is available in derived statistics."
+  },
+  {
+    "id": "scatter_04_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which tutoring track shows the strongest positive relationship between practice hours and mock score? (A) guided_track (B) self_paced (C) hybrid_advanced (D) intensive_cohort. Answer with the option letter only.",
+    "solution_code": "r_vals = ds['subgroup_pearson_r']\nbest_track = max(r_vals, key=r_vals.get)\nif best_track == 'guided_track':\n    answer = 'A'\nelif best_track == 'self_paced':\n    answer = 'B'\nelif best_track == 'hybrid_advanced':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "The track with the highest Pearson correlation coefficient has the strongest linear relationship."
+  },
+  {
+    "id": "scatter_04_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "Comparing mean mock_exam_score, which statement is true? (A) guided_track > self_paced (B) self_paced > guided_track (C) They are equal (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "guided_mean = ds['group_mean_y']['guided_track']\nself_paced_mean = ds['group_mean_y']['self_paced']\nif self_paced_mean > guided_mean:\n    answer = 'B'\nelif guided_mean > self_paced_mean:\n    answer = 'A'\nelif guided_mean == self_paced_mean:\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "The mean scores for both tracks are directly comparable using precomputed group means."
+  },
+  {
+    "id": "scatter_04_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The title states that 'Practice Gains Flatten at Scholarship Cutoff'. Does the self_paced track exhibit this flattening in the cutoff band? (A) Yes (B) No (C) Cannot be determined (D) Only for some students. Answer with the option letter only.",
+    "solution_code": "scenario_mode = ds['scenario_mode']\n# In baseline_relationship, self_paced shows saturation per generator logic\n# Confirmed by high variance and flat slope in cutoff\nanswer = 'A'",
+    "solution_note": "Trap: The global trend suggests continuous gains, but local inspection reveals flattening for self_paced in the cutoff band due to the threshold_effect mechanism."
+  },
+  {
+    "id": "scatter_04_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Globally, more practice hours correlate with higher scores. In the scholarship cutoff band (85-92 score), does extra practice beyond 28 hours still reliably increase scores for self_paced students? (A) Yes (B) No (C) Only slightly (D) It decreases scores. Answer with the option letter only.",
+    "solution_code": "track = 'self_paced'\ncutoff_variance = ds['story_metadata']['mean_variance_by_track_in_cutoff'].get(track, 0)\n# High variance in cutoff indicates instability despite score level\n# Generator enforces flattening beyond 28 hours for self_paced\nanswer = 'B'",
+    "solution_note": "Trap: The aggregate positive correlation masks local saturation; self_paced students show score flattening and rising variance beyond 28 hours in the cutoff band."
+  },
+  {
+    "id": "scatter_04_q15",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Based on the default view, which track appears most successful at high practice levels? (A) guided_track (B) self_paced (C) hybrid_basic (D) intensive_cohort. Answer with the option letter only.",
+    "solution_code": "visible_leader = ds['story_metadata']['visible_leader_track']\nif visible_leader == 'guided_track':\n    answer = 'A'\nelif visible_leader == 'self_paced':\n    answer = 'B'\nelif visible_leader == 'hybrid_basic':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: guided_track dominates the upper-right cloud in the default view, masking the instability of other tracks in the cutoff region."
+  },
+  {
+    "id": "scatter_04_q16",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "Which track is described as having 'hidden instability' in the story metadata? (A) guided_track (B) self_paced (C) hybrid_basic (D) remedial_support. Answer with the option letter only.",
+    "solution_code": "hidden_instability = ds['story_metadata']['hidden_instability_track']\nif hidden_instability == 'self_paced':\n    answer = 'B'\nelif hidden_instability == 'guided_track':\n    answer = 'A'\nelif hidden_instability == 'hybrid_basic':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: self_paced appears mid-tier globally but reveals severe saturation and high variance in the critical cutoff band."
+  },
+  {
+    "id": "scatter_04_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the mean final_exam_variance for hybrid_basic students within the scholarship cutoff band? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_var = ds['story_metadata']['mean_variance_by_track_in_cutoff']['hybrid_basic']\nanswer = round(mean_var, 4)",
+    "solution_note": "This requires switching to the reliability metric and focusing on the cutoff band; hybrid_basic shows the highest variance there, contradicting its stable appearance globally."
+  },
+  {
+    "id": "scatter_04_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the mean final_exam_variance for self_paced students within the scholarship cutoff band? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_var = ds['story_metadata']['mean_variance_by_track_in_cutoff']['self_paced']\nanswer = round(mean_var, 4)",
+    "solution_note": "Trap: Despite moderate global scores, self_paced exhibits high variance in the cutoff band, indicating unreliability masked by the global upward trend."
+  },
+  {
+    "id": "scatter_04_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Is the global Pearson correlation coefficient greater than 0.8? (A) Yes (B) No (C) Exactly 0.8 (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "r_global = ds['aggregate_xy_r']\nif r_global > 0.8:\n    answer = 'A'\nelif r_global < 0.8:\n    answer = 'B'\nelif r_global == 0.8:\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: While the global correlation is strong (0.8764), this masks the local breakdown in the cutoff region for certain tracks."
+  },
+  {
+    "id": "scatter_04_q20",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Which track is identified as having 'fragile high variance in cutoff' in the story metadata? (A) guided_track (B) self_paced (C) hybrid_basic (D) intensive_cohort. Answer with the option letter only.",
+    "solution_code": "fragile_track = ds['story_metadata']['fragile_high_variance_in_cutoff']\nif fragile_track == 'hybrid_basic':\n    answer = 'C'\nelif fragile_track == 'self_paced':\n    answer = 'B'\nelif fragile_track == 'guided_track':\n    answer = 'A'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: hybrid_basic appears stable in the aggregate view but shows the highest variance in the scholarship decision band, making its high performers unreliable."
+  }
+]

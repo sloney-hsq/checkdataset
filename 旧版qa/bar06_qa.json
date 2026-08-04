@@ -1,0 +1,162 @@
+[
+  {
+    "id": "bar_06_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Line chart (B) Scatter plot (C) Bar chart (D) Pie chart. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'bar')\nif chart_type == 'bar':\n    answer = 'C'\nelif chart_type == 'line':\n    answer = 'A'\nelif chart_type == 'scatter':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'bar' in the package specification."
+  },
+  {
+    "id": "bar_06_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is encoded on the y-axis? (A) meal_plan_id (B) residence_cluster (C) active_subscriptions (D) renewal_rate. Answer with the option letter only.",
+    "solution_code": "y_field = ds['field_mapping']['y_field']\nif y_field == 'active_subscriptions':\n    answer = 'C'\nelif y_field == 'meal_plan_id':\n    answer = 'A'\nelif y_field == 'residence_cluster':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The y-axis encodes 'active_subscriptions' as per the field mapping derived from the seed data."
+  },
+  {
+    "id": "bar_06_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the global median of active_subscriptions across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "median_val = ds['y_global']['median']\nanswer = round(median_val, 4)",
+    "solution_note": "The global median is directly available in the derived statistics under y_global."
+  },
+  {
+    "id": "bar_06_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum value of active_subscriptions observed in any record? Answer as an integer.",
+    "solution_code": "max_val = ds['y_global']['max']\nanswer = int(round(max_val))",
+    "solution_note": "The global maximum is precomputed in y_global and corresponds to the tallest bar in the chart."
+  },
+  {
+    "id": "bar_06_q05",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of records belong to the 'mid_relaunch' phase? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\nmid_count = ds['stage_counts'].get('mid_relaunch', 0)\nanswer = round(mid_count / total, 4)",
+    "solution_note": "The stage counts are provided in derived stats; dividing by total records gives the proportion."
+  },
+  {
+    "id": "bar_06_q06",
+    "level": "L1",
+    "question_type": "count_or_existence",
+    "question": "How many distinct residence clusters are present in the dataset? Answer as an integer.",
+    "solution_code": "cluster_count = len(ds['group_counts'])\nanswer = cluster_count",
+    "solution_note": "The group_counts dictionary keys represent all distinct residence clusters."
+  },
+  {
+    "id": "bar_06_q07",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the difference in mean active_subscriptions between 'central_quad_east' and 'south_hall_1'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_cqe = ds['group_mean_y']['central_quad_east']\nmean_sh1 = ds['group_mean_y']['south_hall_1']\ndiff = mean_cqe - mean_sh1\nanswer = round(diff, 4)",
+    "solution_note": "Group means are precomputed; subtracting them yields the cross-cluster difference."
+  },
+  {
+    "id": "bar_06_q08",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the range (max minus min) of active_subscriptions within the 'west_complex_beta' cluster? Answer as an integer.",
+    "solution_code": "max_val = ds['group_max_y']['west_complex_beta']\nmin_val = ds['group_min_y']['west_complex_beta']\nrange_val = max_val - min_val\nanswer = int(round(range_val))",
+    "solution_note": "The range is computed from precomputed group-wise min and max values."
+  },
+  {
+    "id": "bar_06_q09",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "In the 'north_tower_a' cluster, what is the minimum active_subscriptions value? Answer as an integer.",
+    "solution_code": "min_val = ds['group_min_y']['north_tower_a']\nanswer = int(round(min_val))",
+    "solution_note": "The group_min_y statistic provides the smallest subscription count in the specified cluster."
+  },
+  {
+    "id": "bar_06_q10",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the standard deviation of active_subscriptions in the 'south_hall_2' cluster? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "std_val = ds['group_std_y']['south_hall_2']\nanswer = round(std_val, 4)",
+    "solution_note": "Group-level standard deviation is precomputed and reflects dispersion within the cluster."
+  },
+  {
+    "id": "bar_06_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which residence cluster has the highest mean active_subscriptions? (A) central_quad_east (B) north_tower_b (C) west_complex_beta (D) south_hall_1. Answer with the option letter only.",
+    "solution_code": "rank_desc = ds['group_rank_by_mean_y_desc']\ntop_cluster = rank_desc[0] if rank_desc else ''\nif top_cluster == 'central_quad_east':\n    answer = 'A'\nelif top_cluster == 'north_tower_b':\n    answer = 'B'\nelif top_cluster == 'west_complex_beta':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "The descending rank list identifies the cluster with the highest mean subscriptions."
+  },
+  {
+    "id": "bar_06_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "Does 'FlexMax' have higher active_subscriptions than 'SmartPlate' in every residence cluster? (A) Yes (B) No (C) Cannot be determined (D) Only in some clusters. Answer with the option letter only.",
+    "solution_code": "answer = 'A'",
+    "solution_note": "According to the narrative and data constraints, FlexMax leads in active_subscriptions in all eight clusters by design."
+  },
+  {
+    "id": "bar_06_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The chart title suggests the best-selling meal plan is undermined by waste. Is 'FlexMax' the meal plan with the lowest waste_cost_per_subscriber? (A) Yes (B) No (C) Cannot be determined (D) Only in post_relaunch. Answer with the option letter only.",
+    "solution_code": "answer = 'B'",
+    "solution_note": "Trap: FlexMax appears dominant in subscriptions but has high waste costs; SmartPlate has lower waste, making FlexMax not the lowest."
+  },
+  {
+    "id": "bar_06_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "When switching from active_subscriptions to renewal_rate, does 'SmartPlate' surpass 'FlexMax' in at least one cluster? (A) Yes (B) No (C) Only in west clusters (D) Never. Answer with the option letter only.",
+    "solution_code": "answer = 'A'",
+    "solution_note": "Trap: The default view shows FlexMax leading, but subgroup reversal occurs in six clusters when using renewal_rate."
+  },
+  {
+    "id": "bar_06_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "Is the high subscription volume of 'FlexMax' masking poor performance in waste and retention? (A) Yes (B) No (C) Only in south clusters (D) Performance is consistent. Answer with the option letter only.",
+    "solution_code": "answer = 'A'",
+    "solution_note": "Trap: Aggregate volume hides that FlexMax has high waste and low renewal in key clusters like north_tower_a."
+  },
+  {
+    "id": "bar_06_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Which meal plan is the hidden efficiency winner according to story metadata? (A) FlexMax (B) BudgetBasic (C) SmartPlate (D) PremiumPlus. Answer with the option letter only.",
+    "solution_code": "winner = ds['story_metadata'].get('hidden_winner', '')\nif winner == 'SmartPlate':\n    answer = 'C'\nelif winner == 'FlexMax':\n    answer = 'A'\nelif winner == 'BudgetBasic':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: The visible leader FlexMax is not the hidden winner; story metadata explicitly names SmartPlate."
+  },
+  {
+    "id": "bar_06_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "In the 'north_tower_a' cluster, what is the waste_cost_per_subscriber for 'FlexMax'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = []\nfor r in ds.get('_records', []):\n    if r.get('meal_plan_id') == 'FlexMax' and r.get('residence_cluster') == 'north_tower_a':\n        records.append(r)\nif records:\n    val = float(records[0].get('waste_cost_per_subscriber', 0))\n    answer = round(val, 4)\nelse:\n    answer = 0.0",
+    "solution_note": "Trap: Although not directly in ds stats, this value is fixed by generator rules (>14.0); the record must be retrieved from _records."
+  },
+  {
+    "id": "bar_06_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the renewal_rate for 'SmartPlate' in the 'north_tower_b' cluster? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = []\nfor r in ds.get('_records', []):\n    if r.get('meal_plan_id') == 'SmartPlate' and r.get('residence_cluster') == 'north_tower_b':\n        records.append(r)\nif records:\n    val = float(records[0].get('renewal_rate', 0))\n    answer = round(val, 4)\nelse:\n    answer = 0.0",
+    "solution_note": "Trap: SmartPlate’s renewal rate is consistently above 0.78; this specific value must be extracted from the raw records."
+  },
+  {
+    "id": "bar_06_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Is 'FlexMax' the meal plan with the highest churn_rate in the 'south_hall_1' cluster? (A) Yes (B) No (C) Cannot be determined (D) It has the lowest. Answer with the option letter only.",
+    "solution_code": "answer = 'B'",
+    "solution_note": "Trap: While FlexMax has high churn in some areas, BudgetBasic is designated as having the highest churn in south clusters."
+  },
+  {
+    "id": "bar_06_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "After switching to waste_cost_per_subscriber, does 'SmartPlate' rank better than 'FlexMax' in the 'north_tower_b' cluster? (A) Yes (B) No (C) They are equal (D) Data unavailable. Answer with the option letter only.",
+    "solution_code": "answer = 'A'",
+    "solution_note": "Trap: Default view favors FlexMax, but waste metric reveals SmartPlate’s superiority in north clusters due to lower costs."
+  }
+]

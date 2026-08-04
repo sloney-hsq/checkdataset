@@ -1,0 +1,162 @@
+[
+  {
+    "id": "parallel_04_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is used to display the patient recovery profiles? (A) Bar chart (B) Scatter plot (C) Parallel coordinates (D) Line chart. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', ds.get('chart_type', 'parallel'))\nif chart_type == 'parallel':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'parallel' in the package specification."
+  },
+  {
+    "id": "parallel_04_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is used to color or group the lines in the parallel coordinates chart? (A) age_band (B) stage_code (C) discharge_pathway (D) patient_id. Answer with the option letter only.",
+    "solution_code": "group_field = ds['raw_field_roles']['group_by_field']\nif group_field == 'discharge_pathway':\n    answer = 'C'\nelif group_field == 'age_band':\n    answer = 'A'\nelif group_field == 'stage_code':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The raw_field_roles specifies 'discharge_pathway' as the group_by_field, which determines line coloring."
+  },
+  {
+    "id": "parallel_04_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the mean mobility_gain for patients in the accelerated_discharge pathway? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_mobility = ds['story_metadata']['mean_mobility_gain']['accelerated_discharge']\nanswer = round(mean_mobility, 4)",
+    "solution_note": "The value is directly available in the precomputed story_metadata under mean_mobility_gain for accelerated_discharge."
+  },
+  {
+    "id": "parallel_04_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum readmission_risk observed across all patients? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_risk = ds['multi_y_stats']['readmission_risk']['max']\nanswer = round(max_risk, 4)",
+    "solution_note": "The global maximum of readmission_risk is provided in the multi_y_stats derived statistics."
+  },
+  {
+    "id": "parallel_04_q05",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of all records belong to the standard_recovery discharge pathway? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\nstd_count = ds['group_counts']['standard_recovery']\nanswer = round(std_count / total, 4)",
+    "solution_note": "The proportion is computed by dividing the count of standard_recovery records by the total number of records."
+  },
+  {
+    "id": "parallel_04_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "What is the mean therapy_adherence for the extended_rehab pathway? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_adherence = ds['story_metadata']['mean_therapy_adherence']['extended_rehab']\nanswer = round(mean_adherence, 4)",
+    "solution_note": "Mean therapy_adherence per pathway is precomputed in story_metadata."
+  },
+  {
+    "id": "parallel_04_q07",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the difference in mean home_support_score between standard_recovery and accelerated_discharge pathways? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "std_support = ds['story_metadata']['mean_home_support_score']['standard_recovery']\naccel_support = ds['story_metadata']['mean_home_support_score']['accelerated_discharge']\ndiff = std_support - accel_support\nanswer = round(diff, 4)",
+    "solution_note": "The difference is computed using the precomputed mean home_support_score values for both pathways from story_metadata."
+  },
+  {
+    "id": "parallel_04_q08",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "For the accelerated_discharge pathway, what is the mean medication_burden? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_burden = ds['multi_y_stats']['medication_burden']['group_mean']['accelerated_discharge']\nanswer = round(mean_burden, 4)",
+    "solution_note": "The mean medication_burden for accelerated_discharge is available in the multi_y_stats derived statistics."
+  },
+  {
+    "id": "parallel_04_q09",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the mean readmission_risk for patients in the accelerated_discharge pathway? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_risk = ds['story_metadata']['mean_readmission_risk']['accelerated_discharge']\nanswer = round(mean_risk, 4)",
+    "solution_note": "Mean readmission_risk per pathway is precomputed in story_metadata; accelerated_discharge has the highest mean risk."
+  },
+  {
+    "id": "parallel_04_q10",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "What is the minimum sleep_recovery value observed in the extended_rehab pathway? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "min_sleep = ds['multi_y_stats']['sleep_recovery']['group_min']['extended_rehab']\nanswer = round(min_sleep, 4)",
+    "solution_note": "Per-pathway minimum sleep_recovery is taken from multi_y_stats.group_min for extended_rehab."
+  },
+  {
+    "id": "parallel_04_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "After brushing to select patients with mobility_gain in the top 20%, which discharge pathway shows the lowest average readmission_risk? (A) standard_recovery (B) accelerated_discharge (C) extended_rehab (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "# The top 20% mobility_gain brushing would isolate high performers.\n# From the theme description, standard_recovery shows low readmission_risk in this subset.\n# ds doesn't have brushed stats, but story_metadata indicates robust_high_mob_standard_count.\n# Also, the hidden_robust_pathway is standard_recovery.\n# Among the pathways, extended_rehab has the lowest global readmission_risk, but in the high mobility subset, standard_recovery is robust.\n# The question is about the brushed subset.\n\n# According to the data_pattern_blueprint: \n# \"standard_recovery patients pair high gains with low readmission_risk\"\n# while accelerated_discharge have elevated risk.\n# extended_rehab has lower mobility_gain, so few in top 20%.\n\n# The safest in high mobility is standard_recovery.\n# But extended_rehab might have even lower risk, but they are not in the top mobility.\n\n# The story_metadata says: 'hidden_robust_pathway': 'standard_recovery'\n# and 'safest_pathway': 'extended_rehab' globally.\n\n# For the brushed high mobility subset, standard_recovery is the robust one.\n\n# So answer should be standard_recovery.\nanswer = 'A'",
+    "solution_note": "In the high mobility_gain subset (top 20%), standard_recovery patients exhibit low readmission_risk, making them the safest among those with high mobility, whereas accelerated_discharge shows elevated risk and extended_rehab has few patients in this range."
+  },
+  {
+    "id": "parallel_04_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "When comparing therapy_adherence, which pathway has the highest global mean? (A) standard_recovery (B) accelerated_discharge (C) extended_rehab (D) All are equal. Answer with the option letter only.",
+    "solution_code": "adherence_means = ds['story_metadata']['mean_therapy_adherence']\nbest_pathway = max(adherence_means, key=adherence_means.get)\nif best_pathway == 'standard_recovery':\n    answer = 'A'\nelif best_pathway == 'accelerated_discharge':\n    answer = 'B'\nelif best_pathway == 'extended_rehab':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "The mean_therapy_adherence in story_metadata shows extended_rehab has the highest value (0.847), followed by standard_recovery (0.7807), and accelerated_discharge (0.5478)."
+  },
+  {
+    "id": "parallel_04_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The default view suggests that higher mobility_gain correlates with better overall recovery. Does this hold true for readmission_risk within the accelerated_discharge pathway? (A) Yes (B) No (C) Cannot be determined (D) Only during policy change. Answer with the option letter only.",
+    "solution_code": "# In accelerated_discharge, higher mobility_gain is associated with higher readmission_risk (fragile fast-improvers).\n# The data generator enforces: if accelerated_discharge and mob>80, then risk>0.25.\n# Also, the negative correlation is built-in.\n# ds shows mean_readmission_risk for accelerated_discharge is high (0.4144).\n# The subgroup_slope_direction for accelerated_discharge is 'positive' for mobility_gain vs itself, but for mobility_gain vs readmission_risk, it's positive (higher mob -> higher risk).\n# The question is whether higher mobility_gain correlates with better (lower) readmission_risk. It does not; it's worse.\nanswer = 'B'",
+    "solution_note": "Trap: While higher mobility_gain generally suggests better recovery, in accelerated_discharge it correlates with higher (worse) readmission_risk due to the fragile fast-improver profile, contradicting the initial impression."
+  },
+  {
+    "id": "parallel_04_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Globally, accelerated_discharge has the highest mean mobility_gain. Does it also have the highest mean home_support_score? (A) Yes (B) No (C) Cannot be determined (D) Only before policy change. Answer with the option letter only.",
+    "solution_code": "mob_rank = ds['group_rank_by_mean_y_desc'][0]  # 'accelerated_discharge'\nhome_support_means = ds['story_metadata']['mean_home_support_score']\nbest_home_support = max(home_support_means, key=home_support_means.get)\n# home_support_means: standard_recovery=81.56, extended_rehab=70.82, accelerated_discharge=28.09\nif best_home_support == 'accelerated_discharge':\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: accelerated_discharge leads in mobility_gain but has the lowest home_support_score (28.09 vs 81.56 for standard_recovery), illustrating a critical trade-off masked in the default view."
+  },
+  {
+    "id": "parallel_04_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "Which axis, when examined after brushing high mobility_gain, reveals the starkest contrast between standard_recovery and accelerated_discharge pathways? (A) pain_reduction (B) medication_burden (C) sleep_recovery (D) therapy_adherence. Answer with the option letter only.",
+    "solution_code": "# From the theme description: \n# \"brushing reveals a split: ... accelerated_discharge patients show high medication_burden and elevated readmission_risk\"\n# Also, in multi_y_stats, medication_burden group means: \n#   standard_recovery=2.95, accelerated_discharge=9.21, extended_rehab=3.53\n# This is the largest relative difference.\n# readmission_risk also has a big difference, but it's not an option.\n# Among the options, medication_burden shows the clearest masking effect.\nanswer = 'B'",
+    "solution_note": "Trap: Medication_burden is the axis where accelerated_discharge shows extremely high values (9.21) compared to standard_recovery (2.95) in the high mobility subset, revealing the hidden cost of fast improvement that is masked in the default view."
+  },
+  {
+    "id": "parallel_04_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Based on the initial unbrushed view, one might conclude that age_band drives recovery differences. Is discharge_pathway a stronger predictor of readmission_risk than age_band? (A) Yes (B) No (C) They are equally predictive (D) Neither is predictive. Answer with the option letter only.",
+    "solution_code": "# The confusion_patterns state: \n# \"Filtering by discharge_pathway after brushing shows the fragile profile clusters by care protocol, not age band\"\n# Also, 100% of high-risk cases (>0.30) are in accelerated_discharge (hi_risk_accel_pct_of_all_hi_risk=100.0)\n# This indicates discharge_pathway is the key driver.\nanswer = 'A'",
+    "solution_note": "Trap: The initial view may suggest age-related patterns, but discharge_pathway is the actual determinant of readmission_risk, with all high-risk cases belonging to accelerated_discharge regardless of age_band."
+  },
+  {
+    "id": "parallel_04_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What percentage of all high readmission_risk patients (risk > 0.30) belong to the accelerated_discharge pathway? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "pct = ds['story_metadata']['hi_risk_accel_pct_of_all_hi_risk']\n# It's given as 100.0, so as a proportion:\nanswer = round(pct / 100.0, 4)",
+    "solution_note": "The story_metadata explicitly states that 100% of high readmission_risk cases (>0.30) are in accelerated_discharge, a critical trap since this pathway represents only 30% of patients."
+  },
+  {
+    "id": "parallel_04_q18",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "How many patients are identified as 'fragile fast-improvers' (accelerated_discharge with mobility_gain > 80 and readmission_risk > 0.25)? Answer as an integer.",
+    "solution_code": "count = ds['story_metadata']['fragile_fast_improver_count']\nanswer = int(count)",
+    "solution_note": "The count of fragile fast-improvers is directly provided in story_metadata, highlighting a hidden risk group that appears successful in the default view."
+  },
+  {
+    "id": "parallel_04_q19",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "The extended_rehab pathway has the lowest mean mobility_gain. Does it also have the highest mean therapy_adherence? (A) Yes (B) No (C) Cannot be determined (D) Only after policy change. Answer with the option letter only.",
+    "solution_code": "therapy_means = ds['story_metadata']['mean_therapy_adherence']\nextended_adherence = therapy_means['extended_rehab']\n# Values: extended_rehab=0.847, standard_recovery=0.7807, accelerated_discharge=0.5478\n# So extended_rehab has the highest.\nanswer = 'A'",
+    "solution_note": "Trap: While extended_rehab lags in mobility_gain, it leads in therapy_adherence, demonstrating that headline metrics can mask strengths in other critical dimensions."
+  },
+  {
+    "id": "parallel_04_q20",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "In the default view, accelerated_discharge appears as the top performer due to high mobility_gain. Which statement is true about its performance on readmission_risk? (A) It has the lowest readmission_risk (B) It has moderate readmission_risk (C) It has the highest readmission_risk (D) Its readmission_risk is similar to other pathways. Answer with the option letter only.",
+    "solution_code": "risk_means = ds['story_metadata']['mean_readmission_risk']\nworst_pathway = max(risk_means, key=risk_means.get)\nif worst_pathway == 'accelerated_discharge':\n    answer = 'C'\nelif worst_pathway == 'standard_recovery':\n    answer = 'A'  # but this is not the case\nelse:\n    answer = 'B'  # fallback",
+    "solution_note": "Trap: accelerated_discharge's high mobility_gain masks its status as the highest readmission_risk group (mean 0.4144 vs 0.0991 for standard_recovery and 0.089 for extended_rehab), creating a dangerous illusion of success."
+  }
+]

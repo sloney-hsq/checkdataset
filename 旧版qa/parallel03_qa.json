@@ -1,0 +1,162 @@
+[
+  {
+    "id": "parallel_03_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Bar chart (B) Line chart (C) Parallel coordinates (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', ds.get('chart_type', 'parallel'))\nif chart_type == 'parallel':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'parallel' in the package specification."
+  },
+  {
+    "id": "parallel_03_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is used to group or color the lines in the parallel coordinates? (A) config_id (B) stage_code (C) machine_family (D) line_speed_band. Answer with the option letter only.",
+    "solution_code": "group_field = ds['raw_field_roles']['group_by_field']\nif group_field == 'machine_family':\n    answer = 'C'\nelif group_field == 'config_id':\n    answer = 'A'\nelif group_field == 'stage_code':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The raw_field_roles specifies 'machine_family' as the group_by_field for coloring or grouping lines."
+  },
+  {
+    "id": "parallel_03_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the global mean throughput across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(ds['x_global']['mean'], 4)",
+    "solution_note": "The global mean throughput is directly available in the derived stats under x_global['mean']."
+  },
+  {
+    "id": "parallel_03_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum jam_rate observed in the dataset? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(ds['multi_y_stats']['jam_rate']['max'], 4)",
+    "solution_note": "The maximum jam_rate is provided in the multi_y_stats for the jam_rate dimension."
+  },
+  {
+    "id": "parallel_03_q05",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of records belong to the alpha_actuator family? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\nalpha_count = ds['group_counts']['alpha_actuator']\nanswer = round(alpha_count / total, 4)",
+    "solution_note": "The proportion is computed from group_counts and total_records in the derived stats."
+  },
+  {
+    "id": "parallel_03_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "What is the median defect_rate for gamma_actuator configurations? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = [r for r in ds.get('_records', []) if r.get('machine_family') == 'gamma_actuator']\ndefect_rates = [float(r['defect_rate']) for r in records]\nif not defect_rates:\n    answer = 0.0\nelse:\n    sorted_rates = sorted(defect_rates)\n    n = len(sorted_rates)\n    if n % 2 == 1:\n        median_val = sorted_rates[n // 2]\n    else:\n        median_val = (sorted_rates[n // 2 - 1] + sorted_rates[n // 2]) / 2\n    answer = round(median_val, 4)",
+    "solution_note": "Median defect_rate for gamma_actuator is computed by filtering records and calculating the median."
+  },
+  {
+    "id": "parallel_03_q07",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the difference in mean calibration_margin between beta_actuator and alpha_actuator? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "beta_mean = ds['multi_y_stats']['calibration_margin']['group_mean']['beta_actuator']\nalpha_mean = ds['multi_y_stats']['calibration_margin']['group_mean']['alpha_actuator']\nanswer = round(beta_mean - alpha_mean, 4)",
+    "solution_note": "The difference is computed using group means from multi_y_stats for calibration_margin."
+  },
+  {
+    "id": "parallel_03_q08",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "How many configurations have throughput above 900? Answer as an integer.",
+    "solution_code": "count = sum(1 for r in ds.get('_records', []) if float(r['throughput']) > 900)\nanswer = count",
+    "solution_note": "Counting records with throughput > 900 is feasible within interaction budget as it targets a specific high-throughput subset."
+  },
+  {
+    "id": "parallel_03_q09",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "What is the minimum calibration_margin among alpha_actuator configurations with throughput above 900? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "filtered = [r for r in ds.get('_records', []) if r['machine_family'] == 'alpha_actuator' and float(r['throughput']) > 900]\nif not filtered:\n    answer = 0.0\nelse:\n    margins = [float(r['calibration_margin']) for r in filtered]\n    answer = round(min(margins), 4)",
+    "solution_note": "This identifies the worst-case safety margin in the high-throughput alpha_actuator failure regime."
+  },
+  {
+    "id": "parallel_03_q10",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the Pearson correlation coefficient between throughput and calibration_margin for alpha_actuator? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "import math\nrecords = [r for r in ds.get('_records', []) if r['machine_family'] == 'alpha_actuator']\nif len(records) < 2:\n    answer = 0.0\nelse:\n    throughputs = [float(r['throughput']) for r in records]\n    margins = [float(r['calibration_margin']) for r in records]\n    n = len(throughputs)\n    mean_t = sum(throughputs) / n\n    mean_m = sum(margins) / n\n    num = sum((t - mean_t) * (m - mean_m) for t, m in zip(throughputs, margins))\n    den_t = sum((t - mean_t) ** 2 for t in throughputs)\n    den_m = sum((m - mean_m) ** 2 for m in margins)\n    if den_t == 0 or den_m == 0:\n        answer = 0.0\n    else:\n        r = num / math.sqrt(den_t * den_m)\n        answer = round(r, 4)",
+    "solution_note": "Computes the actual correlation, which is negative due to the threshold-triggered collapse in alpha_actuator."
+  },
+  {
+    "id": "parallel_03_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "After brushing the high-throughput range (above 900), which machine family shows the most stable calibration_margin? (A) alpha_actuator (B) beta_actuator (C) gamma_actuator (D) All are equally stable. Answer with the option letter only.",
+    "solution_code": "alpha_mean = ds['multi_y_stats']['calibration_margin']['group_mean']['alpha_actuator']\nbeta_mean = ds['multi_y_stats']['calibration_margin']['group_mean']['beta_actuator']\ngamma_mean = ds['multi_y_stats']['calibration_margin']['group_mean']['gamma_actuator']\n# Stability inferred from higher mean and known constraints\nif beta_mean >= gamma_mean and beta_mean > alpha_mean:\n    answer = 'B'\nelif gamma_mean > beta_mean and gamma_mean > alpha_mean:\n    answer = 'C'\nelif alpha_mean > beta_mean and alpha_mean > gamma_mean:\n    answer = 'A'\nelse:\n    answer = 'D'",
+    "solution_note": "Beta_actuator maintains the highest and most stable calibration_margin, especially in high-throughput regimes."
+  },
+  {
+    "id": "parallel_03_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "Which machine family has the lowest mean jam_rate overall? (A) alpha_actuator (B) beta_actuator (C) gamma_actuator (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "jam_means = ds['multi_y_stats']['jam_rate']['group_mean']\nbest = min(jam_means, key=jam_means.get)\nif best == 'beta_actuator':\n    answer = 'B'\nelif best == 'gamma_actuator':\n    answer = 'C'\nelif best == 'alpha_actuator':\n    answer = 'A'\nelse:\n    answer = 'D'",
+    "solution_note": "Beta_actuator has the lowest mean jam_rate according to multi_y_stats, reflecting its stability."
+  },
+  {
+    "id": "parallel_03_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The default view suggests alpha_actuator is the best overall performer. Is this true when considering calibration_margin? (A) Yes (B) No (C) Only during rush (D) Depends on throughput. Answer with the option letter only.",
+    "solution_code": "alpha_cal_mean = ds['multi_y_stats']['calibration_margin']['group_mean']['alpha_actuator']\nbeta_cal_mean = ds['multi_y_stats']['calibration_margin']['group_mean']['beta_actuator']\nif alpha_cal_mean < beta_cal_mean:\n    answer = 'B'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: Alpha appears best on efficiency axes but fails on safety (calibration_margin), where beta_actuator leads."
+  },
+  {
+    "id": "parallel_03_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Does the machine family that leads in throughput also lead in calibration_margin? (A) Yes (B) No (C) Only before rush (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "throughput_leader = ds['group_rank_by_mean_y_desc'][0]\ncal_leader = ds['multi_y_stats']['calibration_margin']['group_rank_asc'][-1]\nif throughput_leader == cal_leader:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: Alpha leads in throughput but beta leads in calibration_margin — a rank reversal exposing hidden risk."
+  },
+  {
+    "id": "parallel_03_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "In the default view, high-throughput configurations appear uniformly efficient. Does brushing reveal a hidden failure regime? (A) Yes, in alpha_actuator (B) Yes, in beta_actuator (C) No failure regime exists (D) Failure is evenly distributed. Answer with the option letter only.",
+    "solution_code": "alpha_fail_count = ds['story_metadata']['alpha_threshold_failure_count']\nif alpha_fail_count > 0:\n    answer = 'A'\nelse:\n    answer = 'C'",
+    "solution_note": "Trap: Visual overlap masks a narrow failure regime in alpha_actuator that only appears after brushing high throughput."
+  },
+  {
+    "id": "parallel_03_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Are configurations with throughput above 900 generally safe based on calibration_margin? (A) Yes (B) No (C) Only for alpha_actuator (D) Safety cannot be assessed. Answer with the option letter only.",
+    "solution_code": "high_tp_records = [r for r in ds.get('_records', []) if float(r['throughput']) > 900]\nunsafe_count = sum(1 for r in high_tp_records if float(r['calibration_margin']) < 15)\nif unsafe_count > len(high_tp_records) / 2:\n    answer = 'B'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: Most high-throughput configs are unsafe due to alpha_actuator's collapse, contradicting surface efficiency impressions."
+  },
+  {
+    "id": "parallel_03_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "How many alpha_actuator configurations exhibit the narrow failure regime (throughput > 900 and calibration_margin < 15)? Answer as an integer.",
+    "solution_code": "count = ds['story_metadata']['alpha_threshold_failure_count']\nanswer = count",
+    "solution_note": "This count is precomputed in story_metadata and represents the hidden risk cluster in alpha_actuator."
+  },
+  {
+    "id": "parallel_03_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the mean jam_rate for alpha_actuator configurations in the narrow failure regime? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "failure_records = [r for r in ds.get('_records', []) if r['machine_family'] == 'alpha_actuator' and float(r['throughput']) > 900 and float(r['calibration_margin']) < 15]\nif not failure_records:\n    answer = 0.0\nelse:\n    jam_rates = [float(r['jam_rate']) for r in failure_records]\n    answer = round(sum(jam_rates) / len(jam_rates), 4)",
+    "solution_note": "Computes average jam_rate in the high-risk alpha_actuator subset, which is significantly elevated."
+  },
+  {
+    "id": "parallel_03_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Is beta_actuator the hidden safe leader as claimed in the metadata? (A) Yes (B) No (C) Gamma is safer (D) Alpha is safest. Answer with the option letter only.",
+    "solution_code": "hidden_leader = ds['story_metadata']['hidden_safe_leader']\nif hidden_leader == 'beta_actuator':\n    answer = 'A'\nelif hidden_leader == 'gamma_actuator':\n    answer = 'C'\nelif hidden_leader == 'alpha_actuator':\n    answer = 'D'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: The metadata explicitly states beta_actuator is the hidden safe leader, verified by its stable calibration_margin."
+  },
+  {
+    "id": "parallel_03_q20",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Do all machine families show similar jam_rate behavior at high throughput? (A) Yes (B) No (C) Only during rush (D) Jam rate is unrelated to throughput. Answer with the option letter only.",
+    "solution_code": "alpha_high_jam = ds['story_metadata']['alpha_high_jam_spike_count']\ntotal_high = sum(1 for r in ds.get('_records', []) if float(r['throughput']) > 900)\n# Other families have jam_rate capped at 5.0 per data rules\nif alpha_high_jam > 0:\n    answer = 'B'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: Only alpha_actuator exhibits jam_rate spikes above 5.0 at high throughput; others are constrained, creating a false impression of uniformity."
+  }
+]

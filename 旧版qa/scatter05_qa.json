@@ -1,0 +1,162 @@
+[
+  {
+    "id": "scatter_05_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Bar chart (B) Line chart (C) Scatter plot (D) Histogram. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'scatter')\nif chart_type == 'scatter':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'scatter' in the package specification."
+  },
+  {
+    "id": "scatter_05_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is encoded by the size of the points? (A) on_time_delivery_rate (B) temperature_excursion_count (C) shipment_volume (D) trailer_unit_age. Answer with the option letter only.",
+    "solution_code": "size_field = str(ds['raw_field_roles'].get('size_field') or '')\nif size_field == 'shipment_volume':\n    answer = 'C'\nelif size_field == 'on_time_delivery_rate':\n    answer = 'A'\nelif size_field == 'temperature_excursion_count':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The size encoding is mapped to 'shipment_volume' in the series configuration."
+  },
+  {
+    "id": "scatter_05_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the global median of on_time_delivery_rate across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(ds['y_global']['median'], 4)",
+    "solution_note": "The global median of the y-field (on_time_delivery_rate) is directly provided in derived stats."
+  },
+  {
+    "id": "scatter_05_q04",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of all records belong to the 'refrigerated_van' vehicle class? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\nref_van_count = ds['group_counts']['refrigerated_van']\nanswer = round(ref_van_count / total, 4)",
+    "solution_note": "Compute share of refrigerated_van using group counts and total records."
+  },
+  {
+    "id": "scatter_05_q05",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum on_time_delivery_rate observed for the 'refrigerated_truck' vehicle class? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_val = ds['group_max_y']['refrigerated_truck']\nanswer = round(max_val, 4)",
+    "solution_note": "The maximum y-value for refrigerated_truck is precomputed in group_max_y."
+  },
+  {
+    "id": "scatter_05_q06",
+    "level": "L1",
+    "question_type": "count_or_existence",
+    "question": "How many records are there in the 'in_event_1' stage? Answer as an integer.",
+    "solution_code": "answer = ds['stage_counts']['in_event_1']",
+    "solution_note": "The count of records in each stage is provided in stage_counts."
+  },
+  {
+    "id": "scatter_05_q07",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "Within the transit_minutes range [25, 45], how many records have temperature_excursion_count >= 3? Answer as an integer.",
+    "solution_code": "answer = ds['story_metadata']['failure_pocket_point_count']",
+    "solution_note": "The failure pocket is defined as records with transit 25-45, refrigerated vehicles, and excursions >=3; its count is stored in story_metadata."
+  },
+  {
+    "id": "scatter_05_q08",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the difference between the mean on_time_delivery_rate of 'motorcycle_courier' and 'ambient_van'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_mc = ds['group_mean_y']['motorcycle_courier']\nmean_av = ds['group_mean_y']['ambient_van']\nanswer = round(mean_mc - mean_av, 4)",
+    "solution_note": "Compute difference between precomputed group means for the two vehicle classes."
+  },
+  {
+    "id": "scatter_05_q09",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the Pearson correlation coefficient between transit_minutes and on_time_delivery_rate for the 'refrigerated_van' subgroup? Answer as a decimal rounded to 4 places (e.g. -0.1234).",
+    "solution_code": "r = ds['subgroup_pearson_r']['refrigerated_van']\nanswer = round(r, 4)",
+    "solution_note": "The subgroup correlation is precomputed in subgroup_pearson_r."
+  },
+  {
+    "id": "scatter_05_q10",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "What is the minimum on_time_delivery_rate observed for the 'cargo_bike' vehicle class? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "min_val = ds['group_min_y']['cargo_bike']\nanswer = round(min_val, 4)",
+    "solution_note": "The minimum y-value for cargo_bike is precomputed in group_min_y."
+  },
+  {
+    "id": "scatter_05_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which vehicle class shows the weakest (closest to zero) negative correlation between transit_minutes and on_time_delivery_rate? (A) refrigerated_van (B) ambient_van (C) motorcycle_courier (D) cargo_bike. Answer with the option letter only.",
+    "solution_code": "r_vals = ds['subgroup_pearson_r']\n# Find the r value closest to 0 (least negative)\ncandidate = min(r_vals.keys(), key=lambda k: abs(r_vals[k]))\nif candidate == 'motorcycle_courier':\n    answer = 'C'\nelif candidate == 'cargo_bike':\n    answer = 'D'\nelif candidate == 'refrigerated_van':\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Among all subgroups, motorcycle_courier has the Pearson r closest to zero (-0.2303), indicating weakest trend."
+  },
+  {
+    "id": "scatter_05_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "Which loading dock is identified as the dominant risk dock in the failure pocket? (A) dock_a (B) dock_c (C) dock_e (D) dock_g. Answer with the option letter only.",
+    "solution_code": "dominant = ds['story_metadata']['dominant_risk_dock_in_pocket']\nif dominant == 'dock_c':\n    answer = 'B'\nelif dominant == 'dock_e':\n    answer = 'C'\nelif dominant == 'dock_a':\n    answer = 'A'\nelse:\n    answer = 'D'",
+    "solution_note": "The dominant risk dock in the failure pocket is stored in story_metadata and is either dock_c or dock_e."
+  },
+  {
+    "id": "scatter_05_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The default view suggests that short transit times (under 45 minutes) guarantee high punctuality and safety. Is this claim valid when considering temperature excursions? (A) Yes (B) No (C) Cannot be determined (D) Only for ambient vehicles. Answer with the option letter only.",
+    "solution_code": "pocket_count = ds['story_metadata']['failure_pocket_point_count']\nif pocket_count > 0:\n    answer = 'B'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: The dense cloud of short transits appears safe, but the failure pocket (80-120 points) has high excursions despite high punctuality, invalidating the claim."
+  },
+  {
+    "id": "scatter_05_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Does the vehicle class with the highest mean on_time_delivery_rate also have the lowest temperature excursion risk? (A) Yes (B) No (C) Cannot be determined (D) Risk is uniform across classes. Answer with the option letter only.",
+    "solution_code": "gf = str(ds['raw_field_roles'].get('group_by_field') or 'vehicle_class')\nleader = max(ds['group_mean_y'], key=lambda k: ds['group_mean_y'][k])\nmax_exc = {}\nfor r in ds['_records']:\n    g = str(r.get(gf) or '')\n    if not g:\n        continue\n    ex = int(r.get('temperature_excursion_count') or 0)\n    max_exc[g] = max(max_exc.get(g, 0), ex)\nsafest = min(max_exc, key=lambda k: max_exc[k])\nanswer = 'A' if leader == safest else 'B'",
+    "solution_note": "Trap: motorcycle_courier has the highest punctuality mean, but ambient_van has lower temperature excursions (always <=1 vs up to 3), so it doesn't have the lowest risk."
+  },
+  {
+    "id": "scatter_05_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "In the default view, the dense cluster of points with transit_minutes under 45 appears uniformly reliable. What interaction is necessary to reveal the hidden risk within this cluster? (A) Toggle legend to hide ambient vehicles (B) Brush the transit_minutes 25-45 range and switch y-axis to temperature_excursion_count (C) Hover over the largest points to inspect shipment_volume (D) Zoom out to see global trends. Answer with the option letter only.",
+    "solution_code": "answer = 'B'",
+    "solution_note": "Trap: The default punctuality view masks the failure pocket; brushing the 25-45 window and switching to excursion count is required to expose the risk, as per the interaction justification."
+  },
+  {
+    "id": "scatter_05_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Which statement correctly describes the relationship between punctuality and cold-chain safety in the short-transit region? (A) Higher punctuality always indicates better cold-chain safety. (B) Cold-chain safety is independent of punctuality in this region. (C) High punctuality can coexist with poor cold-chain safety for refrigerated vehicles. (D) Only ambient vehicles show high punctuality in this region. Answer with the option letter only.",
+    "solution_code": "answer = 'C'",
+    "solution_note": "Trap: The failure pocket demonstrates that refrigerated vehicles in 25-45 min transit have high punctuality (82-94%) but high excursions (>=3), showing punctuality does not guarantee safety."
+  },
+  {
+    "id": "scatter_05_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What percentage of the failure pocket points belong to 'refrigerated_van'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "share = ds['story_metadata']['refrigerated_failure_pocket_share']\nanswer = round(share, 4)",
+    "solution_note": "The share of refrigerated_van in the failure pocket is precomputed in story_metadata; this reveals the concentration of risk in the apparent leader."
+  },
+  {
+    "id": "scatter_05_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the aggregate Pearson correlation coefficient between transit_minutes and on_time_delivery_rate? Answer as a decimal rounded to 4 places (e.g. -0.1234).",
+    "solution_code": "r = ds['aggregate_xy_r']\nanswer = round(r, 4)",
+    "solution_note": "The strong negative global correlation (-0.9314) masks the local risk structure, creating a false sense of consistent trade-off."
+  },
+  {
+    "id": "scatter_05_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Is it true that all vehicle classes exhibit a strong negative correlation between transit time and punctuality? (A) Yes (B) No (C) Only refrigerated classes do (D) Correlation is positive for all. Answer with the option letter only.",
+    "solution_code": "r_vals = ds['subgroup_pearson_r']\n# Check if all are strongly negative (e.g., < -0.5)\nall_strong = all(r < -0.5 for r in r_vals.values())\nif all_strong:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: While most classes have strong negative correlations, motorcycle_courier (-0.2303) and cargo_bike (-0.5337) are weaker, so the claim is false."
+  },
+  {
+    "id": "scatter_05_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "The default view suggests refrigerated vehicles dominate the high-punctuality short-transit region. After accounting for temperature excursions, which vehicle class is safest for cold-chain shipments in this region? (A) refrigerated_van (B) refrigerated_truck (C) ambient_van (D) None, all refrigerated vehicles show elevated risk. Answer with the option letter only.",
+    "solution_code": "answer = 'D'",
+    "solution_note": "Trap: Although refrigerated vehicles appear dominant and punctual in the short-transit region, they all exhibit elevated temperature excursions there, making none truly safe for cold-chain."
+  }
+]

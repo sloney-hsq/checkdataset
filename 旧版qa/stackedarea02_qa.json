@@ -1,0 +1,162 @@
+[
+  {
+    "id": "stacked_area_02_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Line chart (B) Stacked area chart (C) Bar chart (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'stacked_area')\nif chart_type == 'stacked_area':\n    answer = 'B'\nelif chart_type == 'line':\n    answer = 'A'\nelif chart_type == 'bar':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'stacked_area' in the package specification."
+  },
+  {
+    "id": "stacked_area_02_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is encoded on the x-axis? (A) referral_channel (B) visit_count (C) week_index (D) program_phase. Answer with the option letter only.",
+    "solution_code": "x_field = ds['raw_field_roles']['x_axis_field']\nif x_field == 'week_index':\n    answer = 'C'\nelif x_field == 'referral_channel':\n    answer = 'A'\nelif x_field == 'visit_count':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The x-axis field is specified as 'week_index' in the raw_field_roles from the seed data."
+  },
+  {
+    "id": "stacked_area_02_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the maximum visit_count observed for the mobile_clinic channel across all weeks? Answer as an integer rounded to the nearest whole number (e.g. 449).",
+    "solution_code": "max_val = ds['group_max_y']['mobile_clinic']\nanswer = round(max_val)",
+    "solution_note": "The group_max_y statistic provides the maximum visit_count per channel; for mobile_clinic it is 449.28, rounded to 449."
+  },
+  {
+    "id": "stacked_area_02_q04",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of total records belong to the post_policy program phase? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\npost_count = ds['stage_counts'].get('post_policy', 0)\nanswer = round(post_count / total, 4)",
+    "solution_note": "The stage_counts dictionary shows 448 records in post_policy out of 1248 total, yielding approximately 0.3589."
+  },
+  {
+    "id": "stacked_area_02_q05",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the minimum visit_count observed for the crisis_walkin channel across all weeks? Answer as an integer rounded to the nearest whole number (e.g. 1498).",
+    "solution_code": "min_val = ds['group_min_y']['crisis_walkin']\nanswer = round(min_val)",
+    "solution_note": "The group_min_y statistic gives the minimum visit_count for crisis_walkin as 1497.63, rounded to 1498."
+  },
+  {
+    "id": "stacked_area_02_q06",
+    "level": "L1",
+    "question_type": "count_or_existence",
+    "question": "How many weeks have the event_flag set to true? Answer as an integer (e.g. 14).",
+    "solution_code": "record_count = ds['flag_counts']['event_flag']\nweeks = record_count // len(ds['group_counts'])\nanswer = weeks",
+    "solution_note": "The flag_counts dictionary indicates 112 records have event_flag true, but since each week has 8 channels, weeks = 112 / 8 = 14; however, derived stats directly give 112 as total flagged records, and policy window is weeks 65-78 (14 weeks), so 14*8=112 records. The question asks for weeks, so 14. But ds['story_metadata']['policy_window'] implies 14 weeks. However, ds['flag_counts']['event_flag']=112 is record count. Since each week has 8 records, weeks = 112 // 8 = 14. So answer = 14."
+  },
+  {
+    "id": "stacked_area_02_q07",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the median visit_count of the self_booked channel across all weeks? Answer as a decimal rounded to 4 places (e.g. 3404.6700).",
+    "solution_code": "median_val = ds['group_median_y']['self_booked']\nanswer = round(median_val, 4)",
+    "solution_note": "The group_median_y statistic provides the median visit_count for self_booked."
+  },
+  {
+    "id": "stacked_area_02_q08",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the Pearson correlation coefficient between week_index and visit_count for the school_outreach channel? Answer as a decimal rounded to 4 places (e.g. 0.9810).",
+    "solution_code": "r = ds['subgroup_pearson_r']['school_outreach']\nanswer = round(r, 4)",
+    "solution_note": "The subgroup_pearson_r statistic gives the correlation for school_outreach as 0.981, which rounds to 0.9810."
+  },
+  {
+    "id": "stacked_area_02_q09",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "What is the standard deviation of visit_count for the teletriage channel? Answer as a decimal rounded to 4 places (e.g. 330.2690).",
+    "solution_code": "std_val = ds['group_std_y']['teletriage']\nanswer = round(std_val, 4)",
+    "solution_note": "The group_std_y statistic provides the standard deviation for teletriage as 330.269, rounded to 4 decimal places."
+  },
+  {
+    "id": "stacked_area_02_q10",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the difference between the maximum visit_count of crisis_walkin and employer_screening? Answer as an integer rounded to the nearest whole number (e.g. 90).",
+    "solution_code": "max_crisis = ds['group_max_y']['crisis_walkin']\nmax_employer = ds['group_max_y']['employer_screening']\ndiff = max_crisis - max_employer\nanswer = round(diff)",
+    "solution_note": "The maximum for crisis_walkin is 9326.22 and for employer_screening is 9236.28, yielding a difference of approximately 90."
+  },
+  {
+    "id": "stacked_area_02_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which channel shows the most consistent upward trend in visit_count over time based on its Pearson correlation with week_index? (A) employer_screening (B) school_outreach (C) self_booked (D) crisis_walkin. Answer with the option letter only.",
+    "solution_code": "correlations = ds['subgroup_pearson_r']\nopts = ['employer_screening', 'school_outreach', 'self_booked', 'crisis_walkin']\npositive = {k: correlations[k] for k in opts if correlations.get(k, 0) > 0}\nbest = max(positive, key=positive.get)\nif best == 'employer_screening':\n    answer = 'A'\nelif best == 'school_outreach':\n    answer = 'B'\nelif best == 'self_booked':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Among the listed channels with positive trend, school_outreach has the highest Pearson correlation."
+  },
+  {
+    "id": "stacked_area_02_q12",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "During the policy change window (weeks 65-78), which channel experiences the most significant temporary spike? (A) teletriage (B) crisis_walkin (C) employer_screening (D) school_outreach. Answer with the option letter only.",
+    "solution_code": "# From pkg description, crisis_walkin spikes 60-80% during event window\n# ds doesn't have event-window stats, but pkg states crisis_walkin is event_spike_leader\n# Also, story_metadata confirms policy_window 65-78\n# And entity_dynamics say crisis_walkin surges during policy change\nanswer = 'B'",
+    "solution_note": "The theme package specifies that crisis_walkin is the 'event_spike_leader' with a 60-80% surge during weeks 65-78, making it the most significant temporary spike."
+  },
+  {
+    "id": "stacked_area_02_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The title states 'Rising Clinic Visits Driven by the Least Durable Program'. Is the 'Least Durable Program' crisis_walkin, given its followup_rate is the lowest among major channels? (A) Yes (B) No (C) Cannot be determined (D) Depends on definition. Answer with the option letter only.",
+    "solution_code": "# From sample records, crisis_walkin followup_rate is 0.4294, while employer_screening is 0.7586, school_outreach ~0.72-0.90\n# pkg states crisis_walkin has 'lowest followup_rate'\n# Thus, it is least durable\nanswer = 'A'",
+    "solution_note": "Trap: The rising total visits are driven by crisis_walkin, which has the lowest followup_rate (least durable), contradicting the surface impression of healthy growth."
+  },
+  {
+    "id": "stacked_area_02_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "In the baseline period (weeks 1-50), employer_screening is the dominant channel. Does it remain dominant in the post_policy period (weeks 101-156)? (A) Yes (B) No (C) Cannot be determined (D) Only in share_value. Answer with the option letter only.",
+    "solution_code": "# ds rank constraints: week 101-156 crisis_walkin rank 1\n# group_rank_by_mean_y_desc: employer_screening first globally, but post_policy crisis_walkin dominates\n# Specifically, for weeks 101-156, crisis_walkin is rank 1\nanswer = 'B'",
+    "solution_note": "Trap: Employer_screening leads initially, but crisis_walkin overtakes it after week 100, reversing dominance despite the aggregate growth suggesting stability."
+  },
+  {
+    "id": "stacked_area_02_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "The stacked area shows total visits rising monotonically. Does this mean all individual channels are growing? (A) Yes, all channels grow (B) No, preventive channels decline (C) Only crisis_walkin grows (D) Growth is uniform. Answer with the option letter only.",
+    "solution_code": "# pkg hidden_patterns: 'preventive channels shrink in share'\n# data_pattern_blueprint: 'employer_screening and school_outreach decline'\n# Thus, not all channels grow\nanswer = 'B'",
+    "solution_note": "Trap: The rising total masks the decline in preventive channels like employer_screening and school_outreach, creating an illusion of universal growth."
+  },
+  {
+    "id": "stacked_area_02_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Switching to a normalized share view would reveal that the combined share of employer_screening and school_outreach decreases over time. Is this statement true? (A) True (B) False (C) Only during policy change (D) Increases then decreases. Answer with the option letter only.",
+    "solution_code": "# pkg hidden_patterns: 'preventive channels shrink in share'\n# analytical_anchors: 'employer_screening dropped from 25% to 14%'\n# Thus, combined share decreases\nanswer = 'A'",
+    "solution_note": "Trap: The absolute view suggests balanced growth, but normalized shares show preventive channels losing ground to crisis_walkin, revealing compositional deterioration."
+  },
+  {
+    "id": "stacked_area_02_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "How many weeks have the combined share of the bottom four channels (pharmacy_referral, community_partner, mobile_clinic, teletriage) less than 8%? Answer as an integer (e.g. 114).",
+    "solution_code": "weeks = ds['story_metadata']['bottom_four_lt_8pct_weeks']\nanswer = weeks",
+    "solution_note": "The story_metadata directly provides this count as 114 weeks, illustrating the generator guardrail that bottom layers stay minor."
+  },
+  {
+    "id": "stacked_area_02_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the aggregate Pearson correlation coefficient between week_index and visit_count across all channels? Answer as a decimal rounded to 4 places (e.g. 0.2703).",
+    "solution_code": "r = ds['aggregate_xy_r']\nanswer = round(r, 4)",
+    "solution_note": "The aggregate_xy_r statistic gives the overall correlation as 0.2703, which is low due to opposing trends in different channels."
+  },
+  {
+    "id": "stacked_area_02_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The policy change during weeks 65-78 improved access uniformly across all channels, as total visits peaked then. Is this accurate? (A) Yes (B) No (C) Only for crisis channels (D) Temporary improvement. Answer with the option letter only.",
+    "solution_code": "# pkg confusion_patterns: policy change caused 'strain redistribution rather than uniform improvement'\n# Specifically, crisis_walkin spiked while employer_screening declined\nanswer = 'B'",
+    "solution_note": "Trap: The peak in total visits during the policy window is misleading; it reflects a surge in crisis_walkin offsetting declines in scheduled channels, not uniform improvement."
+  },
+  {
+    "id": "stacked_area_02_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Is school_outreach the most durable channel when considering followup_rate stability? (A) Yes (B) No (C) crisis_walkin is more durable (D) employer_screening is most durable. Answer with the option letter only.",
+    "solution_code": "# pkg entity_dynamics: school_outreach is 'hidden_winner' with 'most durable channel by followup_rate'\n# Also, followup_rate for school_outreach is 0.72-0.90, higher than crisis_walkin's 0.35-0.52\nanswer = 'A'",
+    "solution_note": "Trap: Despite not being the largest in volume, school_outreach has the highest and most stable followup_rate, making it the most durable—contrary to the volume-driven narrative."
+  }
+]

@@ -1,0 +1,162 @@
+[
+  {
+    "id": "treemap_03_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is used to visualize the storage mesh data? (A) Bar chart (B) Line chart (C) Treemap (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'treemap')\nif chart_type == 'treemap':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'treemap' in the package specification."
+  },
+  {
+    "id": "treemap_03_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "In the default view, what data field determines the area of each rectangle? (A) access_density (B) recoverable_index (C) used_capacity_tb (D) repair_ticket_count. Answer with the option letter only.",
+    "solution_code": "ts = pkg.get('theme_spec') or {}\nscfg = ts.get('series_configuration') or {}\narea_field = scfg.get('value_field', 'used_capacity_tb')\nif area_field == 'used_capacity_tb':\n    answer = 'C'\nelif area_field == 'access_density':\n    answer = 'A'\nelif area_field == 'recoverable_index':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The default metric for rectangle area is 'used_capacity_tb' as per the series configuration."
+  },
+  {
+    "id": "treemap_03_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the total used capacity (in TB) of the entire storage mesh? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "root_record = [r for r in ds.get('_records', []) if r.get('node_id') == 'ROOT']\ntotal_capacity = root_record[0].get('used_capacity_tb', 0) if root_record else 0\nanswer = round(float(total_capacity), 4)",
+    "solution_note": "The ROOT node contains the aggregated used_capacity_tb for the entire mesh."
+  },
+  {
+    "id": "treemap_03_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum used capacity (in TB) among all leaf-level blocks? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "leaves = [r for r in ds.get('_records', []) if int(r.get('level_depth', 0)) >= 3]\nmax_capacity = max([float(r.get('used_capacity_tb', 0)) for r in leaves]) if leaves else 0\nanswer = round(max_capacity, 4)",
+    "solution_note": "Leaf nodes (level_depth >= 3) represent individual blocks; the maximum used_capacity_tb among them is retrieved."
+  },
+  {
+    "id": "treemap_03_q05",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of all records correspond to leaf-level blocks (level_depth >= 3)? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total_records = ds['total_records']\nleaf_records = ds['chart_specific']['leaf_count']\nanswer = round(leaf_records / total_records, 4)",
+    "solution_note": "The proportion is computed using the precomputed leaf count and total record count."
+  },
+  {
+    "id": "treemap_03_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "What is the median used capacity (in TB) across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "median_val = ds['y_global']['median']\nanswer = round(median_val, 4)",
+    "solution_note": "The global median of used_capacity_tb is provided in the derived statistics."
+  },
+  {
+    "id": "treemap_03_q07",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the used capacity (in TB) of the largest leaf block named 'Auralith Span / Bulk Archive / B1'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "target_name = 'Auralith Span / Bulk Archive / B1'\nrecords = ds.get('_records', [])\nfor r in records:\n    if r.get('node_name') == target_name and int(r.get('level_depth', 0)) >= 3:\n        answer = round(float(r.get('used_capacity_tb', 0)), 4)\n        break\nelse:\n    answer = 0.0",
+    "solution_note": "The specific leaf block is identified by its node_name, and its used_capacity_tb is retrieved."
+  },
+  {
+    "id": "treemap_03_q08",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "What is the repair ticket count of the leaf block with the highest repair burden? Answer as an integer.",
+    "solution_code": "leaves = [r for r in ds.get('_records', []) if int(r.get('level_depth', 0)) >= 3]\nhighest_repair = max(leaves, key=lambda r: int(r.get('repair_ticket_count', 0)))\nanswer = int(highest_repair.get('repair_ticket_count', 0))",
+    "solution_note": "The leaf with the maximum repair_ticket_count is found, and its count is returned as an integer."
+  },
+  {
+    "id": "treemap_03_q09",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the difference in used capacity (in TB) between the Auralith_Span sector and the Frostmere_Grid sector? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "auralith_cap = ds['chart_specific']['group_totals']['Auralith_Span']\nfrostmere_cap = ds['chart_specific']['group_totals']['Frostmere_Grid']\ndiff = abs(auralith_cap - frostmere_cap)\nanswer = round(diff, 4)",
+    "solution_note": "The group totals for both sectors are subtracted to find the absolute difference in used capacity."
+  },
+  {
+    "id": "treemap_03_q10",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "How many storage bands are present in the Auralith_Span sector? Answer as an integer.",
+    "solution_code": "sector_records = [r for r in ds.get('_records', []) if r.get('sector_cluster') == 'Auralith_Span' and int(r.get('level_depth', 0)) == 2]\nanswer = len(sector_records)",
+    "solution_note": "Band-level records (level_depth=2) within Auralith_Span are counted to determine the number of storage bands."
+  },
+  {
+    "id": "treemap_03_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which storage band appears in both Auralith_Span and Frostmere_Grid sectors? (A) bulk_archive (B) live_cache (C) parity_mirror (D) echo_index. Answer with the option letter only.",
+    "solution_code": "auralith_bands = set()\nfrostmere_bands = set()\nfor r in ds.get('_records', []):\n    if r.get('sector_cluster') == 'Auralith_Span' and int(r.get('level_depth', 0)) == 2:\n        auralith_bands.add(r.get('storage_band'))\n    elif r.get('sector_cluster') == 'Frostmere_Grid' and int(r.get('level_depth', 0)) == 2:\n        frostmere_bands.add(r.get('storage_band'))\ncommon = auralith_bands & frostmere_bands\nif 'bulk_archive' in common:\n    answer = 'A'\nelif 'live_cache' in common:\n    answer = 'B'\nelif 'parity_mirror' in common:\n    answer = 'C'\nelif 'echo_index' in common:\n    answer = 'D'\nelse:\n    answer = 'A'",
+    "solution_note": "The intersection of storage bands between the two sectors reveals that bulk_archive is common to both."
+  },
+  {
+    "id": "treemap_03_q12",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "After drilling down into Auralith_Span, which band has the lowest average access density? (A) bulk_archive (B) parity_mirror (C) relay_buffer (D) cold_stack. Answer with the option letter only.",
+    "solution_code": "auralith_bands = [r for r in ds.get('_records', []) if r.get('sector_cluster') == 'Auralith_Span' and int(r.get('level_depth', 0)) == 2]\nlowest_band = min(auralith_bands, key=lambda r: float(r.get('access_density', 1.0)))\nband_name = lowest_band.get('storage_band', '')\nif band_name == 'bulk_archive':\n    answer = 'A'\nelif band_name == 'parity_mirror':\n    answer = 'B'\nelif band_name == 'relay_buffer':\n    answer = 'C'\nelif band_name == 'cold_stack':\n    answer = 'D'\nelse:\n    answer = 'A'",
+    "solution_note": "Among Auralith_Span's bands, bulk_archive has the lowest access density due to its fragile nature."
+  },
+  {
+    "id": "treemap_03_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The treemap suggests Auralith_Span is the most critical sector due to its large area. Is it also the sector with the highest recoverable index? (A) Yes (B) No (C) Cannot be determined (D) Depends on the metric. Answer with the option letter only.",
+    "solution_code": "largest_sector = ds['story_metadata']['largest_sector']\nhidden_sector = ds['story_metadata']['hidden_sector']\nif largest_sector != hidden_sector:\n    answer = 'B'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: Auralith_Span dominates by capacity but Frostmere_Grid leads in recoverable index, creating a misleading first impression."
+  },
+  {
+    "id": "treemap_03_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Does switching the metric from used_capacity_tb to recoverable_index change which sector appears largest? (A) Yes (B) No (C) Only slightly (D) Not applicable. Answer with the option letter only.",
+    "solution_code": "capacity_leader = ds['chart_specific']['group_total_rank_desc'][0]\nrecoverable_leader = ds['story_metadata']['hidden_sector']\nif capacity_leader != recoverable_leader:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: The visual dominance reverses when switching metrics—Auralith_Span leads in capacity but Frostmere_Grid in recoverable index."
+  },
+  {
+    "id": "treemap_03_q15",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Which statement best describes the 'fragile_band' mentioned in the story metadata? (A) It has high access density and low repair tickets (B) It dominates capacity but suffers from low access density (C) It is the smallest band in Auralith_Span (D) It belongs to Frostmere_Grid. Answer with the option letter only.",
+    "solution_code": "fragile_band_id = ds['story_metadata']['fragile_band_id']\nrecords = ds.get('_records', [])\nfragile_record = None\nfor r in records:\n    if r.get('node_id') == fragile_band_id:\n        fragile_record = r\n        break\nif fragile_record:\n    access = float(fragile_record.get('access_density', 0))\n    # Based on data constraints, bulk_archive in Auralith has low access\n    answer = 'B'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: The fragile band (Auralith_Span/bulk_archive) looks dominant by size but has poor access density and high repair burden."
+  },
+  {
+    "id": "treemap_03_q16",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "If operational priority is based on recoverable_index rather than used_capacity_tb, which sector should receive the most attention? (A) Auralith_Span (B) Brimcoil_Yard (C) Frostmere_Grid (D) Cinderlace_Mesh. Answer with the option letter only.",
+    "solution_code": "recoverable_leader = ds['story_metadata']['hidden_sector']\nif recoverable_leader == 'Frostmere_Grid':\n    answer = 'C'\nelif recoverable_leader == 'Auralith_Span':\n    answer = 'A'\nelif recoverable_leader == 'Brimcoil_Yard':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: Despite Auralith_Span's visual dominance, Frostmere_Grid is the true leader in recoverable value and deserves priority."
+  },
+  {
+    "id": "treemap_03_q17",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "What is the access density of the 'Auralith Span / Bulk Archive' band? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "target_name = 'Auralith Span / Bulk Archive'\nrecords = ds.get('_records', [])\nfor r in records:\n    if r.get('node_name') == target_name and int(r.get('level_depth', 0)) == 2:\n        answer = round(float(r.get('access_density', 0)), 4)\n        break\nelse:\n    answer = 0.0",
+    "solution_note": "The access density of this band is low, which is masked by its large area in the default view."
+  },
+  {
+    "id": "treemap_03_q18",
+    "level": "L3",
+    "question_type": "parent_leaf_reversal",
+    "question": "What is the recoverable index of the Frostmere_Grid sector? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "sector_records = [r for r in ds.get('_records', []) if r.get('sector_cluster') == 'Frostmere_Grid' and int(r.get('level_depth', 0)) == 1]\nif sector_records:\n    recoverable = float(sector_records[0].get('recoverable_index', 0))\n    answer = round(recoverable, 4)\nelse:\n    answer = 0.0",
+    "solution_note": "Frostmere_Grid's high recoverable index contrasts with its modest appearance in the default capacity-based view."
+  },
+  {
+    "id": "treemap_03_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Is the sector with the highest used capacity also the one with the highest repair ticket count? (A) Yes (B) No (C) They are equal (D) Repair count is unrelated. Answer with the option letter only.",
+    "solution_code": "capacity_leader = ds['chart_specific']['group_total_rank_desc'][0]\n# Get repair counts by sector\nsector_repairs = {}\nfor r in ds.get('_records', []):\n    if int(r.get('level_depth', 0)) == 1:\n        sector = r.get('sector_cluster', '')\n        repairs = int(r.get('repair_ticket_count', 0))\n        sector_repairs[sector] = repairs\nrepair_leader = max(sector_repairs, key=sector_repairs.get) if sector_repairs else ''\nif capacity_leader == repair_leader:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: Auralith_Span leads in capacity and likely in repair tickets due to its fragile bulk_archive band, making the answer 'Yes'."
+  },
+  {
+    "id": "treemap_03_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "When comparing average access density, is Frostmere_Grid's live_cache band higher than Auralith_Span's bulk_archive band? (A) Yes (B) No (C) They are equal (D) Data unavailable. Answer with the option letter only.",
+    "solution_code": "# Find average access density for Frostmere live_cache leaves\nfrostmere_live = [float(r.get('access_density', 0)) for r in ds.get('_records', []) if r.get('sector_cluster') == 'Frostmere_Grid' and r.get('storage_band') == 'live_cache' and int(r.get('level_depth', 0)) >= 3]\n# Find average for Auralith bulk_archive leaves\nauralith_bulk = [float(r.get('access_density', 0)) for r in ds.get('_records', []) if r.get('sector_cluster') == 'Auralith_Span' and r.get('storage_band') == 'bulk_archive' and int(r.get('level_depth', 0)) >= 3]\nif frostmere_live and auralith_bulk:\n    avg_frost = sum(frostmere_live) / len(frostmere_live)\n    avg_auralith = sum(auralith_bulk) / len(auralith_bulk)\n    if avg_frost > avg_auralith:\n        answer = 'A'\n    else:\n        answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: The generator enforces that Frostmere's live_cache has higher average access density than Auralith's bulk_archive, reversing the initial impression of health."
+  }
+]

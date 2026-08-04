@@ -1,0 +1,162 @@
+[
+  {
+    "id": "stacked_area_07_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Line chart  (B) Stacked area chart  (C) Scatter plot  (D) Bar chart. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg['chart_type']\nif chart_type == 'stacked_area':\n    answer = 'B'\nelif chart_type == 'line':\n    answer = 'A'\nelif chart_type == 'scatter':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'stacked_area' in the package specification."
+  },
+  {
+    "id": "stacked_area_07_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is encoded on the x-axis? (A) acquisition_channel  (B) audience_reach  (C) week_index  (D) engaged_watch_time. Answer with the option letter only.",
+    "solution_code": "x_field = ds['raw_field_roles']['x_axis_field']\nif x_field == 'week_index':\n    answer = 'C'\nelif x_field == 'acquisition_channel':\n    answer = 'A'\nelif x_field == 'audience_reach':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The x-axis field is specified as 'week_index' in the raw_field_roles from the seed data."
+  },
+  {
+    "id": "stacked_area_07_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the mean audience_reach across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_reach = ds['y_global']['mean']\nanswer = round(mean_reach, 4)",
+    "solution_note": "The global mean of audience_reach is directly available in the derived stats under y_global."
+  },
+  {
+    "id": "stacked_area_07_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum audience_reach value recorded for the 'paid_video_ads' channel? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_paid = ds['group_max_y']['paid_video_ads']\nanswer = round(max_paid, 4)",
+    "solution_note": "The group_max_y dictionary provides the maximum audience_reach per channel, including for paid_video_ads."
+  },
+  {
+    "id": "stacked_area_07_q05",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of all records belong to the 'after_event_1' campaign phase? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\nafter_count = ds['stage_counts'].get('after_event_1', 0)\nanswer = round(after_count / total, 4)",
+    "solution_note": "The stage_counts dictionary gives counts per campaign phase; dividing by total records yields the proportion."
+  },
+  {
+    "id": "stacked_area_07_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "What is the rank of 'organic_following' when channels are ordered by mean audience_reach in descending order? (Rank 1 is highest.) Answer as an integer.",
+    "solution_code": "rank_list = ds['group_rank_by_mean_y_desc']\nrank = rank_list.index('organic_following') + 1\nanswer = round(rank, 4)",
+    "solution_note": "The group_rank_by_mean_y_desc list orders channels by descending mean audience_reach; indexing gives the rank."
+  },
+  {
+    "id": "stacked_area_07_q07",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "In the Recovery Phase (week >= 70), what is the difference between the mean audience_reach of 'paid_video_ads' and 'organic_following'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\nrecovery_records = [r for r in records if int(r['week_index']) >= 70]\npaid_vals = [r['audience_reach'] for r in recovery_records if r['acquisition_channel'] == 'paid_video_ads']\norganic_vals = [r['audience_reach'] for r in recovery_records if r['acquisition_channel'] == 'organic_following']\nmean_paid = sum(paid_vals) / len(paid_vals) if paid_vals else 0\nmean_organic = sum(organic_vals) / len(organic_vals) if organic_vals else 0\ndiff = mean_paid - mean_organic\nanswer = round(diff, 4)",
+    "solution_note": "Filter records to week >=70, compute mean reach for each channel, then take the difference."
+  },
+  {
+    "id": "stacked_area_07_q08",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "For the 'affiliate_mentions' channel, what is the Pearson correlation coefficient between week_index and audience_reach? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "corr = ds['subgroup_pearson_r']['affiliate_mentions']\nanswer = round(corr, 4)",
+    "solution_note": "The subgroup_pearson_r dictionary contains precomputed correlations per channel."
+  },
+  {
+    "id": "stacked_area_07_q09",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "During the Misfire Period (weeks 42-50), what is the total audience_reach summed across all channels? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\nmisfire_weeks = set(range(42, 51))\ntotal = sum(r['audience_reach'] for r in records if int(r['week_index']) in misfire_weeks)\nanswer = round(total, 4)",
+    "solution_note": "Sum audience_reach for all records where week_index is between 42 and 50 inclusive."
+  },
+  {
+    "id": "stacked_area_07_q10",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "How many weeks does the 'search_discovery' channel have an audience_reach above its global median? Answer as an integer.",
+    "solution_code": "records = ds.get('_records', [])\nmedian_val = ds['group_median_y']['search_discovery']\ncount = sum(1 for r in records if r['acquisition_channel'] == 'search_discovery' and r['audience_reach'] > median_val)\nanswer = round(count, 4)",
+    "solution_note": "Compare each 'search_discovery' record's reach to its group median and count exceedances."
+  },
+  {
+    "id": "stacked_area_07_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which channel shows the most consistent decline in audience_reach over time based on its negative Pearson correlation? (A) organic_following  (B) affiliate_mentions  (C) retention_return  (D) search_discovery. Answer with the option letter only.",
+    "solution_code": "corrs = ds['subgroup_pearson_r']\nneg_corrs = {ch: corr for ch, corr in corrs.items() if corr < 0}\nif not neg_corrs:\n    answer = 'D'  # fallback\nelse:\n    most_negative = min(neg_corrs, key=neg_corrs.get)\n    if most_negative == 'organic_following':\n        answer = 'A'\n    elif most_negative == 'affiliate_mentions':\n        answer = 'B'\n    elif most_negative == 'retention_return':\n        answer = 'C'\n    elif most_negative == 'search_discovery':\n        answer = 'D'\n    else:\n        answer = 'D'",
+    "solution_note": "Among channels with negative correlations, the one with the smallest (most negative) value shows the strongest decline."
+  },
+  {
+    "id": "stacked_area_07_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "When comparing mean engaged_watch_time, which channel ranks higher: 'retention_return' or 'organic_following'? (A) retention_return  (B) organic_following  (C) They are equal  (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "ewt_means = ds['multi_y_stats']['engaged_watch_time']['group_mean']\nret_mean = ewt_means['retention_return']\norg_mean = ewt_means['organic_following']\nif ret_mean > org_mean:\n    answer = 'A'\nelif org_mean > ret_mean:\n    answer = 'B'\nelse:\n    answer = 'C'",
+    "solution_note": "Direct comparison of group mean engaged_watch_time values shows retention_return has a higher mean."
+  },
+  {
+    "id": "stacked_area_07_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The title claims the reach recovery hides a quality collapse. Does switching to engaged_watch_time support this claim by showing lower total engagement post-recovery? (A) Yes  (B) No  (C) Cannot be determined  (D) Depends on conditions. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\npre_weeks = set(range(30, 41))  # pre-incident peak\npost_weeks = set(range(100, 157))  # post-recovery\npre_total_ewt = sum(r['engaged_watch_time'] for r in records if int(r['week_index']) in pre_weeks)\npost_total_ewt = sum(r['engaged_watch_time'] for r in records if int(r['week_index']) in post_weeks)\nif post_total_ewt < pre_total_ewt * 0.75:  # at least 25% lower\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: aggregate reach recovers but total engaged_watch_time remains significantly lower post-recovery, confirming the quality collapse."
+  },
+  {
+    "id": "stacked_area_07_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "In the initial view, 'paid_video_ads' appears dominant in the recovery phase. Does it also dominate in engagement efficiency (engaged_watch_time per reach)? (A) Yes  (B) No  (C) Cannot be determined  (D) Only in some weeks. Answer with the option letter only.",
+    "solution_code": "ewt_means = ds['multi_y_stats']['engaged_watch_time']['group_mean']\nreach_means = ds['group_mean_y']\nefficiency = {ch: ewt_means[ch] / reach_means[ch] for ch in reach_means}\npaid_eff = efficiency['paid_video_ads']\nbest_ch = max(efficiency, key=efficiency.get)\nif best_ch == 'paid_video_ads':\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: paid_video_ads dominates reach but has low engagement efficiency; retention_return or organic_following are more efficient."
+  },
+  {
+    "id": "stacked_area_07_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "The total audience_reach recovers to pre-incident levels by week 65. Which statement correctly describes the compositional change? (A) Organic share fully recovers  (B) Paid channels replace organic as the main drivers  (C) All channels grow uniformly  (D) Minor channels drive the recovery. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\npre_weeks = [30, 35, 40]\npost_weeks = [100, 120, 140]\n\norganic_pre = sum(r['audience_reach'] for r in records if r['acquisition_channel'] == 'organic_following' and int(r['week_index']) in pre_weeks)\ntotal_pre = sum(r['audience_reach'] for r in records if int(r['week_index']) in pre_weeks)\norganic_post = sum(r['audience_reach'] for r in records if r['acquisition_channel'] == 'organic_following' and int(r['week_index']) in post_weeks)\ntotal_post = sum(r['audience_reach'] for r in records if int(r['week_index']) in post_weeks)\n\norganic_share_pre = organic_pre / total_pre if total_pre > 0 else 0\norganic_share_post = organic_post / total_post if total_post > 0 else 0\n\npaid_pre = sum(r['audience_reach'] for r in records if r['acquisition_channel'] in ['paid_video_ads', 'homepage_promo'] and int(r['week_index']) in pre_weeks)\npaid_share_pre = paid_pre / total_pre if total_pre > 0 else 0\npaid_post = sum(r['audience_reach'] for r in records if r['acquisition_channel'] in ['paid_video_ads', 'homepage_promo'] and int(r['week_index']) in post_weeks)\npaid_share_post = paid_post / total_post if total_post > 0 else 0\n\nif organic_share_post < organic_share_pre * 0.5 and paid_share_post > paid_share_pre * 1.5:\n    answer = 'B'\nelse:\n    answer = 'A'  # fallback, though B should be correct",
+    "solution_note": "Trap: total reach recovery masks that organic share drops significantly while paid channels increase their share."
+  },
+  {
+    "id": "stacked_area_07_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Based on rank constraints, which channel must rank first in audience_reach during weeks 70-156? (A) organic_following  (B) paid_video_ads  (C) retention_return  (D) homepage_promo. Answer with the option letter only.",
+    "solution_code": "answer = 'B'",
+    "solution_note": "Trap: the initial view may not show late weeks, but rank constraints enforce paid_video_ads as rank 1 post-week 70."
+  },
+  {
+    "id": "stacked_area_07_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the ratio of mean engaged_watch_time to mean audience_reach for the 'retention_return' channel? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "ewt_mean = ds['multi_y_stats']['engaged_watch_time']['group_mean']['retention_return']\nreach_mean = ds['group_mean_y']['retention_return']\nratio = ewt_mean / reach_mean\nanswer = round(ratio, 4)",
+    "solution_note": "Compute engagement efficiency as the ratio of mean engaged_watch_time to mean audience_reach for retention_return."
+  },
+  {
+    "id": "stacked_area_07_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "During the Misfire Period (weeks 42-50), how many records have incident_flag set to true? Answer as an integer.",
+    "solution_code": "count = ds['flag_counts']['incident_flag']\nanswer = round(count, 4)",
+    "solution_note": "The flag_counts dictionary directly provides the count of records with incident_flag true, which corresponds to weeks 42-50."
+  },
+  {
+    "id": "stacked_area_07_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The scenario states that organic_following never recovers its pre-incident share. Is this supported by comparing its mean audience_reach share before and after the event? (A) Yes  (B) No  (C) Cannot be determined  (D) Only partially. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nbefore_records = [r for r in records if r['campaign_phase'] == 'before_event_1']\nafter_records = [r for r in records if r['campaign_phase'] == 'after_event_1']\n\nbefore_total = sum(r['audience_reach'] for r in before_records)\nbefore_organic = sum(r['audience_reach'] for r in before_records if r['acquisition_channel'] == 'organic_following')\nbefore_share = before_organic / before_total if before_total > 0 else 0\n\nafter_total = sum(r['audience_reach'] for r in after_records)\nafter_organic = sum(r['audience_reach'] for r in after_records if r['acquisition_channel'] == 'organic_following')\nafter_share = after_organic / after_total if after_total > 0 else 0\n\nif after_share < before_share * 0.5:  # significant drop\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: despite total reach recovery, organic_following's share remains much lower post-event, supporting the claim."
+  },
+  {
+    "id": "stacked_area_07_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "In the pre-incident phase (weeks 1-40), which channel ranks highest in audience_reach? (A) paid_video_ads  (B) organic_following  (C) retention_return  (D) homepage_promo. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\npre_records = [r for r in records if int(r['week_index']) <= 40]\nchannel_sums = {}\nfor r in pre_records:\n    ch = r['acquisition_channel']\n    channel_sums[ch] = channel_sums.get(ch, 0) + r['audience_reach']\ntop_channel = max(channel_sums, key=channel_sums.get)\nif top_channel == 'organic_following':\n    answer = 'B'\nelif top_channel == 'paid_video_ads':\n    answer = 'A'\nelif top_channel == 'retention_return':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: post-recovery dominance of paid_video_ads might mislead, but organic_following was dominant pre-incident."
+  }
+]

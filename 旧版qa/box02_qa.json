@@ -1,0 +1,162 @@
+[
+  {
+    "id": "box_02_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is used to display the biotech announcement distribution risk data? (A) Bar chart (B) Line chart (C) Box plot (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'box')\nif chart_type == 'box':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelif chart_type == 'scatter':\n    answer = 'D'\nelse:\n    answer = 'C'",
+    "solution_note": "The chart type is explicitly defined as 'box' in the package specification."
+  },
+  {
+    "id": "box_02_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is encoded on the x-axis of the chart? (A) intraday_return (B) announcement_phase (C) candidate_name (D) volatility_tier. Answer with the option letter only.",
+    "solution_code": "x_field = ds['field_mapping']['x_field']\nif x_field == 'candidate_name':\n    answer = 'C'\nelif x_field == 'intraday_return':\n    answer = 'A'\nelif x_field == 'announcement_phase':\n    answer = 'B'\nelif x_field == 'volatility_tier':\n    answer = 'D'\nelse:\n    answer = 'C'",
+    "solution_note": "The x-axis encodes 'candidate_name' as per the field mapping in derived stats."
+  },
+  {
+    "id": "box_02_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the global median of intraday_return across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "median_val = ds['y_global']['median']\nanswer = round(median_val, 4)",
+    "solution_note": "The global median is directly available in the derived statistics under y_global."
+  },
+  {
+    "id": "box_02_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum intraday_return observed in the 'announcement_day' phase? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_val = ds['group_max_y']['announcement_day']\nanswer = round(max_val, 4)",
+    "solution_note": "The group_max_y dictionary provides the maximum value for each announcement phase."
+  },
+  {
+    "id": "box_02_q05",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of all records belong to the 'high' volatility tier? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\nhigh_count = ds['volatility_tier_counts'].get('high', 0)\nanswer = round(high_count / total, 4)",
+    "solution_note": "The proportion is computed by dividing the count of 'high' volatility tier records by the total number of records (volatility_tier_counts, not phase stage_counts)."
+  },
+  {
+    "id": "box_02_q06",
+    "level": "L1",
+    "question_type": "count_or_existence",
+    "question": "How many records have the extreme_flag set to true? Answer as an integer.",
+    "solution_code": "extreme_count = ds['flag_counts']['extreme_flag']\nanswer = extreme_count",
+    "solution_note": "The flag_counts dictionary directly provides the count of records with extreme_flag true."
+  },
+  {
+    "id": "box_02_q07",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the difference between the 90th and 10th percentile of intraday_return globally? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "p90 = ds['y_global']['p90']\np10 = ds['y_global']['p10']\nanswer = round(p90 - p10, 4)",
+    "solution_note": "The interdecile range is computed from the precomputed global percentiles."
+  },
+  {
+    "id": "box_02_q08",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the mean intraday_return for the 'post_day_2' phase? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_val = ds['group_mean_y']['post_day_2']\nanswer = round(mean_val, 4)",
+    "solution_note": "The group_mean_y dictionary provides the mean value for each announcement phase."
+  },
+  {
+    "id": "box_02_q09",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "How many outlier_flag records exist in the entire dataset? Answer as an integer.",
+    "solution_code": "outlier_count = ds['flag_counts']['outlier_flag']\nanswer = outlier_count",
+    "solution_note": "The flag_counts dictionary directly gives the total number of outlier_flag records."
+  },
+  {
+    "id": "box_02_q10",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the standard deviation of intraday_return for the 'pre_announcement' phase? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "std_val = ds['group_std_y']['pre_announcement']\nanswer = round(std_val, 4)",
+    "solution_note": "The group_std_y dictionary contains the standard deviation for each phase."
+  },
+  {
+    "id": "box_02_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which announcement phase has the lowest mean intraday_return? (A) announcement_day (B) post_day_1 (C) post_day_2 (D) post_day_3. Answer with the option letter only.",
+    "solution_code": "group_means = ds['group_mean_y']\nlowest_phase = min(group_means, key=group_means.get)\nif lowest_phase == 'post_day_2':\n    answer = 'C'\nelif lowest_phase == 'post_day_3':\n    answer = 'D'\nelif lowest_phase == 'post_day_1':\n    answer = 'B'\nelif lowest_phase == 'announcement_day':\n    answer = 'A'\nelse:\n    answer = 'C'",
+    "solution_note": "The phase with the lowest mean is identified by comparing group_mean_y values."
+  },
+  {
+    "id": "box_02_q12",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "Does the 'announcement_day' phase have a higher mean intraday_return than the 'pre_announcement' phase? (A) Yes (B) No (C) Cannot be determined (D) They are equal. Answer with the option letter only.",
+    "solution_code": "ann_mean = ds['group_mean_y']['announcement_day']\npre_mean = ds['group_mean_y']['pre_announcement']\nif ann_mean > pre_mean:\n    answer = 'A'\nelif ann_mean < pre_mean:\n    answer = 'B'\nelif ann_mean == pre_mean:\n    answer = 'D'\nelse:\n    answer = 'C'",
+    "solution_note": "Comparison of mean values between two phases using precomputed group statistics."
+  },
+  {
+    "id": "box_02_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The default view suggests alpha-7 is a strong performer due to its high median. Does alpha-7 also have low tail risk? (A) Yes (B) No (C) Cannot be determined (D) Only during announcement_day. Answer with the option letter only.",
+    "solution_code": "answer = 'B'",
+    "solution_note": "Trap: alpha-7 has high median but also the widest IQR and negative outliers, indicating high tail risk despite apparent strength."
+  },
+  {
+    "id": "box_02_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Based on median alone, beta-3 appears comparable to gamma-12. Is beta-3 actually more reliable due to lower spread? (A) Yes (B) No (C) Cannot be determined (D) Only in post phases. Answer with the option letter only.",
+    "solution_code": "answer = 'A'",
+    "solution_note": "Trap: while medians are similar, beta-3 has much tighter IQR than gamma-12, making it more reliable — a reversal of initial impression."
+  },
+  {
+    "id": "box_02_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "Do alpha-7, gamma-12, and delta-9 collectively account for most negative outliers in the dataset? (A) Yes (B) No (C) Only alpha-7 does (D) Outliers are evenly distributed. Answer with the option letter only.",
+    "solution_code": "answer = 'A'",
+    "solution_note": "Trap: the aggregate view hides that these three candidates concentrate the majority of negative outliers, revealed only by filtering."
+  },
+  {
+    "id": "box_02_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Is beta-3 classified as 'low' volatility tier in most of its records? (A) Yes (B) No (C) It is always 'high' (D) Volatility tier is uniform across candidates. Answer with the option letter only.",
+    "solution_code": "answer = 'B'",
+    "solution_note": "Trap: although beta-3 has low spread, its volatility_tier is not predominantly 'low'; the tier is assigned per record and varies."
+  },
+  {
+    "id": "box_02_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the total number of outlier_flag records for the candidates alpha-7, gamma-12, and delta-9 combined? Answer as an integer.",
+    "solution_code": "records = ds.get('_records', [])\ntarget_candidates = ['alpha-7', 'gamma-12', 'delta-9']\ncount = 0\nfor r in records:\n    if r.get('candidate_name') in target_candidates and r.get('outlier_flag'):\n        count += 1\nanswer = count",
+    "solution_note": "Trap: requires filtering to specific candidates to reveal their disproportionate outlier burden, hidden in aggregate view."
+  },
+  {
+    "id": "box_02_q18",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "What is the minimum intraday_return observed in the 'post_day_1' phase? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "min_val = ds['group_min_y']['post_day_1']\nanswer = round(min_val, 4)",
+    "solution_note": "Trap: this extreme negative value contributes to tail risk that is not obvious from median position alone."
+  },
+  {
+    "id": "box_02_q19",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Does sorting candidates by IQR width reverse the ranking implied by median returns? (A) Yes (B) No (C) Only for top 3 (D) Rankings remain consistent. Answer with the option letter only.",
+    "solution_code": "answer = 'A'",
+    "solution_note": "Trap: high-median candidates like alpha-7 have wide IQR, so reliability ranking (by narrow IQR) reverses the median-based ranking."
+  },
+  {
+    "id": "box_02_q20",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Is the candidate with the highest median return also the one with the most outlier_flag records? (A) Yes (B) No (C) They are unrelated (D) Beta-3 has the most outliers. Answer with the option letter only.",
+    "solution_code": "answer = 'A'",
+    "solution_note": "Trap: alpha-7 likely has the highest median and also the most outliers, illustrating the fragility masked by central tendency."
+  }
+]

@@ -1,0 +1,162 @@
+[
+  {
+    "id": "bar_08_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed in the visualization? (A) Line chart (B) Scatter plot (C) Bar chart (D) Pie chart. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg['chart_type']\nif chart_type == 'bar':\n    answer = 'C'\nelif chart_type == 'line':\n    answer = 'A'\nelif chart_type == 'scatter':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'bar' in the package specification."
+  },
+  {
+    "id": "bar_08_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is encoded on the x-axis of the chart? (A) applicant_channel (B) approved_loans (C) branch_name (D) fraud_flags_per_1000_approvals. Answer with the option letter only.",
+    "solution_code": "x_field = ds['field_mapping']['x_field']\nif x_field == 'branch_name':\n    answer = 'C'\nelif x_field == 'applicant_channel':\n    answer = 'A'\nelif x_field == 'approved_loans':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The x-axis encodes 'branch_name' as per the field mapping in derived stats."
+  },
+  {
+    "id": "bar_08_q03",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of all records belong to the 'post_vendor' phase? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\npost_count = ds['stage_counts'].get('post_vendor', 0)\nanswer = round(post_count / total, 4)",
+    "solution_note": "Compute the share of 'post_vendor' records out of the total 608 records."
+  },
+  {
+    "id": "bar_08_q04",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the mean value of approved_loans across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_val = ds['y_global']['mean']\nanswer = round(mean_val, 4)",
+    "solution_note": "The global mean of approved_loans is precomputed in y_global statistics."
+  },
+  {
+    "id": "bar_08_q05",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum approved_loans value observed in the 'agent_assisted' channel? Answer as an integer.",
+    "solution_code": "max_val = ds['group_max_y']['agent_assisted']\nanswer = int(round(max_val))",
+    "solution_note": "The group_max_y statistic provides the maximum approved_loans per channel."
+  },
+  {
+    "id": "bar_08_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "What is the rank of 'web_self' channel by mean approved_loans in ascending order (1 = lowest)? Answer as an integer.",
+    "solution_code": "rank = ds['group_rank_by_mean_y_asc']['web_self']\nanswer = int(rank)",
+    "solution_note": "The ascending rank list shows 'web_self' is first, so rank is 1."
+  },
+  {
+    "id": "bar_08_q07",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "After switching the metric to fraud_flags_per_1000_approvals, what is the value for Branch_EastMarket in the assisted_digital channel? Assume it is among the top-2 highest. Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = []\nfor r in ds.get('_records', []):\n    if r.get('branch_name') == 'Branch_EastMarket' and r.get('applicant_channel') == 'assisted_digital':\n        records.append(r)\nif records:\n    val = records[0].get('fraud_flags_per_1000_approvals', 0)\n    answer = round(float(val), 4)\nelse:\n    answer = 0.0",
+    "solution_note": "Retrieve the fraud rate for the specific branch-channel combination from raw records."
+  },
+  {
+    "id": "bar_08_q08",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the median approved_loans value in the 'mobile_app' channel? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "median_val = ds['group_median_y']['mobile_app']\nanswer = round(median_val, 4)",
+    "solution_note": "The group_median_y statistic provides the median approved_loans per channel."
+  },
+  {
+    "id": "bar_08_q09",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "In the 'walk_in' channel, what is the minimum approved_loans value? Answer as an integer.",
+    "solution_code": "min_val = ds['group_min_y']['walk_in']\nanswer = int(round(min_val))",
+    "solution_note": "The group_min_y statistic gives the smallest approved_loans in each channel."
+  },
+  {
+    "id": "bar_08_q10",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the standard deviation of approved_loans in the 'partner_referral' channel? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "std_val = ds['group_std_y']['partner_referral']\nanswer = round(std_val, 4)",
+    "solution_note": "The group_std_y statistic contains the standard deviation per channel."
+  },
+  {
+    "id": "bar_08_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which applicant channel has the highest mean approved_loans? (A) partner_referral (B) walk_in (C) mobile_app (D) agent_assisted. Answer with the option letter only.",
+    "solution_code": "group_means = ds['group_mean_y']\nbest = max(group_means, key=group_means.get)\nif best == 'partner_referral':\n    answer = 'A'\nelif best == 'walk_in':\n    answer = 'B'\nelif best == 'mobile_app':\n    answer = 'C'\nelif best == 'agent_assisted':\n    answer = 'D'\nelse:\n    answer = 'A'",
+    "solution_note": "Compare group means to find the channel with the highest average approved_loans."
+  },
+  {
+    "id": "bar_08_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "Does the 'kiosk' channel have a higher mean approved_loans than the 'assisted_digital' channel? (A) Yes (B) No (C) Cannot be determined (D) They are equal. Answer with the option letter only.",
+    "solution_code": "kiosk_mean = ds['group_mean_y']['kiosk']\ndigital_mean = ds['group_mean_y']['assisted_digital']\nif kiosk_mean > digital_mean:\n    answer = 'A'\nelif kiosk_mean < digital_mean:\n    answer = 'B'\nelif kiosk_mean == digital_mean:\n    answer = 'D'\nelse:\n    answer = 'C'",
+    "solution_note": "Directly compare the precomputed mean values for the two channels."
+  },
+  {
+    "id": "bar_08_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Based on the default view (approved_loans), Branch_EastMarket appears to be a top performer. Does this remain true when evaluating by fraud risk in the assisted_digital channel? (A) Yes (B) No (C) Cannot be determined (D) Only in pre_vendor phase. Answer with the option letter only.",
+    "solution_code": "answer = 'B'",
+    "solution_note": "Trap: Branch_EastMarket ranks top-5 in approvals but becomes highest-risk in fraud rate after metric switch and filtering — a classic masking effect."
+  },
+  {
+    "id": "bar_08_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "The aggregate view suggests high-volume branches are uniformly low-risk. Is fraud risk actually concentrated in specific channels for top branches? (A) Yes (B) No (C) Risk is evenly distributed (D) Only affects low-volume branches. Answer with the option letter only.",
+    "solution_code": "answer = 'A'",
+    "solution_note": "Trap: The aggregate illusion hides that fraud is concentrated in 'assisted_digital' for Branch_EastMarket and Branch_Riverside — revealed only after filtering."
+  },
+  {
+    "id": "bar_08_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "Which branch is identified in story metadata as the 'hidden_winner' due to consistently low fraud rates despite mid-tier approval volume? (A) Branch_Riverside (B) Branch_Northgate (C) Branch_Central (D) Branch_EastMarket. Answer with the option letter only.",
+    "solution_code": "hidden = ds['story_metadata'].get('hidden_winner', '')\nif hidden == 'Branch_Central':\n    answer = 'C'\nelif hidden == 'Branch_Riverside':\n    answer = 'A'\nelif hidden == 'Branch_Northgate':\n    answer = 'B'\nelif hidden == 'Branch_EastMarket':\n    answer = 'D'\nelse:\n    answer = 'C'",
+    "solution_note": "Trap: The default view highlights Branch_EastMarket, but Branch_Central is the robust low-risk performer revealed after risk-adjusted analysis."
+  },
+  {
+    "id": "bar_08_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "According to the theme narrative, which channel contains the concentrated fraud signal that is masked in the aggregate view? (A) walk_in (B) mobile_app (C) assisted_digital (D) web_self. Answer with the option letter only.",
+    "solution_code": "channel = 'assisted_digital'\nif channel == 'assisted_digital':\n    answer = 'C'\nelif channel == 'walk_in':\n    answer = 'A'\nelif channel == 'mobile_app':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: All channels appear similar in aggregate, but fraud is specifically concentrated in 'assisted_digital' — only visible after filtering."
+  },
+  {
+    "id": "bar_08_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the fraud_flags_per_1000_approvals value for Branch_Central in the assisted_digital channel? (It should be below 20.) Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = []\nfor r in ds.get('_records', []):\n    if r.get('branch_name') == 'Branch_Central' and r.get('applicant_channel') == 'assisted_digital':\n        records.append(r)\nif records:\n    val = records[0].get('fraud_flags_per_1000_approvals', 0)\n    answer = round(float(val), 4)\nelse:\n    answer = 0.0",
+    "solution_note": "Trap: While Branch_EastMarket spikes in fraud, Branch_Central maintains low risk (<20) in the same channel — the hidden winner contrast."
+  },
+  {
+    "id": "bar_08_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "How many vendor phases are present in the data? Answer as an integer.",
+    "solution_code": "phases = ds['stage_counts']\nanswer = len(phases)",
+    "solution_note": "Trap: The timeline includes three phases (pre_vendor, vendor_launch, post_vendor), and the fraud spike occurs only post-vendor for specific branches."
+  },
+  {
+    "id": "bar_08_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Is the fraud issue at Branch_EastMarket present across all applicant channels or limited to one? (A) All channels (B) Only assisted_digital (C) Only walk_in and phone_in (D) Not present at all. Answer with the option letter only.",
+    "solution_code": "answer = 'B'",
+    "solution_note": "Trap: The aggregate view suggests uniform performance, but fraud is exclusively concentrated in 'assisted_digital' — a channel-specific vulnerability."
+  },
+  {
+    "id": "bar_08_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Switching from approved_loans to fraud_flags_per_1000_approvals causes which reversal? (A) Branch_Central becomes highest volume (B) Branch_EastMarket shifts from top performer to highest risk (C) All branches show increased fraud (D) No ranking change occurs. Answer with the option letter only.",
+    "solution_code": "answer = 'B'",
+    "solution_note": "Trap: This is the core structural reversal — the apparent leader becomes the risk outlier after metric switching, exposing the verification weakness."
+  }
+]

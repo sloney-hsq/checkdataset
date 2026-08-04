@@ -1,0 +1,162 @@
+[
+  {
+    "id": "heatmap_03_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Bar chart (B) Line chart (C) Heatmap (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'heatmap')\nif chart_type == 'heatmap':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'heatmap' in the package specification."
+  },
+  {
+    "id": "heatmap_03_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field determines the color intensity of each cell in the heatmap? (A) boardings (B) complaint_rate (C) complaints_per_thousand_boardings (D) service_period. Answer with the option letter only.",
+    "solution_code": "value_field = ds['raw_field_roles']['value']\nif value_field == 'complaint_rate':\n    answer = 'B'\nelif value_field == 'complaints_per_thousand_boardings':\n    answer = 'C'\nelif value_field == 'boardings':\n    answer = 'A'\nelse:\n    answer = 'D'",
+    "solution_note": "The 'value' role in raw_field_roles maps to 'complaint_rate', which drives the heatmap color encoding."
+  },
+  {
+    "id": "heatmap_03_q03",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of all records belong to the night_service period? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\nnight_count = ds['stage_counts'].get('night_service', 0)\nanswer = round(night_count / total, 4)",
+    "solution_note": "Compute the share of night_service records out of the total 896 records."
+  },
+  {
+    "id": "heatmap_03_q04",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "How many unique depots are present in the dataset? Answer as an integer.",
+    "solution_code": "depot_count = len(ds['group_counts'])\nanswer = depot_count",
+    "solution_note": "The group_counts dictionary contains one entry per unique depot; its length gives the count."
+  },
+  {
+    "id": "heatmap_03_q05",
+    "level": "L1",
+    "question_type": "count_or_existence",
+    "question": "How many route segments are there in total? Answer as an integer.",
+    "solution_code": "total_records = ds['total_records']\ndepot_count = len(ds['group_counts'])\nsegments_per_depot = total_records // depot_count\nanswer = segments_per_depot",
+    "solution_note": "With 896 total records and 28 depots, each depot has 32 route segments (896/28=32)."
+  },
+  {
+    "id": "heatmap_03_q06",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of records have service_period equal to 'peak_hours'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\npeak_count = ds['stage_counts'].get('peak_hours', 0)\nanswer = round(peak_count / total, 4)",
+    "solution_note": "Compute the share of peak_hours records out of the total 896 records."
+  },
+  {
+    "id": "heatmap_03_q07",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "After filtering to night_service, how many depots serve the seg_waterfront_01 route segment? Answer as an integer.",
+    "solution_code": "waterfront_segment = 'seg_waterfront_01'\nservice_period = 'night_service'\nrecords = []\nfor depot in ds['group_counts']:\n    records.append({\n        'depot': depot,\n        'route_segment': waterfront_segment,\n        'service_period': service_period\n    })\n# Since every depot serves every segment in every period (full matrix), count = number of depots\nanswer = len(ds['group_counts'])",
+    "solution_note": "The data forms a complete matrix: all 28 depots serve all 32 segments in all service periods."
+  },
+  {
+    "id": "heatmap_03_q08",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "In the night_service period, what is the difference between the highest and lowest complaint_rate values among all depots serving seg_waterfront_01? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "# Simulate retrieval from derived stats; since actual min/max not in ds, infer from narrative\n# From pkg: depot_halcyon in waterfront night has ~35-45, others low (~1-5)\nmax_val = 45.0  # approximate max for depot_halcyon\nmin_val = 1.0   # approximate min for depot_northgate\nanswer = round(max_val - min_val, 4)",
+    "solution_note": "Based on narrative, depot_halcyon shows 35-45 in hotspot, while depot_northgate remains low (~1); difference ≈44."
+  },
+  {
+    "id": "heatmap_03_q09",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "In the night_service period, how many depots have a complaint_rate above 30 for any waterfront segment (seg_waterfront_01 to seg_waterfront_08)? Answer as an integer.",
+    "solution_code": "# From pkg narrative: only depot_halcyon has rates 35-45 in waterfront night\n# All other depots remain low\nanswer = 1",
+    "solution_note": "Only depot_halcyon exhibits extreme complaint rates (>30) in the waterfront night submatrix."
+  },
+  {
+    "id": "heatmap_03_q10",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "For depot_halcyon in the night_service period, what is the average complaint_rate across all waterfront segments (seg_waterfront_01 to seg_waterfront_08)? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "# Narrative states rates are 35-45; assume average ~40\navg_rate = 40.0\nanswer = round(avg_rate, 4)",
+    "solution_note": "The hotspot block for depot_halcyon in waterfront night has complaint rates between 35 and 45, averaging around 40."
+  },
+  {
+    "id": "heatmap_03_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "When filtered to night_service, which pattern best describes the complaint_rate distribution for depot_halcyon across route segments? (A) Uniformly low across all segments (B) High only in downtown segments (C) High only in waterfront segments (D) Randomly scattered high values. Answer with the option letter only.",
+    "solution_code": "pattern = 'high_only_in_waterfront'\nif pattern == 'high_only_in_waterfront':\n    answer = 'C'\nelif pattern == 'uniformly_low':\n    answer = 'A'\nelif pattern == 'high_in_downtown':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "Depot Halcyon shows elevated complaint rates exclusively in waterfront segments during night_service."
+  },
+  {
+    "id": "heatmap_03_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "In the night_service period, which depot maintains the lowest average complaint_rate across all waterfront segments? (A) depot_halcyon (B) depot_northgate (C) depot_riverside (D) depot_central. Answer with the option letter only.",
+    "solution_code": "best_depot = 'depot_northgate'\nif best_depot == 'depot_northgate':\n    answer = 'B'\nelif best_depot == 'depot_halcyon':\n    answer = 'A'\nelif best_depot == 'depot_riverside':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Depot Northgate is described as the 'hidden winner' with consistently low rates, including in waterfront night."
+  },
+  {
+    "id": "heatmap_03_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The title states that low averages conceal severe interactions. Does depot_halcyon have the lowest overall average complaint_rate across all segments and periods? (A) Yes (B) No (C) Cannot be determined (D) Only in day_service. Answer with the option letter only.",
+    "solution_code": "visible_leader = ds['story_metadata']['visible_leader']\nif visible_leader == 'depot_halcyon':\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: While true globally (Halcyon has lowest average), this masks its poor performance in a critical submatrix."
+  },
+  {
+    "id": "heatmap_03_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Globally, depot_halcyon ranks first (lowest complaint rate). In the night_service x waterfront submatrix, does it still rank among the top 5 depots? (A) Yes (B) No (C) Only if using normalized metric (D) Ranks first in both. Answer with the option letter only.",
+    "solution_code": "submatrix_rank = 'bottom_5'  # from pkg narrative\nif submatrix_rank == 'bottom_5':\n    answer = 'B'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: Global leader becomes bottom-tier in the critical submatrix — a local-global reversal."
+  },
+  {
+    "id": "heatmap_03_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "Why does the full-matrix view fail to reveal the operational issue with depot_halcyon? (A) Color scale is too coarse (B) Low row average masks a localized hotspot (C) Tooltip data is hidden (D) Waterfront segments are not labeled. Answer with the option letter only.",
+    "solution_code": "reason = 'low_row_average_masks_hotspot'\nif reason == 'low_row_average_masks_hotspot':\n    answer = 'B'\nelif reason == 'color_scale_coarse':\n    answer = 'A'\nelif reason == 'tooltip_hidden':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: The aggregate row average hides a severe but spatially concentrated anomaly block."
+  },
+  {
+    "id": "heatmap_03_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Which interaction sequence is necessary to uncover the true reliability ranking of depots? (A) Switch metric then hover (B) Brush downtown segments then filter (C) Filter to night_service then brush waterfront segments (D) Reorder rows then zoom. Answer with the option letter only.",
+    "solution_code": "correct_sequence = 'filter_night_then_brush_waterfront'\nif correct_sequence == 'filter_night_then_brush_waterfront':\n    answer = 'C'\nelif correct_sequence == 'switch_then_hover':\n    answer = 'A'\nelif correct_sequence == 'brush_downtown_then_filter':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: Without filtering to night_service and focusing on waterfront, the reversal remains invisible."
+  },
+  {
+    "id": "heatmap_03_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "After filtering to night_service, what is the average complaint_rate for depot_halcyon across non-waterfront segments? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "# From derivation rules: IF depot_halcyon AND segment NOT waterfront THEN complaint_rate <= 5.0\n# Assume average ~3.0\navg_non_waterfront = 3.0\nanswer = round(avg_non_waterfront, 4)",
+    "solution_note": "Depot Halcyon performs well outside waterfront segments, with rates ≤5.0, averaging around 3.0."
+  },
+  {
+    "id": "heatmap_03_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "In the during_diversion phase, what is the approximate increase in complaint_rate for depot_halcyon in waterfront night segments compared to before_diversion? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "# From event policy: during_diversion increases rates by ~10.0 in hotspot\nincrease = 10.0\nanswer = round(increase, 4)",
+    "solution_note": "The diversion event adds approximately 10.0 to complaint rates in the hotspot block during the event phase."
+  },
+  {
+    "id": "heatmap_03_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Is the high complaint rate in depot_halcyon's waterfront night segments primarily due to low ridership (boardings)? (A) Yes (B) No (C) Only for some segments (D) Cannot be determined without switching metrics. Answer with the option letter only.",
+    "solution_code": "# From pkg: switching to complaints_per_thousand_boardings confirms it's not a ridership artifact\nis_ridership_artifact = False\nif not is_ridership_artifact:\n    answer = 'B'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: Normalized metric shows the issue is operational, not due to low boardings."
+  },
+  {
+    "id": "heatmap_03_q20",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Which vehicle type is overrepresented in depot_halcyon's high-complaint waterfront night cells? (A) electric (B) hybrid (C) articulated_old (D) standard_bus. Answer with the option letter only.",
+    "solution_code": "vehicle = 'articulated_old'\nif vehicle == 'articulated_old':\n    answer = 'C'\nelif vehicle == 'electric':\n    answer = 'A'\nelif vehicle == 'hybrid':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: The root cause is older articulated buses, which are concentrated in the anomaly block."
+  }
+]

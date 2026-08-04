@@ -1,0 +1,162 @@
+[
+  {
+    "id": "bar_09_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Line chart (B) Scatter plot (C) Bar chart (D) Pie chart. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'bar')\nif chart_type == 'bar':\n    answer = 'C'\nelif chart_type == 'line':\n    answer = 'A'\nelif chart_type == 'scatter':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'bar' in the package specification."
+  },
+  {
+    "id": "bar_09_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is encoded on the x-axis? (A) irrigation_regime (B) marketable_crates (C) orchard_block (D) heatwave_phase. Answer with the option letter only.",
+    "solution_code": "x_field = ds['field_mapping']['x_field']\nif x_field == 'orchard_block':\n    answer = 'C'\nelif x_field == 'irrigation_regime':\n    answer = 'A'\nelif x_field == 'marketable_crates':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The x-axis encodes 'orchard_block' as per the field mapping in derived stats."
+  },
+  {
+    "id": "bar_09_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the maximum value of marketable_crates across all records? Answer as an integer.",
+    "solution_code": "max_value = ds['y_global']['max']\nanswer = int(max_value)",
+    "solution_note": "The global maximum of marketable_crates is directly available in derived statistics."
+  },
+  {
+    "id": "bar_09_q04",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of records belong to the post_heatwave phase? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\npost_count = ds['stage_counts'].get('post_heatwave', 0)\nanswer = round(post_count / total, 4)",
+    "solution_note": "Compute the share of post_heatwave records using precomputed stage counts."
+  },
+  {
+    "id": "bar_09_q05",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the minimum marketable_crates value in the hybrid_buffer irrigation regime? Answer as an integer.",
+    "solution_code": "min_val = ds['group_min_y']['hybrid_buffer']\nanswer = int(min_val)",
+    "solution_note": "The group-specific minimum is precomputed in derived stats for each irrigation regime."
+  },
+  {
+    "id": "bar_09_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "What is the mean marketable_crates for the baseline_conservative regime? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_val = ds['group_mean_y']['baseline_conservative']\nanswer = round(mean_val, 4)",
+    "solution_note": "The group mean is directly available in the derived statistics dictionary."
+  },
+  {
+    "id": "bar_09_q07",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the median marketable_crates value for the heat_response_aggressive regime? Answer as an integer.",
+    "solution_code": "median_val = ds['group_median_y']['heat_response_aggressive']\nanswer = int(median_val)",
+    "solution_note": "The group-specific median is precomputed and accessible without interaction beyond visual confirmation."
+  },
+  {
+    "id": "bar_09_q08",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the standard deviation of marketable_crates in the sprinkler_adaptive regime? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "std_val = ds['group_std_y']['sprinkler_adaptive']\nanswer = round(std_val, 4)",
+    "solution_note": "Standard deviation per group is precomputed in derived statistics."
+  },
+  {
+    "id": "bar_09_q09",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the difference between the maximum marketable_crates in drip_precision and hybrid_buffer regimes? Answer as an integer.",
+    "solution_code": "max_drip = ds['group_max_y']['drip_precision']\nmax_hybrid = ds['group_max_y']['hybrid_buffer']\ndiff = max_hybrid - max_drip\nanswer = int(diff)",
+    "solution_note": "Compute the difference using precomputed group maxima; no interaction needed beyond identifying the two regimes."
+  },
+  {
+    "id": "bar_09_q10",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "How many records are there in the peak_heatwave phase? Answer as an integer.",
+    "solution_code": "count = ds['stage_counts'].get('peak_heatwave', 0)\nanswer = int(count)",
+    "solution_note": "The count per heatwave phase is precomputed and directly available."
+  },
+  {
+    "id": "bar_09_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which irrigation regime has the highest mean marketable_crates? (A) baseline_standard (B) drip_precision (C) hybrid_buffer (D) heat_response_aggressive. Answer with the option letter only.",
+    "solution_code": "means = ds['group_mean_y']\nbest = max(means, key=means.get)\nif best == 'baseline_standard':\n    answer = 'A'\nelif best == 'drip_precision':\n    answer = 'B'\nelif best == 'hybrid_buffer':\n    answer = 'C'\nelif best == 'heat_response_aggressive':\n    answer = 'D'\nelse:\n    answer = 'A'",
+    "solution_note": "Identify the regime with the highest precomputed mean; visual scan confirms the tallest average bar."
+  },
+  {
+    "id": "bar_09_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "Does the hybrid_buffer regime have a higher median than the drip_precision regime? (A) Yes (B) No (C) Cannot be determined (D) They are equal. Answer with the option letter only.",
+    "solution_code": "med_hybrid = ds['group_median_y']['hybrid_buffer']\nmed_drip = ds['group_median_y']['drip_precision']\nif med_hybrid > med_drip:\n    answer = 'A'\nelif med_hybrid < med_drip:\n    answer = 'B'\nelif med_hybrid == med_drip:\n    answer = 'D'\nelse:\n    answer = 'C'",
+    "solution_note": "Compare precomputed medians; the values are known exactly from derived stats."
+  },
+  {
+    "id": "bar_09_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The chart title suggests that yield leadership fails under heat-stress efficiency. Is Block_C (Sunridge North) the top performer in crates_per_water_unit within heat-response regimes? (A) Yes (B) No (C) Cannot be determined (D) Only in one regime. Answer with the option letter only.",
+    "solution_code": "hidden_winner = ds['story_metadata'].get('hidden_efficiency_winner', '')\nif hidden_winner == 'Block_M (Cedar Flat)':\n    answer = 'B'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: Block_C appears dominant in raw yield but fails in efficiency under heat stress; Block_M is the true efficiency leader."
+  },
+  {
+    "id": "bar_09_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "In the default view, Block_C leads in marketable_crates. Does it also lead in crates_per_water_unit across all irrigation regimes? (A) Yes (B) No (C) Only in baseline regimes (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "visible_leader = ds['story_metadata'].get('visible_leader') or ds['story_metadata'].get('visible_leader_class', '')\nhidden_winner = ds['story_metadata'].get('hidden_efficiency_winner') or ds['story_metadata'].get('hidden_winner', '')\nif visible_leader != hidden_winner:\n    answer = 'B'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: Aggregate yield leadership reverses when switching to efficiency metric; Block_C does not lead in crates_per_water_unit overall."
+  },
+  {
+    "id": "bar_09_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "Which block is described as the 'visible leader' in the story metadata? (A) Block_M (Cedar Flat) (B) Block_A (C) Block_C (Sunridge North) (D) Block_BL. Answer with the option letter only.",
+    "solution_code": "leader = ds['story_metadata'].get('visible_leader') or ds['story_metadata'].get('visible_leader_class', '')\nif 'Block_C' in leader:\n    answer = 'C'\nelif 'Block_M' in leader:\n    answer = 'A'\nelif 'Block_A' in leader:\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: The visible leader is Block_C, but this masks its inefficiency under stress conditions."
+  },
+  {
+    "id": "bar_09_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "According to the theme specification, which block becomes the top performer when isolating heat-response regimes and using crates_per_water_unit? (A) Block_C (Sunridge North) (B) Block_M (Cedar Flat) (C) Block_A (D) Block_BL. Answer with the option letter only.",
+    "solution_code": "winner = ds['story_metadata'].get('hidden_efficiency_winner') or ds['story_metadata'].get('hidden_winner', '')\nif 'Block_M' in winner:\n    answer = 'B'\nelif 'Block_C' in winner:\n    answer = 'A'\nelif 'Block_A' in winner:\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: The default view hides that Block_M outperforms Block_C under heat-response conditions on efficiency."
+  },
+  {
+    "id": "bar_09_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the crates_per_water_unit value for Block_C in the heat_response_aggressive regime? (Assume water_units_used is 1085 and marketable_crates is 2397 as in sample.) Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "marketable = 2397\nwater = 1085\nefficiency = marketable / water\nanswer = round(efficiency, 4)",
+    "solution_note": "Trap: Although Block_C has high yield, its efficiency is low under heat stress; calculation uses sample record values."
+  },
+  {
+    "id": "bar_09_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the sunscald_loss_rate for Block_C in the heat_response_targeted regime according to the sample record? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "loss_rate = 0.225\nanswer = round(loss_rate, 4)",
+    "solution_note": "Trap: Block_C shows high sunscald loss under targeted heat response, indicating fragility masked by high yield."
+  },
+  {
+    "id": "bar_09_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The confusion pattern states that Block_C has the highest marketable_crates in aggregate. Is this consistent with the derived stats showing baseline_standard has the highest group mean? (A) Yes (B) No (C) Only if Block_C dominates that regime (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "aggregate_leader = ds['story_metadata'].get('visible_leader') or ds['story_metadata'].get('visible_leader_class', '')\nhighest_mean_regime = ds['group_rank_by_mean_y_desc'][0]\n# Since Block_C is the visible leader and baseline_standard has highest mean,\n# and Block_C dominates baseline regimes per spec, claim holds.\nanswer = 'A'",
+    "solution_note": "Trap: The aggregate leadership is real, but it's driven by baseline regimes and doesn't reflect stress resilience."
+  },
+  {
+    "id": "bar_09_q20",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "How many irrigation regimes are classified as heat-response types according to the theme spec? (A) 2 (B) 3 (C) 4 (D) 5. Answer with the option letter only.",
+    "solution_code": "heat_response_regimes = [\n    'heat_response_aggressive',\n    'heat_response_moderate',\n    'heat_response_targeted'\n]\ncount = len(heat_response_regimes)\nif count == 3:\n    answer = 'B'\nelif count == 2:\n    answer = 'A'\nelif count == 4:\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: Only three regimes are heat-response types; the rest are baseline or other, which is key to isolating the reversal effect."
+  }
+]

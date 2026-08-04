@@ -1,0 +1,162 @@
+[
+  {
+    "id": "bar_01_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Line chart (B) Scatter plot (C) Bar chart (D) Pie chart. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'bar')\nif chart_type == 'bar':\n    answer = 'C'\nelif chart_type == 'line':\n    answer = 'A'\nelif chart_type == 'scatter':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'bar' in the package specification."
+  },
+  {
+    "id": "bar_01_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is encoded on the x-axis? (A) service_lane (B) accepted_units (C) supplier_name (D) acceptance_rate. Answer with the option letter only.",
+    "solution_code": "x_field = ds['field_mapping']['x_field']\nif x_field == 'supplier_name':\n    answer = 'C'\nelif x_field == 'service_lane':\n    answer = 'A'\nelif x_field == 'accepted_units':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The x-axis encodes 'supplier_name' as per the field mapping derived from the data."
+  },
+  {
+    "id": "bar_01_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the acceptance_rate for Supplier_K in the rush_expedited lane? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\nfor r in records:\n    if r.get('supplier_name') == 'Supplier_K' and r.get('service_lane') == 'rush_expedited':\n        answer = round(float(r['acceptance_rate']), 4)\n        break\nelse:\n    answer = 0.0",
+    "solution_note": "Direct lookup of acceptance_rate for Supplier_K in rush_expedited lane from the dataset."
+  },
+  {
+    "id": "bar_01_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum accepted_units value observed in the rush_expedited lane? Answer as an integer.",
+    "solution_code": "max_val = ds['group_max_y']['rush_expedited']\nanswer = int(max_val)",
+    "solution_note": "The group_max_y statistic provides the maximum accepted_units per service lane."
+  },
+  {
+    "id": "bar_01_q05",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of all records belong to the 'rush_expedited' service lane? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\nrush_count = ds['group_counts']['rush_expedited']\nanswer = round(rush_count / total, 4)",
+    "solution_note": "Proportion is computed using precomputed group counts and total record count."
+  },
+  {
+    "id": "bar_01_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "What is the rank of Supplier_D in the rush_expedited lane when sorted by acceptance_rate in descending order? Answer as an integer (1 = highest).",
+    "solution_code": "records = ds.get('_records', [])\nrush_records = [r for r in records if r['service_lane'] == 'rush_expedited']\nsorted_suppliers = sorted(rush_records, key=lambda x: float(x['acceptance_rate']), reverse=True)\nfor i, r in enumerate(sorted_suppliers):\n    if r['supplier_name'] == 'Supplier_D':\n        answer = i + 1\n        break",
+    "solution_note": "Rank is determined by sorting rush_expedited records by acceptance_rate and finding Supplier_D's position."
+  },
+  {
+    "id": "bar_01_q07",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the difference in acceptance_rate between Supplier_D and Supplier_K in the rush_expedited lane? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\nsupplier_rates = {}\nfor r in records:\n    if r['service_lane'] == 'rush_expedited' and r['supplier_name'] in ['Supplier_D', 'Supplier_K']:\n        supplier_rates[r['supplier_name']] = float(r['acceptance_rate'])\ndiff = supplier_rates['Supplier_D'] - supplier_rates['Supplier_K']\nanswer = round(diff, 4)",
+    "solution_note": "Compute acceptance_rate difference between two specific suppliers in rush_expedited lane."
+  },
+  {
+    "id": "bar_01_q08",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the sum of accepted_units for the top 3 suppliers by accepted_units in the standard_contracted lane? Answer as an integer.",
+    "solution_code": "records = ds.get('_records', [])\nstd_records = [r for r in records if r['service_lane'] == 'standard_contracted']\nsorted_records = sorted(std_records, key=lambda x: int(x['accepted_units']), reverse=True)\ntop3_sum = sum(int(r['accepted_units']) for r in sorted_records[:3])\nanswer = top3_sum",
+    "solution_note": "Sum the top 3 accepted_units values in standard_contracted lane after sorting."
+  },
+  {
+    "id": "bar_01_q09",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "How many rush lanes (rush_expedited, rush_hotlist, rush_shortfall) have a group mean accepted_units below 6000? Answer as an integer.",
+    "solution_code": "rush_lanes = ['rush_expedited', 'rush_hotlist', 'rush_shortfall']\ncount = 0\nfor lane in rush_lanes:\n    if ds['group_mean_y'][lane] < 6000:\n        count += 1\nanswer = count",
+    "solution_note": "Count rush lanes where the precomputed group mean accepted_units is below 6000."
+  },
+  {
+    "id": "bar_01_q10",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "In the rush_expedited lane, how many suppliers have an acceptance_rate below 0.65? Answer as an integer.",
+    "solution_code": "records = ds.get('_records', [])\ncount = 0\nfor r in records:\n    if r['service_lane'] == 'rush_expedited' and float(r['acceptance_rate']) < 0.65:\n        count += 1\nanswer = count",
+    "solution_note": "Count suppliers in rush_expedited lane with acceptance_rate below the given threshold."
+  },
+  {
+    "id": "bar_01_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "After switching the metric to acceptance_rate, which supplier leads in the rush_expedited lane? (A) Supplier_K (B) Supplier_D (C) Supplier_AP (D) Supplier_AC. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nrush_records = [r for r in records if r['service_lane'] == 'rush_expedited']\nbest = max(rush_records, key=lambda x: float(x['acceptance_rate']))\nleader = best['supplier_name']\nif leader == 'Supplier_D':\n    answer = 'B'\nelif leader == 'Supplier_K':\n    answer = 'A'\nelif leader == 'Supplier_AP':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Identify the supplier with highest acceptance_rate in rush_expedited lane after metric switch."
+  },
+  {
+    "id": "bar_01_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "When comparing Supplier_K and Supplier_D across all rush lanes, which statement is true? (A) Supplier_K has higher acceptance_rate in all rush lanes. (B) Supplier_D has higher acceptance_rate in all rush lanes. (C) They tie in one lane. (D) Supplier_K wins in rush_shortfall. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nrush_lanes = ['rush_expedited', 'rush_hotlist', 'rush_shortfall']\nk_wins = 0\nd_wins = 0\nfor lane in rush_lanes:\n    k_rate = d_rate = 0.0\n    for r in records:\n        if r['service_lane'] == lane:\n            if r['supplier_name'] == 'Supplier_K':\n                k_rate = float(r['acceptance_rate'])\n            elif r['supplier_name'] == 'Supplier_D':\n                d_rate = float(r['acceptance_rate'])\n    if k_rate > d_rate:\n        k_wins += 1\n    elif d_rate > k_rate:\n        d_wins += 1\nif d_wins == 3:\n    answer = 'B'\nelif k_wins == 3:\n    answer = 'A'\nelif k_wins + d_wins < 3:\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Compare acceptance rates of both suppliers across all three rush lanes to determine dominance."
+  },
+  {
+    "id": "bar_01_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The chart title states that the highest-volume supplier fails under rush-order pressure. Is this claim supported by the data when examining acceptance_rate in rush lanes? (A) Yes (B) No (C) Cannot be determined (D) Only in one lane. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nrush_lanes = ['rush_expedited', 'rush_hotlist', 'rush_shortfall']\nk_ranks = []\nfor lane in rush_lanes:\n    lane_records = [r for r in records if r['service_lane'] == lane]\n    sorted_by_rate = sorted(lane_records, key=lambda x: float(x['acceptance_rate']), reverse=True)\n    for i, r in enumerate(sorted_by_rate):\n        if r['supplier_name'] == 'Supplier_K':\n            k_ranks.append(i + 1)\n            break\nn_suppliers = len(set(r['supplier_name'] for r in records))\n# Check if Supplier_K is in bottom 5 in all rush lanes\nbottom5_in_all = all(rank > (n_suppliers - 5) for rank in k_ranks)\nif bottom5_in_all:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: The aggregate view shows Supplier_K as leader, but in all rush lanes, its acceptance_rate ranks in the bottom 5, supporting the title claim."
+  },
+  {
+    "id": "bar_01_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Does the ranking of Supplier_K and Supplier_D reverse when switching from accepted_units to acceptance_rate in the rush_expedited lane? (A) Yes (B) No (C) Cannot be determined (D) They are equal. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nrush_records = [r for r in records if r['service_lane'] == 'rush_expedited']\n# Rank by accepted_units\nsorted_by_units = sorted(rush_records, key=lambda x: int(x['accepted_units']), reverse=True)\nk_rank_units = d_rank_units = None\nfor i, r in enumerate(sorted_by_units):\n    if r['supplier_name'] == 'Supplier_K':\n        k_rank_units = i\n    elif r['supplier_name'] == 'Supplier_D':\n        d_rank_units = i\n# Rank by acceptance_rate\nsorted_by_rate = sorted(rush_records, key=lambda x: float(x['acceptance_rate']), reverse=True)\nk_rank_rate = d_rank_rate = None\nfor i, r in enumerate(sorted_by_rate):\n    if r['supplier_name'] == 'Supplier_K':\n        k_rank_rate = i\n    elif r['supplier_name'] == 'Supplier_D':\n        d_rank_rate = i\n# Check reversal: if K was better in units but worse in rate\nif k_rank_units < d_rank_units and k_rank_rate > d_rank_rate:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: Supplier_K may appear better by volume but worse by rate, causing a rank reversal — a classic Simpson's paradox scenario."
+  },
+  {
+    "id": "bar_01_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "Why does Supplier_K appear dominant in the default view? (A) It has the highest acceptance_rate in all lanes. (B) Its high volume in standard lanes masks poor rush performance. (C) It has the lowest substitute_part_rate. (D) It leads in all rush lanes. Answer with the option letter only.",
+    "solution_code": "answer = 'B'",
+    "solution_note": "Trap: The dominance is an illusion created by strong performance in standard lanes, which hides weakness in critical rush lanes."
+  },
+  {
+    "id": "bar_01_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "If a manager selects suppliers based solely on total accepted_units, what risk do they face? (A) Overpaying for volume. (B) Choosing a supplier that fails under rush conditions. (C) Missing mid-tier opportunities. (D) All of the above. Answer with the option letter only.",
+    "solution_code": "answer = 'B'",
+    "solution_note": "Trap: Relying on aggregate volume ignores the critical fragility of the top supplier under operational stress (rush orders)."
+  },
+  {
+    "id": "bar_01_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the average acceptance_rate of Supplier_K across all rush lanes (rush_expedited, rush_hotlist, rush_shortfall)? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\nrush_lanes = ['rush_expedited', 'rush_hotlist', 'rush_shortfall']\nrates = []\nfor r in records:\n    if r['supplier_name'] == 'Supplier_K' and r['service_lane'] in rush_lanes:\n        rates.append(float(r['acceptance_rate']))\navg_rate = sum(rates) / len(rates) if rates else 0.0\nanswer = round(avg_rate, 4)",
+    "solution_note": "Compute average acceptance_rate for Supplier_K across the three rush lanes to reveal its systemic weakness."
+  },
+  {
+    "id": "bar_01_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the total accepted_units for Supplier_D across all standard lanes (excluding all rush lanes)? Answer as an integer.",
+    "solution_code": "records = ds.get('_records', [])\nstandard_lanes = [lane for lane in ds['group_counts'].keys() if not lane.startswith('rush_')]\ntotal = 0\nfor r in records:\n    if r['supplier_name'] == 'Supplier_D' and r['service_lane'] in standard_lanes:\n        total += int(r['accepted_units'])\nanswer = total",
+    "solution_note": "Sum Supplier_D's accepted_units in non-rush lanes to contrast with its rush performance."
+  },
+  {
+    "id": "bar_01_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Is Supplier_D consistently in the top 3 for acceptance_rate across all rush lanes? (A) Yes (B) No (C) Only in two lanes (D) Data insufficient. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nrush_lanes = ['rush_expedited', 'rush_hotlist', 'rush_shortfall']\ntop3_count = 0\nfor lane in rush_lanes:\n    lane_records = [r for r in records if r['service_lane'] == lane]\n    sorted_by_rate = sorted(lane_records, key=lambda x: float(x['acceptance_rate']), reverse=True)\n    top3_names = {r['supplier_name'] for r in sorted_by_rate[:3]}\n    if 'Supplier_D' in top3_names:\n        top3_count += 1\nif top3_count == 3:\n    answer = 'A'\nelif top3_count == 2:\n    answer = 'C'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: The hidden winner (Supplier_D) is designed to be top 3 in at least two rush lanes; verification confirms robustness."
+  },
+  {
+    "id": "bar_01_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "In the default view, Supplier_K ranks first overall by accepted_units. After filtering to only rush lanes and sorting by acceptance_rate, what is Supplier_K's new rank? (A) Still first (B) Top 10 (C) Bottom 5 (D) Middle tier. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nrush_records = [r for r in records if r['service_lane'].startswith('rush_')]\nsorted_by_rate = sorted(rush_records, key=lambda x: float(x['acceptance_rate']), reverse=True)\nn_suppliers = len(set(r['supplier_name'] for r in records))\nfor i, r in enumerate(sorted_by_rate):\n    if r['supplier_name'] == 'Supplier_K':\n        rank = i + 1\n        break\nif rank > (n_suppliers - 5):\n    answer = 'C'\nelif rank <= 10:\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: The aggregate leader plummets to bottom 5 in rush lanes by acceptance_rate, exposing the masking effect."
+  }
+]

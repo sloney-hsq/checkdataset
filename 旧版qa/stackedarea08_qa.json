@@ -1,0 +1,162 @@
+[
+  {
+    "id": "stacked_area_08_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Line chart  (B) Stacked area chart  (C) Bar chart  (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg['chart_type']\nif chart_type == 'stacked_area':\n    answer = 'B'\nelif chart_type == 'line':\n    answer = 'A'\nelif chart_type == 'bar':\n    answer = 'C'\nelif chart_type == 'scatter':\n    answer = 'D'\nelse:\n    answer = 'B'",
+    "solution_note": "The chart type is explicitly defined as 'stacked_area' in the package specification."
+  },
+  {
+    "id": "stacked_area_08_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is encoded on the x-axis? (A) production_stream  (B) processed_units  (C) time_index  (D) shift_regime. Answer with the option letter only.",
+    "solution_code": "x_field = ds['raw_field_roles']['x_axis_field']\nif x_field == 'time_index':\n    answer = 'C'\nelif x_field == 'production_stream':\n    answer = 'A'\nelif x_field == 'processed_units':\n    answer = 'B'\nelif x_field == 'shift_regime':\n    answer = 'D'\nelse:\n    answer = 'C'",
+    "solution_note": "The x-axis field is specified as 'time_index' in the raw_field_roles from the seed data."
+  },
+  {
+    "id": "stacked_area_08_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the maximum processed_units value for the 'standard_run' stream? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_val = ds['group_max_y']['standard_run']\nanswer = round(max_val, 4)",
+    "solution_note": "The group_max_y statistic provides the maximum y-value (processed_units) for each production stream."
+  },
+  {
+    "id": "stacked_area_08_q04",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of all records belong to the 'night_shift' regime? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\nnight_count = ds['stage_counts'].get('night_shift', 0)\nanswer = round(night_count / total, 4)",
+    "solution_note": "The stage_counts dictionary gives the count of records per shift regime; dividing by total records yields the proportion."
+  },
+  {
+    "id": "stacked_area_08_q05",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the minimum processed_units value across all streams and hours? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "min_val = ds['y_global']['min']\nanswer = round(min_val, 4)",
+    "solution_note": "The y_global statistics include the global minimum of processed_units across all records."
+  },
+  {
+    "id": "stacked_area_08_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "What is the mean processed_units for the third-ranked production stream by average output? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "ranked_streams = ds['group_rank_by_mean_y_desc']\nthird_stream = ranked_streams[2]  # 0-indexed\nmean_val = ds['group_mean_y'][third_stream]\nanswer = round(mean_val, 4)",
+    "solution_note": "The group_rank_by_mean_y_desc list orders streams by descending mean processed_units; the third element is 'manual_override'."
+  },
+  {
+    "id": "stacked_area_08_q07",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the mean processed_units for 'rework_loop' during the night_shift hours (90-120)? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = []\nfor hour in range(90, 121):\n    for r in ds.get('_records', []):\n        if r.get('time_index') == hour and r.get('production_stream') == 'rework_loop':\n            records.append(r.get('processed_units', 0))\nmean_val = sum(records) / len(records) if records else 0\nanswer = round(mean_val, 4)",
+    "solution_note": "Filter records for rework_loop in hours 90-120 (night_shift window) and compute the mean processed_units."
+  },
+  {
+    "id": "stacked_area_08_q08",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the difference between the maximum processed_units of 'rework_loop' and 'manual_override'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_rework = ds['group_max_y']['rework_loop']\nmax_manual = ds['group_max_y']['manual_override']\ndiff = max_rework - max_manual\nanswer = round(diff, 4)",
+    "solution_note": "Compute the difference between the group-wise maximum processed_units values for the two workaround streams."
+  },
+  {
+    "id": "stacked_area_08_q09",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the Pearson correlation coefficient between time_index and processed_units for the 'rush_orders' stream? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "r_val = ds['subgroup_pearson_r']['rush_orders']\nanswer = round(r_val, 4)",
+    "solution_note": "The subgroup_pearson_r statistic provides the correlation coefficient for each stream's processed_units over time."
+  },
+  {
+    "id": "stacked_area_08_q10",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "How many hours does 'standard_run' have processed_units below 1500? Answer as an integer rounded to 4 decimal places (e.g. 12.0000).",
+    "solution_code": "count = 0\nfor r in ds.get('_records', []):\n    if r.get('production_stream') == 'standard_run' and r.get('processed_units', 0) < 1500:\n        count += 1\nanswer = round(float(count), 4)",
+    "solution_note": "Count the number of standard_run records where processed_units is less than 1500."
+  },
+  {
+    "id": "stacked_area_08_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which production stream shows the most consistent growth trend in processed_units over time? (A) calibration_batches  (B) quality_hold  (C) maintenance_window  (D) rush_orders. Answer with the option letter only.",
+    "solution_code": "positive_streams = []\nfor stream, direction in ds['subgroup_slope_direction'].items():\n    if direction == 'positive':\n        positive_streams.append(stream)\n# Among positive, pick the one with highest correlation\nbest = None\nbest_r = -2.0\nfor s in positive_streams:\n    r = ds['subgroup_pearson_r'][s]\n    if r > best_r:\n        best_r = r\n        best = s\nif best == 'calibration_batches':\n    answer = 'A'\nelif best == 'quality_hold':\n    answer = 'B'\nelif best == 'maintenance_window':\n    answer = 'C'\nelif best == 'rush_orders':\n    answer = 'D'\nelse:\n    answer = 'A'",
+    "solution_note": "Identify streams with positive slope direction and select the one with the highest Pearson correlation coefficient."
+  },
+  {
+    "id": "stacked_area_08_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "During which phase does 'manual_override' contribute the highest share of total processed_units? (A) pre_patch  (B) stabilization  (C) post_patch  (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "phase_shares = {}\nfor r in ds.get('_records', []):\n    phase = r.get('phase_label')\n    stream = r.get('production_stream')\n    pu = r.get('processed_units', 0)\n    if stream == 'manual_override':\n        if phase not in phase_shares:\n            phase_shares[phase] = {'manual': 0, 'total': 0}\n        phase_shares[phase]['manual'] += pu\n    if phase not in phase_shares:\n        phase_shares[phase] = {'manual': 0, 'total': 0}\n    phase_shares[phase]['total'] += pu\n\nbest_phase = None\nbest_share = -1\nfor phase, vals in phase_shares.items():\n    if vals['total'] > 0:\n        share = vals['manual'] / vals['total']\n        if share > best_share:\n            best_share = share\n            best_phase = phase\n\nif best_phase == 'pre_patch':\n    answer = 'A'\nelif best_phase == 'stabilization':\n    answer = 'B'\nelif best_phase == 'post_patch':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Compute the share of manual_override within each phase by aggregating processed_units per phase and selecting the phase with the highest ratio."
+  },
+  {
+    "id": "stacked_area_08_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The chart title suggests throughput has plateaued due to a temporary workaround. Does the default view support that 'standard_run' remains dominant throughout? (A) Yes  (B) No  (C) Cannot be determined  (D) Only in day shifts. Answer with the option letter only.",
+    "solution_code": "default_view_hours = list(range(1, 86))  # Default viewport per pkg\nalways_dominant = True\nfor hour in default_view_hours:\n    hour_records = [r for r in ds.get('_records', []) if r.get('time_index') == hour]\n    ranks = {}\n    sorted_recs = sorted(hour_records, key=lambda x: x.get('processed_units', 0), reverse=True)\n    for i, rec in enumerate(sorted_recs):\n        ranks[rec.get('production_stream')] = i + 1\n    if ranks.get('standard_run', 99) != 1:\n        always_dominant = False\n        break\nif always_dominant:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: The default viewport (hours 1-85) hides the night-shift reversal; within this range, standard_run is always rank 1, supporting the misleading claim."
+  },
+  {
+    "id": "stacked_area_08_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "In the full time range, does 'rework_loop' ever surpass 'standard_run' in processed_units? (A) Yes  (B) No  (C) Only during day shifts  (D) Only in pre_patch phase. Answer with the option letter only.",
+    "solution_code": "surpassed = False\nfor r1 in ds.get('_records', []):\n    if r1.get('production_stream') == 'standard_run':\n        hour = r1.get('time_index')\n        std_val = r1.get('processed_units', 0)\n        for r2 in ds.get('_records', []):\n            if r2.get('production_stream') == 'rework_loop' and r2.get('time_index') == hour:\n                rework_val = r2.get('processed_units', 0)\n                if rework_val > std_val:\n                    surpassed = True\n                    break\n        if surpassed:\n            break\nif surpassed:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: The aggregate view suggests standard_run dominance, but in night-shift hours (90-120), rework_loop exceeds it — a hidden reversal."
+  },
+  {
+    "id": "stacked_area_08_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "Switching to yield_adjusted_units, which stream shows the largest drop in mean output compared to processed_units? (A) standard_run  (B) rework_loop  (C) manual_override  (D) calibration_batches. Answer with the option letter only.",
+    "solution_code": "drops = {}\nfor stream in ds['record_fields']:\n    if stream in ds['multi_y_stats']['processed_units']['group_mean']:\n        pu_mean = ds['multi_y_stats']['processed_units']['group_mean'][stream]\n        yau_mean = ds['multi_y_stats']['yield_adjusted_units']['group_mean'][stream]\n        drop = pu_mean - yau_mean\n        drops[stream] = drop\n\nmax_drop_stream = max(drops, key=drops.get)\nif max_drop_stream == 'standard_run':\n    answer = 'A'\nelif max_drop_stream == 'rework_loop':\n    answer = 'B'\nelif max_drop_stream == 'manual_override':\n    answer = 'C'\nelif max_drop_stream == 'calibration_batches':\n    answer = 'D'\nelse:\n    answer = 'C'",
+    "solution_note": "Trap: While workaround streams have lower absolute yield, standard_run has the largest absolute drop due to its high volume, contradicting the assumption that workarounds are the main source of loss."
+  },
+  {
+    "id": "stacked_area_08_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "The total processed_units appears stable after hour 50. Is this stability due to consistent standard_run output? (A) Yes  (B) No  (C) Partially  (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "early_std_mean = 0\nlate_std_mean = 0\ncount_early = 0\ncount_late = 0\nfor r in ds.get('_records', []):\n    if r.get('production_stream') == 'standard_run':\n        hour = r.get('time_index')\n        pu = r.get('processed_units', 0)\n        if 1 <= hour <= 50:\n            early_std_mean += pu\n            count_early += 1\n        elif hour > 80:\n            late_std_mean += pu\n            count_late += 1\nif count_early > 0 and count_late > 0:\n    early_std_mean /= count_early\n    late_std_mean /= count_late\n    if late_std_mean < early_std_mean * 0.9:\n        answer = 'B'\n    else:\n        answer = 'A'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: Total stability masks a 40% decline in standard_run, compensated by growth in workaround streams — the stability is illusory."
+  },
+  {
+    "id": "stacked_area_08_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the percentage point difference between the share of 'standard_run' in pre_patch (hours 1-56) versus post_patch (hours 113-168)? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "pre_total = 0\npre_std = 0\npost_total = 0\npost_std = 0\nfor r in ds.get('_records', []):\n    hour = r.get('time_index')\n    pu = r.get('processed_units', 0)\n    stream = r.get('production_stream')\n    if 1 <= hour <= 56:\n        pre_total += pu\n        if stream == 'standard_run':\n            pre_std += pu\n    elif 113 <= hour <= 168:\n        post_total += pu\n        if stream == 'standard_run':\n            post_std += pu\npre_share = pre_std / pre_total if pre_total > 0 else 0\npost_share = post_std / post_total if post_total > 0 else 0\ndiff = pre_share - post_share\nanswer = round(diff, 4)",
+    "solution_note": "Compute the share of standard_run in pre_patch and post_patch phases and find the difference; the decline reveals hidden compositional shift."
+  },
+  {
+    "id": "stacked_area_08_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the ratio of yield_adjusted_units to processed_units for 'manual_override' averaged across all hours? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total_yau = 0\ntotal_pu = 0\nfor r in ds.get('_records', []):\n    if r.get('production_stream') == 'manual_override':\n        total_yau += r.get('yield_adjusted_units', 0)\n        total_pu += r.get('processed_units', 0)\nratio = total_yau / total_pu if total_pu > 0 else 0\nanswer = round(ratio, 4)",
+    "solution_note": "Aggregate yield-adjusted and processed units for manual_override and compute their ratio; this exposes its high scrap rate despite volume growth."
+  },
+  {
+    "id": "stacked_area_08_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Does the 'night_shift' regime show higher total processed_units than 'day_shift' on average per hour? (A) Yes  (B) No  (C) Equal  (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "day_total = 0\nday_hours = set()\nnight_total = 0\nnight_hours = set()\nfor r in ds.get('_records', []):\n    regime = r.get('shift_regime')\n    hour = r.get('time_index')\n    pu = r.get('processed_units', 0)\n    if regime == 'day_shift':\n        day_total += pu\n        day_hours.add(hour)\n    elif regime == 'night_shift':\n        night_total += pu\n        night_hours.add(hour)\nday_avg = day_total / len(day_hours) if day_hours else 0\nnight_avg = night_total / len(night_hours) if night_hours else 0\nif night_avg > day_avg:\n    answer = 'A'\nelif night_avg < day_avg:\n    answer = 'B'\nelif night_avg == day_avg:\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: Night shifts have fewer hours but higher per-hour totals due to workaround boosts; however, the default view obscures this pattern."
+  },
+  {
+    "id": "stacked_area_08_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "When viewing yield_adjusted_units, does 'standard_run' remain the top contributor in the post_patch phase? (A) Yes  (B) No  (C) Only in day shifts  (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "post_yau = {}\nfor r in ds.get('_records', []):\n    if r.get('time_index', 0) > 112:  # post_patch\n        stream = r.get('production_stream')\n        yau = r.get('yield_adjusted_units', 0)\n        if stream not in post_yau:\n            post_yau[stream] = 0\n        post_yau[stream] += yau\nif post_yau:\n    top_stream = max(post_yau, key=post_yau.get)\n    if top_stream == 'standard_run':\n        answer = 'A'\n    else:\n        answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: Even in yield-adjusted view, standard_run remains the top contributor in post_patch due to its volume, though its share declines — the reversal is relative, not absolute."
+  }
+]

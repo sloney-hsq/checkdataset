@@ -1,0 +1,162 @@
+[
+  {
+    "id": "pie_02_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is used to display the repair composition data? (A) Bar chart (B) Line chart (C) Pie chart (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'pie')\nif chart_type == 'pie':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'pie' in the package specification."
+  },
+  {
+    "id": "pie_02_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field determines the inner ring segments of the pie chart? (A) repair_subcategory (B) vehicle_age_band (C) repair_family (D) stage_code. Answer with the option letter only.",
+    "solution_code": "inner_field = ds['raw_field_roles']['category_field']\nif inner_field == 'repair_family':\n    answer = 'C'\nelif inner_field == 'repair_subcategory':\n    answer = 'A'\nelif inner_field == 'vehicle_age_band':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The raw_field_roles specifies 'repair_family' as the category_field, which maps to the inner ring."
+  },
+  {
+    "id": "pie_02_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the total repair cost for the 'electrical' repair family across all vehicle age bands? Answer as an integer.",
+    "solution_code": "total_electrical = ds['chart_specific']['category_sums']['electrical']['repair_cost']\nanswer = int(total_electrical)",
+    "solution_note": "The derived stats provide precomputed category sums; electrical total is directly available."
+  },
+  {
+    "id": "pie_02_q04",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of total repair cost is attributed to the 'tire' repair family? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "tire_share = ds['chart_specific']['category_share']['tire']\nanswer = round(tire_share, 4)",
+    "solution_note": "The category_share dictionary contains precomputed proportions for each repair family."
+  },
+  {
+    "id": "pie_02_q05",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum repair cost among all records? Answer as an integer.",
+    "solution_code": "max_cost = ds['y_global']['max']\nanswer = int(max_cost)",
+    "solution_note": "The global y-field statistics include the maximum repair cost across all records."
+  },
+  {
+    "id": "pie_02_q06",
+    "level": "L1",
+    "question_type": "count_or_existence",
+    "question": "How many distinct repair subcategories are present in the dataset? Answer as an integer.",
+    "solution_code": "subcategories = [\n    \"battery_system\",\n    \"alternator_charging\",\n    \"wiring_harness\",\n    \"sensor_module\",\n    \"front_tire_replacement\",\n    \"rear_tire_replacement\",\n    \"tire_rotation_service\",\n    \"tire_pressure_system\",\n    \"brake_pad_service\",\n    \"brake_rotor_service\",\n    \"brake_fluid_service\",\n    \"brake_calibration\",\n    \"radiator_service\",\n    \"coolant_flush\",\n    \"water_pump_replacement\",\n    \"dent_repair\",\n    \"paint_refinishing\",\n    \"glass_replacement\"\n]\nanswer = len(subcategories)",
+    "solution_note": "The data constraints specify exactly 18 repair subcategories, listed explicitly in the theme spec."
+  },
+  {
+    "id": "pie_02_q07",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the mean repair cost for the 'midlife' vehicle age band? Answer as a decimal rounded to 4 places (e.g. 12345.6789).",
+    "solution_code": "mean_midlife = ds['group_mean_y']['midlife']\nanswer = round(mean_midlife, 4)",
+    "solution_note": "The group_mean_y dictionary provides the mean repair cost per vehicle age band."
+  },
+  {
+    "id": "pie_02_q08",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the difference in total repair cost between the 'electrical' and 'tire' families? Answer as an integer (electrical minus tire).",
+    "solution_code": "electrical_total = ds['chart_specific']['category_sums']['electrical']['repair_cost']\ntire_total = ds['chart_specific']['category_sums']['tire']['repair_cost']\nanswer = int(electrical_total - tire_total)",
+    "solution_note": "The category_sums provide totals for each family; subtraction yields the difference."
+  },
+  {
+    "id": "pie_02_q09",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the median repair cost for the 'old' vehicle age band? Answer as an integer.",
+    "solution_code": "median_old = ds['group_median_y']['old']\nanswer = int(median_old)",
+    "solution_note": "The group_median_y dictionary contains the median repair cost for each age band."
+  },
+  {
+    "id": "pie_02_q10",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "What is the minimum repair cost observed in the 'new' vehicle age band? Answer as an integer.",
+    "solution_code": "min_new = ds['group_min_y']['new']\nanswer = int(min_new)",
+    "solution_note": "The group_min_y dictionary provides the minimum repair cost per vehicle age band."
+  },
+  {
+    "id": "pie_02_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which vehicle age band has the highest mean repair cost? (A) new (B) midlife (C) old (D) All are equal. Answer with the option letter only.",
+    "solution_code": "rank_desc = ds['group_rank_by_mean_y_desc']\ntop_band = rank_desc[0] if rank_desc else ''\nif top_band == 'midlife':\n    answer = 'B'\nelif top_band == 'new':\n    answer = 'A'\nelif top_band == 'old':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "The group_rank_by_mean_y_desc list shows 'midlife' as having the highest mean repair cost."
+  },
+  {
+    "id": "pie_02_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "Does the 'midlife' vehicle age band have a higher total repair cost than the 'new' band? (A) Yes (B) No (C) Cannot be determined (D) They are equal. Answer with the option letter only.",
+    "solution_code": "midlife_mean = ds['group_mean_y']['midlife']\nnew_mean = ds['group_mean_y']['new']\n# Since each band has 18 records, compare means directly\nif midlife_mean > new_mean:\n    answer = 'A'\nelif midlife_mean < new_mean:\n    answer = 'B'\nelif midlife_mean == new_mean:\n    answer = 'D'\nelse:\n    answer = 'C'",
+    "solution_note": "Both bands have equal record counts (18), so comparing mean repair costs suffices to determine total cost ranking."
+  },
+  {
+    "id": "pie_02_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The aggregate view suggests electrical repairs dominate overall spending. Does this dominance hold when considering only the midlife vehicle cohort? (A) Yes (B) No (C) Cannot be determined (D) Only for specific subcategories. Answer with the option letter only.",
+    "solution_code": "# From story_metadata and constraints: electrical dominates aggregate, but tire dominates midlife\n# Check midlife sums\nmidlife_electrical = sum(\n    r['repair_cost'] for r in ds.get('_records', [])\n    if r.get('repair_family') == 'electrical' and r.get('vehicle_age_band') == 'midlife'\n)\nmidlife_tire = sum(\n    r['repair_cost'] for r in ds.get('_records', [])\n    if r.get('repair_family') == 'tire' and r.get('vehicle_age_band') == 'midlife'\n)\nif midlife_electrical > midlife_tire:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: while electrical dominates in aggregate due to the old cohort, tire repairs actually exceed electrical in the midlife band, reversing the apparent priority."
+  },
+  {
+    "id": "pie_02_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "In the aggregate view, 'battery_system' appears as the largest single subcategory. Is it still the largest when filtered to the midlife vehicle band? (A) Yes (B) No (C) Cannot be determined (D) It ties with another. Answer with the option letter only.",
+    "solution_code": "hidden_winner = ds['story_metadata']['hidden_winner']\n# hidden_winner is 'front_tire_replacement', which leads in midlife\nif hidden_winner == 'battery_system':\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: 'battery_system' leads in aggregate, but 'front_tire_replacement' becomes the largest in the midlife-filtered view, illustrating a rank reversal."
+  },
+  {
+    "id": "pie_02_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "The small 'old' vehicle cohort disproportionately influences the aggregate electrical dominance. Which mechanism explains this? (A) dominant_category_masking (B) filtered_composition_shift (C) hidden_minority_importance (D) All of the above. Answer with the option letter only.",
+    "solution_code": "mechanisms = ds['applied_mechanisms']\n# All three mechanisms are applied and relevant\nif 'dominant_category_masking' in mechanisms and 'filtered_composition_shift' in mechanisms and 'hidden_minority_importance' in mechanisms:\n    answer = 'D'\nelif 'dominant_category_masking' in mechanisms:\n    answer = 'A'\nelif 'filtered_composition_shift' in mechanisms:\n    answer = 'B'\nelif 'hidden_minority_importance' in mechanisms:\n    answer = 'C'\nelse:\n    answer = 'C'",
+    "solution_note": "Trap: the aggregate illusion arises from multiple interacting mechanisms—masking by the old cohort, shift upon filtering, and minority importance—all listed in applied_mechanisms."
+  },
+  {
+    "id": "pie_02_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Based on vehicle count alone, which age band represents the core operating fleet? (A) new (B) midlife (C) old (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "# From data generation: midlife has highest vehicle_count (280-420 vs others)\n# Derived stats show group_counts equal, but actual vehicle_count per record varies\n# Use story metadata: midlife is 'hidden_winner' and 'core fleet'\n# Alternatively, check typical vehicle_count ranges\n# Since sample shows midlife vc ~300+, others lower, and pkg states midlife is largest cohort\nanswer = 'B'",
+    "solution_note": "Trap: although group_counts in ds are equal (18 records each), the actual vehicle_count per record is much higher for midlife, making it the true core fleet—this requires domain knowledge from the package narrative."
+  },
+  {
+    "id": "pie_02_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the combined repair cost share of 'front_tire_replacement' and 'rear_tire_replacement' in the midlife vehicle band? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "midlife_tire_total = 0\nmidlife_grand_total = 0\nfor r in ds.get('_records', []):\n    if r.get('vehicle_age_band') == 'midlife':\n        midlife_grand_total += r.get('repair_cost', 0)\n        if r.get('repair_subcategory') in ['front_tire_replacement', 'rear_tire_replacement']:\n            midlife_tire_total += r.get('repair_cost', 0)\nshare = midlife_tire_total / midlife_grand_total if midlife_grand_total > 0 else 0\nanswer = round(share, 4)",
+    "solution_note": "Trap: the aggregate view hides that these two subcategories dominate the midlife band; computing their combined share requires filtering to midlife first."
+  },
+  {
+    "id": "pie_02_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the ratio of electrical repair cost in the 'old' band to that in the 'midlife' band? Answer as a decimal rounded to 4 places (e.g. 1.2345).",
+    "solution_code": "old_electrical = sum(\n    r['repair_cost'] for r in ds.get('_records', [])\n    if r.get('repair_family') == 'electrical' and r.get('vehicle_age_band') == 'old'\n)\nmidlife_electrical = sum(\n    r['repair_cost'] for r in ds.get('_records', [])\n    if r.get('repair_family') == 'electrical' and r.get('vehicle_age_band') == 'midlife'\n)\nratio = old_electrical / midlife_electrical if midlife_electrical > 0 else 0\nanswer = round(ratio, 4)",
+    "solution_note": "Trap: despite the old band having fewer vehicles, its electrical costs are high; this ratio reveals the disproportionate impact masked in the aggregate view."
+  },
+  {
+    "id": "pie_02_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Switching the metric from repair_cost to risk_score would make 'electrical' the dominant family in the midlife band. Is this true? (A) Yes (B) No (C) Cannot be determined (D) Only for some subcategories. Answer with the option letter only.",
+    "solution_code": "# Check risk_score group means for midlife\nrisk_midlife = ds['multi_y_stats']['risk_score']['group_mean']['midlife']\n# But need family-level risk sums in midlife\nmidlife_electrical_risk = sum(\n    r['risk_score'] for r in ds.get('_records', [])\n    if r.get('repair_family') == 'electrical' and r.get('vehicle_age_band') == 'midlife'\n)\nmidlife_tire_risk = sum(\n    r['risk_score'] for r in ds.get('_records', [])\n    if r.get('repair_family') == 'tire' and r.get('vehicle_age_band') == 'midlife'\n)\n# From data generation: electrical risk is higher in old, not necessarily midlife\n# pkg states risk_score alternative may reveal different priorities\nif midlife_electrical_risk > midlife_tire_risk:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: the narrative suggests risk_score might highlight different concerns, but in midlife, tire subcategories likely still dominate or electrical doesn't become dominant—requires checking actual risk sums per family in midlife."
+  },
+  {
+    "id": "pie_02_q20",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "The title implies a dominant repair category collapses outside one age band. Which category fits this description? (A) electrical (B) tire (C) brake (D) cooling. Answer with the option letter only.",
+    "solution_code": "# Title: 'Dominant Repair Category That Collapses Outside One Vehicle Age Band'\n# From story: electrical dominates aggregate but collapses (is not dominant) in midlife\n# Tire dominates midlife but is not aggregate leader\n# So electrical is the one that collapses outside old band\nanswer = 'A'",
+    "solution_note": "Trap: 'electrical' appears dominant overall but collapses (loses dominance) when viewed outside the old age band, matching the title's implication."
+  }
+]

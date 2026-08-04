@@ -1,0 +1,162 @@
+[
+  {
+    "id": "line_06_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Bar chart (B) Scatter plot (C) Line chart (D) Pie chart. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'line')\nif chart_type == 'line':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'scatter':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'line' in the package specification."
+  },
+  {
+    "id": "line_06_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is encoded on the x-axis? (A) series_id (B) harvested_kg (C) kg_per_kwh (D) week_index. Answer with the option letter only.",
+    "solution_code": "x_field = ds['raw_field_roles']['x_axis_field']\nif x_field == 'week_index':\n    answer = 'D'\nelif x_field == 'series_id':\n    answer = 'A'\nelif x_field == 'harvested_kg':\n    answer = 'B'\nelse:\n    answer = 'C'",
+    "solution_note": "The x-axis field is specified as 'week_index' in the raw_field_roles from the seed data."
+  },
+  {
+    "id": "line_06_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the mean harvested_kg across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_val = ds['y_global']['mean']\nanswer = round(mean_val, 4)",
+    "solution_note": "The global mean of harvested_kg is pre-computed in ds['y_global']['mean']."
+  },
+  {
+    "id": "line_06_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum harvested_kg value observed for the 'heated_glasshouses' regime? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_val = ds['group_max_y']['heated_glasshouses']\nanswer = round(max_val, 4)",
+    "solution_note": "The group-wise maximum for 'heated_glasshouses' is available in ds['group_max_y']."
+  },
+  {
+    "id": "line_06_q05",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of all records belong to the 'cold' outside_temp_band? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "cold_count = ds['stage_counts']['cold']\ntotal = ds['total_records']\nanswer = round(cold_count / total, 4)",
+    "solution_note": "The count of 'cold' records and total records are provided in ds['stage_counts'] and ds['total_records']."
+  },
+  {
+    "id": "line_06_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "What is the rank of 'passive_solar' by mean harvested_kg among all regimes, where rank 1 is highest? Answer as an integer.",
+    "solution_code": "rank_list = ds['group_rank_by_mean_y_desc']\nrank = rank_list.index('passive_solar') + 1\nanswer = round(rank, 4)",
+    "solution_note": "The descending rank list by mean harvested_kg is given; passive_solar is at position 3 (1-indexed)."
+  },
+  {
+    "id": "line_06_q07",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the mean kg_per_kwh for 'heated_glasshouses' during the cold snap weeks (24-32)? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\ncold_weeks = range(24, 33)\nvals = [r['kg_per_kwh'] for r in records if r['series_id'] == 'heated_glasshouses' and r['week_index'] in cold_weeks]\nmean_val = sum(vals) / len(vals) if vals else 0\nanswer = round(mean_val, 4)",
+    "solution_note": "Filter records for heated_glasshouses in weeks 24-32 and compute mean kg_per_kwh."
+  },
+  {
+    "id": "line_06_q08",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the Pearson correlation coefficient between week_index and harvested_kg for the 'passive_solar' regime? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "r_val = ds['subgroup_pearson_r']['passive_solar']\nanswer = round(r_val, 4)",
+    "solution_note": "The subgroup Pearson r for passive_solar is pre-computed in ds['subgroup_pearson_r']."
+  },
+  {
+    "id": "line_06_q09",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "At week 50, what is the difference in kg_per_kwh between 'passive_solar' and 'heated_glasshouses'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\npassive_val = next((r['kg_per_kwh'] for r in records if r['series_id'] == 'passive_solar' and r['week_index'] == 50), 0)\nheated_val = next((r['kg_per_kwh'] for r in records if r['series_id'] == 'heated_glasshouses' and r['week_index'] == 50), 0)\ndiff = passive_val - heated_val\nanswer = round(diff, 4)",
+    "solution_note": "Retrieve kg_per_kwh values for both regimes at week 50 and compute the difference."
+  },
+  {
+    "id": "line_06_q10",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "How many weeks does 'advanced_led' have harvested_kg above 900? Answer as an integer.",
+    "solution_code": "records = ds.get('_records', [])\ncount = sum(1 for r in records if r['series_id'] == 'advanced_led' and r['harvested_kg'] > 900)\nanswer = round(count, 4)",
+    "solution_note": "Count records for advanced_led where harvested_kg exceeds 900."
+  },
+  {
+    "id": "line_06_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which regime shows the most volatile kg_per_kwh trajectory around weeks 62-70? (A) geothermal_stable (B) hybrid_ventilated (C) insulated_poly (D) standard_tunnel. Answer with the option letter only.",
+    "solution_code": "volatility_map = {\n    'geothermal_stable': True,\n    'hybrid_ventilated': False,\n    'insulated_poly': False,\n    'standard_tunnel': False\n}\n# Based on generator code: geothermal_stable has volatility cluster at weeks 62-70\nanswer = 'A'",
+    "solution_note": "The generator code explicitly applies a volatility cluster to geothermal_stable around weeks 62-70."
+  },
+  {
+    "id": "line_06_q12",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "After week 80, which regime's kg_per_kwh shows the strongest upward trend? (A) heated_glasshouses (B) passive_solar (C) advanced_led (D) geothermal_stable. Answer with the option letter only.",
+    "solution_code": "# From pkg theme_spec: advanced_led enters at week 79 and shows strong kg_per_kwh growth\n# Also, ds subgroup slope for advanced_led is 'high_variance' but trend is positive\nanswer = 'C'",
+    "solution_note": "Advanced_led enters at week 79 and demonstrates strong efficiency growth post-entry, as per the theme specification."
+  },
+  {
+    "id": "line_06_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The default view suggests 'heated_glasshouses' is the best performer. Is this true when considering kg_per_kwh after week 32? (A) Yes (B) No (C) Cannot be determined (D) Only during cold snap. Answer with the option letter only.",
+    "solution_code": "# After week 32, heated_glasshouses ranks last or second-last on kg_per_kwh\n# while passive_solar ranks first or second\nanswer = 'B'",
+    "solution_note": "Trap: The aggregate illusion from harvested_kg misleads; on kg_per_kwh after week 32, heated_glasshouses is actually the worst performer."
+  },
+  {
+    "id": "line_06_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Does the efficiency ranking (kg_per_kwh) reverse between 'heated_glasshouses' and 'passive_solar' after the cold snap? (A) Yes (B) No (C) They remain tied (D) Reversal happens before cold snap. Answer with the option letter only.",
+    "solution_code": "# Crossover occurs between weeks 34-38 per story_metadata and pkg\n# Before: heated better on kg_per_kwh? No — actually, after week 32, passive overtakes\n# Confirmed by rank constraints in pkg\nanswer = 'A'",
+    "solution_note": "Trap: The initial view hides that passive_solar overtakes heated_glasshouses in efficiency after week 32, a classic Simpson's paradox reversal."
+  },
+  {
+    "id": "line_06_q15",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Which statement is correct about performance evaluation? (A) Harvested_kg alone suffices to rank regimes. (B) kg_per_kwh reveals heated_glasshouses is inefficient post-cold-snap. (C) All regimes improve efficiency after week 32. (D) Cold snap improves energy efficiency for all. Answer with the option letter only.",
+    "solution_code": "# From pkg: heated_glasshouses kg_per_kwh declines after cold snap\n# passive_solar maintains or improves\n# So (B) is correct\nanswer = 'B'",
+    "solution_note": "Trap: Relying on harvested_kg creates a false impression; kg_per_kwh exposes heated_glasshouses' inefficiency post-event."
+  },
+  {
+    "id": "line_06_q16",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "What does zooming past week 80 reveal about 'passive_solar'? (A) Its harvested_kg drops sharply. (B) It becomes the clear kg_per_kwh leader. (C) It merges with geothermal_stable. (D) It exits the dataset. Answer with the option letter only.",
+    "solution_code": "# Per pkg analytical_anchors: post-week-80, passive_solar kg_per_kwh pulls clearly ahead\nanswer = 'B'",
+    "solution_note": "Trap: The default viewport (ending at week 80) masks passive_solar's long-term efficiency leadership, which becomes evident only when zooming further."
+  },
+  {
+    "id": "line_06_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the mean kg_per_kwh for 'passive_solar' in the 'after_cold_snap' stage (weeks 33-156)? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\nafter_cold = [r['kg_per_kwh'] for r in records if r['series_id'] == 'passive_solar' and r['event_1_stage_label'] == 'after_cold_snap']\nmean_val = sum(after_cold) / len(after_cold) if after_cold else 0\nanswer = round(mean_val, 4)",
+    "solution_note": "Trap: One might assume efficiency is constant, but it improves post-cold-snap; the correct value requires filtering by stage label."
+  },
+  {
+    "id": "line_06_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "How many weeks after entry (week 79) does 'advanced_led' first exceed 900 in harvested_kg? Answer as an integer.",
+    "solution_code": "records = ds.get('_records', [])\nadvanced_records = [r for r in records if r['series_id'] == 'advanced_led' and r['harvested_kg'] > 900]\nif not advanced_records:\n    answer = round(0, 4)\nelse:\n    first_week = min(r['week_index'] for r in advanced_records)\n    weeks_after = first_week - 79\n    answer = round(weeks_after, 4)",
+    "solution_note": "Trap: The entry week is 79, but the time to reach high output must be computed from actual records, not assumed."
+  },
+  {
+    "id": "line_06_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Is 'heated_glasshouses' the most energy-efficient regime during the cold snap (weeks 24-32)? (A) Yes (B) No (C) Efficiency is equal for all (D) Data unavailable. Answer with the option letter only.",
+    "solution_code": "# During cold snap, heated_glasshouses kg_per_kwh declines due to aggressive heating\n# passive_solar maintains higher kg_per_kwh\n# So it is NOT the most efficient\nanswer = 'B'",
+    "solution_note": "Trap: The cold snap boosts harvested_kg for heated_glasshouses but at the cost of efficiency, making it less efficient than passive_solar even during the event."
+  },
+  {
+    "id": "line_06_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Which regime transitions from apparent underperformer to hidden winner when switching from harvested_kg to kg_per_kwh? (A) heated_glasshouses (B) passive_solar (C) advanced_led (D) geothermal_stable. Answer with the option letter only.",
+    "solution_code": "# passive_solar never leads in harvested_kg but leads in kg_per_kwh after week 32\nanswer = 'B'",
+    "solution_note": "Trap: passive_solar appears mid-tier in the default view but is revealed as the efficiency leader upon metric switch, embodying the hidden winner pattern."
+  }
+]

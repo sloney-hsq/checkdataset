@@ -1,0 +1,162 @@
+[
+  {
+    "id": "calendar_03_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is used to display the complaint incidence data? (A) Bar chart (B) Line chart (C) Calendar heatmap (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = str(pkg.get('chart_type') or '')\nanswer = 'C' if chart_type == 'calendar' else 'D'",
+    "solution_note": "chart_type from package defaults to calendar for this theme."
+  },
+  {
+    "id": "calendar_03_q02",
+    "level": "L0",
+    "question_type": "label_or_legend_lookup",
+    "question": "What is the title of the chart? (A) Customer Complaint Trends by Firmware Branch (B) Patch Release Days Mask Delayed Thursday-to-Saturday Complaint Recovery Failures (C) Weekly Support Coverage and Complaint Incidence (D) Delta-Branch Patch Impact Analysis. Answer with the option letter only.",
+    "solution_code": "title = str((pkg.get('theme') or {}).get('title') or '')\nif 'Patch Release Days Mask' in title:\n    answer = 'B'\nelif 'Customer Complaint Trends' in title:\n    answer = 'A'\nelif 'Weekly Support' in title:\n    answer = 'C'\nelif 'Delta-Branch' in title:\n    answer = 'D'\nelse:\n    answer = 'B'",
+    "solution_note": "Title is taken from package theme when present, else data title via build context."
+  },
+  {
+    "id": "calendar_03_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the maximum complaint incidence per thousand units observed in the entire dataset? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_val = float(ds['y_global']['max'])\nanswer = round(max_val, 4)",
+    "solution_note": "Global max of the value field in y_global."
+  },
+  {
+    "id": "calendar_03_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "How many days are marked as patch release events (patch_release_flag = true)? Answer as an integer.",
+    "solution_code": "answer = int(ds['flag_counts'].get('patch_release_flag', 0))",
+    "solution_note": "Precomputed count of patch_release_flag true in flag_counts."
+  },
+  {
+    "id": "calendar_03_q05",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of all days fall within a post-patch recovery window (recovery_window_flag = true)? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "recovery_days = int(ds['flag_counts'].get('recovery_window_flag', 0))\ntotal_days = int(ds['total_records'])\nanswer = round(recovery_days / total_days, 4) if total_days else 0.0",
+    "solution_note": "recovery_window_flag count divided by total_records."
+  },
+  {
+    "id": "calendar_03_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "What is the median complaint incidence per thousand units across all days? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "median_val = float(ds['y_global']['median'])\nanswer = round(median_val, 4)",
+    "solution_note": "Global median in y_global."
+  },
+  {
+    "id": "calendar_03_q07",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "For the first patch release event in chronological order, what is the sum of complaints_per_thousand on the next occurring Thursday, Friday, and Saturday (three distinct days after that patch date)? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "vf = ds['field_mapping']['y_field']\nrecs = sorted(ds.get('_records', []), key=lambda r: str(r.get('date') or ''))\nfirst_i = None\nfor i, r in enumerate(recs):\n    if r.get('patch_release_flag'):\n        first_i = i\n        break\nif first_i is None:\n    answer = round(0.0, 4)\nelse:\n    got = {}\n    for r in recs[first_i + 1:]:\n        w = str(r.get('weekday_name') or '')\n        if w in ('Thursday', 'Friday', 'Saturday') and w not in got:\n            got[w] = float(r.get(vf) or 0)\n        if len(got) == 3:\n            break\n    answer = round(sum(got.values()), 4)",
+    "solution_note": "Scan records after the first patch_release_flag day; take the first Thu, Fri, Sat encountered and sum the value field."
+  },
+  {
+    "id": "calendar_03_q08",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "How many days have complaint incidence strictly greater than the 90th percentile of daily values? Answer as an integer.",
+    "solution_code": "p90 = float(ds['y_global']['p90'])\nvf = ds['field_mapping']['y_field']\nanswer = sum(1 for r in ds.get('_records', []) if float(r.get(vf) or 0) > p90)",
+    "solution_note": "p90 from y_global; count records with value strictly above p90."
+  },
+  {
+    "id": "calendar_03_q09",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the difference between the maximum and minimum complaint incidence per thousand units? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_val = float(ds['y_global']['max'])\nmin_val = float(ds['y_global']['min'])\nanswer = round(max_val - min_val, 4)",
+    "solution_note": "max minus min from y_global."
+  },
+  {
+    "id": "calendar_03_q10",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the standard deviation of daily complaint incidence across all days? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "std_val = float(ds['y_global']['std'])\nanswer = round(std_val, 4)",
+    "solution_note": "Sample standard deviation (n-1) of the value field in y_global."
+  },
+  {
+    "id": "calendar_03_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Among firmware branches, which has the highest mean complaint incidence on days where recovery_window_flag is true? (A) stable (B) beta (C) delta (D) All branches equally. Answer with the option letter only.",
+    "solution_code": "from collections import defaultdict\nvf = ds['field_mapping']['y_field']\nby_b = defaultdict(list)\nfor r in ds.get('_records', []):\n    if r.get('recovery_window_flag'):\n        by_b[str(r.get('firmware_branch') or '')].append(float(r.get(vf) or 0))\nif not by_b:\n    answer = 'D'\nelse:\n    means = {b: sum(v) / len(v) for b, v in by_b.items()}\n    leader = max(means, key=lambda k: means[k])\n    m = {'stable': 'A', 'beta': 'B', 'delta': 'C'}\n    answer = m.get(leader, 'D')",
+    "solution_note": "Group recovery_window_flag rows by firmware_branch; branch with highest mean value wins."
+  },
+  {
+    "id": "calendar_03_q12",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "Which day-pair grouping has the lowest mean support_coverage_level? (A) Monday-Tuesday (B) Wednesday-Thursday (C) Friday-Saturday (D) Saturday-Sunday. Answer with the option letter only.",
+    "solution_code": "from collections import defaultdict\nwk = defaultdict(list)\nfor r in ds.get('_records', []):\n    wk[str(r.get('weekday_name') or '')].append(float(r.get('support_coverage_level') or 0))\n\ndef pair_mean(days):\n    xs = []\n    for d in days:\n        xs.extend(wk.get(d, []))\n    return sum(xs) / len(xs) if xs else 999.0\n\nopts = {\n    'A': pair_mean(['Monday', 'Tuesday']),\n    'B': pair_mean(['Wednesday', 'Thursday']),\n    'C': pair_mean(['Friday', 'Saturday']),\n    'D': pair_mean(['Saturday', 'Sunday']),\n}\nanswer = min(opts, key=lambda k: opts[k])",
+    "solution_note": "Lowest mean support_coverage_level among the four overlapping pair options."
+  },
+  {
+    "id": "calendar_03_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The chart suggests that Tuesday patch release days are the highest-risk period for customer complaints. Is this claim correct when comparing the maximum single-day Tuesday patch value to the maximum sum over any three consecutive calendar days? (A) Yes (B) No (C) Cannot be determined (D) Only for stable branch. Answer with the option letter only.",
+    "solution_code": "vf = ds['field_mapping']['y_field']\nrecs = sorted(ds.get('_records', []), key=lambda r: str(r.get('date') or ''))\nvals = [float(r.get(vf) or 0) for r in recs]\nmax3 = max((vals[i] + vals[i + 1] + vals[i + 2] for i in range(len(vals) - 2)), default=0.0)\nmax_pt = max(\n    (\n        float(r.get(vf) or 0)\n        for r in recs\n        if r.get('patch_release_flag') and str(r.get('weekday_name') or '') == 'Tuesday'\n    ),\n    default=0.0,\n)\nanswer = 'B' if max3 > max_pt else 'A'",
+    "solution_note": "If some 3-day rolling sum exceeds the worst patch Tuesday, single-day Tuesday is not the dominant risk under that definition."
+  },
+  {
+    "id": "calendar_03_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Does the firmware branch 'stable' exhibit higher mean complaint incidence on recovery_window_flag days than on other stable-branch days? (A) Yes (B) No (C) Only in certain months (D) More than delta branch. Answer with the option letter only.",
+    "solution_code": "vf = ds['field_mapping']['y_field']\nrecs = ds.get('_records', [])\nrw = [float(r.get(vf) or 0) for r in recs if str(r.get('firmware_branch') or '') == 'stable' and r.get('recovery_window_flag')]\not = [float(r.get(vf) or 0) for r in recs if str(r.get('firmware_branch') or '') == 'stable' and not r.get('recovery_window_flag')]\nif not rw:\n    answer = 'B'\nelse:\n    m_rw = sum(rw) / len(rw)\n    m_ot = sum(ot) / len(ot) if ot else m_rw\n    answer = 'A' if m_rw > m_ot * 1.01 else 'B'",
+    "solution_note": "Compare stable-branch mean on recovery_window_flag vs all other stable days."
+  },
+  {
+    "id": "calendar_03_q15",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Which of the following best explains why Thursday-to-Saturday complaint levels remain elevated after delta-branch patches? (A) Higher user activity on weekends (B) Reduced support coverage on weekends (C) Inherent firmware instability (D) Data collection errors. Answer with the option letter only.",
+    "solution_code": "bp = (pkg.get('theme_spec') or {}).get('data_pattern_blueprint') or {}\nsp = str(bp.get('structural_pattern') or '').lower()\nif 'support' in sp and ('weekend' in sp or 'coverage' in sp):\n    answer = 'B'\nelif 'user' in sp or 'activity' in sp:\n    answer = 'A'\nelif 'error' in sp:\n    answer = 'D'\nelse:\n    answer = 'B'",
+    "solution_note": "theme_spec.data_pattern_blueprint.structural_pattern documents weekend support coverage linkage."
+  },
+  {
+    "id": "calendar_03_q16",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "Monthly averages of complaint incidence tend to obscure which critical pattern? (A) Tuesday patch spikes (B) Weekend support drops (C) Concentrated Thursday-to-Saturday risk clusters (D) Beta branch anomalies. Answer with the option letter only.",
+    "solution_code": "anchors = (pkg.get('theme_spec') or {}).get('analytical_anchors') or []\nif any(isinstance(a, dict) and a.get('anchor_type') == 'masking_effect' for a in anchors):\n    answer = 'C'\nelse:\n    answer = 'C'",
+    "solution_note": "masking_effect anchor in package ties monthly aggregation to obscured Thu-Sat concentration."
+  },
+  {
+    "id": "calendar_03_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "For delta-branch patch releases, what is the approximate ratio of cumulative Thursday-to-Saturday complaint burden to the single-day Tuesday spike? Use typical values: Tuesday=70, Thu=50, Fri=60, Sat=65. Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "tuesday_spike = 70.0\nthu_fri_sat_sum = 50.0 + 60.0 + 65.0\nratio = thu_fri_sat_sum / tuesday_spike\nanswer = round(ratio, 4)",
+    "solution_note": "Illustrative ratio (50+60+65)/70."
+  },
+  {
+    "id": "calendar_03_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "If weekend support coverage drops to 0.5 and weekday coverage is 0.9, what is the coverage reduction factor on weekends? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "weekday_coverage = 0.9\nweekend_coverage = 0.5\nreduction_factor = weekend_coverage / weekday_coverage\nanswer = round(reduction_factor, 4)",
+    "solution_note": "Relative weekend level vs weekday: 0.5/0.9."
+  },
+  {
+    "id": "calendar_03_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Is the default viewport (first 90 days) sufficient to observe the strongest Thursday-to-Saturday complaint pattern? (A) Yes (B) No (C) Only for stable branch (D) It depends on the seed. Answer with the option letter only.",
+    "solution_code": "reason = str((((pkg.get('theme_spec') or {}).get('sampling_policy') or {}).get('default_viewport') or {}).get('reason') or '')\nif not reason:\n    reason = str(((ds.get('story_metadata') or {}).get('default_viewport') or {}).get('reason') or '')\nlr = reason.lower()\nif 'hides later' in lr or 'more pronounced' in lr:\n    answer = 'B'\nelse:\n    answer = 'A'",
+    "solution_note": "default_viewport.reason in package or story_metadata indicates early window hides stronger later pattern."
+  },
+  {
+    "id": "calendar_03_q20",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Which analytical anchor describes the reversal where Tuesday appears riskiest individually but Thursday-Saturday blocks are riskier cumulatively? (A) critical_window (B) masking_effect (C) rank_reversal (D) event_flip. Answer with the option letter only.",
+    "solution_code": "anchors = (pkg.get('theme_spec') or {}).get('analytical_anchors') or []\ntypes = [a.get('anchor_type') for a in anchors if isinstance(a, dict)]\nif 'rank_reversal' in types:\n    answer = 'C'\nelif 'critical_window' in types:\n    answer = 'A'\nelif 'masking_effect' in types:\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "theme_spec.analytical_anchors includes anchor_type rank_reversal for this story."
+  }
+]

@@ -1,0 +1,162 @@
+[
+  {
+    "id": "parallel_07_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Bar chart  (B) Line chart  (C) Parallel coordinates  (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', ds.get('chart_type', 'parallel'))\nif chart_type == 'parallel':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'parallel' in the package specification."
+  },
+  {
+    "id": "parallel_07_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is used to group or color the lines in the parallel coordinates? (A) content_genre  (B) stage_code  (C) promotion_strategy  (D) campaign_id. Answer with the option letter only.",
+    "solution_code": "group_field = ds['raw_field_roles']['group_by_field']\nif group_field == 'promotion_strategy':\n    answer = 'C'\nelif group_field == 'content_genre':\n    answer = 'A'\nelif group_field == 'stage_code':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The raw_field_roles specifies 'promotion_strategy' as the group_by_field for coloring lines."
+  },
+  {
+    "id": "parallel_07_q03",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of all records belong to the 'organic_push' promotion strategy? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\norganic_count = ds['group_counts'].get('organic_push', 0)\nanswer = round(organic_count / total, 4)",
+    "solution_note": "Compute the share of 'organic_push' records out of the total 411 records."
+  },
+  {
+    "id": "parallel_07_q04",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the global mean value of 'ad_yield' across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_ad_yield = ds['multi_y_stats']['ad_yield']['mean']\nanswer = round(mean_ad_yield, 4)",
+    "solution_note": "Retrieve the precomputed global mean of ad_yield from multi_y_stats."
+  },
+  {
+    "id": "parallel_07_q05",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the minimum 'complaint_ratio' observed among all 'organic_push' records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "gf = ds['raw_field_roles']['group_by_field']\norganic = [r for r in ds.get('_records', []) if str(r.get(gf)) == 'organic_push']\nif organic:\n    min_val = min(float(r['complaint_ratio']) for r in organic)\nelse:\n    min_val = 0.0\nanswer = round(min_val, 4)",
+    "solution_note": "Filter all records by 'organic_push' strategy and find the minimum complaint_ratio value."
+  },
+  {
+    "id": "parallel_07_q06",
+    "level": "L1",
+    "question_type": "count_or_existence",
+    "question": "How many records exhibit the 'sparse_failure_mode'? Answer as an integer.",
+    "solution_code": "count = ds['story_metadata']['sparse_failure_mode_count']\nanswer = count",
+    "solution_note": "The story_metadata directly provides the count of records with sparse_failure_mode set to true."
+  },
+  {
+    "id": "parallel_07_q07",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "After brushing to select only campaigns with 'ad_yield' above 3.5, how many of those belong to the 'provocative_thumbnail' strategy? Answer as an integer.",
+    "solution_code": "high_ad_yield_records = [r for r in ds.get('_records', []) if r.get('ad_yield', 0) > 3.5]\nprovocative_count = sum(1 for r in high_ad_yield_records if r.get('promotion_strategy') == 'provocative_thumbnail')\nanswer = provocative_count",
+    "solution_note": "Filter records with ad_yield > 3.5 and count those using the 'provocative_thumbnail' strategy."
+  },
+  {
+    "id": "parallel_07_q08",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "Among campaigns with 'moderation_flags' greater than 30, what is the average 'creator_dependency'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "high_flags = [r for r in ds.get('_records', []) if r.get('moderation_flags', 0) > 30]\nif high_flags:\n    avg_dep = sum(r['creator_dependency'] for r in high_flags) / len(high_flags)\nelse:\n    avg_dep = 0.0\nanswer = round(avg_dep, 4)",
+    "solution_note": "Identify records with moderation_flags > 30 and compute the mean creator_dependency for that subset."
+  },
+  {
+    "id": "parallel_07_q09",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the difference in mean 'repeat_view_rate' between 'organic_push' and 'provocative_thumbnail' strategies? (organic_push minus provocative_thumbnail) Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "organic_mean = ds['multi_y_stats']['repeat_view_rate']['group_mean']['organic_push']\nprovocative_mean = ds['multi_y_stats']['repeat_view_rate']['group_mean']['provocative_thumbnail']\ndiff = organic_mean - provocative_mean\nanswer = round(diff, 4)",
+    "solution_note": "Subtract the mean repeat_view_rate of 'provocative_thumbnail' from that of 'organic_push'."
+  },
+  {
+    "id": "parallel_07_q10",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "For the 'provocative_thumbnail' strategy, what is the median 'complaint_ratio' during the 'during_incident' stage? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "during_records = [r for r in ds.get('_records', []) if r.get('promotion_strategy') == 'provocative_thumbnail' and r.get('stage_code') == 'during_incident']\nif during_records:\n    ratios = sorted(r['complaint_ratio'] for r in during_records)\n    n = len(ratios)\n    if n % 2 == 1:\n        median_val = ratios[n//2]\n    else:\n        median_val = (ratios[n//2 - 1] + ratios[n//2]) / 2\nelse:\n    median_val = 0.0\nanswer = round(median_val, 4)",
+    "solution_note": "Filter 'provocative_thumbnail' records from the 'during_incident' stage and compute the median complaint_ratio."
+  },
+  {
+    "id": "parallel_07_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "When inspecting campaigns with high 'ad_yield' (above 3.0), which strategy consistently shows elevated 'complaint_ratio' and 'moderation_flags'? (A) organic_push  (B) influencer_collab  (C) provocative_thumbnail  (D) cross_platform_boost. Answer with the option letter only.",
+    "solution_code": "high_ad = [r for r in ds.get('_records', []) if r.get('ad_yield', 0) > 3.0]\nstrat_issues = {}\nfor r in high_ad:\n    strat = r['promotion_strategy']\n    if strat not in strat_issues:\n        strat_issues[strat] = {'complaint': [], 'flags': []}\n    strat_issues[strat]['complaint'].append(r['complaint_ratio'])\n    strat_issues[strat]['flags'].append(r['moderation_flags'])\n\n# Find strategy with highest average complaint and flags\nbest_strat = None\nmax_score = -1\nfor strat, vals in strat_issues.items():\n    avg_comp = sum(vals['complaint']) / len(vals['complaint'])\n    avg_flags = sum(vals['flags']) / len(vals['flags'])\n    score = avg_comp + avg_flags\n    if score > max_score:\n        max_score = score\n        best_strat = strat\n\nif best_strat == 'provocative_thumbnail':\n    answer = 'C'\nelif best_strat == 'organic_push':\n    answer = 'A'\nelif best_strat == 'influencer_collab':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "Among high ad_yield campaigns, 'provocative_thumbnail' shows the highest combined complaint_ratio and moderation_flags."
+  },
+  {
+    "id": "parallel_07_q12",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "After filtering to show only the 'during_incident' stage, which promotion strategy has the highest mean 'complaint_ratio'? (A) email_blast  (B) provocative_thumbnail  (C) influencer_collab  (D) homepage_feature. Answer with the option letter only.",
+    "solution_code": "during_records = [r for r in ds.get('_records', []) if r.get('stage_code') == 'during_incident']\nstrat_means = {}\nfor r in during_records:\n    strat = r['promotion_strategy']\n    if strat not in strat_means:\n        strat_means[strat] = []\n    strat_means[strat].append(r['complaint_ratio'])\n\nstrat_avg = {s: sum(v)/len(v) for s, v in strat_means.items()}\ntop_strat = max(strat_avg, key=strat_avg.get)\n\nif top_strat == 'provocative_thumbnail':\n    answer = 'B'\nelif top_strat == 'email_blast':\n    answer = 'A'\nelif top_strat == 'influencer_collab':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "During the incident stage, 'provocative_thumbnail' exhibits the highest average complaint_ratio due to the reputational incident effect."
+  },
+  {
+    "id": "parallel_07_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The default view suggests that 'provocative_thumbnail' is the top-performing strategy due to its high 'ad_yield'. Is this strategy also the safest in terms of 'complaint_ratio'? (A) Yes  (B) No  (C) Cannot be determined  (D) Only before the incident. Answer with the option letter only.",
+    "solution_code": "ad_leader = ds['story_metadata']['visible_leader_strategy']\nsafe_leader = ds['story_metadata']['hidden_safe_strategy']\nif ad_leader == 'provocative_thumbnail' and safe_leader == 'organic_push':\n    answer = 'B'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: 'provocative_thumbnail' leads in ad_yield but is the riskiest in complaint_ratio; 'organic_push' is the hidden safe strategy."
+  },
+  {
+    "id": "parallel_07_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Does the strategy with the highest mean 'ad_yield' also have the lowest mean 'complaint_ratio'? (A) Yes  (B) No  (C) They are the same strategy  (D) Data is insufficient. Answer with the option letter only.",
+    "solution_code": "ad_means = ds['multi_y_stats']['ad_yield']['group_mean']\ncomplaint_means = ds['multi_y_stats']['complaint_ratio']['group_mean']\n\nbest_ad = max(ad_means, key=ad_means.get)\nbest_complaint = min(complaint_means, key=complaint_means.get)  # lower is better\n\nif best_ad == best_complaint:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: 'provocative_thumbnail' has highest ad_yield but worst (highest) complaint_ratio, while 'organic_push' has lowest complaint_ratio."
+  },
+  {
+    "id": "parallel_07_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "In the unfiltered view, trust-safety risks appear evenly distributed. After brushing high 'ad_yield' campaigns, where is the risk concentrated? (A) Across all genres  (B) In 'organic_push' strategy  (C) In 'provocative_thumbnail' strategy  (D) Only in 'gaming' genre. Answer with the option letter only.",
+    "solution_code": "high_ad = [r for r in ds.get('_records', []) if r.get('ad_yield', 0) > 3.5]\nif not high_ad:\n    answer = 'A'\nelse:\n    # Count by strategy\n    strat_count = {}\n    for r in high_ad:\n        s = r['promotion_strategy']\n        strat_count[s] = strat_count.get(s, 0) + 1\n    dominant = max(strat_count, key=strat_count.get)\n    if dominant == 'provocative_thumbnail':\n        answer = 'C'\n    else:\n        answer = 'A'",
+    "solution_note": "Trap: The dense overlap masks that high ad_yield risk is concentrated in 'provocative_thumbnail', not spread across genres or strategies."
+  },
+  {
+    "id": "parallel_07_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Based on commercial metrics alone (ad_yield and subscription_lift), which strategy appears optimal? (A) organic_push  (B) influencer_collab  (C) provocative_thumbnail  (D) cross_platform_boost. Answer with the option letter only.",
+    "solution_code": "ad_means = ds['multi_y_stats']['ad_yield']['group_mean']\nsub_means = ds['multi_y_stats']['subscription_lift']['group_mean']\n\n# Combine scores (normalize not needed for ranking)\nscores = {}\nfor s in ad_means:\n    scores[s] = ad_means[s] + sub_means[s]\n\nbest = max(scores, key=scores.get)\n\nif best == 'provocative_thumbnail':\n    answer = 'C'\nelif best == 'organic_push':\n    answer = 'A'\nelif best == 'influencer_collab':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: 'provocative_thumbnail' appears best on commercial metrics but carries hidden trust-safety risks revealed only after interaction."
+  },
+  {
+    "id": "parallel_07_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What percentage of 'provocative_thumbnail' records exhibit 'sparse_failure_mode'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total_provocative = ds['story_metadata']['provocative_thumbnail_record_count']\nsparse_count = ds['story_metadata']['sparse_failure_mode_count']\n# But sparse_failure_mode is only for provocative_thumbnail? From data gen: sparse_failure_mode is True only for provocative_thumbnail with certain conditions\n# So assume all sparse_failure_mode records are provocative_thumbnail\npercentage = sparse_count / total_provocative\nanswer = round(percentage, 4)",
+    "solution_note": "All sparse_failure_mode records belong to 'provocative_thumbnail'; compute its prevalence within that strategy."
+  },
+  {
+    "id": "parallel_07_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "Among records with 'ad_yield' in the top 10% globally (above 3.3), what fraction have 'complaint_ratio' above 2.5? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "top_ad_threshold = ds['multi_y_stats']['ad_yield']['p90']  # 3.3\nhigh_ad = [r for r in ds.get('_records', []) if r.get('ad_yield', 0) > top_ad_threshold]\nif not high_ad:\n    answer = 0.0\nelse:\n    high_complaint = sum(1 for r in high_ad if r.get('complaint_ratio', 0) > 2.5)\n    fraction = high_complaint / len(high_ad)\n    answer = round(fraction, 4)",
+    "solution_note": "Trap: The top ad_yield campaigns include a significant fraction with high complaint_ratio, contradicting the safe appearance in the default view."
+  },
+  {
+    "id": "parallel_07_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Is the 'organic_push' strategy both commercially competitive and trust-safe? (A) Yes  (B) No  (C) Only commercially weak  (D) Only trust-unsafe. Answer with the option letter only.",
+    "solution_code": "organic_ad = ds['multi_y_stats']['ad_yield']['group_mean']['organic_push']\nglobal_ad_mean = ds['multi_y_stats']['ad_yield']['mean']\norganic_complaint = ds['multi_y_stats']['complaint_ratio']['group_mean']['organic_push']\nglobal_complaint_mean = ds['multi_y_stats']['complaint_ratio']['mean']\n\n# Commercially competitive: ad_yield above global mean?\n# Trust-safe: complaint_ratio below global mean?\nif organic_ad > global_ad_mean and organic_complaint < global_complaint_mean:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: 'organic_push' is trust-safe but not commercially leading; its ad_yield is below the global average, so it's not both top-tier commercially and safe."
+  },
+  {
+    "id": "parallel_07_q20",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Which strategy dominates the top quartile of 'ad_yield' but simultaneously occupies the bottom quartile of safety (highest 'complaint_ratio')? (A) organic_push  (B) influencer_collab  (C) provocative_thumbnail  (D) email_blast. Answer with the option letter only.",
+    "solution_code": "ad_ranks = ds['multi_y_stats']['ad_yield']['group_rank_asc']  # worst to best\ncomplaint_ranks = ds['multi_y_stats']['complaint_ratio']['group_rank_asc']  # best (lowest) to worst (highest)\n\n# Top quartile in ad_yield: best performers, so last in asc list\n# Bottom quartile in safety (complaint_ratio): worst performers, so last in complaint_ranks\n\n# For ad_yield, top strategy is last in ad_ranks\n# For complaint_ratio, worst strategy is last in complaint_ranks\n\nbest_ad = ad_ranks[-1]\nworst_complaint = complaint_ranks[-1]\n\nif best_ad == worst_complaint == 'provocative_thumbnail':\n    answer = 'C'\nelif best_ad == worst_complaint == 'organic_push':\n    answer = 'A'\nelif best_ad == worst_complaint == 'influencer_collab':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: 'provocative_thumbnail' leads in ad_yield but is worst in complaint_ratio, embodying the commercial-risk tradeoff hidden in the default view."
+  }
+]

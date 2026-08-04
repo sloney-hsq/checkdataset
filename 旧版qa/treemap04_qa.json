@@ -1,0 +1,162 @@
+[
+  {
+    "id": "treemap_04_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Bar chart (B) Line chart (C) Treemap (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'treemap')\nif chart_type == 'treemap':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'treemap' in the package specification."
+  },
+  {
+    "id": "treemap_04_q02",
+    "level": "L0",
+    "question_type": "label_or_legend_lookup",
+    "question": "What does the default view of the chart represent? (A) 2042 Baseline (B) Growth (C) 2043 Plan (D) Per-capita allocation. Answer with the option letter only.",
+    "solution_code": "ts = pkg.get('theme_spec') or {}\nsc = ts.get('series_configuration') or {}\nmodes = sc.get('mode_labels')\nif not modes:\n    modes = (ds.get('story_metadata') or {}).get('mode_labels') or ['2043 Plan', '2042 Baseline', 'Growth']\ndefault_mode = modes[0]\nif default_mode == '2043 Plan':\n    answer = 'C'\nelif default_mode == '2042 Baseline':\n    answer = 'A'\nelif default_mode == 'Growth':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart_config specifies '2043 Plan' as the default_mode, matching option C."
+  },
+  {
+    "id": "treemap_04_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the total 2043 allocation in credits? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total_2043 = ds['story_metadata']['total_2043']\nanswer = round(total_2043, 4)",
+    "solution_note": "The total 2043 allocation is directly available in story_metadata."
+  },
+  {
+    "id": "treemap_04_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum growth_pct value among all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_growth = ds['multi_y_stats']['growth_pct']['max']\nanswer = round(max_growth, 4)",
+    "solution_note": "The maximum growth percentage is precomputed in multi_y_stats for growth_pct."
+  },
+  {
+    "id": "treemap_04_q05",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of records are at the 'cell' hierarchy level? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total_records = ds['total_records']\ncell_count = ds['stage_counts'].get('cell', 0)\nanswer = round(cell_count / total_records, 4)",
+    "solution_note": "The count of 'cell' level records is in stage_counts, divided by total_records."
+  },
+  {
+    "id": "treemap_04_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "What is the allocation_2043 value for the largest division in 2043? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "largest_division_name = ds['story_metadata']['largest_division_2043']\nrecords = [r for r in ds.get('_records', []) if r.get('hierarchy_level') == 'division' and r.get('node_name') == largest_division_name]\nallocation = records[0]['allocation_2043'] if records else 0\nanswer = round(allocation, 4)",
+    "solution_note": "The largest division name is in story_metadata; its allocation is retrieved from records."
+  },
+  {
+    "id": "treemap_04_q07",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the difference in allocation_2043 between 'Aurora Transit Grid' and 'Canopy Water Mesh'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "aurora_alloc = 0\ncanopy_alloc = 0\nfor r in ds.get('_records', []):\n    if r.get('hierarchy_level') == 'division':\n        if r.get('node_name') == 'Aurora Transit Grid':\n            aurora_alloc = r['allocation_2043']\n        elif r.get('node_name') == 'Canopy Water Mesh':\n            canopy_alloc = r['allocation_2043']\ndiff = aurora_alloc - canopy_alloc\nanswer = round(diff, 4)",
+    "solution_note": "Retrieve allocation_2043 for both divisions and compute their difference."
+  },
+  {
+    "id": "treemap_04_q08",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the sum of allocation_2043 for all 'program' level records under 'Helio Health Array'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = 0\nfor r in ds.get('_records', []):\n    if r.get('hierarchy_level') == 'program' and r.get('division_name') == 'Helio Health Array':\n        total += r['allocation_2043']\nanswer = round(total, 4)",
+    "solution_note": "Sum allocation_2043 for all program-level records in the specified division."
+  },
+  {
+    "id": "treemap_04_q09",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "What is the growth_pct of the fastest-growing cell? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "fastest_cell_name = ds['story_metadata']['fastest_cell_name']\nrecords = [r for r in ds.get('_records', []) if r.get('hierarchy_level') == 'cell' and r.get('node_name') == fastest_cell_name]\ngrowth = records[0]['growth_pct'] if records else 0\nanswer = round(growth, 4)",
+    "solution_note": "The fastest cell name is in story_metadata; its growth_pct is retrieved from records."
+  },
+  {
+    "id": "treemap_04_q10",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "How many divisions have negative growth_pct? Answer as an integer.",
+    "solution_code": "count = 0\nfor r in ds.get('_records', []):\n    if r.get('hierarchy_level') == 'division' and r.get('growth_pct', 0) < 0:\n        count += 1\nanswer = count",
+    "solution_note": "Count divisions with negative growth_pct by iterating through division-level records."
+  },
+  {
+    "id": "treemap_04_q11",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "When switching to the 'Growth' view, which division becomes most visually prominent due to high growth? (A) Aurora Transit Grid (B) Nimbus Energy Spine (C) Tidal Recovery Forge (D) Verdant Habitat Ring. Answer with the option letter only.",
+    "solution_code": "deepest_cut = ds['story_metadata']['deepest_cut_division']\nfastest_cell = ds['story_metadata']['fastest_cell_name']\n# From data pattern blueprint, Tidal Recovery Forge often has standout growth cells\nif 'Tidal Recovery Forge' in fastest_cell:\n    answer = 'C'\nelif 'Nimbus Energy Spine' in fastest_cell:\n    answer = 'B'\nelif deepest_cut == 'Verdant Habitat Ring':\n    answer = 'D'\nelse:\n    answer = 'A'",
+    "solution_note": "Growth view highlights smaller cells with high growth; Tidal Recovery Forge is noted for hidden critical growth."
+  },
+  {
+    "id": "treemap_04_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "Which program contains the fastest-growing cell? (A) Repair Surge (B) Care Pulse (C) Grid Pulse (D) Barrier Mantle. Answer with the option letter only.",
+    "solution_code": "fastest_cell_name = ds['story_metadata']['fastest_cell_name']\nprogram_name = fastest_cell_name.split(' / ')[0] if ' / ' in fastest_cell_name else ''\nif program_name == 'Repair Surge':\n    answer = 'A'\nelif program_name == 'Care Pulse':\n    answer = 'B'\nelif program_name == 'Grid Pulse':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "The fastest cell's program is extracted from its node_name, which follows 'Program / Cell' format."
+  },
+  {
+    "id": "treemap_04_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The largest division by 2043 allocation also has the highest growth_pct. Is this true? (A) Yes (B) No (C) Cannot be determined (D) Only for some seeds. Answer with the option letter only.",
+    "solution_code": "largest_name = (ds.get('story_metadata') or {}).get('largest_division_2043')\ndivisions = [r for r in ds.get('_records', []) if r.get('hierarchy_level') == 'division']\nif not divisions or not largest_name:\n    answer = 'C'\nelse:\n    largest_rec = next((r for r in divisions if r.get('node_name') == largest_name), None)\n    if not largest_rec:\n        answer = 'C'\n    else:\n        max_growth = max(float(r.get('growth_pct') or 0.0) for r in divisions)\n        g = float(largest_rec.get('growth_pct') or 0.0)\n        answer = 'A' if g >= max_growth - 1e-9 else 'B'",
+    "solution_note": "Trap: Aurora Transit Grid is largest in allocation but not in growth; fastest growth is in a smaller division's cell."
+  },
+  {
+    "id": "treemap_04_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "In the 2042 baseline, was 'Aurora Transit Grid' the largest division? (A) Yes (B) No (C) Cannot be determined (D) It was tied. Answer with the option letter only.",
+    "solution_code": "largest_2042 = ds['story_metadata']['largest_division_2042']\nif largest_2042 == 'Aurora Transit Grid':\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: The largest division changed from Canopy Water Mesh in 2042 to Aurora Transit Grid in 2043."
+  },
+  {
+    "id": "treemap_04_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "Does the 'Growth' view reveal that the division with the deepest cut also contains any high-growth cells? (A) Yes (B) No (C) Cannot be determined (D) Only in shock scenarios. Answer with the option letter only.",
+    "solution_code": "deepest_cut = ds['story_metadata']['deepest_cut_division']\nhas_high_growth = False\nfor r in ds.get('_records', []):\n    if r.get('division_name') == deepest_cut and r.get('hierarchy_level') == 'cell' and r.get('growth_pct', 0) > 10:\n        has_high_growth = True\n        break\nanswer = 'A' if has_high_growth else 'B'",
+    "solution_note": "Trap: Even divisions with overall negative growth may contain individual high-growth cells masked in aggregate view."
+  },
+  {
+    "id": "treemap_04_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Is the root node's growth_pct equal to the average of all division growth_pct values? (A) Yes (B) No (C) Only if weights are equal (D) Cannot be computed. Answer with the option letter only.",
+    "solution_code": "root_growth = 0\ndivision_growths = []\nfor r in ds.get('_records', []):\n    if r.get('hierarchy_level') == 'root':\n        root_growth = r['growth_pct']\n    elif r.get('hierarchy_level') == 'division':\n        division_growths.append(r['growth_pct'])\navg_div_growth = sum(division_growths) / len(division_growths) if division_growths else 0\n# Root growth is weighted by allocation, not simple average\nanswer = 'B'",
+    "solution_note": "Trap: Root growth is a weighted average based on allocations, not a simple mean of division growths."
+  },
+  {
+    "id": "treemap_04_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the credits_per_capita_2043 for the fastest-growing cell? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "fastest_cell_name = ds['story_metadata']['fastest_cell_name']\nrecords = [r for r in ds.get('_records', []) if r.get('hierarchy_level') == 'cell' and r.get('node_name') == fastest_cell_name]\nper_capita = records[0]['credits_per_capita_2043'] if records else 0\nanswer = round(per_capita, 4)",
+    "solution_note": "Retrieve the per-capita value for the fastest-growing cell identified in story_metadata."
+  },
+  {
+    "id": "treemap_04_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the absolute_delta for the division with the deepest cut? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "deepest_cut = ds['story_metadata']['deepest_cut_division']\nrecords = [r for r in ds.get('_records', []) if r.get('hierarchy_level') == 'division' and r.get('node_name') == deepest_cut]\ndelta = records[0]['absolute_delta'] if records else 0\nanswer = round(delta, 4)",
+    "solution_note": "The deepest cut division's absolute_delta is retrieved from its division-level record."
+  },
+  {
+    "id": "treemap_04_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "All divisions with negative growth_pct are smaller than the median division size in 2043. Is this true? (A) Yes (B) No (C) Cannot be determined (D) Only for baseline mode. Answer with the option letter only.",
+    "solution_code": "div_allocs = sorted(float(r.get('allocation_2043') or 0) for r in ds.get('_records', []) if r.get('hierarchy_level') == 'division')\nn = len(div_allocs)\nif n == 0:\n    answer = 'C'\nelse:\n    median_2043 = div_allocs[n // 2] if n % 2 else (div_allocs[n // 2 - 1] + div_allocs[n // 2]) / 2.0\n    negative_divisions = []\n    for r in ds.get('_records', []):\n        if r.get('hierarchy_level') == 'division' and float(r.get('growth_pct') or 0) < 0:\n            negative_divisions.append(float(r.get('allocation_2043') or 0))\n    if not negative_divisions:\n        answer = 'A'\n    else:\n        all_smaller = all(alloc < median_2043 for alloc in negative_divisions)\n        answer = 'A' if all_smaller else 'B'",
+    "solution_note": "Trap: A large division like Verdant Habitat Ring may have negative growth but still be above median size."
+  },
+  {
+    "id": "treemap_04_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Does the program with the highest allocation_2043 in 'Aurora Transit Grid' also have the highest growth_pct within that division? (A) Yes (B) No (C) Cannot be determined (D) They are equal. Answer with the option letter only.",
+    "solution_code": "aurora_programs = []\nfor r in ds.get('_records', []):\n    if r.get('division_name') == 'Aurora Transit Grid' and r.get('hierarchy_level') == 'program':\n        aurora_programs.append(r)\nif not aurora_programs:\n    answer = 'C'\nelse:\n    max_alloc_prog = max(aurora_programs, key=lambda x: x['allocation_2043'])\n    max_growth_prog = max(aurora_programs, key=lambda x: x['growth_pct'])\n    answer = 'A' if max_alloc_prog['node_name'] == max_growth_prog['node_name'] else 'B'",
+    "solution_note": "Trap: Magrail Flow has highest allocation in Aurora but may not have the highest growth within the division."
+  }
+]

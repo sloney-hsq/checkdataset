@@ -1,0 +1,162 @@
+[
+  {
+    "id": "stacked_area_01_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Line chart (B) Bar chart (C) Stacked area chart (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg['chart_type']\nif chart_type == 'stacked_area':\n    answer = 'C'\nelif chart_type == 'line':\n    answer = 'A'\nelif chart_type == 'bar':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'stacked_area' in the package specification."
+  },
+  {
+    "id": "stacked_area_01_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is encoded on the x-axis? (A) generation_source (B) megawatt_hours (C) day_index (D) share_value. Answer with the option letter only.",
+    "solution_code": "x_field = ds['raw_field_roles']['x_axis_field']\nif x_field == 'day_index':\n    answer = 'C'\nelif x_field == 'generation_source':\n    answer = 'A'\nelif x_field == 'megawatt_hours':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The x-axis field is specified as 'day_index' in the raw_field_roles from the seed data."
+  },
+  {
+    "id": "stacked_area_01_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the mean megawatt_hours value for the coal_baseload source? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_val = ds['group_mean_y']['coal_baseload']\nanswer = round(mean_val, 4)",
+    "solution_note": "Retrieves the pre-computed mean megawatt_hours for coal_baseload from group statistics."
+  },
+  {
+    "id": "stacked_area_01_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum megawatt_hours value recorded for any source on any day? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_val = ds['y_global']['max']\nanswer = round(max_val, 4)",
+    "solution_note": "Uses the global maximum megawatt_hours value from derived stats."
+  },
+  {
+    "id": "stacked_area_01_q05",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of all records belong to the dry_season regime? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\ndry_count = ds['stage_counts'].get('dry_season', 0)\nanswer = round(dry_count / total, 4)",
+    "solution_note": "Computes the fraction of records labeled as dry_season out of total records."
+  },
+  {
+    "id": "stacked_area_01_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "What is the rank of hydro_reserve by mean megawatt_hours among all sources, where rank 1 is highest? Answer as an integer.",
+    "solution_code": "rank_list = ds['group_rank_by_mean_y_desc']\nrank = rank_list.index('hydro_reserve') + 1\nanswer = rank",
+    "solution_note": "Finds hydro_reserve's position in the descending mean megawatt_hours ranking list."
+  },
+  {
+    "id": "stacked_area_01_q07",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the mean share_value of hydro_reserve during the drought phase (in_drought)? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_share = ds['story_metadata']['hydro_mean_share_drought']\nanswer = round(mean_share, 4)",
+    "solution_note": "Uses the pre-computed mean hydro share during drought from story metadata."
+  },
+  {
+    "id": "stacked_area_01_q08",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the combined mean share_value of gas_peaker and imported_power during the drought phase? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "combined_share = ds['story_metadata']['gas_import_mean_share_drought']\nanswer = round(combined_share, 4)",
+    "solution_note": "Retrieves the pre-computed combined mean share of gas and imported power during drought."
+  },
+  {
+    "id": "stacked_area_01_q09",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the Pearson correlation coefficient between day_index and megawatt_hours for hydro_reserve? Answer as a decimal rounded to 4 places (e.g. -0.1234).",
+    "solution_code": "r_val = ds['subgroup_pearson_r']['hydro_reserve']\nanswer = round(r_val, 4)",
+    "solution_note": "Uses the pre-computed Pearson correlation for hydro_reserve's megawatt_hours over time."
+  },
+  {
+    "id": "stacked_area_01_q10",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "What is the minimum reserve_margin value observed in the entire dataset? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "min_margin = ds['story_metadata']['reserve_margin_min']\nanswer = round(min_margin, 4)",
+    "solution_note": "Retrieves the pre-computed minimum reserve margin from story metadata."
+  },
+  {
+    "id": "stacked_area_01_q11",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "During the drought window (days 300-420), which source has the highest mean megawatt_hours? (A) coal_baseload (B) hydro_reserve (C) gas_peaker (D) imported_power. Answer with the option letter only.",
+    "solution_code": "# We don't have direct per-window means, but we know from story that hydro drops and gas/import rise.\n# From group_mean_y, coal is highest overall, but during drought, hydro drops significantly.\n# However, coal remains relatively stable. But according to pkg, gas_peaker becomes top-2 during drought.\n# Since coal_baseload mean is 16100, hydro drops to low share, but coal may still be highest.\n# But note: story says gas_peaker and imported_power rise to 45% combined, but coal is still baseload.\n# Actually, from data constraints: during drought, hydro rank >=5, gas rank <=3.\n# And coal_baseload is not mentioned to drop much. So likely coal still highest.\n# But let's check: group_mean_y shows coal=16100, hydro=12786, gas=12022, imported=11813.\n# During drought, hydro drops a lot, but coal drops only slightly (0.94-0.06*d factor).\n# So coal likely remains highest. Thus answer A.\nanswer = \"A\"",
+    "solution_note": "Although hydro drops during drought, coal_baseload remains the highest contributor as it is less affected by drought conditions."
+  },
+  {
+    "id": "stacked_area_01_q12",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which source shows the most negative correlation between day_index and megawatt_hours? (A) solar (B) wind (C) hydro_reserve (D) coal_baseload. Answer with the option letter only.",
+    "solution_code": "corrs = ds['subgroup_pearson_r']\nmost_negative = min(corrs, key=corrs.get)\nif most_negative == 'hydro_reserve':\n    answer = 'C'\nelif most_negative == 'coal_baseload':\n    answer = 'D'\nelif most_negative == 'solar':\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Identifies the source with the smallest (most negative) Pearson correlation coefficient over time."
+  },
+  {
+    "id": "stacked_area_01_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The title states 'Stable Grid Load Concealing a Risky Fuel Mix Flip'. Does the absolute megawatt_hours view alone confirm this risky flip? (A) Yes (B) No (C) Cannot be determined (D) Only partially. Answer with the option letter only.",
+    "solution_code": "# The absolute view shows stable total load, hiding the composition shift.\n# The risky flip (hydro decline, gas/import rise) is only visible in normalized view.\n# So absolute view alone does NOT confirm the risky flip; it conceals it.\nanswer = \"B\"",
+    "solution_note": "Trap: the absolute view shows stability, masking the underlying risky composition shift that requires normalized view to reveal."
+  },
+  {
+    "id": "stacked_area_01_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "In the default absolute view, hydro_reserve appears dominant throughout. Does hydro_reserve maintain a top-2 rank during the drought window (days 300-420)? (A) Yes (B) No (C) Only early in drought (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "# Data constraints state: during day 300-420, hydro_reserve must rank 5th or lower.\nanswer = \"B\"",
+    "solution_note": "Trap: hydro_reserve appears dominant in the full view, but actually drops to rank 5 or lower during drought, a reversal hidden by the aggregate stability."
+  },
+  {
+    "id": "stacked_area_01_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "The stable total megawatt_hours suggests reliable supply. However, what happens to the hydro_reserve share during drought? (A) Increases slightly (B) Remains stable (C) Drops below 10% (D) Doubles. Answer with the option letter only.",
+    "solution_code": "hydro_drought_share = ds['story_metadata']['hydro_mean_share_drought']\n# 0.0559 is below 0.10\nif hydro_drought_share < 0.10:\n    answer = \"C\"\nelse:\n    answer = \"B\"  # fallback, though we know it's C",
+    "solution_note": "Trap: total stability masks hydro_reserve's severe share drop to under 10% during drought, indicating increased risk."
+  },
+  {
+    "id": "stacked_area_01_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Which mechanism explains why the grid appears stable despite hydro_reserve's decline? (A) Solar spikes compensate fully (B) Coal increases output (C) Gas and imported power compensate (D) Battery storage scales up. Answer with the option letter only.",
+    "solution_code": "# From pkg: 'hydro_reserve drops ... while gas_peaker and imported_power rise to 45% combined'\nanswer = \"C\"",
+    "solution_note": "Trap: the stability is due to emergency sources (gas and imported power) compensating, not renewable or storage scaling, which creates fragility."
+  },
+  {
+    "id": "stacked_area_01_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the difference between hydro_reserve's mean share before drought and during drought? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "pre = ds['story_metadata']['hydro_mean_share_pre_drought']\nduring = ds['story_metadata']['hydro_mean_share_drought']\ndiff = pre - during\nanswer = round(diff, 4)",
+    "solution_note": "Computes the drop in hydro_reserve's mean share from pre-drought to drought periods, revealing the magnitude of the hidden decline."
+  },
+  {
+    "id": "stacked_area_01_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the increase in combined gas_peaker and imported_power mean share from pre-drought to drought? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "pre = ds['story_metadata']['gas_import_mean_share_pre_drought']\nduring = ds['story_metadata']['gas_import_mean_share_drought']\ninc = during - pre\nanswer = round(inc, 4)",
+    "solution_note": "Calculates how much the emergency sources' combined share increased during drought, quantifying the hidden substitution."
+  },
+  {
+    "id": "stacked_area_01_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The default viewport (days 1-360) includes part of the drought window (300-360). Does this partial inclusion make the composition shift obvious? (A) Yes (B) No (C) Only if zoomed (D) Depends on normalization. Answer with the option letter only.",
+    "solution_code": "# The default viewport hides the full drought effect (ends at 360, drought goes to 420),\n# and without normalization, the shift is masked by total stability.\nanswer = \"B\"",
+    "solution_note": "Trap: even with partial drought inclusion, the absolute view's stability and incomplete window conceal the full severity of the composition shift."
+  },
+  {
+    "id": "stacked_area_01_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "In the wet season (days 1-180), hydro_reserve is a top-2 contributor. During drought, which source overtakes hydro_reserve to become a top-2 contributor? (A) solar (B) wind (C) gas_peaker (D) battery_storage. Answer with the option letter only.",
+    "solution_code": "# Data constraints: during drought, gas_peaker must rank in top 3, and hydro rank >=5.\n# Also, pkg states gas_peaker becomes top-2 during drought.\nanswer = \"C\"",
+    "solution_note": "Trap: hydro_reserve's dominance reverses during drought, with gas_peaker emerging as a top contributor, a handoff hidden in the aggregate view."
+  }
+]

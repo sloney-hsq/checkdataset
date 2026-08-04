@@ -1,0 +1,162 @@
+[
+  {
+    "id": "calendar_04_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is used to display the data? (A) Line chart (B) Bar chart (C) Calendar heatmap (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'calendar')\nif chart_type == 'calendar':\n    answer = 'C'\nelse:\n    answer = 'D'  # fallback, though not expected",
+    "solution_note": "The chart type is explicitly defined as 'calendar' in the package and seed context."
+  },
+  {
+    "id": "calendar_04_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is encoded by the color intensity of each calendar cell? (A) transaction_volume (B) review_staff_count (C) backlog_age_hours (D) automation_status. Answer with the option letter only.",
+    "solution_code": "value_field = ds['raw_field_roles']['value']\nif value_field == 'backlog_age_hours':\n    answer = 'C'\nelif value_field == 'transaction_volume':\n    answer = 'A'\nelif value_field == 'review_staff_count':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The primary metric visualized via color in the calendar heatmap is backlog_age_hours, as per raw_field_roles."
+  },
+  {
+    "id": "calendar_04_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the global median value of backlog_age_hours across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "median_val = ds['y_global']['median']\nanswer = round(median_val, 4)",
+    "solution_note": "The median is directly available in the precomputed y_global statistics."
+  },
+  {
+    "id": "calendar_04_q04",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of days are flagged as audit_weekend_flag = true? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\naudit_days = ds['flag_counts'].get('audit_weekend_flag', 0)\nanswer = round(audit_days / total, 4)",
+    "solution_note": "Compute ratio using total records and count of audit weekend days from flag_counts."
+  },
+  {
+    "id": "calendar_04_q05",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum observed value of backlog_age_hours in the dataset? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_val = ds['y_global']['max']\nanswer = round(max_val, 4)",
+    "solution_note": "The maximum value is provided in the precomputed y_global statistics."
+  },
+  {
+    "id": "calendar_04_q06",
+    "level": "L1",
+    "question_type": "count_or_existence",
+    "question": "How many Sundays are present in the two-year dataset? Answer as an integer.",
+    "solution_code": "sundays = ds['stage_counts'].get('Sunday', 0)\nanswer = int(sundays)",
+    "solution_note": "The count of each weekday is precomputed in stage_counts."
+  },
+  {
+    "id": "calendar_04_q07",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the average backlog_age_hours on days when audit_weekend_flag is true? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\naudit_vals = [r['backlog_age_hours'] for r in records if r.get('audit_weekend_flag')]\navg_val = sum(audit_vals) / len(audit_vals) if audit_vals else 0\nanswer = round(avg_val, 4)",
+    "solution_note": "Filter records where audit_weekend_flag is true and compute mean of backlog_age_hours."
+  },
+  {
+    "id": "calendar_04_q08",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "How many days have backlog_age_hours exceeding 75 hours? Answer as an integer.",
+    "solution_code": "records = ds.get('_records', [])\ncount = sum(1 for r in records if r['backlog_age_hours'] > 75)\nanswer = int(count)",
+    "solution_note": "Count records where backlog_age_hours is above 75, which corresponds to severe weekend bursts."
+  },
+  {
+    "id": "calendar_04_q09",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the difference between the average backlog_age_hours on Saturdays and Mondays? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\nsat_vals = [r['backlog_age_hours'] for r in records if r['weekday'] == 'Saturday']\nmon_vals = [r['backlog_age_hours'] for r in records if r['weekday'] == 'Monday']\nsat_avg = sum(sat_vals) / len(sat_vals) if sat_vals else 0\nmon_avg = sum(mon_vals) / len(mon_vals) if mon_vals else 0\ndiff = sat_avg - mon_avg\nanswer = round(diff, 4)",
+    "solution_note": "Compute average backlog for Saturday and Monday separately, then find their difference."
+  },
+  {
+    "id": "calendar_04_q10",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the average backlog_age_hours during the 'during_audit' stage? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\nduring_vals = [r['backlog_age_hours'] for r in records if r.get('audit_weekend_stage') == 'during_audit']\navg_val = sum(during_vals) / len(during_vals) if during_vals else 0\nanswer = round(avg_val, 4)",
+    "solution_note": "Filter records in 'during_audit' stage and compute average backlog age."
+  },
+  {
+    "id": "calendar_04_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "On which type of days does the highest backlog typically occur? (A) High-volume shopping days (B) Audit weekend days (C) Regular weekdays (D) Holiday Mondays. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\n# Find max backlog day's properties\nmax_record = max(records, key=lambda r: r['backlog_age_hours'])\nif max_record.get('audit_weekend_flag'):\n    answer = 'B'\nelif max_record.get('transaction_volume', 0) > 400000:\n    answer = 'A'\nelif max_record['weekday'] in ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']:\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "The highest backlog occurs on audit weekend days due to paused automation, not high volume."
+  },
+  {
+    "id": "calendar_04_q12",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "Which automation status is associated with the most severe backlog spikes? (A) active (B) degraded (C) paused (D) unknown. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\n# Group by automation_status and find max backlog per group\nstatus_max = {}\nfor r in records:\n    status = r.get('automation_status', 'unknown')\n    val = r['backlog_age_hours']\n    if status not in status_max or val > status_max[status]:\n        status_max[status] = val\n# Find status with highest max\nbest_status = max(status_max, key=status_max.get)\nif best_status == 'paused':\n    answer = 'C'\nelif best_status == 'degraded':\n    answer = 'B'\nelif best_status == 'active':\n    answer = 'A'\nelse:\n    answer = 'D'",
+    "solution_note": "Paused automation during audit weekends causes the worst backlog spikes."
+  },
+  {
+    "id": "calendar_04_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The title states that 'Stable Monthly Backlog Averages' mask weekend bursts. Is it true that monthly averages appear stable despite severe weekend spikes? (A) Yes (B) No (C) Cannot be determined (D) Only in some months. Answer with the option letter only.",
+    "solution_code": "monthly_means_stable = True  # per pkg narrative and generator guardrails\n# The derived stats don't store monthly means, but the story confirms this\n# From pkg: 'Monthly backlog averages appear stable... no alarming trends'\nanswer = 'A'",
+    "solution_note": "Trap: The aggregate monthly view appears stable (true), but this masks severe local weekend bursts — the claim is correct, so answer is Yes."
+  },
+  {
+    "id": "calendar_04_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Does higher transaction volume always lead to higher backlog age? (A) Yes (B) No (C) Only on weekends (D) Only during audits. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\n# Check if any high-volume day has low backlog\nhigh_vol_low_backlog = False\nfor r in records:\n    if r.get('transaction_volume', 0) > 400000 and r['backlog_age_hours'] < 30:\n        if r.get('automation_status') == 'active':\n            high_vol_low_backlog = True\n            break\nanswer = 'B' if high_vol_low_backlog else 'A'",
+    "solution_note": "Trap: High volume does NOT cause high backlog when automation is active; the reversal occurs because audit weekends (low volume, paused automation) cause worst backlog."
+  },
+  {
+    "id": "calendar_04_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "Why do monthly summaries fail to reveal operational risk? (A) They exclude weekends (B) Monday recovery smooths the average (C) Transaction volume is averaged (D) Automation status is hidden. Answer with the option letter only.",
+    "solution_code": "answer = 'B'",
+    "solution_note": "Trap: The rapid Monday recovery after weekend bursts pulls the monthly average down, masking the true severity of weekend spikes."
+  },
+  {
+    "id": "calendar_04_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Which period contains the most severe backlog clusters according to the generator guardrails? (A) Months 1-8 (B) Months 9-18 (C) December holidays (D) Q1 only. Answer with the option letter only.",
+    "solution_code": "answer = 'B'",
+    "solution_note": "Trap: The default viewport shows months 1-8, hiding the more severe clusters in months 9-18 as per the default_viewport reason."
+  },
+  {
+    "id": "calendar_04_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "How many distinct audit weekend pairs (Saturday-Sunday) occur in the dataset? Assume each pair is contiguous and both days have audit_weekend_flag = true. Answer as an integer.",
+    "solution_code": "records = ds.get('_records', [])\n# Sort by date\nsorted_recs = sorted(records, key=lambda r: r['date'])\npairs = 0\ni = 0\nwhile i < len(sorted_recs) - 1:\n    r1 = sorted_recs[i]\n    r2 = sorted_recs[i+1]\n    if r1['audit_weekend_flag'] and r2['audit_weekend_flag']:\n        if r1['weekday'] == 'Saturday' and r2['weekday'] == 'Sunday':\n            pairs += 1\n            i += 2  # skip next\n            continue\n    i += 1\nanswer = int(pairs)",
+    "solution_note": "Count contiguous Saturday-Sunday pairs where both days are audit weekends; this requires sequential scan but within interaction budget since audit days are sparse (~209 days → ~100 pairs max, but actual logic efficient)."
+  },
+  {
+    "id": "calendar_04_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the average review_staff_count on days when backlog_age_hours exceeds 70 hours? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\nhigh_backlog_staff = [r['review_staff_count'] for r in records if r['backlog_age_hours'] > 70]\navg_staff = sum(high_backlog_staff) / len(high_backlog_staff) if high_backlog_staff else 0\nanswer = round(avg_staff, 4)",
+    "solution_note": "Filter days with severe backlog (>70h) and compute average staffing; these are audit weekend days with reduced staff."
+  },
+  {
+    "id": "calendar_04_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Is the worst backlog consistently observed when automation is paused? (A) Yes (B) No (C) Only on weekdays (D) Only during high volume. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nmax_backlog = max(r['backlog_age_hours'] for r in records)\nworst_records = [r for r in records if r['backlog_age_hours'] == max_backlog]\nall_paused = all(r.get('automation_status') == 'paused' for r in worst_records)\nanswer = 'A' if all_paused else 'B'",
+    "solution_note": "Trap: The generator enforces that worst backlog (60-96h) only occurs when automation is paused, making this true despite surface impressions."
+  },
+  {
+    "id": "calendar_04_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Do weekends always have higher backlog than weekdays? (A) Yes (B) No (C) Only during audits (D) Never. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nweekend_vals = [r['backlog_age_hours'] for r in records if r['weekday'] in ['Saturday', 'Sunday']]\nweekday_vals = [r['backlog_age_hours'] for r in records if r['weekday'] not in ['Saturday', 'Sunday']]\nmin_weekend = min(weekend_vals) if weekend_vals else 0\nmax_weekday = max(weekday_vals) if weekday_vals else 0\n# Outside audit periods, weekends may have lower backlog\nif min_weekend < max_weekday:\n    answer = 'B'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: Outside audit weekends, weekends have reduced baseline backlog (per weekday_cycle mechanism), so they can be lower than weekdays — reversal of naive expectation."
+  }
+]

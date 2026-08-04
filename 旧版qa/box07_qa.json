@@ -1,0 +1,162 @@
+[
+  {
+    "id": "box_07_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is used to display the energy savings distribution across retrofit packages? (A) Bar chart (B) Line chart (C) Box plot (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg['chart_type']\nif chart_type == 'box':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'box' in the package specification."
+  },
+  {
+    "id": "box_07_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is encoded on the x-axis of the chart? (A) energy_savings_pct (B) envelope_type (C) retrofit_package (D) building_id. Answer with the option letter only.",
+    "solution_code": "x_field = ds['raw_field_roles']['category']\nif x_field == 'retrofit_package':\n    answer = 'C'\nelif x_field == 'energy_savings_pct':\n    answer = 'A'\nelif x_field == 'envelope_type':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The x-axis encodes the 'retrofit_package' field as per the raw_field_roles mapping."
+  },
+  {
+    "id": "box_07_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the aggregate median energy savings percentage across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "median_val = ds['y_global']['median']\nanswer = round(median_val, 4)",
+    "solution_note": "The global median is directly available in the derived stats under y_global."
+  },
+  {
+    "id": "box_07_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the minimum energy savings percentage observed in the older_sealed envelope group? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "min_val = ds['group_min_y']['older_sealed']\nanswer = round(min_val, 4)",
+    "solution_note": "The group-specific minimum for 'older_sealed' is precomputed in group_min_y."
+  },
+  {
+    "id": "box_07_q05",
+    "level": "L1",
+    "question_type": "count_or_existence",
+    "question": "How many records have negative energy savings? Answer as an integer.",
+    "solution_code": "neg_count = ds['flag_counts']['negative_savings_flag']\nanswer = int(neg_count)",
+    "solution_note": "The count of negative savings is stored in flag_counts under the boolean flag key."
+  },
+  {
+    "id": "box_07_q06",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of all records belong to the older_sealed envelope type? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\nolder_count = ds['group_counts']['older_sealed']\nanswer = round(older_count / total, 4)",
+    "solution_note": "Compute share using precomputed group count and total record count."
+  },
+  {
+    "id": "box_07_q07",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the interquartile range (IQR) width for Package_E's energy savings distribution? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "iqr_e = ds['story_metadata']['iqr_package_e']\nanswer = round(iqr_e, 4)",
+    "solution_note": "The IQR for Package_E is provided in the story_metadata section of derived stats."
+  },
+  {
+    "id": "box_07_q08",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "How many buildings experienced negative energy savings under Package_E? Answer as an integer.",
+    "solution_code": "neg_e = ds['story_metadata']['package_e_negative_count']\nanswer = int(neg_e)",
+    "solution_note": "The count of negative savings for Package_E is stored in story_metadata."
+  },
+  {
+    "id": "box_07_q09",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the median energy savings percentage for Package_E when restricted to older_sealed buildings? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "median_e_old = ds['story_metadata']['older_sealed_median_package_e']\nanswer = round(median_e_old, 4)",
+    "solution_note": "The subgroup median for Package_E in older_sealed is in story_metadata."
+  },
+  {
+    "id": "box_07_q10",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the difference between Package_E's aggregate median and Package_C's aggregate median? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "med_e = ds['story_metadata']['aggregate_median_package_e']\nmed_c = ds['story_metadata']['aggregate_median_package_c']\ndiff = med_e - med_c\nanswer = round(diff, 4)",
+    "solution_note": "Compute difference using the two medians from story_metadata."
+  },
+  {
+    "id": "box_07_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which envelope type has the lowest mean energy savings percentage? (A) modern_insulated (B) older_sealed (C) mixed_heritage (D) new_construction. Answer with the option letter only.",
+    "solution_code": "means = ds['group_mean_y']\nlowest = min(means, key=means.get)\nif lowest == 'older_sealed':\n    answer = 'B'\nelif lowest == 'modern_insulated':\n    answer = 'A'\nelif lowest == 'mixed_heritage':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Compare precomputed group means to find the lowest; older_sealed has the smallest mean."
+  },
+  {
+    "id": "box_07_q12",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "Which envelope type contains the absolute minimum energy savings value across all data? (A) modern_insulated (B) older_sealed (C) mixed_heritage (D) new_construction. Answer with the option letter only.",
+    "solution_code": "mins = ds['group_min_y']\nglobal_min_env = min(mins, key=mins.get)\nif global_min_env == 'older_sealed':\n    answer = 'B'\nelif global_min_env == 'modern_insulated':\n    answer = 'A'\nelif global_min_env == 'mixed_heritage':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "The global minimum occurs in older_sealed, as its group_min_y is -15.0, lower than others."
+  },
+  {
+    "id": "box_07_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The aggregate view suggests Package_E is the best performer due to its highest median. Is Package_E also the best performer in the older_sealed envelope subgroup? (A) Yes (B) No (C) Cannot be determined (D) Only if outliers are ignored. Answer with the option letter only.",
+    "solution_code": "agg_rank = ['Package_E', 'Package_C', 'Package_D', 'Package_B', 'Package_A']\n# From rank_constraints: in older_sealed, Package_E drops at least 2 ranks\n# So it cannot be first in older_sealed\nanswer = 'B'",
+    "solution_note": "Trap: while Package_E leads in aggregate, it drops significantly in older_sealed due to tail risk, making it not the best in that subgroup."
+  },
+  {
+    "id": "box_07_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Does Package_C have a tighter (smaller) IQR than Package_E in the aggregate view? (A) Yes (B) No (C) They are equal (D) IQR is not defined for these packages. Answer with the option letter only.",
+    "solution_code": "iqr_e = ds['story_metadata']['iqr_package_e']\niqr_c = ds['story_metadata']['iqr_package_c']\nif iqr_c < iqr_e:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: the aggregate view shows Package_E with higher median but much wider IQR; Package_C is more consistent, which is hidden by central tendency focus."
+  },
+  {
+    "id": "box_07_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "All negative energy savings under Package_E occur in which envelope type? (A) modern_insulated (B) older_sealed (C) mixed_heritage (D) new_construction. Answer with the option letter only.",
+    "solution_code": "neg_in_old = ds['story_metadata']['package_e_negatives_in_older_sealed']\ntotal_neg = ds['story_metadata']['package_e_negative_count']\nif neg_in_old == total_neg and total_neg > 0:\n    answer = 'B'\nelse:\n    # fallback based on concentration\n    concentration = ds['story_metadata']['negative_concentration_in_older_sealed']\n    if concentration >= 0.99:\n        answer = 'B'\n    else:\n        answer = 'A'  # shouldn't happen per data",
+    "solution_note": "Trap: the aggregate box hides that 100% of Package_E's negative outcomes are concentrated in older_sealed buildings."
+  },
+  {
+    "id": "box_07_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Based on the aggregate view alone, one might conclude that higher median implies more reliable performance. Does Package_E’s performance in older_sealed buildings support this conclusion? (A) Yes (B) No (C) Only for moisture_band=low (D) It depends on observation month. Answer with the option letter only.",
+    "solution_code": "med_e_agg = ds['story_metadata']['aggregate_median_package_e']\nmed_e_old = ds['story_metadata']['older_sealed_median_package_e']\n# med_e_agg is high (~30.9), but med_e_old is negative (-4.5)\n# So reliability is low in older_sealed despite high aggregate median\nanswer = 'B'",
+    "solution_note": "Trap: high aggregate median masks severe unreliability in a key subgroup; the conclusion fails when inspecting older_sealed."
+  },
+  {
+    "id": "box_07_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What fraction of Package_E's negative savings cases occur in older_sealed buildings? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "fraction = ds['story_metadata']['negative_concentration_in_older_sealed']\nanswer = round(fraction, 4)",
+    "solution_note": "This value is directly provided in story_metadata; it reveals the concentration trap."
+  },
+  {
+    "id": "box_07_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the IQR width ratio of Package_E to Package_C (i.e., IQR_E / IQR_C)? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "iqr_e = ds['story_metadata']['iqr_package_e']\niqr_c = ds['story_metadata']['iqr_package_c']\nratio = iqr_e / iqr_c if iqr_c != 0 else 0\nanswer = round(ratio, 4)",
+    "solution_note": "The ratio quantifies the spread divergence trap: Package_E appears better centrally but is far more volatile."
+  },
+  {
+    "id": "box_07_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Is the scenario mode 'optional_event_perturbation' active in this dataset? (A) Yes (B) No (C) Cannot be determined from metadata (D) Only during certain months. Answer with the option letter only.",
+    "solution_code": "mode = ds['scenario_mode']\nif mode == 'optional_event_perturbation':\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: the event causes additional negative outliers for Package_E in older_sealed during months 12-15, worsening the tail risk not visible in aggregate."
+  },
+  {
+    "id": "box_07_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "In the aggregate view, Package_E has a higher median than Package_C. In the older_sealed subgroup, which package has the higher median? (A) Package_E (B) Package_C (C) They are equal (D) Neither has a defined median. Answer with the option letter only.",
+    "solution_code": "med_e_old = ds['story_metadata']['older_sealed_median_package_e']\n# Package_C's older_sealed median isn't directly given, but from narrative and constraints:\n# \"Package_C maintains 24% median\" in older_sealed vs E's -4.5%\n# Also, rank_constraints say in older_sealed: Package_C ranks first, E drops\n# So C > E\nanswer = 'B'",
+    "solution_note": "Trap: Simpson's paradox reversal — Package_E leads overall but loses badly in the critical older_sealed subgroup."
+  }
+]

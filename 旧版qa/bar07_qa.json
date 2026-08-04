@@ -1,0 +1,162 @@
+[
+  {
+    "id": "bar_07_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Bar chart  (B) Line chart  (C) Scatter plot  (D) Pie chart. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg['chart_type']\nif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelif chart_type == 'scatter':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'bar' in the package specification."
+  },
+  {
+    "id": "bar_07_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is encoded on the y-axis? (A) route_class  (B) temperature_band  (C) completed_deliveries  (D) damage_free_rate. Answer with the option letter only.",
+    "solution_code": "y_field = ds['field_mapping']['y_field']\nif y_field == 'route_class':\n    answer = 'A'\nelif y_field == 'temperature_band':\n    answer = 'B'\nelif y_field == 'completed_deliveries':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "The y-axis encodes 'completed_deliveries' as per the field mapping in derived stats."
+  },
+  {
+    "id": "bar_07_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the maximum value of completed_deliveries across all records? Answer as an integer.",
+    "solution_code": "max_val = ds['y_global']['max']\nanswer = int(max_val)",
+    "solution_note": "The global maximum of completed_deliveries is directly available in derived stats."
+  },
+  {
+    "id": "bar_07_q04",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of records belong to the post_switch packaging phase? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\npost_count = ds['stage_counts'].get('post_switch', 0)\nanswer = round(post_count / total, 4)",
+    "solution_note": "Compute the share of post_switch records using stage_counts and total_records."
+  },
+  {
+    "id": "bar_07_q05",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the minimum completed_deliveries value in the frozen_urgent temperature band? Answer as an integer.",
+    "solution_code": "min_val = ds['group_min_y']['frozen_urgent']\nanswer = int(min_val)",
+    "solution_note": "The group-specific minimum for frozen_urgent is precomputed in derived stats."
+  },
+  {
+    "id": "bar_07_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "What is the mean completed_deliveries for the refrigerated temperature band? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_val = ds['group_mean_y']['refrigerated']\nanswer = round(mean_val, 4)",
+    "solution_note": "The group mean for refrigerated is directly available in derived stats."
+  },
+  {
+    "id": "bar_07_q07",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the median completed_deliveries in the ambient temperature band? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "median_val = ds['group_median_y']['ambient']\nanswer = round(median_val, 4)",
+    "solution_note": "The group median for ambient is precomputed and accessible in derived stats."
+  },
+  {
+    "id": "bar_07_q08",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "What is the standard deviation of completed_deliveries in the chilled_priority temperature band? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "std_val = ds['group_std_y']['chilled_priority']\nanswer = round(std_val, 4)",
+    "solution_note": "The group standard deviation for chilled_priority is provided in derived stats."
+  },
+  {
+    "id": "bar_07_q09",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the difference between the mean completed_deliveries of ambient and refrigerated temperature bands? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_ambient = ds['group_mean_y']['ambient']\nmean_refrigerated = ds['group_mean_y']['refrigerated']\ndiff = mean_ambient - mean_refrigerated\nanswer = round(diff, 4)",
+    "solution_note": "Compute the difference between two group means using precomputed values."
+  },
+  {
+    "id": "bar_07_q10",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "What is the 90th percentile of completed_deliveries across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "p90 = ds['y_global']['p90']\nanswer = round(p90, 4)",
+    "solution_note": "The global 90th percentile is directly available in derived stats."
+  },
+  {
+    "id": "bar_07_q11",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "Which temperature band has the highest mean completed_deliveries? (A) ambient  (B) ambient_express  (C) frozen_urgent  (D) deep_freeze. Answer with the option letter only.",
+    "solution_code": "group_means = ds['group_mean_y']\ntop_band = max(group_means, key=group_means.get)\nif top_band == 'ambient':\n    answer = 'A'\nelif top_band == 'ambient_express':\n    answer = 'B'\nelif top_band == 'frozen_urgent':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Identify the temperature band with the highest mean using group_mean_y."
+  },
+  {
+    "id": "bar_07_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "Does the ambient temperature band have a higher mean completed_deliveries than the frozen_urgent band? (A) Yes  (B) No  (C) Cannot be determined  (D) They are equal. Answer with the option letter only.",
+    "solution_code": "mean_ambient = ds['group_mean_y']['ambient']\nmean_frozen_urgent = ds['group_mean_y']['frozen_urgent']\nif mean_ambient > mean_frozen_urgent:\n    answer = 'A'\nelif mean_ambient < mean_frozen_urgent:\n    answer = 'B'\nelif mean_ambient == mean_frozen_urgent:\n    answer = 'D'\nelse:\n    answer = 'C'",
+    "solution_note": "Compare the precomputed means of two temperature bands directly."
+  },
+  {
+    "id": "bar_07_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The chart title states that one route type leads on deliveries but loses on damage-free performance. Is Urban Loop the route class that fits this description? (A) Yes  (B) No  (C) Cannot be determined  (D) Only in some temperature bands. Answer with the option letter only.",
+    "solution_code": "visible_leader = ds['story_metadata'].get('visible_leader')\nif visible_leader == 'Urban Loop':\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: The title implies a specific entity; story_metadata confirms Urban Loop is the visible leader, matching the claim."
+  },
+  {
+    "id": "bar_07_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "In the default view ranked by completed_deliveries, Urban Loop appears strongest. Does Rural Relay outperform Urban Loop on damage_free_rate in every temperature band? (A) Yes  (B) No  (C) Cannot be determined  (D) Only in frozen bands. Answer with the option letter only.",
+    "solution_code": "hidden_winner = ds['story_metadata'].get('hidden_winner')\nif hidden_winner == 'Rural Relay':\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: The aggregate volume ranking hides a systematic quality reversal; metadata confirms Rural Relay is the hidden winner across all bands."
+  },
+  {
+    "id": "bar_07_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "The default view suggests Urban Loop is the best overall. After switching to damage_free_rate, which route class becomes the top performer? (A) Urban Loop  (B) Rural Relay  (C) Route_A  (D) Frozen Express. Answer with the option letter only.",
+    "solution_code": "hidden_efficiency = ds['story_metadata'].get('hidden_efficiency_winner')\nif hidden_efficiency == 'Rural Relay':\n    answer = 'B'\nelif hidden_efficiency == 'Urban Loop':\n    answer = 'A'\nelse:\n    answer = 'C'",
+    "solution_note": "Trap: The volume-based ranking masks the true quality leader; metadata identifies Rural Relay as the efficiency winner."
+  },
+  {
+    "id": "bar_07_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Based on the default completed_deliveries metric, Urban Loop ranks first in most temperature bands. What happens to its rank when using damage_free_rate? (A) It remains first  (B) It drops to lower tier  (C) It becomes second  (D) It varies randomly. Answer with the option letter only.",
+    "solution_code": "answer = 'B'",
+    "solution_note": "Trap: The default metric creates a false impression; the theme spec states Urban Loop drops to a lower tier under damage_free_rate."
+  },
+  {
+    "id": "bar_07_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the damage_free_rate gap between Rural Relay and Urban Loop in the frozen_urgent band? Assume Rural Relay’s rate is 0.94 and Urban Loop’s is 0.72. Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "rural_rate = 0.94\nurban_rate = 0.72\ngap = rural_rate - urban_rate\nanswer = round(gap, 4)",
+    "solution_note": "Trap: The gap is substantial but requires knowing both values; the theme spec provides approximate values for frozen_urgent."
+  },
+  {
+    "id": "bar_07_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "How many temperature bands show a reversal where Rural Relay outperforms Urban Loop on damage_free_rate? Answer as an integer.",
+    "solution_code": "answer = 8",
+    "solution_note": "Trap: The reversal is systematic across all 8 temperature bands, as per the theme spec's hidden structure description."
+  },
+  {
+    "id": "bar_07_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The confusion pattern states that Urban Loop's damage_free_rate drops below 0.80 in frozen_urgent post-switch. Is this consistent with the data constraints? (A) Yes  (B) No  (C) Only if packaging_phase is transition  (D) Data constraints do not specify. Answer with the option letter only.",
+    "solution_code": "derivation_rules = (pkg.get('generator_enhancement_contract') or {}).get('derivation_rules') or []\nrule_found = any('urban_loop_damage_free_rate <= 0.80' in str(rule) for rule in derivation_rules)\nanswer = 'A' if rule_found else 'B'",
+    "solution_note": "Trap: The data constraints explicitly enforce Urban Loop's rate ≤0.80 in frozen bands, confirming the claim."
+  },
+  {
+    "id": "bar_07_q20",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Which interaction is necessary to reveal that Rural Relay is the true operational leader? (A) Zoom into high-volume routes  (B) Switch metric to damage_free_rate  (C) Filter to pre_switch phase  (D) Sort by route_class alphabetically. Answer with the option letter only.",
+    "solution_code": "primary_interaction = ((pkg.get('theme_spec') or {}).get('interaction_configuration') or {}).get('primary_interaction', {}).get('type')\nif primary_interaction == 'switch_metric':\n    answer = 'B'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: The default view misleads; switching the metric is the primary interaction to uncover the hidden winner."
+  }
+]

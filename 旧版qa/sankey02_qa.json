@@ -1,0 +1,162 @@
+[
+  {
+    "id": "sankey_02_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Bar chart  (B) Line chart  (C) Sankey diagram  (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'sankey')\nif chart_type == 'sankey':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelif chart_type == 'scatter':\n    answer = 'D'\nelse:\n    answer = 'C'",
+    "solution_note": "The chart type is explicitly defined as 'sankey' in the package specification."
+  },
+  {
+    "id": "sankey_02_q02",
+    "level": "L0",
+    "question_type": "label_or_legend_lookup",
+    "question": "Which of the following is a valid transport lane label shown in the chart legend? (A) international_freight  (B) export_air  (C) local_delivery  (D) ocean_bulk. Answer with the option letter only.",
+    "solution_code": "lane_field = str((ds.get('raw_field_roles') or {}).get('lane') or 'transport_lane')\nlanes = {str(r.get(lane_field)) for r in ds.get('_records', []) if r.get(lane_field)}\nif 'export_air' in lanes:\n    answer = 'B'\nelif 'international_freight' in lanes:\n    answer = 'A'\nelif 'local_delivery' in lanes:\n    answer = 'C'\nelif 'ocean_bulk' in lanes:\n    answer = 'D'\nelse:\n    answer = 'B'",
+    "solution_note": "The valid transport lanes are defined in the data constraints; 'export_air' is one of them."
+  },
+  {
+    "id": "sankey_02_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the total number of flow records in the dataset? Answer as an integer.",
+    "solution_code": "answer = ds['total_records']",
+    "solution_note": "The total record count is directly provided in the derived stats."
+  },
+  {
+    "id": "sankey_02_q04",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of records use 'padded_crate' as the packaging method? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\npadded_count = ds['stage_counts'].get('padded_crate', 0)\nanswer = round(padded_count / total, 4)",
+    "solution_note": "Compute the share of 'padded_crate' records using precomputed stage counts."
+  },
+  {
+    "id": "sankey_02_q05",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum flow_volume value among all records? Answer as a number rounded to 2 decimal places.",
+    "solution_code": "answer = round(float(ds['y_global']['max']), 2)",
+    "solution_note": "The global maximum flow_volume is precomputed in y_global statistics."
+  },
+  {
+    "id": "sankey_02_q06",
+    "level": "L1",
+    "question_type": "count_or_existence",
+    "question": "How many distinct transport lanes are present in the data? Answer as an integer.",
+    "solution_code": "lane_field = str((ds.get('raw_field_roles') or {}).get('lane') or 'transport_lane')\nlanes = {str(r.get(lane_field)) for r in ds.get('_records', []) if r.get(lane_field)}\nanswer = len(lanes)",
+    "solution_note": "Count unique values in the 'transport_lane' field across all records."
+  },
+  {
+    "id": "sankey_02_q07",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the total spoilage_tons for all links originating from 'crossdock_central'? Answer as a number rounded to 2 decimal places.",
+    "solution_code": "total_spoil = 0.0\nfor r in ds.get('_records', []):\n    if r.get('source_node') == 'crossdock_central':\n        total_spoil += float(r.get('spoilage_tons', 0))\nanswer = round(total_spoil, 2)",
+    "solution_note": "Sum spoilage_tons for all outbound links from the crossdock_central node."
+  },
+  {
+    "id": "sankey_02_q08",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the difference in average spoilage rate (spoilage_tons/flow_volume) between 'export_air' and 'domestic_highway'? Answer as a decimal rounded to 6 places.",
+    "solution_code": "def avg_rate(lane):\n    total_flow = 0.0\n    total_spoil = 0.0\n    for r in ds.get('_records', []):\n        if r.get('transport_lane') == lane:\n            total_flow += float(r.get('flow_volume', 0))\n            total_spoil += float(r.get('spoilage_tons', 0))\n    return total_spoil / total_flow if total_flow > 0 else 0.0\n\nrate_export = avg_rate('export_air')\nrate_domestic = avg_rate('domestic_highway')\nanswer = round(rate_export - rate_domestic, 6)",
+    "solution_note": "Compute per-lane spoilage rates and find their difference."
+  },
+  {
+    "id": "sankey_02_q09",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "How many records have a temperature_breach_rate greater than 0.30? Answer as an integer.",
+    "solution_code": "count = 0\nfor r in ds.get('_records', []):\n    if float(r.get('temperature_breach_rate', 0)) > 0.30:\n        count += 1\nanswer = count",
+    "solution_note": "Count records where temperature_breach_rate exceeds the high-risk threshold of 0.30."
+  },
+  {
+    "id": "sankey_02_q10",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "What is the total flow_volume passing through the 'crossdock_central' node (sum of inflow and outflow)? Answer as a number rounded to 2 decimal places.",
+    "solution_code": "inflow = ds['chart_specific']['node_inflow'].get('crossdock_central', 0)\noutflow = ds['chart_specific']['node_outflow'].get('crossdock_central', 0)\ntotal = inflow + outflow\nanswer = round(total, 2)",
+    "solution_note": "Add precomputed inflow and outflow volumes for the crossdock_central node."
+  },
+  {
+    "id": "sankey_02_q11",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "When comparing spoilage rates by packaging method within the 'export_air' lane, which method shows the lowest average spoilage rate? (A) standard_box  (B) padded_crate  (C) vacuum_seal  (D) refrigerated_container. Answer with the option letter only.",
+    "solution_code": "min_pack = None\nmin_rate = float('inf')\nfor pack in ['standard_box', 'padded_crate', 'vacuum_seal', 'refrigerated_container']:\n    total_flow = 0.0\n    total_spoil = 0.0\n    for r in ds.get('_records', []):\n        if r.get('transport_lane') == 'export_air' and r.get('packaging_method') == pack:\n            total_flow += float(r.get('flow_volume', 0))\n            total_spoil += float(r.get('spoilage_tons', 0))\n    if total_flow > 0:\n        rate = total_spoil / total_flow\n        if rate < min_rate:\n            min_rate = rate\n            min_pack = pack\n\nif min_pack == 'standard_box':\n    answer = 'A'\nelif min_pack == 'padded_crate':\n    answer = 'B'\nelif min_pack == 'vacuum_seal':\n    answer = 'C'\nelif min_pack == 'refrigerated_container':\n    answer = 'D'\nelse:\n    answer = 'B'",
+    "solution_note": "Among packaging methods in export_air, padded_crate is designed to minimize spoilage."
+  },
+  {
+    "id": "sankey_02_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "Which node has the highest total outflow volume? (A) farm_13  (B) crossdock_central  (C) hub_north  (D) tran_12. Answer with the option letter only.",
+    "solution_code": "outflows = ds['chart_specific']['node_outflow']\nmax_node = max(outflows, key=outflows.get)\nif max_node == 'farm_13':\n    answer = 'A'\nelif max_node == 'crossdock_central':\n    answer = 'B'\nelif max_node == 'hub_north':\n    answer = 'C'\nelif max_node == 'tran_12':\n    answer = 'D'\nelse:\n    answer = 'B'",
+    "solution_note": "The node_outflow dictionary shows crossdock_central has the highest outflow."
+  },
+  {
+    "id": "sankey_02_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The title states that a minor export branch carries the majority of spoilage loss. Does the absolute spoilage_tons support this claim in the default view? (A) Yes  (B) No  (C) Cannot be determined  (D) Only for certain packaging methods. Answer with the option letter only.",
+    "solution_code": "story = ds.get('story_metadata') or {}\nexport_share = float(story.get('export_spoilage_share') or 0)\nif export_share > 0.5:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: The export branch has only 5.47% of total spoilage by volume, so the claim appears false in aggregate view, but true when normalized by flow volume."
+  },
+  {
+    "id": "sankey_02_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "In the default aggregated view, which transport lane appears to have the highest total spoilage_tons? (A) domestic_highway  (B) export_air  (C) export_sea  (D) regional_rail. Answer with the option letter only.",
+    "solution_code": "sm = ds.get('story_metadata') or {}\nmax_spoil_lane = str(sm.get('visible_volume_leader_lane') or '')\nif max_spoil_lane == 'domestic_highway':\n    answer = 'A'\nelif max_spoil_lane == 'export_air':\n    answer = 'B'\nelif max_spoil_lane == 'export_sea':\n    answer = 'C'\nelif max_spoil_lane == 'regional_rail':\n    answer = 'D'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: domestic_highway leads in absolute spoilage due to high volume, masking export_air's higher per-unit loss."
+  },
+  {
+    "id": "sankey_02_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "After switching the metric to 'spoilage_tons' and isolating the crossdock_central node, which transport lane shows the highest spoilage concentration? (A) domestic_highway  (B) export_sea  (C) crossdock_express  (D) regional_rail. Answer with the option letter only.",
+    "solution_code": "hidden_leader = str((ds.get('story_metadata') or {}).get('hidden_spoilage_rate_leader_lane') or '')\nif hidden_leader == 'domestic_highway':\n    answer = 'A'\nelif hidden_leader == 'export_sea':\n    answer = 'B'\nelif hidden_leader == 'crossdock_express':\n    answer = 'C'\nelif hidden_leader == 'regional_rail':\n    answer = 'D'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: The aggregate view masks that export_air has the highest spoilage rate per ton when examined at the crossdock node."
+  },
+  {
+    "id": "sankey_02_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Filtering by 'padded_crate' packaging, does the export_air lane still show higher spoilage rate than domestic_highway? (A) Yes  (B) No  (C) They become equal  (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "def rate_with_pack(lane, pack):\n    total_flow = 0.0\n    total_spoil = 0.0\n    for r in ds.get('_records', []):\n        if r.get('transport_lane') == lane and r.get('packaging_method') == pack:\n            total_flow += float(r.get('flow_volume', 0))\n            total_spoil += float(r.get('spoilage_tons', 0))\n    return total_spoil / total_flow if total_flow > 0 else 0.0\n\nmitigation = str((ds.get('story_metadata') or {}).get('mitigation_packaging') or 'padded_crate')\nrate_export = rate_with_pack('export_air', mitigation)\nrate_domestic = rate_with_pack('domestic_highway', mitigation)\n\nif rate_export > rate_domestic:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: Even with mitigation, export_air maintains a higher spoilage rate than domestic routes due to structural vulnerability."
+  },
+  {
+    "id": "sankey_02_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What percentage of total network spoilage_tons is attributed to the 'export_air' transport lane? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(float((ds.get('story_metadata') or {}).get('export_spoilage_share') or 0), 4)",
+    "solution_note": "The export_spoilage_share in story_metadata gives the exact proportion of total spoilage from the export lane."
+  },
+  {
+    "id": "sankey_02_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the ratio of export_air spoilage rate to domestic_highway spoilage rate? Answer as a decimal rounded to 4 places.",
+    "solution_code": "sm = ds.get('story_metadata') or {}\ndomestic_rate = float(sm.get('domestic_spoilage_rate') or 0)\nexport_rate = float(sm.get('export_spoilage_rate') or 0)\nratio = export_rate / domestic_rate if domestic_rate > 0 else 0\nanswer = round(ratio, 4)",
+    "solution_note": "Compute the ratio of per-ton spoilage rates between export and domestic lanes."
+  },
+  {
+    "id": "sankey_02_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Is the 'crossdock_central' node responsible for more than half of all temperature breach-weighted flow in the network? (A) Yes  (B) No  (C) Exactly half  (D) Data insufficient. Answer with the option letter only.",
+    "solution_code": "concentration = float((ds.get('story_metadata') or {}).get('crossdock_breach_concentration') or 0)\nif concentration > 0.5:\n    answer = 'A'\nelif concentration < 0.5:\n    answer = 'B'\nelif concentration == 0.5:\n    answer = 'C'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: The crossdock_breach_concentration is 0.5642 (>0.5), revealing it as the true bottleneck despite not being obvious in the default view."
+  },
+  {
+    "id": "sankey_02_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Which statement best describes the relationship between flow volume and spoilage risk? (A) Higher flow volume always means higher spoilage risk. (B) The lane with the highest flow volume has the lowest spoilage rate. (C) Spoilage risk is independent of flow volume. (D) The lane with the lowest flow volume has the highest spoilage rate. Answer with the option letter only.",
+    "solution_code": "domestic_lane = 'domestic_highway'\nsm = ds.get('story_metadata') or {}\nexport_lane = str(sm.get('hidden_export_lane') or 'export_air')\n\nvol_by_lane = {}\nfor r in ds.get('_records', []):\n    lane = r.get('transport_lane')\n    if lane is None:\n        continue\n    vol_by_lane[lane] = vol_by_lane.get(lane, 0) + float(r.get('flow_volume') or 0)\n\ndomestic_vol = vol_by_lane.get(domestic_lane, 0)\nexport_vol = vol_by_lane.get(export_lane, 0)\n\ndomestic_rate = float(sm.get('domestic_spoilage_rate') or 0)\nexport_rate = float(sm.get('export_spoilage_rate') or 0)\n\nif export_vol < domestic_vol and export_rate > domestic_rate:\n    answer = 'D'\nelif domestic_vol > export_vol and domestic_rate < export_rate:\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: The export lane has lower volume but higher spoilage rate, contradicting the intuition that high-volume routes dominate risk."
+  }
+]

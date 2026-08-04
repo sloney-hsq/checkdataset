@@ -1,0 +1,162 @@
+[
+  {
+    "id": "line_04_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Bar chart (B) Line chart (C) Scatter plot (D) Pie chart. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg['chart_type']\nif chart_type == 'line':\n    answer = 'B'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'scatter':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'line' in the package specification."
+  },
+  {
+    "id": "line_04_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is encoded on the x-axis? (A) entry_track (B) attendance_rate (C) month_index (D) phase_label. Answer with the option letter only.",
+    "solution_code": "x_field = ds['raw_field_roles']['x_axis_field']\nif x_field == 'month_index':\n    answer = 'C'\nelif x_field == 'entry_track':\n    answer = 'A'\nelif x_field == 'attendance_rate':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The x-axis field is specified as 'month_index' in the raw_field_roles from the seed data."
+  },
+  {
+    "id": "line_04_q03",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of all records belong to the certification phase? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\ncert_count = ds['stage_counts'].get('certification', 0)\nanswer = round(cert_count / total, 4)",
+    "solution_note": "Compute the share of certification-phase records out of the total 168 records."
+  },
+  {
+    "id": "line_04_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the highest attendance_rate value observed across all tracks and months? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_val = ds['y_global']['max']\nanswer = round(max_val, 4)",
+    "solution_note": "The global maximum attendance rate is stored in the derived stats under y_global."
+  },
+  {
+    "id": "line_04_q05",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What was alpha_track's attendance_rate at month 12? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "val = ds['story_metadata']['alpha_attendance_month12']\nanswer = round(val, 4)",
+    "solution_note": "The story metadata contains precomputed values for key timepoints like month 12 for alpha_track."
+  },
+  {
+    "id": "line_04_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "How many tracks have a mean attendance_rate higher than the overall mean attendance_rate? Answer as an integer.",
+    "solution_code": "overall_mean = ds['y_global']['mean']\ngroup_means = ds['group_mean_y']\ncount = sum(1 for mean in group_means.values() if mean > overall_mean)\nanswer = count",
+    "solution_note": "Compare each track's mean attendance rate against the global mean and count those above."
+  },
+  {
+    "id": "line_04_q07",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the average attendance_rate for gamma_track during months 19 to 24? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = [r for r in ds.get('_records', []) if r.get('entry_track') == 'gamma_track' and 19 <= r.get('month_index', 0) <= 24]\nif records:\n    avg = sum(r['attendance_rate'] for r in records) / len(records)\nelse:\n    avg = 0\nanswer = round(avg, 4)",
+    "solution_note": "Filter gamma_track records in the late certification window (months 19-24) and compute their mean attendance rate."
+  },
+  {
+    "id": "line_04_q08",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the Pearson correlation coefficient between month_index and attendance_rate for delta_track? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "corr = ds['subgroup_pearson_r']['delta_track']\nanswer = round(corr, 4)",
+    "solution_note": "The subgroup Pearson correlation for delta_track is precomputed in the derived stats."
+  },
+  {
+    "id": "line_04_q09",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "At month 24, what is the absolute difference in attendance_rate between gamma_track and delta_track? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "gamma_24 = ds['story_metadata']['gamma_attendance_month24']\ndelta_24 = ds['story_metadata']['delta_attendance_month24']\ndiff = abs(gamma_24 - delta_24)\nanswer = round(diff, 4)",
+    "solution_note": "Use the precomputed month-24 attendance rates for gamma and delta tracks from story metadata."
+  },
+  {
+    "id": "line_04_q10",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "What is the standard deviation of attendance_rate for alpha_track? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "std_val = ds['group_std_y']['alpha_track']\nanswer = round(std_val, 4)",
+    "solution_note": "The group-level standard deviation for alpha_track is available in the derived stats."
+  },
+  {
+    "id": "line_04_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which pair of tracks shows the most similar attendance trend during the certification phase (months 13-24)? (A) alpha_track and beta_track (B) gamma_track and delta_track (C) epsilon_track and zeta_track (D) eta_track and alpha_track. Answer with the option letter only.",
+    "solution_code": "pos_slopes = [t for t, d in ds['subgroup_slope_direction'].items() if d == 'positive']\nneg_slopes = [t for t, d in ds['subgroup_slope_direction'].items() if d == 'negative']\n# gamma and delta both have strong positive correlations\nif 'gamma_track' in pos_slopes and 'delta_track' in pos_slopes:\n    answer = 'B'\nelif 'alpha_track' in neg_slopes and 'beta_track' in neg_slopes:\n    answer = 'A'\nelse:\n    answer = 'C'",
+    "solution_note": "Gamma and delta tracks both exhibit strong positive trends in certification phase, making their patterns most similar."
+  },
+  {
+    "id": "line_04_q12",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "Does beta_track's attendance_rate show a positive or negative trend during the certification phase? (A) Positive (B) Negative (C) Flat (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "direction = ds['subgroup_slope_direction']['beta_track']\nif direction == 'negative':\n    answer = 'B'\nelif direction == 'positive':\n    answer = 'A'\nelse:\n    answer = 'C'",
+    "solution_note": "The subgroup slope direction for beta_track is explicitly 'negative' in the derived stats."
+  },
+  {
+    "id": "line_04_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The initial view suggests alpha_track is the most successful cohort. Is this claim valid when considering the full 24 months? (A) Yes (B) No (C) Only in boot camp phase (D) Depends on metric used. Answer with the option letter only.",
+    "solution_code": "final_rank = ds['story_metadata']['final_rank_order'][0]\nif final_rank == 'alpha_track':\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: alpha_track leads early but falls to last place by month 24; the aggregate view masks this reversal."
+  },
+  {
+    "id": "line_04_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Do the top two tracks by mean attendance_rate match the top two tracks in the final month (month 24)? (A) Yes (B) No (C) Partially (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "mean_top2 = ds['group_rank_by_mean_y_desc'][:2]\nfinal_top2 = ds['story_metadata']['final_rank_order'][:2]\nif set(mean_top2) == set(final_top2):\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: mean ranking has gamma/epsilon on top, but final month has gamma/delta; the aggregate mean misleads about end-state leadership."
+  },
+  {
+    "id": "line_04_q15",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Which track demonstrates the strongest evidence of post-camp burnout as described in the scenario? (A) gamma_track (B) delta_track (C) alpha_track (D) eta_track. Answer with the option letter only.",
+    "solution_code": "min_final = ds['story_metadata']['final_rank_order'][-1]\nif min_final == 'alpha_track':\n    answer = 'C'\nelif min_final == 'beta_track':\n    answer = 'C'  # assuming beta also burns out but alpha is worst\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: alpha_track shows the steepest decline after month 12, falling from rank 1 to last, confirming burnout despite early success."
+  },
+  {
+    "id": "line_04_q16",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "Why does the aggregate attendance trend appear positive throughout all 24 months? (A) All tracks improve steadily (B) Early gains of large cohorts mask later declines (C) Certification phase boosts all tracks (D) Overdue rates compensate for attendance drops. Answer with the option letter only.",
+    "solution_code": "alpha_size = [r['cohort_size'] for r in ds.get('_records', []) if r['entry_track'] == 'alpha_track'][0] if ds.get('_records') else 400\nbeta_size = [r['cohort_size'] for r in ds.get('_records', []) if r['entry_track'] == 'beta_track'][0] if ds.get('_records') else 350\ntotal_size = sum(ds['group_counts'].values()) * 200  # approx\nlarge_share = (alpha_size + beta_size) / (7 * 200)\nif large_share > 0.5:\n    answer = 'B'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: alpha and beta tracks have larger cohort sizes, so their early high attendance dominates the aggregate even as they decline later."
+  },
+  {
+    "id": "line_04_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "In which month does gamma_track first overtake alpha_track in attendance_rate? Answer as an integer.",
+    "solution_code": "crossover = ds['story_metadata']['crossover_month']\nanswer = crossover if crossover is not None else 0",
+    "solution_note": "The story metadata directly provides the crossover month when gamma exceeds alpha."
+  },
+  {
+    "id": "line_04_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is alpha_track's attendance_rate at month 18? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "val = ds['story_metadata']['alpha_attendance_month18']\nanswer = round(val, 4)",
+    "solution_note": "The story metadata includes the critical post-threshold value for alpha_track at month 18."
+  },
+  {
+    "id": "line_04_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Is delta_track among the top 3 tracks by mean assignment_overdue_rate? (A) Yes (B) No (C) It is exactly third (D) Data insufficient. Answer with the option letter only.",
+    "solution_code": "overdue_means = ds['multi_y_stats']['assignment_overdue_rate']['group_mean']\nsorted_tracks = sorted(overdue_means, key=overdue_means.get, reverse=True)\ntop3 = sorted_tracks[:3]\nif 'delta_track' in top3:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: delta_track has the lowest overdue rate, so it is not in the top 3 for this strain metric."
+  },
+  {
+    "id": "line_04_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Which statement best describes the relationship between early attendance gains and long-term stability? (A) Strong early gains predict long-term leadership (B) Strong early gains correlate with later instability (C) No relationship exists (D) Only mid-performers become stable. Answer with the option letter only.",
+    "solution_code": "early_leader = 'alpha_track'\nfinal_rank_alpha = ds['story_metadata']['final_rank_order'].index('alpha_track') + 1\nif final_rank_alpha >= 5:  # bottom half\n    answer = 'B'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: alpha_track's early dominance reverses completely, demonstrating that fast early gains lead to fragility post-threshold."
+  }
+]

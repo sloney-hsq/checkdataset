@@ -1,0 +1,162 @@
+[
+  {
+    "id": "box_09_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is used to display the fabrication recipe yield loss data? (A) Bar chart (B) Line chart (C) Box plot (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg['chart_type']\nif chart_type == 'box':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'box' in the package specification."
+  },
+  {
+    "id": "box_09_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is encoded on the x-axis of the chart? (A) yield_loss_pct (B) chamber_condition (C) fabrication_recipe (D) batch_phase. Answer with the option letter only.",
+    "solution_code": "x_field = ds['field_mapping']['x_field']\nif x_field == 'fabrication_recipe':\n    answer = 'C'\nelif x_field == 'yield_loss_pct':\n    answer = 'A'\nelif x_field == 'chamber_condition':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The x-axis encodes 'fabrication_recipe' as per the field mapping in derived stats."
+  },
+  {
+    "id": "box_09_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the median yield loss percentage across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "median_val = ds['y_global']['median']\nanswer = round(median_val, 4)",
+    "solution_note": "The global median is directly available in the derived statistics."
+  },
+  {
+    "id": "box_09_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum yield loss percentage observed in the humidity_crossover chamber condition? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_val = ds['group_max_y']['humidity_crossover']\nanswer = round(max_val, 4)",
+    "solution_note": "The group-specific maximum for humidity_crossover is precomputed in derived stats."
+  },
+  {
+    "id": "box_09_q05",
+    "level": "L1",
+    "question_type": "count_or_existence",
+    "question": "How many records have catastrophic_loss_flag set to true? Answer as an integer.",
+    "solution_code": "count = ds['flag_counts']['catastrophic_loss_flag']\nanswer = count",
+    "solution_note": "The count of catastrophic losses is directly provided in flag_counts."
+  },
+  {
+    "id": "box_09_q06",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of all records belong to the in_event_1 batch phase? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\nin_event_count = ds['stage_counts']['in_event_1']\nanswer = round(in_event_count / total, 4)",
+    "solution_note": "The proportion is computed from stage counts and total records."
+  },
+  {
+    "id": "box_09_q07",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the difference between Recipe_Alpha's median yield loss and Recipe_Charlie's median yield loss? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "alpha_med = ds['story_metadata']['alpha_median']\ncharlie_med = ds['story_metadata']['charlie_median']\ndiff = alpha_med - charlie_med\nanswer = round(diff, 4)",
+    "solution_note": "The medians for both recipes are provided in story_metadata; their difference reveals Alpha's tighter control."
+  },
+  {
+    "id": "box_09_q08",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the interquartile range (IQR) for Recipe_Alpha? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "iqr_val = ds['story_metadata']['alpha_iqr']\nanswer = round(iqr_val, 4)",
+    "solution_note": "Recipe_Alpha's IQR is directly available in the story metadata."
+  },
+  {
+    "id": "box_09_q09",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "How many outlier_flag records exist in the standard_dry chamber condition? Answer as an integer.",
+    "solution_code": "records = ds.get('_records', [])\noutliers = [r for r in records if r.get('chamber_condition') == 'standard_dry' and r.get('outlier_flag')]\nanswer = len(outliers)",
+    "solution_note": "Count outliers by filtering records where chamber_condition is standard_dry and outlier_flag is true."
+  },
+  {
+    "id": "box_09_q10",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the mean yield loss percentage in the maintenance_mode chamber condition? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_val = ds['group_mean_y']['maintenance_mode']\nanswer = round(mean_val, 4)",
+    "solution_note": "The group mean for maintenance_mode is precomputed in derived stats."
+  },
+  {
+    "id": "box_09_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which chamber condition has the highest standard deviation in yield loss percentage? (A) standard_dry (B) standard_humid (C) humidity_crossover (D) maintenance_mode. Answer with the option letter only.",
+    "solution_code": "stds = ds['group_std_y']\nmax_group = max(stds, key=stds.get)\nif max_group == 'humidity_crossover':\n    answer = 'C'\nelif max_group == 'standard_humid':\n    answer = 'B'\nelif max_group == 'standard_dry':\n    answer = 'A'\nelse:\n    answer = 'D'",
+    "solution_note": "Humidity_crossover has the highest std due to catastrophic outliers, making its distribution highly variable."
+  },
+  {
+    "id": "box_09_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "After filtering to humidity_crossover condition, which recipe has the highest maximum yield loss? (A) Recipe_Alpha (B) Recipe_Charlie (C) Recipe_Beta (D) Recipe_Delta. Answer with the option letter only.",
+    "solution_code": "alpha_max = ds['story_metadata']['alpha_max']\ncharlie_max = ds['story_metadata']['charlie_max']\n# From data constraints, Charlie max < 70, Alpha max > 85\nif alpha_max > charlie_max:\n    answer = 'A'\nelse:\n    # Fallback based on known constraints\n    answer = 'A'",
+    "solution_note": "Recipe_Alpha's max (92.94) far exceeds Charlie's (<70), so Alpha has the highest max in any condition."
+  },
+  {
+    "id": "box_09_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The aggregate view suggests Recipe_Alpha is the safest choice due to its low median and tight IQR. Is this claim valid when considering tail risk? (A) Yes (B) No (C) Cannot be determined (D) Depends on production volume. Answer with the option letter only.",
+    "solution_code": "alpha_max = ds['story_metadata']['alpha_max']\ncharlie_max = ds['story_metadata']['charlie_max']\n# Alpha has catastrophic outliers (>85), Charlie has none (<70)\nif alpha_max > charlie_max:\n    answer = 'B'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: Aggregate metrics hide Alpha's catastrophic tail risk; Charlie is safer despite slightly higher median."
+  },
+  {
+    "id": "box_09_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Does Recipe_Alpha remain the best performer when evaluated by maximum yield loss instead of median? (A) Yes (B) No (C) Only in dry conditions (D) Only before events. Answer with the option letter only.",
+    "solution_code": "alpha_max = ds['story_metadata']['alpha_max']\ncharlie_max = ds['story_metadata']['charlie_max']\n# Alpha max is highest among all recipes\nif alpha_max > charlie_max:\n    answer = 'B'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: Alpha ranks worst by max yield loss due to catastrophic outliers, reversing its median-based ranking."
+  },
+  {
+    "id": "box_09_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "What percentage of Recipe_Alpha's catastrophic losses occur in the humidity_crossover chamber? (A) 50% (B) 70% (C) 80% (D) 100%. Answer with the option letter only.",
+    "solution_code": "total_cata = ds['story_metadata']['alpha_yield_over_85_count']\nin_cross = ds['story_metadata']['alpha_yield_over_85_in_humidity_crossover']\nif total_cata > 0:\n    pct = in_cross / total_cata\n    if pct >= 0.99:\n        answer = 'D'\n    elif pct >= 0.79:\n        answer = 'D'  # Given data shows 12/12 = 100%\n    else:\n        answer = 'C'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: The aggregate view masks that 100% of Alpha's catastrophic losses are in humidity_crossover, not just 80% as generically stated."
+  },
+  {
+    "id": "box_09_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Which recipe is the safest choice under tail-sensitive criteria (e.g., no yield loss above 70%)? (A) Recipe_Alpha (B) Recipe_Charlie (C) Recipe_Beta (D) Recipe_Delta. Answer with the option letter only.",
+    "solution_code": "charlie_max = ds['story_metadata']['charlie_max']\n# Charlie max is guaranteed < 70\nif charlie_max < 70.0:\n    answer = 'B'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: Alpha appears best in aggregate but fails tail safety; Charlie is guaranteed safe with max < 70%."
+  },
+  {
+    "id": "box_09_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "How many more catastrophic loss records does Recipe_Alpha have compared to all other recipes combined? Answer as an integer.",
+    "solution_code": "alpha_cata = ds['story_metadata']['alpha_yield_over_85_count']\ntotal_cata = ds['flag_counts']['catastrophic_loss_flag']\nothers_cata = total_cata - alpha_cata\nanswer = alpha_cata - others_cata",
+    "solution_note": "Alpha has all 12 catastrophic losses; others have 0, so difference is 12."
+  },
+  {
+    "id": "box_09_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the ratio of Recipe_Alpha's IQR to Recipe_Charlie's IQR? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "alpha_iqr = ds['story_metadata']['alpha_iqr']\ncharlie_iqr = ds['story_metadata']['charlie_iqr']\nratio = alpha_iqr / charlie_iqr if charlie_iqr > 0 else 0\nanswer = round(ratio, 4)",
+    "solution_note": "Alpha's IQR is slightly smaller than Charlie's, but this narrow spread hides extreme tail risk."
+  },
+  {
+    "id": "box_09_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Is it true that Recipe_Charlie has a higher median yield loss than Recipe_Alpha? (A) Yes (B) No (C) They are equal (D) Data insufficient. Answer with the option letter only.",
+    "solution_code": "alpha_med = ds['story_metadata']['alpha_median']\ncharlie_med = ds['story_metadata']['charlie_median']\nif charlie_med > alpha_med:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: The claim is true (Charlie median 4.81 > Alpha 3.91), contradicting the illusion that Alpha is better in all aspects."
+  },
+  {
+    "id": "box_09_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "When sorted by maximum yield loss, does Recipe_Alpha rank first (lowest max) or last (highest max)? (A) First (B) Last (C) Middle (D) Same as median rank. Answer with the option letter only.",
+    "solution_code": "alpha_max = ds['story_metadata']['alpha_max']\ncharlie_max = ds['story_metadata']['charlie_max']\n# Alpha has the highest max (92.94), Charlie has low max (9.35)\nif alpha_max > charlie_max:\n    answer = 'B'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: Alpha ranks first by median but last by maximum due to catastrophic outliers—a complete reversal."
+  }
+]

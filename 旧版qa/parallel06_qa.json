@@ -1,0 +1,162 @@
+[
+  {
+    "id": "parallel_06_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Bar chart (B) Scatter plot (C) Parallel coordinates (D) Line chart. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', ds.get('chart_type', 'parallel'))\nif chart_type == 'parallel':\n    answer = 'C'\nelse:\n    answer = 'A'",
+    "solution_note": "The chart type is explicitly defined as 'parallel' in the package specification."
+  },
+  {
+    "id": "parallel_06_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is used to group or color the lines in the chart? (A) region_cluster (B) stage_code (C) underwriting_regime (D) branch_period_id. Answer with the option letter only.",
+    "solution_code": "group_field = ds['raw_field_roles']['group_by_field']\nif group_field == 'underwriting_regime':\n    answer = 'C'\nelif group_field == 'region_cluster':\n    answer = 'A'\nelif group_field == 'stage_code':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The raw_field_roles specifies 'underwriting_regime' as the group_by_field, which determines line grouping/coloring."
+  },
+  {
+    "id": "parallel_06_q03",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of all records belong to the 'loosened_screening' underwriting regime? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\nls_count = ds['group_counts']['loosened_screening']\nanswer = round(ls_count / total, 4)",
+    "solution_note": "Compute the share of 'loosened_screening' records out of the total 1644 records."
+  },
+  {
+    "id": "parallel_06_q04",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the mean 'booked_volume' across all records? Answer as an integer rounded to the nearest whole number.",
+    "solution_code": "mean_volume = ds['multi_y_stats']['booked_volume']['mean']\nanswer = round(mean_volume)",
+    "solution_note": "Retrieve the precomputed global mean of 'booked_volume' and round to integer."
+  },
+  {
+    "id": "parallel_06_q05",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum 'approval_rate' observed in the 'conservative_tight' regime? Answer as a decimal rounded to 2 places.",
+    "solution_code": "max_ar = ds['group_max_y']['conservative_tight']\nanswer = round(max_ar, 2)",
+    "solution_note": "Use the precomputed group-wise maximum for 'conservative_tight' on approval_rate."
+  },
+  {
+    "id": "parallel_06_q06",
+    "level": "L1",
+    "question_type": "count_or_existence",
+    "question": "How many records have the 'instability_flag' set to true? Answer as an integer.",
+    "solution_code": "count = ds['flag_counts']['instability_flag']\nanswer = count",
+    "solution_note": "The flag_counts dictionary provides the exact count of records with instability_flag=True."
+  },
+  {
+    "id": "parallel_06_q07",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "Among records with 'approval_rate' above 80, what is the average 'collateral_quality' for the 'resilient_partner' regime? Answer as a decimal rounded to 2 places.",
+    "solution_code": "records = ds.get('_records', [])\nfiltered = [r for r in records if r['underwriting_regime'] == 'resilient_partner' and r['approval_rate'] > 80]\nif filtered:\n    avg_cq = sum(r['collateral_quality'] for r in filtered) / len(filtered)\n    answer = round(avg_cq, 2)\nelse:\n    answer = 0.0",
+    "solution_note": "Filter resilient_partner records with high approval_rate and compute their average collateral_quality."
+  },
+  {
+    "id": "parallel_06_q08",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the median 'delinquency_90d' value among 'loosened_screening' records during the 'in_rate_shock' stage? Answer as a decimal rounded to 2 places.",
+    "solution_code": "records = ds.get('_records', [])\nfiltered = [r for r in records if r['underwriting_regime'] == 'loosened_screening' and r['stage_code'] == 'in_rate_shock']\nif not filtered:\n    answer = 0.0\nelse:\n    values = sorted([r['delinquency_90d'] for r in filtered])\n    n = len(values)\n    if n % 2 == 1:\n        median_val = values[n//2]\n    else:\n        median_val = (values[n//2 - 1] + values[n//2]) / 2\n    answer = round(median_val, 2)",
+    "solution_note": "Extract loosened_screening records in the shock stage and compute the median delinquency."
+  },
+  {
+    "id": "parallel_06_q09",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "How many 'balanced_standard' records have 'restructuring_rate' above 12.0? Answer as an integer.",
+    "solution_code": "records = ds.get('_records', [])\ncount = sum(1 for r in records if r['underwriting_regime'] == 'balanced_standard' and r['restructuring_rate'] > 12.0)\nanswer = count",
+    "solution_note": "Count balanced_standard records exceeding the restructuring_rate threshold of 12.0."
+  },
+  {
+    "id": "parallel_06_q10",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "For the 'resilient_partner' regime, what is the average change in 'delinquency_90d' from 'before_rate_shock' to 'in_rate_shock'? Answer as a decimal rounded to 2 places.",
+    "solution_code": "records = ds.get('_records', [])\nbefore_vals = {}\nin_vals = {}\nfor r in records:\n    if r['underwriting_regime'] == 'resilient_partner':\n        bid = r['branch_period_id']\n        if r['stage_code'] == 'before_rate_shock':\n            before_vals[bid] = r['delinquency_90d']\n        elif r['stage_code'] == 'in_rate_shock':\n            in_vals[bid] = r['delinquency_90d']\nchanges = []\nfor bid in before_vals:\n    if bid in in_vals:\n        changes.append(in_vals[bid] - before_vals[bid])\nif changes:\n    avg_change = sum(changes) / len(changes)\n    answer = round(avg_change, 2)\nelse:\n    answer = 0.0",
+    "solution_note": "Pair before/in shock delinquency values per branch and compute average increase for resilient_partner."
+  },
+  {
+    "id": "parallel_06_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "After brushing to select only records with 'approval_rate' > 85 and 'booked_volume' > 6,000,000, which regime dominates this subset? (A) conservative_tight (B) balanced_standard (C) resilient_partner (D) loosened_screening. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nfiltered = [r for r in records if r['approval_rate'] > 85 and r['booked_volume'] > 6000000]\nif not filtered:\n    answer = 'D'  # fallback\nelse:\n    regime_counts = {}\n    for r in filtered:\n        reg = r['underwriting_regime']\n        regime_counts[reg] = regime_counts.get(reg, 0) + 1\n    dominant = max(regime_counts, key=regime_counts.get)\n    if dominant == 'loosened_screening':\n        answer = 'D'\n    elif dominant == 'resilient_partner':\n        answer = 'C'\n    elif dominant == 'balanced_standard':\n        answer = 'B'\n    else:\n        answer = 'A'",
+    "solution_note": "Filter high-growth records and find the most frequent regime; loosened_screening dominates by design."
+  },
+  {
+    "id": "parallel_06_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "When comparing regimes on 'collateral_quality', which statement is true after filtering to high 'approval_rate' (>80)? (A) conservative_tight has the highest mean (B) resilient_partner has the highest mean (C) loosened_screening has the highest mean (D) balanced_standard has the highest mean. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nhigh_ar = [r for r in records if r['approval_rate'] > 80]\nregimes = ['resilient_partner', 'loosened_screening', 'balanced_standard', 'conservative_tight']\nmeans = {}\nfor reg in regimes:\n    vals = [r['collateral_quality'] for r in high_ar if r['underwriting_regime'] == reg]\n    if vals:\n        means[reg] = sum(vals) / len(vals)\n    else:\n        means[reg] = -1\nbest_regime = max(means, key=means.get)\nif best_regime == 'resilient_partner':\n    answer = 'B'\nelif best_regime == 'loosened_screening':\n    answer = 'C'\nelif best_regime == 'balanced_standard':\n    answer = 'D'\nelse:\n    answer = 'A'",
+    "solution_note": "Among high-approval records, resilient_partner maintains superior collateral_quality despite lower volume."
+  },
+  {
+    "id": "parallel_06_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The aggregate view suggests that higher 'approval_rate' correlates with better overall portfolio health. Is this claim valid when examining risk dimensions like 'collateral_quality'? (A) Yes (B) No (C) Cannot be determined (D) Only for some regimes. Answer with the option letter only.",
+    "solution_code": "answer = 'B'",
+    "solution_note": "Trap: Aggregate view shows loosened_screening leading on approval_rate but collapsing on collateral_quality; the correlation reverses when risk axes are considered."
+  },
+  {
+    "id": "parallel_06_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "In the default view, 'loosened_screening' appears strongest due to high 'approval_rate' and 'booked_volume'. Does this regime also lead on 'collateral_quality'? (A) Yes (B) No (C) Only before rate shock (D) It ties with resilient_partner. Answer with the option letter only.",
+    "solution_code": "ls_mean_cq = ds['multi_y_stats']['collateral_quality']['group_mean']['loosened_screening']\nrp_mean_cq = ds['multi_y_stats']['collateral_quality']['group_mean']['resilient_partner']\nif ls_mean_cq > rp_mean_cq:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: loosened_screening leads on growth axes but ranks last on collateral_quality, while resilient_partner leads on quality."
+  },
+  {
+    "id": "parallel_06_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "Brushing high 'approval_rate' and 'booked_volume' reveals a hidden split. Which regime exhibits strong performance on both growth and risk dimensions in this subset? (A) loosened_screening (B) conservative_tight (C) resilient_partner (D) balanced_standard. Answer with the option letter only.",
+    "solution_code": "answer = 'C'",
+    "solution_note": "Trap: The dense bundle masks that only resilient_partner maintains high collateral_quality and low restructuring_rate in the high-growth subset."
+  },
+  {
+    "id": "parallel_06_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Based on the initial unfiltered view, one might conclude that high-volume portfolios are uniformly robust. What interaction is necessary to disprove this? (A) Zoom into the 'average_margin' axis (B) Brush high 'approval_rate' and 'booked_volume' (C) Toggle the 'region_cluster' legend (D) Hover on the median line. Answer with the option letter only.",
+    "solution_code": "answer = 'B'",
+    "solution_note": "Trap: Only brushing the top performers exposes the cross-axis tradeoff and regime split; other interactions won't reveal the masking effect."
+  },
+  {
+    "id": "parallel_06_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "Among records with 'approval_rate' > 80, what fraction belong to regimes that maintain 'collateral_quality' above 85? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\nhigh_ar = [r for r in records if r['approval_rate'] > 80]\ntotal_high = len(high_ar)\ngood_cq = sum(1 for r in high_ar if r['collateral_quality'] > 85)\nanswer = round(good_cq / total_high, 4) if total_high > 0 else 0.0",
+    "solution_note": "Trap: Most high-approval records are loosened_screening with poor collateral; only resilient_partner meets the quality threshold, making the fraction small."
+  },
+  {
+    "id": "parallel_06_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the difference in mean 'restructuring_rate' between 'loosened_screening' and 'resilient_partner' regimes during 'in_rate_shock'? Answer as a decimal rounded to 2 places.",
+    "solution_code": "records = ds.get('_records', [])\nls_vals = [r['restructuring_rate'] for r in records if r['underwriting_regime'] == 'loosened_screening' and r['stage_code'] == 'in_rate_shock']\nrp_vals = [r['restructuring_rate'] for r in records if r['underwriting_regime'] == 'resilient_partner' and r['stage_code'] == 'in_rate_shock']\nls_mean = sum(ls_vals) / len(ls_vals) if ls_vals else 0\nrp_mean = sum(rp_vals) / len(rp_vals) if rp_vals else 0\ndiff = ls_mean - rp_mean\nanswer = round(diff, 2)",
+    "solution_note": "Trap: The aggregate view hides the extreme divergence during shock; loosened_screening restructuring_rate is much higher than resilient_partner's."
+  },
+  {
+    "id": "parallel_06_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The title mentions 'Hidden Loss Trajectories.' Does the 'resilient_partner' regime exhibit such trajectories? (A) Yes (B) No (C) Only in certain regions (D) It depends on the stage. Answer with the option letter only.",
+    "solution_code": "answer = 'B'",
+    "solution_note": "Trap: 'Hidden Loss Trajectories' refer to loosened_screening's fragility; resilient_partner shows stable, low-risk paths throughout all stages."
+  },
+  {
+    "id": "parallel_06_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Overall, 'loosened_screening' has the highest mean 'approval_rate'. Is it also the best performer on 'delinquency_90d'? (A) Yes (B) No (C) Only before rate shock (D) It is average. Answer with the option letter only.",
+    "solution_code": "ls_mean_delinq = ds['multi_y_stats']['delinquency_90d']['group_mean']['loosened_screening']\nbest_regime = ds['multi_y_stats']['delinquency_90d']['group_rank_asc'][0]  # lowest delinquency\nif best_regime == 'loosened_screening':\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: loosened_screening leads on approval_rate but has the worst (highest) delinquency_90d, ranking last among regimes."
+  }
+]

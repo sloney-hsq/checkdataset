@@ -1,0 +1,162 @@
+[
+  {
+    "id": "stacked_area_03_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Line chart (B) Bar chart (C) Stacked area chart (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'stacked_area')\nif chart_type == 'stacked_area':\n    answer = 'C'\nelif chart_type == 'line':\n    answer = 'A'\nelif chart_type == 'bar':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'stacked_area' in the package specification."
+  },
+  {
+    "id": "stacked_area_03_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is encoded on the x-axis? (A) shipping_mode (B) fulfilled_orders (C) day_index (D) recovery_phase. Answer with the option letter only.",
+    "solution_code": "x_field = ds['raw_field_roles']['x_axis_field']\nif x_field == 'day_index':\n    answer = 'C'\nelif x_field == 'shipping_mode':\n    answer = 'A'\nelif x_field == 'fulfilled_orders':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The x-axis field is specified as 'day_index' in the raw_field_roles from the derived stats."
+  },
+  {
+    "id": "stacked_area_03_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the mean fulfilled_orders value across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_value = ds['y_global']['mean']\nanswer = round(mean_value, 4)",
+    "solution_note": "The global mean of fulfilled_orders is directly available in the derived statistics."
+  },
+  {
+    "id": "stacked_area_03_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum fulfilled_orders value recorded for the 'expedited' shipping mode? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_value = ds['group_max_y']['expedited']\nanswer = round(max_value, 4)",
+    "solution_note": "The group-wise maximum for 'expedited' is precomputed in group_max_y."
+  },
+  {
+    "id": "stacked_area_03_q05",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of all records belong to the 'incident_active' recovery phase? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total_records = ds['total_records']\nincident_count = ds['stage_counts']['incident_active']\nanswer = round(incident_count / total_records, 4)",
+    "solution_note": "The count of incident_active records and total records are both available in derived stats."
+  },
+  {
+    "id": "stacked_area_03_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "What is the rank of 'replacement' shipping mode by mean fulfilled_orders, from highest (1) to lowest? Answer as an integer.",
+    "solution_code": "rank_list = ds['group_rank_by_mean_y_desc']\nrank = rank_list.index('replacement') + 1\nanswer = rank",
+    "solution_note": "The descending rank list by mean fulfilled_orders is provided; replacement's position gives its rank."
+  },
+  {
+    "id": "stacked_area_03_q07",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the difference between the mean fulfilled_orders of 'economy' and 'expedited' modes? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "economy_mean = ds['group_mean_y']['economy']\nexpedited_mean = ds['group_mean_y']['expedited']\ndiff = economy_mean - expedited_mean\nanswer = round(diff, 4)",
+    "solution_note": "The means for both modes are available; their difference reveals the volume gap between them."
+  },
+  {
+    "id": "stacked_area_03_q08",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the mean share of 'economy' mode in the post-incident period (days 90-156)? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "post_share = ds['story_metadata']['economy_mean_share_post']\nanswer = round(post_share, 4)",
+    "solution_note": "The story metadata includes the post-incident mean share for economy mode."
+  },
+  {
+    "id": "stacked_area_03_q09",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the Pearson correlation coefficient between day_index and fulfilled_orders for the 'expedited' mode? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "r_value = ds['subgroup_pearson_r']['expedited']\nanswer = round(r_value, 4)",
+    "solution_note": "The subgroup Pearson r for 'expedited' is precomputed and indicates a strong positive trend."
+  },
+  {
+    "id": "stacked_area_03_q10",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "How many shipping modes have a standard deviation of fulfilled_orders greater than 500? Answer as an integer.",
+    "solution_code": "count = 0\nfor mode, std_val in ds['group_std_y'].items():\n    if std_val > 500:\n        count += 1\nanswer = count",
+    "solution_note": "Counting modes with std > 500 using the precomputed group_std_y values."
+  },
+  {
+    "id": "stacked_area_03_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which shipping mode shows the most consistent decline in fulfilled_orders over time based on its subgroup slope direction? (A) store_transfer (B) warehouse_direct (C) partner_fulfillment (D) standard. Answer with the option letter only.",
+    "solution_code": "slopes = ds['subgroup_slope_direction']\nif slopes.get('store_transfer') == 'negative':\n    answer = 'A'\nelif slopes.get('warehouse_direct') == 'negative':\n    answer = 'B'\nelif slopes.get('partner_fulfillment') == 'high_variance':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Only store_transfer and warehouse_direct have negative slopes; store_transfer is listed first in options."
+  },
+  {
+    "id": "stacked_area_03_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "When comparing median fulfilled_orders, which statement is true? (A) economy > expedited (B) expedited > economy (C) economy = expedited (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "econ_med = ds['group_median_y']['economy']\nexp_med = ds['group_median_y']['expedited']\nif econ_med > exp_med:\n    answer = 'A'\nelif exp_med > econ_med:\n    answer = 'B'\nelif econ_med == exp_med:\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Expedited has a higher median than economy (2339.81 vs 1350.0), so option B is correct."
+  },
+  {
+    "id": "stacked_area_03_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The chart title suggests fulfillment has recovered, but does the 'economy' mode actually return to its pre-incident volume levels? (A) Yes (B) No (C) Cannot be determined (D) Only partially. Answer with the option letter only.",
+    "solution_code": "pre_share = ds['story_metadata']['economy_mean_share_pre']\npost_share = ds['story_metadata']['economy_mean_share_post']\nif post_share < 0.5 * pre_share:\n    answer = 'B'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: The aggregate recovery masks that economy remains permanently depressed (share drops from 0.3623 to 0.1659)."
+  },
+  {
+    "id": "stacked_area_03_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Does the visually dominant shipping mode in the post-fix period have the highest profitability? (A) Yes (B) No (C) Cannot be determined (D) Profitability is equal across modes. Answer with the option letter only.",
+    "solution_code": "dominant_mode = ds['group_rank_by_mean_y_desc'][0]\nmargin_means = ds['multi_y_stats']['margin_impact']['group_mean']\nbest_margin_mode = max(margin_means, key=margin_means.get)\nif dominant_mode == best_margin_mode:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: Expedited is visually dominant but has negative margin_impact, while economy has the highest profitability."
+  },
+  {
+    "id": "stacked_area_03_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "The total fulfilled orders appear to recover fully by day 90. What best explains this apparent recovery? (A) All modes returned to baseline (B) Economy mode rebounded strongly (C) Expedited and replacement modes compensated for economy's decline (D) Standard mode drove the recovery. Answer with the option letter only.",
+    "solution_code": "econ_pre = ds['story_metadata']['economy_mean_share_pre']\necon_post = ds['story_metadata']['economy_mean_share_post']\nexp_post = ds['story_metadata']['expedited_mean_share_post']\nif econ_post < econ_pre and exp_post > 0.3:\n    answer = 'C'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: The recovery is masked by compensation from expedited and replacement, not true restoration of economy."
+  },
+  {
+    "id": "stacked_area_03_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "If you only viewed the default stacked area chart without interactions, which false conclusion might you draw? (A) Economy mode is thriving post-incident (B) Expedited mode is highly profitable (C) Total recovery indicates full operational health (D) Replacement mode declined after the incident. Answer with the option letter only.",
+    "solution_code": "answer = 'C'",
+    "solution_note": "Trap: The default view shows total recovery, hiding the structural imbalance and profitability issues."
+  },
+  {
+    "id": "stacked_area_03_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the difference between the pre-incident and post-incident mean shares of the 'economy' mode? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "pre_share = ds['story_metadata']['economy_mean_share_pre']\npost_share = ds['story_metadata']['economy_mean_share_post']\ndiff = pre_share - post_share\nanswer = round(diff, 4)",
+    "solution_note": "This quantifies the hidden decline masked by aggregate recovery (0.3623 - 0.1659 = 0.1964)."
+  },
+  {
+    "id": "stacked_area_03_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the mean margin_impact for the 'expedited' shipping mode? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_margin = ds['multi_y_stats']['margin_impact']['group_mean']['expedited']\nanswer = round(mean_margin, 4)",
+    "solution_note": "Expedited has negative margin_impact (-80.271), revealing its volume dominance harms profitability."
+  },
+  {
+    "id": "stacked_area_03_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Is the 'replacement' mode's fulfilled_orders volume during the incident_active phase higher than its pre-incident average? (A) Yes (B) No (C) Cannot be determined (D) It remained constant. Answer with the option letter only.",
+    "solution_code": "rec0 = ds['_records'][0] if ds['_records'] else {}\nsk = 'recovery_phase' if 'recovery_phase' in rec0 else 'phase_label'\ngf = ds['raw_field_roles']['group_by_field']\nyf = ds['field_mapping']['y_field']\ninc = [float(r[yf]) for r in ds['_records'] if str(r.get(gf)) == 'replacement' and str(r.get(sk)) == 'incident_active']\npre = [float(r[yf]) for r in ds['_records'] if str(r.get(gf)) == 'replacement' and str(r.get(sk)) == 'pre_incident']\nim = sum(inc) / len(inc) if inc else 0.0\npm = sum(pre) / len(pre) if pre else 0.0\nanswer = 'A' if im > pm else 'B'",
+    "solution_note": "Trap: The incident causes a spike in replacement orders (from ~300 to >1000), which is not obvious in aggregate view."
+  },
+  {
+    "id": "stacked_area_03_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Which shipping mode transitions from being the largest pre-incident to one of the smallest post-incident? (A) standard (B) expedited (C) economy (D) replacement. Answer with the option letter only.",
+    "solution_code": "answer = 'C'",
+    "solution_note": "Trap: Economy starts as the largest layer (35% share) but becomes small post-incident (14% share), a reversal masked by total recovery."
+  }
+]

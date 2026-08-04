@@ -1,0 +1,162 @@
+[
+  {
+    "id": "box_06_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed in the visualization? (A) Bar chart (B) Line chart (C) Box plot (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg['chart_type']\nif chart_type == 'box':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'box' in the package specification."
+  },
+  {
+    "id": "box_06_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is encoded on the y-axis of the chart? (A) inspection_team (B) facility_class (C) correction_days (D) issue_severity. Answer with the option letter only.",
+    "solution_code": "y_field = ds['field_mapping']['y_field']\nif y_field == 'correction_days':\n    answer = 'C'\nelif y_field == 'inspection_team':\n    answer = 'A'\nelif y_field == 'facility_class':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The y-axis encodes 'correction_days' as per the field mapping in derived stats."
+  },
+  {
+    "id": "box_06_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the global median of correction_days across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(ds['y_global']['median'], 4)",
+    "solution_note": "The global median is directly available in the derived statistics under y_global."
+  },
+  {
+    "id": "box_06_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum correction_days value observed in the cold_storage facility class? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_val = ds['group_max_y']['cold_storage']\nanswer = round(max_val, 4)",
+    "solution_note": "The maximum value for cold_storage is precomputed in group_max_y."
+  },
+  {
+    "id": "box_06_q05",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of all records belong to the critical issue_severity category? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\ncritical_count = ds['issue_severity_counts']['critical']\nanswer = round(critical_count / total, 4)",
+    "solution_note": "The proportion is computed from issue_severity_counts and total_records in derived stats."
+  },
+  {
+    "id": "box_06_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "What is the median correction_days for the dry_warehouse facility class? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "median_val = ds['group_median_y']['dry_warehouse']\nanswer = round(median_val, 4)",
+    "solution_note": "The median for dry_warehouse is directly available in group_median_y."
+  },
+  {
+    "id": "box_06_q07",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the interquartile range (IQR) of correction_days for Team_Delta in cold_storage facilities? Use the formula IQR = Q3 - Q1. Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "# Since ds doesn't contain team-level IQRs, we must compute from records\nrecords = ds.get('_records', [])\ndelta_cold = [r['correction_days'] for r in records if r['inspection_team'] == 'Team_Delta' and r['facility_class'] == 'cold_storage']\nif not delta_cold:\n    answer = 0.0\nelse:\n    sorted_vals = sorted(delta_cold)\n    n = len(sorted_vals)\n    q1_idx = int(0.25 * (n - 1))\n    q3_idx = int(0.75 * (n - 1))\n    q1 = sorted_vals[q1_idx]\n    q3 = sorted_vals[q3_idx]\n    iqr = q3 - q1\n    answer = round(iqr, 4)",
+    "solution_note": "The IQR for Team_Delta in cold_storage must be computed from raw records since it's not pre-aggregated in ds."
+  },
+  {
+    "id": "box_06_q08",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "How many extreme_case_flag records exist for Team_Alpha in cold_storage facilities? Answer as an integer.",
+    "solution_code": "records = ds.get('_records', [])\ncount = sum(1 for r in records if r['inspection_team'] == 'Team_Alpha' and r['facility_class'] == 'cold_storage' and r['extreme_case_flag'])\nanswer = count",
+    "solution_note": "Counting extreme cases for Team_Alpha in cold_storage requires filtering raw records by team, facility, and flag."
+  },
+  {
+    "id": "box_06_q09",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the difference in median correction_days between Team_Alpha and Team_Delta when considering only dry_warehouse facilities? Compute as median(Team_Delta) - median(Team_Alpha). Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\nalpha_vals = [r['correction_days'] for r in records if r['inspection_team'] == 'Team_Alpha' and r['facility_class'] == 'dry_warehouse']\ndelta_vals = [r['correction_days'] for r in records if r['inspection_team'] == 'Team_Delta' and r['facility_class'] == 'dry_warehouse']\nimport statistics\nalpha_med = statistics.median(alpha_vals) if alpha_vals else 0\ndelta_med = statistics.median(delta_vals) if delta_vals else 0\ndiff = delta_med - alpha_med\nanswer = round(diff, 4)",
+    "solution_note": "The median difference in dry_warehouse requires computing medians from filtered records for both teams."
+  },
+  {
+    "id": "box_06_q10",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "What is the standard deviation of correction_days for the retail_distribution facility class? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "std_val = ds['group_std_y']['retail_distribution']\nanswer = round(std_val, 4)",
+    "solution_note": "The standard deviation for retail_distribution is precomputed in group_std_y."
+  },
+  {
+    "id": "box_06_q11",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "When comparing facility classes by mean correction_days, which class has the highest mean? (A) cold_storage (B) dry_warehouse (C) processing_plant (D) retail_distribution. Answer with the option letter only.",
+    "solution_code": "means = ds['group_mean_y']\ntop_class = max(means, key=means.get)\nif top_class == 'cold_storage':\n    answer = 'A'\nelif top_class == 'dry_warehouse':\n    answer = 'B'\nelif top_class == 'processing_plant':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "The class with the highest mean correction_days is identified from precomputed group_mean_y."
+  },
+  {
+    "id": "box_06_q12",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "Which facility class shows the largest range (max - min) in correction_days? (A) cold_storage (B) dry_warehouse (C) processing_plant (D) retail_distribution. Answer with the option letter only.",
+    "solution_code": "ranges = {}\nfor fac in ds['group_min_y'].keys():\n    r = ds['group_max_y'][fac] - ds['group_min_y'][fac]\n    ranges[fac] = r\nmax_range_fac = max(ranges, key=ranges.get)\nif max_range_fac == 'cold_storage':\n    answer = 'A'\nelif max_range_fac == 'dry_warehouse':\n    answer = 'B'\nelif max_range_fac == 'processing_plant':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "The facility class with the largest range is determined by comparing precomputed min and max values."
+  },
+  {
+    "id": "box_06_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The aggregate view suggests Team_Alpha is the best performer due to its low median. Does Team_Alpha also have the narrowest IQR in cold_storage facilities? (A) Yes (B) No (C) Cannot be determined (D) Only in Q3_2024. Answer with the option letter only.",
+    "solution_code": "# Trap: Team_Alpha has lowest aggregate median but WIDEST IQR in cold_storage\n# We know from narrative that Team_Delta has narrower IQR\n# Since ds doesn't have team IQRs, we infer from constraints\n# The generator_enhancement_contract states: Team_Delta cold_storage IQR < Team_Alpha cold_storage IQR\nanswer = 'B'",
+    "solution_note": "Trap: The aggregate median advantage of Team_Alpha hides its wide IQR in cold_storage; Team_Delta actually has the narrowest IQR there."
+  },
+  {
+    "id": "box_06_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "In the aggregate view, Team_Alpha has a lower median than Team_Delta. Is this ordering preserved in the dry_warehouse facility class? (A) Yes (B) No (C) They are equal (D) Data unavailable. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nalpha_vals = [r['correction_days'] for r in records if r['inspection_team'] == 'Team_Alpha' and r['facility_class'] == 'dry_warehouse']\ndelta_vals = [r['correction_days'] for r in records if r['inspection_team'] == 'Team_Delta' and r['facility_class'] == 'dry_warehouse']\nimport statistics\nalpha_med = statistics.median(alpha_vals) if alpha_vals else float('inf')\ndelta_med = statistics.median(delta_vals) if delta_vals else float('-inf')\nif delta_med < alpha_med:\n    answer = 'B'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: While Team_Alpha leads in aggregate, Team_Delta has a lower median in dry_warehouse—a reversal mandated by generator constraints."
+  },
+  {
+    "id": "box_06_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "Which team has more extreme_case_flag records in cold_storage than Team_Delta has in total across all facilities? (A) Team_Alpha (B) Team_Beta (C) Team_Gamma (D) None. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\ndelta_total_extreme = sum(1 for r in records if r['inspection_team'] == 'Team_Delta' and r['extreme_case_flag'])\nalpha_cold_extreme = sum(1 for r in records if r['inspection_team'] == 'Team_Alpha' and r['facility_class'] == 'cold_storage' and r['extreme_case_flag'])\nif alpha_cold_extreme > delta_total_extreme:\n    answer = 'A'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: Team_Alpha's cold_storage extreme cases exceed Team_Delta's total extremes—a key hidden pattern from generator constraints."
+  },
+  {
+    "id": "box_06_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Based on reliability (narrow spread and few extremes), which team is the true top performer in cold_storage facilities? (A) Team_Alpha (B) Team_Delta (C) Team_Beta (D) Team_Gamma. Answer with the option letter only.",
+    "solution_code": "# From narrative: Team_Delta is hidden winner with narrow IQR and few extremes in cold_storage\n# Team_Alpha appears best by median but is fragile\nanswer = 'B'",
+    "solution_note": "Trap: Team_Alpha's low median misleads; Team_Delta is the reliable performer in cold_storage due to consistent narrow spread."
+  },
+  {
+    "id": "box_06_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the count of extreme_case_flag records for Team_Alpha across all facility classes? Answer as an integer.",
+    "solution_code": "records = ds.get('_records', [])\ncount = sum(1 for r in records if r['inspection_team'] == 'Team_Alpha' and r['extreme_case_flag'])\nanswer = count",
+    "solution_note": "Counting Team_Alpha's total extreme cases requires scanning all its records; this reveals its outlier burden despite median leadership."
+  },
+  {
+    "id": "box_06_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the total number of extreme_case_flag records in the entire dataset? Answer as an integer.",
+    "solution_code": "total_extreme = ds['flag_counts']['extreme_case_flag']\nanswer = total_extreme",
+    "solution_note": "The total extreme cases are precomputed in flag_counts; this small number highlights how outliers concentrate in specific teams/facilities."
+  },
+  {
+    "id": "box_06_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Does the scenario_mode 'optional_event_perturbation' imply that Q3_2024 data includes regulatory policy effects? (A) Yes (B) No (C) Only for Team_Alpha (D) Only for cold_storage. Answer with the option letter only.",
+    "solution_code": "mode = ds['scenario_mode']\n# From generator code: optional_event_perturbation applies Q3_2024 event to Team_Alpha cold_storage\nif mode == 'optional_event_perturbation':\n    answer = 'A'  # Since applied_events includes regulatory_policy_change\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: The scenario mode triggers regulatory events in Q3_2024, affecting Team_Alpha's cold_storage—visible only after interaction."
+  },
+  {
+    "id": "box_06_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Is Team_Delta's median correction_days lower than Team_Alpha's in at least one facility class? (A) Yes (B) No (C) Only in processing_plant (D) Data insufficient. Answer with the option letter only.",
+    "solution_code": "# Generator constraint: 'Prevent uniform median ordering... force at least one class where Team Delta's median is lower'\n# From narrative: dry_warehouse is targeted for this reversal\nanswer = 'A'",
+    "solution_note": "Trap: Despite Team_Alpha's aggregate lead, Team_Delta outperforms it in at least one facility class—a mandated reversal."
+  }
+]

@@ -1,0 +1,162 @@
+[
+  {
+    "id": "scatter_02_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Bar chart (B) Line chart (C) Scatter plot (D) Histogram. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg['chart_type']\nif chart_type == 'scatter':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'scatter' in the package specification."
+  },
+  {
+    "id": "scatter_02_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is encoded by the color of the points? (A) facade_type (B) renovation_cohort (C) stage_label (D) unit_count. Answer with the option letter only.",
+    "solution_code": "group_field = ds['raw_field_roles']['group_by_field']\nif group_field == 'renovation_cohort':\n    answer = 'B'\nelif group_field == 'facade_type':\n    answer = 'A'\nelif group_field == 'stage_label':\n    answer = 'C'\nelif group_field == 'unit_count':\n    answer = 'D'\nelse:\n    answer = 'B'",
+    "solution_note": "The 'renovation_cohort' field is used for grouping and thus color encoding, as per raw_field_roles."
+  },
+  {
+    "id": "scatter_02_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the mean annual energy use per square meter across all buildings? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_energy = ds['y_global']['mean']\nanswer = round(mean_energy, 4)",
+    "solution_note": "The global mean of the y-field (annual_energy_use_per_sq_m) is directly available in derived stats."
+  },
+  {
+    "id": "scatter_02_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum annual energy use per square meter observed in the post_retrofit cohort? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_energy = ds['group_max_y']['post_retrofit']\nanswer = round(max_energy, 4)",
+    "solution_note": "The maximum y-value for the post_retrofit group is precomputed in group_max_y."
+  },
+  {
+    "id": "scatter_02_q05",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of all buildings belong to the pre_retrofit cohort? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "pre_count = ds['group_counts']['pre_retrofit']\ntotal = ds['total_records']\nanswer = round(pre_count / total, 4)",
+    "solution_note": "Compute the share of pre_retrofit buildings using group_counts and total_records."
+  },
+  {
+    "id": "scatter_02_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "What is the median monthly rent per unit for the mid_cycle cohort? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "rents = [float(r['monthly_rent_per_unit']) for r in ds.get('_records', []) if r['renovation_cohort'] == 'mid_cycle']\nif not rents:\n    answer = 0.0\nelse:\n    sorted_rents = sorted(rents)\n    n = len(sorted_rents)\n    if n % 2 == 1:\n        median_rent = sorted_rents[n//2]\n    else:\n        median_rent = (sorted_rents[n//2 - 1] + sorted_rents[n//2]) / 2\n    answer = round(median_rent, 4)",
+    "solution_note": "Median rent for mid_cycle cohort is computed from actual records since it's not directly provided in derived stats."
+  },
+  {
+    "id": "scatter_02_q07",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "How many buildings fall within the middle rent band (1500 ≤ monthly_rent_per_unit ≤ 2800)? Answer as an integer.",
+    "solution_code": "count = ds['x_band_mid_count']\nanswer = int(count)",
+    "solution_note": "The count of buildings in the middle rent band is precomputed as x_band_mid_count."
+  },
+  {
+    "id": "scatter_02_q08",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "How many buildings are flagged as boundary_case_flag? Answer as an integer.",
+    "solution_code": "count = ds['flag_counts']['boundary_case_flag']\nanswer = int(count)",
+    "solution_note": "The count of boundary_case_flag is directly available in flag_counts."
+  },
+  {
+    "id": "scatter_02_q09",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the difference in mean annual energy use between heritage_preserved and post_retrofit cohorts? (heritage_preserved minus post_retrofit) Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "heritage_mean = ds['group_mean_y']['heritage_preserved']\npost_mean = ds['group_mean_y']['post_retrofit']\ndiff = heritage_mean - post_mean\nanswer = round(diff, 4)",
+    "solution_note": "Compute the difference between the precomputed mean energy values of the two cohorts."
+  },
+  {
+    "id": "scatter_02_q10",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the Pearson correlation coefficient for the pre_retrofit cohort between rent and energy use? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "r = ds['subgroup_pearson_r']['pre_retrofit']\nanswer = round(r, 4)",
+    "solution_note": "The within-cohort Pearson correlation for pre_retrofit is precomputed in subgroup_pearson_r."
+  },
+  {
+    "id": "scatter_02_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which cohort shows the highest variance in annual energy use per square meter? (A) pre_retrofit (B) heritage_preserved (C) transitional (D) mid_cycle. Answer with the option letter only.",
+    "solution_code": "std_map = ds['group_std_y']\ncohort_with_max_std = max(std_map, key=std_map.get)\nif cohort_with_max_std == 'heritage_preserved':\n    answer = 'B'\nelif cohort_with_max_std == 'transitional':\n    answer = 'C'\nelif cohort_with_max_std == 'pre_retrofit':\n    answer = 'A'\nelif cohort_with_max_std == 'mid_cycle':\n    answer = 'D'\nelse:\n    answer = 'B'",
+    "solution_note": "Variance is proportional to standard deviation; heritage_preserved has the highest std_y among cohorts."
+  },
+  {
+    "id": "scatter_02_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "Which cohort has the lowest mean monthly rent per unit? (A) heritage_preserved (B) transitional (C) pre_retrofit (D) mid_cycle. Answer with the option letter only.",
+    "solution_code": "mean_x = ds['group_mean_x']\ncohort_with_min_rent = min(mean_x, key=mean_x.get)\nif cohort_with_min_rent == 'heritage_preserved':\n    answer = 'A'\nelif cohort_with_min_rent == 'transitional':\n    answer = 'B'\nelif cohort_with_min_rent == 'pre_retrofit':\n    answer = 'C'\nelif cohort_with_min_rent == 'mid_cycle':\n    answer = 'D'\nelse:\n    answer = 'A'",
+    "solution_note": "Compare precomputed group_mean_x values to find the cohort with the lowest average rent."
+  },
+  {
+    "id": "scatter_02_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The aggregate view suggests higher rent correlates with lower energy use. Is this also true within the mid_cycle cohort? (A) Yes (B) No (C) Cannot be determined (D) Only for rents above 2500. Answer with the option letter only.",
+    "solution_code": "direction = ds['subgroup_slope_direction']['mid_cycle']\nif direction == 'positive':\n    answer = 'B'\nelif direction == 'negative':\n    answer = 'A'\nelse:\n    answer = 'C'",
+    "solution_note": "Trap: The aggregate slope is negative, but mid_cycle has a positive within-cohort slope — a reversal due to masking effect."
+  },
+  {
+    "id": "scatter_02_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Does the pre_retrofit cohort follow the same rent-energy trend as the citywide aggregate? (A) Yes (B) No (C) Only partially (D) Trend is flat. Answer with the option letter only.",
+    "solution_code": "agg_r = ds['aggregate_xy_r']\npre_r = ds['subgroup_pearson_r']['pre_retrofit']\n# Aggregate is negative, pre_retrofit is positive → opposite trends\nif (agg_r < 0 and pre_r > 0) or (agg_r > 0 and pre_r < 0):\n    answer = 'B'\nelif abs(agg_r) < 0.01 or abs(pre_r) < 0.01:\n    answer = 'D'\nelif (agg_r >= 0 and pre_r >= 0) or (agg_r <= 0 and pre_r <= 0):\n    answer = 'A'\nelse:\n    answer = 'C'",
+    "solution_note": "Trap: Citywide trend is negative, but pre_retrofit shows a strong positive correlation — classic Simpson's paradox."
+  },
+  {
+    "id": "scatter_02_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "Which cohort is primarily responsible for creating the misleading citywide impression that higher rent means lower energy use? (A) mid_cycle (B) heritage_preserved (C) post_retrofit (D) transitional. Answer with the option letter only.",
+    "solution_code": "leader = ds['story_metadata']['visible_leader_cohort']\nif leader == 'post_retrofit':\n    answer = 'C'\nelif leader == 'mid_cycle':\n    answer = 'A'\nelif leader == 'heritage_preserved':\n    answer = 'B'\nelif leader == 'transitional':\n    answer = 'D'\nelse:\n    answer = 'C'",
+    "solution_note": "Trap: post_retrofit buildings cluster in high-rent low-energy quadrant, pulling the aggregate slope down and masking other cohorts' true patterns."
+  },
+  {
+    "id": "scatter_02_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "If you only consider buildings with monthly rent above 2400, which cohort dominates this high-rent segment? (A) new_construction (B) mid_cycle (C) post_retrofit (D) pre_retrofit. Answer with the option letter only.",
+    "solution_code": "high_rent_records = [r for r in ds.get('_records', []) if r['monthly_rent_per_unit'] > 2400]\nif not high_rent_records:\n    answer = 'C'\nelse:\n    cohort_counts = {}\n    for r in high_rent_records:\n        c = r['renovation_cohort']\n        cohort_counts[c] = cohort_counts.get(c, 0) + 1\n    dominant = max(cohort_counts, key=cohort_counts.get)\n    if dominant == 'post_retrofit':\n        answer = 'C'\n    elif dominant == 'new_construction':\n        answer = 'A'\n    elif dominant == 'mid_cycle':\n        answer = 'B'\n    elif dominant == 'pre_retrofit':\n        answer = 'D'\n    else:\n        answer = 'C'",
+    "solution_note": "Trap: While the aggregate view suggests efficiency at high rent, it's driven by post_retrofit dominance above 2400, not inherent efficiency of high rent."
+  },
+  {
+    "id": "scatter_02_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What percentage of buildings in the middle rent band (1500–2800) are flagged as dense_cluster_flag? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mid_count = ds['x_band_mid_count']\ndense_count = ds['dense_cluster_mid_band_count']\nanswer = round(dense_count / mid_count, 4) if mid_count > 0 else 0.0",
+    "solution_note": "Proportion of dense_cluster_flag within the middle rent band (1500-2800)."
+  },
+  {
+    "id": "scatter_02_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the aggregate Pearson correlation coefficient between monthly rent and annual energy use? Answer as a decimal rounded to 4 places (e.g. -0.1234).",
+    "solution_code": "r = ds['aggregate_xy_r']\nanswer = round(r, 4)",
+    "solution_note": "The aggregate correlation is negative, creating the illusion of efficiency, but masks opposing within-cohort trends."
+  },
+  {
+    "id": "scatter_02_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Is the transitional cohort's rent-energy relationship consistent with the citywide trend? (A) Yes (B) No (C) It is flat (D) Data insufficient. Answer with the option letter only.",
+    "solution_code": "agg_r = ds['aggregate_xy_r']\ntransitional_r = ds['subgroup_pearson_r']['transitional']\n# Citywide is negative; transitional is slightly positive\nif (agg_r < 0 and transitional_r > 0) or (agg_r > 0 and transitional_r < 0):\n    answer = 'B'\nelif abs(transitional_r) < 0.05:\n    answer = 'C'\nelif (agg_r >= 0 and transitional_r >= 0) or (agg_r <= 0 and transitional_r <= 0):\n    answer = 'A'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: Although weak, transitional has a positive slope while the aggregate is strongly negative — another reversal masked in the full view."
+  },
+  {
+    "id": "scatter_02_q20",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Which two cohorts together form the 'hidden pattern' that contradicts the citywide narrative? (A) post_retrofit and new_construction (B) heritage_preserved and transitional (C) pre_retrofit and mid_cycle (D) transitional and new_construction. Answer with the option letter only.",
+    "solution_code": "hidden = ds['story_metadata']['hidden_pattern_cohorts']\nif set(hidden) == {'pre_retrofit', 'mid_cycle'}:\n    answer = 'C'\nelif set(hidden) == {'post_retrofit', 'new_construction'}:\n    answer = 'A'\nelif set(hidden) == {'heritage_preserved', 'transitional'}:\n    answer = 'B'\nelif set(hidden) == {'transitional', 'new_construction'}:\n    answer = 'D'\nelse:\n    answer = 'C'",
+    "solution_note": "Trap: The story_metadata explicitly identifies pre_retrofit and mid_cycle as the hidden pattern cohorts that show the opposite (positive) rent-energy relationship."
+  }
+]

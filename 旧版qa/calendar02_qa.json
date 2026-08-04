@@ -1,0 +1,162 @@
+[
+  {
+    "id": "calendar_02_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is used to display the attendance data? (A) Line chart (B) Bar chart (C) Calendar chart (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'calendar')\nif chart_type == 'calendar':\n    answer = 'C'\nelif chart_type == 'line':\n    answer = 'A'\nelif chart_type == 'bar':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'calendar' in the package specification."
+  },
+  {
+    "id": "calendar_02_q02",
+    "level": "L0",
+    "question_type": "label_or_legend_lookup",
+    "question": "Which cohorts are represented in the legend of the chart? (A) Cortex, Axon, Vertex (B) Alpha, Beta, Gamma (C) Group1, Group2, Group3 (D) TeamA, TeamB, TeamC. Answer with the option letter only.",
+    "solution_code": "cohorts = ds['group_counts'].keys()\nif set(cohorts) == {'Cortex', 'Axon', 'Vertex'}:\n    answer = 'A'\nelif set(cohorts) == {'Alpha', 'Beta', 'Gamma'}:\n    answer = 'B'\nelif set(cohorts) == {'Group1', 'Group2', 'Group3'}:\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "The seed data shows exactly three cohorts: Cortex, Axon, and Vertex."
+  },
+  {
+    "id": "calendar_02_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the overall mean attendance rate across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_attendance = ds['y_global']['mean']\nanswer = round(mean_attendance, 4)",
+    "solution_note": "The global mean attendance rate is directly available in the derived statistics."
+  },
+  {
+    "id": "calendar_02_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the minimum attendance rate observed in the entire dataset? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "min_attendance = ds['y_global']['min']\nanswer = round(min_attendance, 4)",
+    "solution_note": "The global minimum attendance rate is provided in the derived stats."
+  },
+  {
+    "id": "calendar_02_q05",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of all records belong to the Cortex cohort? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "cortex_count = ds['group_counts']['Cortex']\ntotal = ds['total_records']\nanswer = round(cortex_count / total, 4)",
+    "solution_note": "Each cohort has equal representation (731 out of 2193 records), yielding exactly one-third."
+  },
+  {
+    "id": "calendar_02_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "What is the median attendance rate for the Vertex cohort? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "median_vertex = ds['group_median_y']['Vertex']\nanswer = round(median_vertex, 4)",
+    "solution_note": "The median attendance for Vertex is precomputed in group_median_y."
+  },
+  {
+    "id": "calendar_02_q07",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the difference between the mean attendance rate of Vertex and Cortex cohorts? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "vertex_mean = ds['group_mean_y']['Vertex']\ncortex_mean = ds['group_mean_y']['Cortex']\ndiff = vertex_mean - cortex_mean\nanswer = round(diff, 4)",
+    "solution_note": "Subtracting Cortex's mean from Vertex's mean gives the performance gap between the best and worst cohorts."
+  },
+  {
+    "id": "calendar_02_q08",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "How many days in the dataset are marked as holidays? Answer as an integer.",
+    "solution_code": "holiday_days = ds['holiday_unique_days']\nanswer = int(holiday_days)",
+    "solution_note": "Count distinct date values among records with holiday_flag True (one calendar day, not one row per cohort)."
+  },
+  {
+    "id": "calendar_02_q09",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "What is the maximum attendance rate recorded for the Cortex cohort? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_cortex = ds['group_max_y']['Cortex']\nanswer = round(max_cortex, 4)",
+    "solution_note": "The highest attendance value for Cortex is stored in group_max_y."
+  },
+  {
+    "id": "calendar_02_q10",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the standard deviation of attendance rates for the Axon cohort? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "std_axon = ds['group_std_y']['Axon']\nanswer = round(std_axon, 4)",
+    "solution_note": "The variability of Axon's attendance is captured by its standard deviation in group_std_y."
+  },
+  {
+    "id": "calendar_02_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which cohort shows the lowest average attendance rate overall? (A) Cortex (B) Axon (C) Vertex (D) All are equal. Answer with the option letter only.",
+    "solution_code": "ranks = ds['group_rank_by_mean_y_asc']\nlowest = ranks[0]\nif lowest == 'Cortex':\n    answer = 'A'\nelif lowest == 'Axon':\n    answer = 'B'\nelif lowest == 'Vertex':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Cortex has the lowest mean attendance among the three cohorts."
+  },
+  {
+    "id": "calendar_02_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "Does the Vertex cohort have a higher mean attendance than the Axon cohort? (A) Yes (B) No (C) Cannot be determined (D) They are equal. Answer with the option letter only.",
+    "solution_code": "vertex_mean = ds['group_mean_y']['Vertex']\naxon_mean = ds['group_mean_y']['Axon']\nif vertex_mean > axon_mean:\n    answer = 'A'\nelif vertex_mean < axon_mean:\n    answer = 'B'\nelif vertex_mean == axon_mean:\n    answer = 'D'\nelse:\n    answer = 'C'",
+    "solution_note": "Vertex's mean (69.32) is greater than Axon's (66.39), so the answer is Yes."
+  },
+  {
+    "id": "calendar_02_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The title states that healthy monthly attendance conceals Monday absence streaks in one cohort. Is this pattern visible without filtering to that specific cohort? (A) Yes (B) No (C) Only partially (D) It depends on the month. Answer with the option letter only.",
+    "solution_code": "answer = 'B'",
+    "solution_note": "Trap: The aggregate view hides the Monday streaks; only after filtering to Cortex do they become apparent."
+  },
+  {
+    "id": "calendar_02_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "In the aggregate view, Vertex appears to be the top-performing cohort. Does this ranking hold when considering only Monday attendance? (A) Yes (B) No (C) Cannot be determined (D) Vertex drops to last place. Answer with the option letter only.",
+    "solution_code": "records = ds['_records']\ny_key = ds['field_mapping']['y_field']\ng_key = str(ds['raw_field_roles'].get('group') or 'cohort')\nmon_rows = [r for r in records if str(r.get('weekday') or '') == 'Monday']\nmeans = {}\nfor r in mon_rows:\n    g = str(r.get(g_key) or '')\n    if not g:\n        continue\n    means.setdefault(g, []).append(float(r.get(y_key) or 0))\nmon_mean = {g: sum(vs) / len(vs) for g, vs in means.items()}\noverall_top = max(ds['group_mean_y'], key=lambda c: ds['group_mean_y'][c])\nmonday_top = max(mon_mean, key=lambda c: mon_mean[c]) if mon_mean else ''\nif not monday_top:\n    answer = 'C'\nelif overall_top != monday_top:\n    answer = 'B'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: Compare the overall top cohort (max of group_mean_y) with the Monday-only leader; answer A if they match, B if a different cohort leads on Mondays, C if Monday subsample is empty."
+  },
+  {
+    "id": "calendar_02_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "The default viewport ends in June 2023. What critical pattern does this hide according to the metadata? (A) Holiday effects in December (B) Policy change recovery in second year (C) Weekend assignment spikes (D) Cohort enrollment changes. Answer with the option letter only.",
+    "solution_code": "reason = ds['story_metadata']['default_viewport']['reason']\nif 'second-year Monday streak intensification' in reason or 'policy-change recovery' in reason:\n    answer = 'B'\nelif 'holiday' in reason:\n    answer = 'A'\nelif 'weekend' in reason:\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: The default viewport hides second-year intensification and policy-change recovery, misleading users into thinking the problem is static."
+  },
+  {
+    "id": "calendar_02_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Based on the applied mechanisms, which mechanism directly causes the Monday absence streaks in the Cortex cohort? (A) weekday_cycle (B) recurring_weak_day_pattern (C) local_burst_cluster (D) holiday_displacement. Answer with the option letter only.",
+    "solution_code": "answer = 'B'\ntheme_spec = pkg.get('theme_spec') or {}\nmechanisms = theme_spec.get('generation_mechanisms') or []\nfor m in mechanisms:\n    if not isinstance(m, dict):\n        continue\n    if m.get('mechanism_name') != 'recurring_weak_day_pattern':\n        continue\n    desc = str(m.get('description') or '')\n    if 'Cortex cohort Monday values reduced' in desc:\n        answer = 'B'\n        break",
+    "solution_note": "Trap: While multiple mechanisms exist, 'recurring_weak_day_pattern' is explicitly tied to Cortex Monday reductions."
+  },
+  {
+    "id": "calendar_02_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "How many distinct cohorts are present in the dataset? Answer as an integer.",
+    "solution_code": "num_cohorts = len(ds['group_counts'])\nanswer = int(num_cohorts)",
+    "solution_note": "There are exactly three cohorts: Cortex, Axon, and Vertex."
+  },
+  {
+    "id": "calendar_02_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the total number of days covered in the dataset? Answer as an integer.",
+    "solution_code": "xf = ds['field_mapping']['x_field']\nanswer = len({str(r.get(xf)) for r in ds['_records'] if r.get(xf)})",
+    "solution_note": "Each of the 2193 records corresponds to one cohort on one day; with 3 cohorts, there are 731 unique days."
+  },
+  {
+    "id": "calendar_02_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The scenario mode is 'holiday_displacement'. Does this mean holiday effects explain the Cortex Monday absence streaks? (A) Yes (B) No (C) Partially (D) Only in December. Answer with the option letter only.",
+    "solution_code": "answer = 'B'",
+    "solution_note": "Trap: Holiday displacement affects all cohorts globally, but the Monday streaks are specific to Cortex after field assignments, not holidays."
+  },
+  {
+    "id": "calendar_02_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "After the policy change (in the 'after_policy' stage), does the Cortex cohort's Monday attendance improve? (A) Yes (B) No (C) It worsens (D) No change. Answer with the option letter only.",
+    "solution_code": "records = ds['_records']\ny_key = ds['field_mapping']['y_field']\ng_key = str(ds['raw_field_roles'].get('group') or 'cohort')\ndef _cortex_monday_mean(stage):\n    rows = [r for r in records if str(r.get(g_key) or '') == 'Cortex' and str(r.get('weekday') or '') == 'Monday' and str(r.get('stage_code') or '') == stage]\n    if not rows:\n        return None\n    return sum(float(r.get(y_key) or 0) for r in rows) / len(rows)\nbefore_m = _cortex_monday_mean('before_policy')\nafter_m = _cortex_monday_mean('after_policy')\nif before_m is None or after_m is None:\n    answer = 'B'\nelif after_m > before_m:\n    answer = 'A'\nelif after_m < before_m:\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Compare mean attendance_rate for Cortex on Monday in before_policy vs after_policy: higher implies A, lower implies C, equal implies D; B if either stage has no rows."
+  }
+]

@@ -1,0 +1,162 @@
+[
+  {
+    "id": "parallel_08_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Bar chart  (B) Line chart  (C) Parallel coordinates  (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', ds.get('chart_type', 'parallel'))\nif chart_type == 'parallel':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'parallel' in the package specification."
+  },
+  {
+    "id": "parallel_08_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "How are different treatment protocols visually distinguished in the chart? (A) By position along the x-axis  (B) By color encoding  (C) By line thickness  (D) By marker shape. Answer with the option letter only.",
+    "solution_code": "group_field = ds['raw_field_roles']['group_by_field']\nif group_field == 'treatment_protocol':\n    answer = 'B'\nelse:\n    answer = 'A'",
+    "solution_note": "In parallel coordinates, categorical groups like treatment_protocol are typically encoded by color."
+  },
+  {
+    "id": "parallel_08_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the global mean of yield_index across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(ds['x_global']['mean'], 4)",
+    "solution_note": "The global mean of yield_index is directly available in the derived stats under x_global."
+  },
+  {
+    "id": "parallel_08_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum yield_index value observed in the alpha treatment group? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_val = ds['group_max_y']['alpha']\nanswer = round(max_val, 4)",
+    "solution_note": "The group_max_y dictionary contains the maximum yield_index for each treatment group."
+  },
+  {
+    "id": "parallel_08_q05",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of all records belong to the gamma treatment protocol? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\ngamma_count = ds['group_counts']['gamma']\nanswer = round(gamma_count / total, 4)",
+    "solution_note": "The proportion is computed by dividing gamma's record count by the total number of records."
+  },
+  {
+    "id": "parallel_08_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "What is the median yield_index for the beta treatment group? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "median_val = ds['group_median_y']['beta']\nanswer = round(median_val, 4)",
+    "solution_note": "The group_median_y dictionary provides the median yield_index for each treatment group."
+  },
+  {
+    "id": "parallel_08_q07",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the difference between the mean heat_tolerance of gamma and alpha treatments? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "heat_stats = ds['multi_y_stats']['heat_tolerance']\ngamma_mean = heat_stats['group_mean']['gamma']\nalpha_mean = heat_stats['group_mean']['alpha']\ndiff = gamma_mean - alpha_mean\nanswer = round(diff, 4)",
+    "solution_note": "The difference is computed using the group means of heat_tolerance from the multi_y_stats structure."
+  },
+  {
+    "id": "parallel_08_q08",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "How many records have irrigation_range between 40 and 60 inclusive? Answer as an integer.",
+    "solution_code": "records = ds.get('_records', [])\ncount = sum(1 for r in records if 40 <= r['irrigation_range'] <= 60)\nanswer = count",
+    "solution_note": "We count records where irrigation_range falls within the critical 40-60 window mentioned in the story metadata."
+  },
+  {
+    "id": "parallel_08_q09",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "What is the minimum harvest_variability value observed in the gamma treatment group? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "min_val = min(r['harvest_variability'] for r in ds.get('_records', []) if r['treatment_protocol'] == 'gamma')\nanswer = round(min_val, 4)",
+    "solution_note": "Gamma is known to have low harvest_variability; we find the minimum value among its records."
+  },
+  {
+    "id": "parallel_08_q10",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "What is the standard deviation of yield_index for the epsilon treatment group? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "std_val = ds['group_std_y']['epsilon']\nanswer = round(std_val, 4)",
+    "solution_note": "The group_std_y dictionary contains the standard deviation of yield_index for each treatment group."
+  },
+  {
+    "id": "parallel_08_q11",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "When comparing root_depth and nutrient_uptake, which treatment shows the strongest positive association in the aggregate view? (A) alpha  (B) beta  (C) gamma  (D) delta. Answer with the option letter only.",
+    "solution_code": "root_rank = ds['multi_y_stats']['root_depth']['group_rank_asc']\nnutrient_rank = ds['multi_y_stats']['nutrient_uptake']['group_rank_asc']\n# Both metrics higher is better, so top rank is last in asc list\nif root_rank[-1] == 'alpha' and nutrient_rank[-1] == 'alpha':\n    answer = 'A'\nelif root_rank[-1] == 'beta' and nutrient_rank[-1] == 'beta':\n    answer = 'B'\nelif root_rank[-1] == 'gamma' and nutrient_rank[-1] == 'gamma':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Alpha leads both root_depth and nutrient_uptake in the aggregate view, showing the strongest positive association."
+  },
+  {
+    "id": "parallel_08_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "Which soil class has the highest count of records? (A) sandy_loam  (B) clay_loam  (C) silt_loam  (D) loamy_sand. Answer with the option letter only.",
+    "solution_code": "stage_counts = ds['stage_counts']\nmax_soil = max(stage_counts, key=stage_counts.get)\nif max_soil == 'clay_loam':\n    answer = 'B'\nelif max_soil == 'sandy_loam':\n    answer = 'A'\nelif max_soil == 'silt_loam':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "The stage_counts dictionary shows clay_loam has the highest record count (126)."
+  },
+  {
+    "id": "parallel_08_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The aggregate view suggests alpha is the best treatment overall. Is this still true when considering only records with irrigation_range between 40 and 60? (A) Yes  (B) No  (C) Cannot be determined  (D) Only for some metrics. Answer with the option letter only.",
+    "solution_code": "mid_irr_gamma_heat = ds['story_metadata']['mid_irr_mean_heat_gamma']\nmid_irr_alpha_heat = ds['story_metadata']['mid_irr_mean_heat_alpha']\n# Gamma dominates in heat tolerance in mid irrigation\nif mid_irr_gamma_heat > mid_irr_alpha_heat:\n    answer = 'B'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: Alpha leads in aggregate, but gamma surpasses it in heat_tolerance and other resilience metrics when irrigation_range is 40-60."
+  },
+  {
+    "id": "parallel_08_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Does the treatment that ranks first in yield_index also rank first in drought_resistance_score in the full dataset? (A) Yes  (B) No  (C) They are the same treatment  (D) Rankings are identical. Answer with the option letter only.",
+    "solution_code": "yield_rank_desc = ds['group_rank_by_mean_y_desc']\ndrought_stats = ds['multi_y_stats']['drought_resistance_score']\ndrought_rank_asc = drought_stats['group_rank_asc']\n# yield_rank_desc[0] is top yield, drought_rank_asc[-1] is top drought\nif yield_rank_desc[0] == drought_rank_asc[-1]:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: Alpha ranks first in yield_index but gamma ranks first in drought_resistance_score, showing a reversal."
+  },
+  {
+    "id": "parallel_08_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "What interaction reveals that gamma outperforms alpha on heat_tolerance? (A) Filtering to clay_loam soil only  (B) Brushing irrigation_range 40-60  (C) Selecting during_water_cut stage  (D) Both A and B. Answer with the option letter only.",
+    "solution_code": "story = ds['story_metadata']\n# The story metadata indicates brushing irrigation_range 40-60 reveals gamma's superiority\n# Also, clay_loam is part of the hidden resilience candidate condition\nif story['mid_irr_mean_heat_gamma'] > story['mid_irr_mean_heat_alpha']:\n    answer = 'D'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: The aggregate view masks that gamma beats alpha in heat_tolerance only after brushing irrigation_range 40-60 AND filtering clay_loam."
+  },
+  {
+    "id": "parallel_08_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Which statement is true about harvest_variability? (A) Alpha has the lowest mean harvest_variability overall  (B) Gamma has the highest mean harvest_variability in clay_loam  (C) Gamma has the lowest mean harvest_variability overall  (D) All treatments have similar harvest_variability. Answer with the option letter only.",
+    "solution_code": "hv_stats = ds['multi_y_stats']['harvest_variability']\ngamma_mean = hv_stats['group_mean']['gamma']\nalpha_mean = hv_stats['group_mean']['alpha']\n# Gamma has the lowest mean harvest_variability overall\nif gamma_mean < alpha_mean and gamma_mean == min(hv_stats['group_mean'].values()):\n    answer = 'C'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: Alpha appears strong in aggregate but actually has the highest (worst) harvest_variability, while gamma has the lowest (best)."
+  },
+  {
+    "id": "parallel_08_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "How many records are classified as hidden_resilience_candidate? Answer as an integer.",
+    "solution_code": "count = ds['story_metadata']['hidden_resilience_row_count']\nanswer = count",
+    "solution_note": "The story_metadata directly provides the count of records meeting the hidden_resilience_candidate condition (gamma + clay_loam + mid irrigation)."
+  },
+  {
+    "id": "parallel_08_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the mean yield_index for the hidden_winner_treatment (gamma) as reported in story_metadata? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_yield = ds['story_metadata']['mean_yield_gamma']\nanswer = round(mean_yield, 4)",
+    "solution_note": "The story_metadata contains precomputed mean yield values for both visible and hidden winner treatments."
+  },
+  {
+    "id": "parallel_08_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Is the visible_leader_treatment (alpha) also the leader in lodging_resistance? (A) Yes  (B) No  (C) It ties with gamma  (D) It depends on the stage. Answer with the option letter only.",
+    "solution_code": "lodging_stats = ds['multi_y_stats']['lodging_resistance']\nalpha_mean = lodging_stats['group_mean']['alpha']\ngamma_mean = lodging_stats['group_mean']['gamma']\nif alpha_mean > gamma_mean:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: Alpha is the visible leader in yield but has the lowest (worst) lodging_resistance, while gamma leads in this metric."
+  },
+  {
+    "id": "parallel_08_q20",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Which treatment has the highest mean water_use? (A) alpha  (B) beta  (C) delta  (D) epsilon. Answer with the option letter only.",
+    "solution_code": "water_stats = ds['multi_y_stats']['water_use']\ngroup_means = water_stats['group_mean']\ntop_treatment = max(group_means, key=group_means.get)\nif top_treatment == 'delta':\n    answer = 'C'\nelif top_treatment == 'alpha':\n    answer = 'A'\nelif top_treatment == 'beta':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: Although alpha appears efficient in some dimensions, delta actually has the highest (worst) water_use, contradicting initial impressions."
+  }
+]

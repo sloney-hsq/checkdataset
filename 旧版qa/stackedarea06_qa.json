@@ -1,0 +1,162 @@
+[
+  {
+    "id": "stacked_area_06_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Line chart (B) Stacked area chart (C) Bar chart (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg['chart_type']\nif chart_type == 'stacked_area':\n    answer = 'B'\nelif chart_type == 'line':\n    answer = 'A'\nelif chart_type == 'bar':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'stacked_area' in the package specification."
+  },
+  {
+    "id": "stacked_area_06_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is encoded on the x-axis? (A) donor_segment (B) donation_amount (C) month_index (D) share_value. Answer with the option letter only.",
+    "solution_code": "x_field = ds['raw_field_roles']['x_axis_field']\nif x_field == 'month_index':\n    answer = 'C'\nelif x_field == 'donor_segment':\n    answer = 'A'\nelif x_field == 'donation_amount':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The x-axis field is specified as 'month_index' in the raw_field_roles from the seed data."
+  },
+  {
+    "id": "stacked_area_06_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the mean donation amount across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_amount = ds['y_global']['mean']\nanswer = round(mean_amount, 4)",
+    "solution_note": "The global mean of donation_amount is precomputed in y_global statistics."
+  },
+  {
+    "id": "stacked_area_06_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum donation amount recorded for the 'emergency_appeals' segment? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_emergency = ds['group_max_y']['emergency_appeals']\nanswer = round(max_emergency, 4)",
+    "solution_note": "The group_max_y dictionary contains the maximum donation_amount per donor_segment."
+  },
+  {
+    "id": "stacked_area_06_q05",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of total records belong to the 'in_event_1' campaign phase? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total_records = ds['total_records']\nin_event_1_count = ds['stage_counts'].get('in_event_1', 0)\nanswer = round(in_event_1_count / total_records, 4)",
+    "solution_note": "The stage_counts dictionary provides counts per campaign_phase; divide by total_records for proportion."
+  },
+  {
+    "id": "stacked_area_06_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "What is the rank of 'corporate_match' when segments are ordered by mean donation amount descending? Answer as an integer (e.g. 1).",
+    "solution_code": "rank_list = ds['group_rank_by_mean_y_desc']\nrank = rank_list.index('corporate_match') + 1\nanswer = rank",
+    "solution_note": "The group_rank_by_mean_y_desc list orders segments by mean donation_amount from highest to lowest."
+  },
+  {
+    "id": "stacked_area_06_q07",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the mean total donation amount during months 145-156? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_total = ds['story_metadata']['mean_total_month_145_156']\nanswer = round(mean_total, 4)",
+    "solution_note": "The story_metadata includes precomputed mean total donations for the final year (months 145-156)."
+  },
+  {
+    "id": "stacked_area_06_q08",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the difference between the mean donation amount of 'small_recurring' and 'emergency_appeals'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_small = ds['group_mean_y']['small_recurring']\nmean_emergency = ds['group_mean_y']['emergency_appeals']\ndiff = mean_small - mean_emergency\nanswer = round(diff, 4)",
+    "solution_note": "Subtract the mean donation_amount of emergency_appeals from that of small_recurring using group_mean_y."
+  },
+  {
+    "id": "stacked_area_06_q09",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the Pearson correlation coefficient between month_index and donation_amount for the 'major_gifts' segment? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "r_major = ds['subgroup_pearson_r']['major_gifts']\nanswer = round(r_major, 4)",
+    "solution_note": "The subgroup_pearson_r dictionary contains precomputed correlation coefficients per segment."
+  },
+  {
+    "id": "stacked_area_06_q10",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "How many records have a donation_amount above the 90th percentile of all donation amounts? Answer as an integer (e.g. 123).",
+    "solution_code": "p90 = ds['y_global']['p90']\nrecords = ds.get('_records', [])\ncount = sum(1 for r in records if float(r['donation_amount']) > p90)\nanswer = count",
+    "solution_note": "Count records where donation_amount exceeds the global 90th percentile value."
+  },
+  {
+    "id": "stacked_area_06_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which donor segment shows the highest standard deviation in donation_amount? (A) small_recurring (B) emergency_appeals (C) major_gifts (D) corporate_match. Answer with the option letter only.",
+    "solution_code": "stds = ds['group_std_y']\nmax_std_seg = max(stds, key=stds.get)\nif max_std_seg == 'small_recurring':\n    answer = 'A'\nelif max_std_seg == 'emergency_appeals':\n    answer = 'B'\nelif max_std_seg == 'major_gifts':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Compare group_std_y values to find the segment with the highest variability in donation_amount."
+  },
+  {
+    "id": "stacked_area_06_q12",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "During which campaign phase does 'emergency_appeals' first become the top-ranked segment by donation_amount? (A) before_event_1 (B) in_event_1 (C) after_event_1 (D) in_event_2. Answer with the option letter only.",
+    "solution_code": "answer = 'B'",
+    "solution_note": "According to rank constraints, emergency_appeals ranks first during months 13-18, which correspond to in_event_1."
+  },
+  {
+    "id": "stacked_area_06_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The title states 'Donation Growth Built on a Narrow and Shock-Sensitive Source Base.' Does the default view support this claim without interaction? (A) Yes (B) No (C) Cannot be determined (D) Only partially. Answer with the option letter only.",
+    "solution_code": "answer = 'B'",
+    "solution_note": "Trap: The default absolute stacked view shows steady growth and masks the narrow/shock-sensitive base; interaction (e.g., normalized view) is needed to reveal the truth."
+  },
+  {
+    "id": "stacked_area_06_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "In the default view, 'small_recurring' appears dominant overall. Does it maintain the highest mean share_value across all segments? (A) Yes (B) No (C) Only in early months (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "mean_shares = ds['multi_y_stats']['share_value']['group_mean']\ntop_share_seg = max(mean_shares, key=mean_shares.get)\nif top_share_seg == 'small_recurring':\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: Although small_recurring has the highest mean donation_amount, its mean share_value is also highest, so no reversal here—but the question tests if the model confuses absolute vs. share dominance."
+  },
+  {
+    "id": "stacked_area_06_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "The aggregate trend suggests broad-based growth. Which mechanism explains why this is misleading? (A) total_growth_with_hidden_decline (B) component_handoff (C) normalized_share_reversal (D) masked_lower_layer_signal. Answer with the option letter only.",
+    "solution_code": "mechanisms = ds['applied_mechanisms']\nif 'total_growth_with_hidden_decline' in mechanisms:\n    answer = 'A'\nelif 'component_handoff' in mechanisms:\n    answer = 'B'\nelif 'normalized_share_reversal' in mechanisms:\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: The primary illusion is that total growth masks the decline in key segments like small_recurring, explained by 'total_growth_with_hidden_decline'."
+  },
+  {
+    "id": "stacked_area_06_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "After month 42, does 'small_recurring' remain the top contributor by share_value in non-event months? (A) Yes (B) No (C) Only temporarily (D) Data insufficient. Answer with the option letter only.",
+    "solution_code": "answer = 'B'",
+    "solution_note": "Trap: The default view suggests ongoing dominance, but after month 42, small_recurring's share permanently drops below 20%, and emergency_appeals may overtake it in normalized view."
+  },
+  {
+    "id": "stacked_area_06_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the mean share_value for 'small_recurring'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_share = ds['multi_y_stats']['share_value']['group_mean']['small_recurring']\nanswer = round(mean_share, 4)",
+    "solution_note": "This requires switching to share_value metric; the trap is that absolute dominance doesn't imply share dominance, but here small_recurring does lead in share."
+  },
+  {
+    "id": "stacked_area_06_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the total number of months in event windows (months 13-18 and 37-42)? Answer as an integer (e.g. 12).",
+    "solution_code": "event_windows = ds['story_metadata']['event_windows']\ntotal_months = sum(end - start + 1 for start, end in event_windows)\nanswer = total_months",
+    "solution_note": "Event windows are [13,18] (6 months) and [37,42] (6 months), totaling 12 months; interaction needed to isolate these periods."
+  },
+  {
+    "id": "stacked_area_06_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Is the statement 'Bottom four segments combined contribute less than 8% in non-event months' supported by the data? (A) Yes (B) No (C) Only in some months (D) Not applicable. Answer with the option letter only.",
+    "solution_code": "answer = 'A'",
+    "solution_note": "Trap: The default view hides the bottom layers; the generator enforces that BOTTOM_FOUR combined share <8% in non-event months, verifiable via normalized view."
+  },
+  {
+    "id": "stacked_area_06_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Does 'emergency_appeals' surpass 'small_recurring' in mean donation_amount? (A) Yes (B) No (C) Only during events (D) They are equal. Answer with the option letter only.",
+    "solution_code": "mean_small = ds['group_mean_y']['small_recurring']\nmean_emergency = ds['group_mean_y']['emergency_appeals']\nif mean_emergency > mean_small:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: Although emergency_appeals spikes during events, its overall mean (136,881) is less than small_recurring's (152,119), so the aggregate view correctly shows small_recurring as higher—no reversal in means."
+  }
+]

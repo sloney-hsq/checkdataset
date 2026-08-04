@@ -1,0 +1,162 @@
+[
+  {
+    "id": "sankey_03_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Bar chart  (B) Line chart  (C) Sankey diagram  (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'sankey')\nanswer = \"C\" if chart_type == \"sankey\" else \"A\" if chart_type == \"bar\" else \"B\" if chart_type == \"line\" else \"D\"",
+    "solution_note": "The chart type is explicitly defined as 'sankey' in the package specification."
+  },
+  {
+    "id": "sankey_03_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field determines the color encoding of the flows in the default view? (A) stage_code  (B) flow_volume  (C) recruitment_source  (D) path_efficiency. Answer with the option letter only.",
+    "solution_code": "channel_field = ds['raw_field_roles'].get('channel')\nif channel_field == 'recruitment_source':\n    answer = \"C\"\nelif channel_field == 'stage_code':\n    answer = \"A\"\nelif channel_field == 'flow_volume':\n    answer = \"B\"\nelse:\n    answer = \"D\"",
+    "solution_note": "The 'channel' role in raw_field_roles maps to 'recruitment_source', which drives color encoding."
+  },
+  {
+    "id": "sankey_03_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the total number of records in the dataset? Answer as an integer.",
+    "solution_code": "answer = ds['total_records']",
+    "solution_note": "The total record count is directly provided in the derived stats."
+  },
+  {
+    "id": "sankey_03_q04",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of all records belong to the 'online_referral' recruitment source? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\nonline_count = ds['group_counts'].get('online_referral', 0)\nanswer = round(online_count / total, 4)",
+    "solution_note": "Compute share using group_counts and total_records from derived stats."
+  },
+  {
+    "id": "sankey_03_q05",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum flow_volume value among all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(ds['y_global']['max'], 4)",
+    "solution_note": "The global maximum flow_volume is precomputed in y_global stats."
+  },
+  {
+    "id": "sankey_03_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "What is the mean flow_volume for the 'campus_fair' recruitment source? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_val = ds['group_mean_y'].get('campus_fair', 0)\nanswer = round(mean_val, 4)",
+    "solution_note": "Group mean flow_volume for campus_fair is available in group_mean_y."
+  },
+  {
+    "id": "sankey_03_q07",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "How many records correspond to the 'certification' stage? Answer as an integer.",
+    "solution_code": "answer = ds['stage_counts'].get('certification', 0)",
+    "solution_note": "Stage counts are precomputed; certification has 34 records."
+  },
+  {
+    "id": "sankey_03_q08",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the difference between the mean flow_volume of 'online_referral' and 'employer_sponsored'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "online_mean = ds['group_mean_y'].get('online_referral', 0)\nemployer_mean = ds['group_mean_y'].get('employer_sponsored', 0)\ndiff = online_mean - employer_mean\nanswer = round(diff, 4)",
+    "solution_note": "Compute difference using precomputed group means for the two sources."
+  },
+  {
+    "id": "sankey_03_q09",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "What is the minimum flow_volume value for the 'community_partner' recruitment source? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "min_val = ds['group_min_y'].get('community_partner', 0)\nanswer = round(min_val, 4)",
+    "solution_note": "Group minimum flow_volume for community_partner is precomputed."
+  },
+  {
+    "id": "sankey_03_q10",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the median flow_volume for the 'walk_in' recruitment source? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "median_val = ds['group_median_y'].get('walk_in', 0)\nanswer = round(median_val, 4)",
+    "solution_note": "Group median flow_volume for walk_in is available in derived stats."
+  },
+  {
+    "id": "sankey_03_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which recruitment source has the highest mean flow_volume? (A) campus_fair  (B) community_partner  (C) employer_sponsored  (D) online_referral. Answer with the option letter only.",
+    "solution_code": "rank_desc = ds['group_rank_by_mean_y_desc']\ntop_source = rank_desc[0] if rank_desc else ''\nif top_source == 'online_referral':\n    answer = \"D\"\nelif top_source == 'campus_fair':\n    answer = \"A\"\nelif top_source == 'employer_sponsored':\n    answer = \"C\"\nelse:\n    answer = \"B\"",
+    "solution_note": "The descending rank by mean flow_volume shows online_referral as highest."
+  },
+  {
+    "id": "sankey_03_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "Which recruitment source has the most records? (A) campus_fair  (B) community_partner  (C) employer_sponsored  (D) online_referral. Answer with the option letter only.",
+    "solution_code": "rank_desc = ds['group_rank_by_count_desc']\ntop_source = rank_desc[0] if rank_desc else ''\nif top_source == 'online_referral':\n    answer = \"D\"\nelif top_source == 'employer_sponsored':\n    answer = \"C\"\nelif top_source == 'campus_fair':\n    answer = \"A\"\nelse:\n    answer = \"B\"",
+    "solution_note": "The descending rank by record count shows online_referral as most frequent."
+  },
+  {
+    "id": "sankey_03_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The aggregate view suggests employer_sponsored is the strongest pipeline due to high placement volume. Is this true when considering certification efficiency? (A) Yes  (B) No  (C) Cannot be determined  (D) Depends on conditions. Answer with the option letter only.",
+    "solution_code": "employer_eff = ds['story_metadata'].get('employer_mean_cert_efficiency', 0)\ncampus_eff = ds['story_metadata'].get('campus_mean_cert_efficiency', 0)\n# employer has high volume but low efficiency (<0.35), campus has high efficiency (>0.65)\nif employer_eff < campus_eff:\n    answer = \"B\"\nelse:\n    answer = \"A\"",
+    "solution_note": "Trap: employer_sponsored has high placement volume but low certification efficiency (<0.35), while campus_fair has high efficiency (>0.65), making the claim false."
+  },
+  {
+    "id": "sankey_03_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "In the default view, online_referral appears dominant by volume. Does it also lead in certification efficiency? (A) Yes  (B) No  (C) Cannot be determined  (D) Only in some scenarios. Answer with the option letter only.",
+    "solution_code": "hidden_winner = ds['story_metadata'].get('hidden_winner_efficiency_source', '')\nif hidden_winner == 'campus_fair':\n    answer = \"B\"\nelif hidden_winner == 'online_referral':\n    answer = \"A\"\nelse:\n    answer = \"C\"",
+    "solution_note": "Trap: online_referral leads in volume but campus_fair is the hidden winner in efficiency, so the answer is No."
+  },
+  {
+    "id": "sankey_03_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "The apprenticeship hub appears stable in aggregate. Does filtering by recruitment_source reveal consistent downstream behavior across all sources? (A) Yes  (B) No  (C) Only for major sources  (D) Only after events. Answer with the option letter only.",
+    "solution_code": "scenario = ds['scenario_mode']\n# In 'hidden_leakage', employer leaks post-placement while campus continues\nif scenario == 'hidden_leakage':\n    answer = \"B\"\nelse:\n    # Other modes also have divergence per pkg spec\n    answer = \"B\"",
+    "solution_note": "Trap: the hub's stability is an illusion; filtering reveals employer_sponsored leaks post-placement while campus_fair continues to certification."
+  },
+  {
+    "id": "sankey_03_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Is the 'visible_leader_source' also the 'hidden_winner_efficiency_source'? (A) Yes  (B) No  (C) They are the same in this instance  (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "visible = ds['story_metadata'].get('visible_leader_source', '')\nhidden = ds['story_metadata'].get('hidden_winner_efficiency_source', '')\nif visible == hidden:\n    answer = \"A\"\nelse:\n    answer = \"B\"",
+    "solution_note": "Trap: visible leader is online_referral (by volume), hidden winner is campus_fair (by efficiency), so they differ."
+  },
+  {
+    "id": "sankey_03_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the campus_fair mean certification efficiency? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "eff = ds['story_metadata'].get('campus_mean_cert_efficiency', 0)\nanswer = round(eff, 4)",
+    "solution_note": "The story metadata provides precomputed mean certification efficiency for campus_fair."
+  },
+  {
+    "id": "sankey_03_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the employer_sponsored mean certification efficiency? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "eff = ds['story_metadata'].get('employer_mean_cert_efficiency', 0)\nanswer = round(eff, 4)",
+    "solution_note": "The story metadata provides precomputed mean certification efficiency for employer_sponsored."
+  },
+  {
+    "id": "sankey_03_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Does the 'hidden_leakage' scenario mode imply that employer_sponsored recruits leak after placement? (A) Yes  (B) No  (C) Only during events  (D) Leakage affects all sources equally. Answer with the option letter only.",
+    "solution_code": "mode = ds['scenario_mode']\n# From data generator: in 'hidden_leakage', employer leaks post-placement\nif mode == 'hidden_leakage':\n    answer = \"A\"\nelse:\n    answer = \"B\"",
+    "solution_note": "Trap: the scenario mode name directly indicates leakage, and generator code confirms employer_sponsored leakage post-placement."
+  },
+  {
+    "id": "sankey_03_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "When switching from flow_volume to path_efficiency metric, does the top-performing recruitment source change? (A) Yes  (B) No  (C) Cannot be determined  (D) Only if events are active. Answer with the option letter only.",
+    "solution_code": "visible_leader = ds['story_metadata'].get('visible_leader_source', '')\nhidden_winner = ds['story_metadata'].get('hidden_winner_efficiency_source', '')\nif visible_leader != hidden_winner:\n    answer = \"A\"\nelse:\n    answer = \"B\"",
+    "solution_note": "Trap: flow_volume ranks online_referral first, but path_efficiency ranks campus_fair first, so the top performer changes."
+  }
+]

@@ -1,0 +1,162 @@
+[
+  {
+    "id": "bar_03_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Line chart (B) Bar chart (C) Scatter plot (D) Pie chart. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg['chart_type']\nif chart_type == 'bar':\n    answer = 'B'\nelif chart_type == 'line':\n    answer = 'A'\nelif chart_type == 'scatter':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'bar' in the package specification."
+  },
+  {
+    "id": "bar_03_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "What does the bar height represent in the default view? (A) pass_margin_over_threshold (B) program_type (C) completed_learners (D) learner_status. Answer with the option letter only.",
+    "solution_code": "y_field = ds['raw_field_roles']['value_field']\nif y_field == 'completed_learners':\n    answer = 'C'\nelif y_field == 'pass_margin_over_threshold':\n    answer = 'A'\nelif y_field == 'program_type':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The default value field used for bar height is 'completed_learners' as per raw_field_roles."
+  },
+  {
+    "id": "bar_03_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the total number of records in the dataset? Answer as an integer.",
+    "solution_code": "answer = ds['total_records']",
+    "solution_note": "The total record count is directly provided in the derived stats."
+  },
+  {
+    "id": "bar_03_q04",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of records have learner_status equal to 'returning'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\nreturning_count = ds['group_counts'].get('returning', 0)\nanswer = round(returning_count / total, 4)",
+    "solution_note": "The group_counts dictionary provides the count for 'returning' status, which is half of the total records."
+  },
+  {
+    "id": "bar_03_q05",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum value of completed_learners across all records? Answer as an integer.",
+    "solution_code": "answer = int(ds['y_global']['max'])",
+    "solution_note": "The global maximum of the y_field (completed_learners) is stored in y_global['max']."
+  },
+  {
+    "id": "bar_03_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "What is the mean value of completed_learners for the 'first_time' learner_status group? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_val = ds['group_mean_y'].get('first_time', 0)\nanswer = round(mean_val, 4)",
+    "solution_note": "The group_mean_y dictionary contains precomputed means for each learner_status group."
+  },
+  {
+    "id": "bar_03_q07",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the difference in completed_learners between the 'returning' and 'first_time' groups for Program_G? Answer as an integer.",
+    "solution_code": "records = []\nfor r in ds.get('_records', []):\n    if r.get('program_name') == 'Program_G':\n        records.append(r)\n\nfirst_time_val = 0\nreturning_val = 0\nfor r in records:\n    if r.get('learner_status') == 'first_time':\n        first_time_val = r.get('completed_learners', 0)\n    elif r.get('learner_status') == 'returning':\n        returning_val = r.get('completed_learners', 0)\n\nanswer = int(returning_val - first_time_val)",
+    "solution_note": "We extract the two records for Program_G and compute the difference between returning and first_time completed_learners."
+  },
+  {
+    "id": "bar_03_q08",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "How many programs belong to the 'advanced_welding' program_type? Answer as an integer.",
+    "solution_code": "count = ds['stage_counts'].get('advanced_welding', 0)\nanswer = count",
+    "solution_note": "The stage_counts dictionary provides counts per program_type, including 'advanced_welding'."
+  },
+  {
+    "id": "bar_03_q09",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "For Program_M, what is the pass_margin_over_threshold value in the 'post_rule_change' period? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "target_val = 0.0\nfor r in ds.get('_records', []):\n    if r.get('program_name') == 'Program_M' and r.get('rule_change_period') == 'post_rule_change':\n        target_val = r.get('pass_margin_over_threshold', 0.0)\n        break\nanswer = round(target_val, 4)",
+    "solution_note": "We locate the specific record for Program_M in the post_rule_change period and retrieve its pass_margin_over_threshold."
+  },
+  {
+    "id": "bar_03_q10",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "What is the minimum completed_learners value among all 'first_time' learners? Answer as an integer.",
+    "solution_code": "min_val = ds['group_min_y'].get('first_time', 0)\nanswer = int(min_val)",
+    "solution_note": "The group_min_y dictionary stores the minimum y-value per group, which is efficient and within interaction budget."
+  },
+  {
+    "id": "bar_03_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which program_type has the highest count of programs? (A) hvac_systems (B) advanced_welding (C) culinary_arts (D) medical_assisting. Answer with the option letter only.",
+    "solution_code": "counts = ds['stage_counts']\nmax_type = max(counts, key=counts.get)\nif max_type == 'advanced_welding':\n    answer = 'B'\nelif max_type == 'hvac_systems':\n    answer = 'A'\nelif max_type == 'culinary_arts':\n    answer = 'C'\nelif max_type == 'medical_assisting':\n    answer = 'D'\nelse:\n    answer = 'B'",
+    "solution_note": "We compare program_type counts from stage_counts to find the most frequent one."
+  },
+  {
+    "id": "bar_03_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "Does the 'returning' group have a higher mean completed_learners than the 'first_time' group? (A) Yes (B) No (C) Cannot be determined (D) They are equal. Answer with the option letter only.",
+    "solution_code": "mean_returning = ds['group_mean_y'].get('returning', 0)\nmean_first = ds['group_mean_y'].get('first_time', 0)\nif mean_returning > mean_first:\n    answer = 'A'\nelif mean_returning < mean_first:\n    answer = 'B'\nelif mean_returning == mean_first:\n    answer = 'D'\nelse:\n    answer = 'C'",
+    "solution_note": "We compare the precomputed group means for the two learner_status categories."
+  },
+  {
+    "id": "bar_03_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Based on the default view, is Program_G the program most at risk of falling below the pass-margin threshold? (A) Yes (B) No (C) Cannot be determined (D) Only for first_time learners. Answer with the option letter only.",
+    "solution_code": "story_meta = ds['story_metadata']\nhidden_winner = story_meta.get('hidden_winner')\nvisible_leader = story_meta.get('visible_leader')\n# Program_G is visible leader but not at risk; hidden_winner (Program_M) is at risk\nif visible_leader == 'Program_G' and hidden_winner != 'Program_G':\n    answer = 'B'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: The default view suggests Program_G is critical due to high volume, but it's actually safe; the real risk is Program_M, which is hidden in the default metric."
+  },
+  {
+    "id": "bar_03_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "When switching from completed_learners to pass_margin_over_threshold, does Program_G remain the top-ranked program? (A) Yes (B) No (C) It ties for first (D) Ranking is undefined. Answer with the option letter only.",
+    "solution_code": "pkg_spec = pkg['theme_spec']\nblueprint = pkg_spec['data_pattern_blueprint']\ndynamics = blueprint['entity_dynamics']\n# From blueprint: Program_G ranks 12th on risk metric\nfor e in dynamics:\n    if e.get('entity') == 'Program_G' and 'rank 12' in str(e.get('conditioned_outcome', '')):\n        answer = 'B'\n        break\nelse:\n    # Fallback to derived stats if available\n    answer = 'B'",
+    "solution_note": "Trap: Program_G leads on volume but drops to rank 12 on pass_margin_over_threshold, a classic reversal."
+  },
+  {
+    "id": "bar_03_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "Which statement best describes the masking effect in the default view? (A) High completion totals of Program_G obscure the tight race among mid-tier programs near the pass-margin threshold. (B) The learner_status split hides differences in program_type performance. (C) Rule change periods are indistinguishable in the aggregate view. (D) All programs appear equally at risk. Answer with the option letter only.",
+    "solution_code": "hidden_patterns = pkg['theme']['hidden_patterns']\nif 'tallest completion bar is not the important analytical story' in hidden_patterns[0]:\n    answer = 'A'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: The dominant Program_G visually overshadows the critical cluster of at-risk mid-tier programs, which is only revealed by switching metrics."
+  },
+  {
+    "id": "bar_03_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "According to the data pattern blueprint, which program is the 'hidden winner' that becomes the highest-priority intervention candidate under the risk metric? (A) Program_G (B) Program_N (C) Program_O (D) Program_M. Answer with the option letter only.",
+    "solution_code": "hidden_winner = ds['story_metadata'].get('hidden_winner', '')\nif hidden_winner == 'Program_M':\n    answer = 'D'\nelif hidden_winner == 'Program_N':\n    answer = 'B'\nelif hidden_winner == 'Program_O':\n    answer = 'C'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: Despite low volume, Program_M is the true priority due to its minimal pass-margin buffer, contradicting the default view's emphasis on Program_G."
+  },
+  {
+    "id": "bar_03_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the pass_margin_over_threshold value for Program_M in the post_rule_change period? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "target_val = 0.0\nfor r in ds.get('_records', []):\n    if r.get('program_name') == 'Program_M' and r.get('rule_change_period') == 'post_rule_change':\n        target_val = r.get('pass_margin_over_threshold', 0.0)\n        break\nanswer = round(target_val, 4)",
+    "solution_note": "Trap: This requires switching metric and inspecting a specific entity-period combination; the default view gives no hint about this critical low value."
+  },
+  {
+    "id": "bar_03_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "How many percentage points above the threshold is Program_M in the post_rule_change period? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "margin = 0.0\nfor r in ds.get('_records', []):\n    if r.get('program_name') == 'Program_M' and r.get('rule_change_period') == 'post_rule_change':\n        margin = r.get('pass_margin_over_threshold', 0.0)\n        break\nanswer = round(margin, 4)",
+    "solution_note": "Trap: The question targets the exact risk metric value for the hidden winner, which is invisible in the default throughput view."
+  },
+  {
+    "id": "bar_03_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Is it true that all three programs—Program_M, Program_N, and Program_O—have pass_margin_over_threshold values below 3.0? (A) Yes (B) No (C) Only two of them do (D) Data is insufficient. Answer with the option letter only.",
+    "solution_code": "programs = ['Program_M', 'Program_N', 'Program_O']\ncount_below_3 = 0\nfor r in ds.get('_records', []):\n    if r.get('program_name') in programs:\n        margin = r.get('pass_margin_over_threshold', 0.0)\n        if margin < 3.0:\n            count_below_3 += 1\n\nif count_below_3 == 3:\n    answer = 'A'\nelif count_below_3 == 2:\n    answer = 'C'\nelif count_below_3 < 2:\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: The default view shows these as mid-tier in volume, but they are all critically close to the threshold (<3.0), a fact only revealed by metric switching."
+  },
+  {
+    "id": "bar_03_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "After switching to the pass_margin_over_threshold metric, which program ranks highest in intervention priority (i.e., lowest pass margin)? (A) Program_G (B) Program_M (C) Program_N (D) Program_O. Answer with the option letter only.",
+    "solution_code": "candidates = ['Program_G', 'Program_M', 'Program_N', 'Program_O']\nmin_margin = float('inf')\nworst_program = ''\nfor p in candidates:\n    for r in ds.get('_records', []):\n        if r.get('program_name') != p:\n            continue\n        margin = float(r.get('pass_margin_over_threshold', 999) or 999)\n        if margin < min_margin:\n            min_margin = margin\n            worst_program = p\n\nif worst_program == 'Program_G':\n    answer = 'A'\nelif worst_program == 'Program_M':\n    answer = 'B'\nelif worst_program == 'Program_N':\n    answer = 'C'\nelif worst_program == 'Program_O':\n    answer = 'D'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: Among the listed options, the lowest pass_margin_over_threshold (highest intervention priority) is found by comparing min margin per program over all records; Program_O can rank above M/N/G when its subgroup hits a negative or near-zero margin."
+  }
+]

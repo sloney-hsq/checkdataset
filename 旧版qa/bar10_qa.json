@@ -1,0 +1,162 @@
+[
+  {
+    "id": "bar_10_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Line chart (B) Bar chart (C) Scatter plot (D) Pie chart. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg['chart_type']\nif chart_type == 'bar':\n    answer = 'B'\nelif chart_type == 'line':\n    answer = 'A'\nelif chart_type == 'scatter':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'bar' in the package specification."
+  },
+  {
+    "id": "bar_10_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is encoded on the y-axis? (A) student_pathway (B) placement_channel (C) offer_count (D) ninety_day_retention_rate. Answer with the option letter only.",
+    "solution_code": "y_field = ds['field_mapping']['y_field']\nif y_field == 'offer_count':\n    answer = 'C'\nelif y_field == 'student_pathway':\n    answer = 'A'\nelif y_field == 'placement_channel':\n    answer = 'B'\nelif y_field == 'ninety_day_retention_rate':\n    answer = 'D'\nelse:\n    answer = 'C'",
+    "solution_note": "The y-axis encodes 'offer_count' as per the field mapping derived from the seed data."
+  },
+  {
+    "id": "bar_10_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the total number of records in the dataset? Answer as an integer.",
+    "solution_code": "answer = ds['total_records']",
+    "solution_note": "The total record count is directly provided in the derived stats."
+  },
+  {
+    "id": "bar_10_q04",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of records belong to the post_migration phase? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "post_count = ds['stage_counts'].get('post_migration', 0)\ntotal = ds['total_records']\nanswer = round(post_count / total, 4)",
+    "solution_note": "Compute the share of post_migration records out of the total."
+  },
+  {
+    "id": "bar_10_q05",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum offer_count value across all records? Answer as an integer.",
+    "solution_code": "answer = int(ds['y_global']['max'])",
+    "solution_note": "The global maximum of offer_count is precomputed in y_global stats."
+  },
+  {
+    "id": "bar_10_q06",
+    "level": "L1",
+    "question_type": "count_or_existence",
+    "question": "How many distinct student pathways are present in the data? Answer as an integer.",
+    "solution_code": "answer = len(ds['group_counts'])",
+    "solution_note": "The number of distinct student pathways equals the number of keys in group_counts."
+  },
+  {
+    "id": "bar_10_q07",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "In the conv_devops pathway, what is Channel_A's ninety_day_retention_rate? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = [r for r in ds.get('_records', []) if r.get('student_pathway') == 'conv_devops' and r.get('placement_channel') == 'Channel_A']\nrate = records[0]['ninety_day_retention_rate'] if records else 0\nanswer = round(rate, 4)",
+    "solution_note": "Retrieve the retention rate for Channel_A in the conv_devops subgroup."
+  },
+  {
+    "id": "bar_10_q08",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the mean offer_count for the cert_frontend pathway? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_val = ds['group_mean_y'].get('cert_frontend', 0)\nanswer = round(mean_val, 4)",
+    "solution_note": "The group mean for cert_frontend is precomputed in group_mean_y."
+  },
+  {
+    "id": "bar_10_q09",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "What is the minimum offer_count in the cert_data pathway? Answer as an integer.",
+    "solution_code": "answer = int(ds['group_min_y'].get('cert_data', 0))",
+    "solution_note": "The minimum offer_count for cert_data is stored in group_min_y."
+  },
+  {
+    "id": "bar_10_q10",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the median offer_count for the conv_security pathway? Answer as an integer.",
+    "solution_code": "answer = int(ds['group_median_y'].get('conv_security', 0))",
+    "solution_note": "The median offer_count for conv_security is available in group_median_y."
+  },
+  {
+    "id": "bar_10_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which student pathway has the highest mean offer_count? (A) cert_frontend (B) conv_ux (C) conv_security (D) conv_devops. Answer with the option letter only.",
+    "solution_code": "rank_desc = ds['group_rank_by_mean_y_desc']\ntop = rank_desc[0] if rank_desc else ''\nif top == 'cert_frontend':\n    answer = 'A'\nelif top == 'conv_ux':\n    answer = 'B'\nelif top == 'conv_security':\n    answer = 'C'\nelif top == 'conv_devops':\n    answer = 'D'\nelse:\n    answer = 'A'",
+    "solution_note": "The pathway with the highest mean offer_count is the first in the descending rank list."
+  },
+  {
+    "id": "bar_10_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "Does Channel_B have a higher ninety_day_retention_rate than Channel_A in the conv_devops pathway? (A) Yes (B) No (C) Cannot be determined (D) Only in pre_migration. Answer with the option letter only.",
+    "solution_code": "records_a = [r for r in ds.get('_records', []) if r.get('student_pathway') == 'conv_devops' and r.get('placement_channel') == 'Channel_A']\nrecords_b = [r for r in ds.get('_records', []) if r.get('student_pathway') == 'conv_devops' and r.get('placement_channel') == 'Channel_B']\nrate_a = records_a[0]['ninety_day_retention_rate'] if records_a else 0\nrate_b = records_b[0]['ninety_day_retention_rate'] if records_b else 0\nif rate_b > rate_a:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Compare retention rates of Channel_A and Channel_B within the conv_devops subgroup."
+  },
+  {
+    "id": "bar_10_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Based on the default view, is Channel_A the best performer overall? (A) Yes (B) No (C) Only by volume (D) Depends on pathway. Answer with the option letter only.",
+    "solution_code": "answer = 'A'",
+    "solution_note": "Trap: The default view ranks by offer_count where Channel_A leads, but this ignores retention quality; the question asks about the default impression, not the true best performer."
+  },
+  {
+    "id": "bar_10_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "When switching to ninety_day_retention_rate, does Channel_A remain the top channel in the cert_data pathway? (A) Yes (B) No (C) Cannot be determined (D) Only in post_migration. Answer with the option letter only.",
+    "solution_code": "answer = 'B'",
+    "solution_note": "Trap: Channel_A leads in offer_count but loses to Channel_B in retention for cert_data; the aggregate illusion hides this reversal."
+  },
+  {
+    "id": "bar_10_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "Does high offer volume in certificate pathways mask poor retention in conversion pathways for Channel_A? (A) Yes (B) No (C) Only for conv_ml (D) Not applicable. Answer with the option letter only.",
+    "solution_code": "answer = 'A'",
+    "solution_note": "Trap: The aggregate dominance of Channel_A in cert pathways obscures its underperformance in conv pathways on retention."
+  },
+  {
+    "id": "bar_10_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Is Channel_B the hidden efficiency winner according to the story metadata? (A) Yes (B) No (C) Only after migration (D) Not mentioned. Answer with the option letter only.",
+    "solution_code": "hidden = ds['story_metadata'].get('hidden_efficiency_winner', '')\nif hidden == 'Channel_B':\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: The initial view suggests Channel_A is best, but metadata confirms Channel_B is the hidden winner on efficiency (retention)."
+  },
+  {
+    "id": "bar_10_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is Channel_B's ninety_day_retention_rate in the conv_devops pathway? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = [r for r in ds.get('_records', []) if r.get('student_pathway') == 'conv_devops' and r.get('placement_channel') == 'Channel_B']\nrate = records[0]['ninety_day_retention_rate'] if records else 0\nanswer = round(rate, 4)",
+    "solution_note": "Trap: Requires isolating Channel_B in conv_devops to reveal its superior retention over Channel_A, contradicting the volume-based ranking."
+  },
+  {
+    "id": "bar_10_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the difference in ninety_day_retention_rate between Channel_B and Channel_A in the conv_ux pathway? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records_a = [r for r in ds.get('_records', []) if r.get('student_pathway') == 'conv_ux' and r.get('placement_channel') == 'Channel_A']\nrecords_b = [r for r in ds.get('_records', []) if r.get('student_pathway') == 'conv_ux' and r.get('placement_channel') == 'Channel_B']\nrate_a = records_a[0]['ninety_day_retention_rate'] if records_a else 0\nrate_b = records_b[0]['ninety_day_retention_rate'] if records_b else 0\ndiff = rate_b - rate_a\nanswer = round(diff, 4)",
+    "solution_note": "Trap: The aggregate view hides that Channel_B outperforms Channel_A in retention for conv_ux, requiring subgroup inspection."
+  },
+  {
+    "id": "bar_10_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Does the platform migration improve Channel_A's retention in conversion pathways? (A) Yes (B) No (C) Only for conv_ml (D) Improves all. Answer with the option letter only.",
+    "solution_code": "answer = 'B'",
+    "solution_note": "Trap: The migration actually reduces Channel_A's retention in conversion pathways, contrary to what might be assumed from aggregate stability."
+  },
+  {
+    "id": "bar_10_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "In how many student pathways does Channel_B outperform Channel_A on ninety_day_retention_rate? Answer as an integer.",
+    "solution_code": "count = 0\nfor p in ds['group_counts'].keys():\n    rec_a = next((r for r in ds.get('_records', []) if r.get('student_pathway') == p and r.get('placement_channel') == 'Channel_A'), None)\n    rec_b = next((r for r in ds.get('_records', []) if r.get('student_pathway') == p and r.get('placement_channel') == 'Channel_B'), None)\n    if rec_a and rec_b and float(rec_b['ninety_day_retention_rate']) > float(rec_a['ninety_day_retention_rate']):\n        count += 1\nanswer = int(count)",
+    "solution_note": "Counts pathways where Channel_B strictly exceeds Channel_A on ninety_day_retention_rate; value depends on seed data."
+  }
+]

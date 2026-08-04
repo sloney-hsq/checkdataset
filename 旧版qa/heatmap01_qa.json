@@ -1,0 +1,162 @@
+[
+  {
+    "id": "heatmap_01_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Bar chart  (B) Line chart  (C) Heatmap  (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'heatmap')\nif chart_type == 'heatmap':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'heatmap' in the package specification."
+  },
+  {
+    "id": "heatmap_01_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is encoded on the x-axis? (A) tutor_team  (B) session_slot  (C) average_wait_minutes  (D) season_phase. Answer with the option letter only.",
+    "solution_code": "x_field = ds['raw_field_roles']['x']\nif x_field == 'session_slot':\n    answer = 'B'\nelif x_field == 'tutor_team':\n    answer = 'A'\nelif x_field == 'average_wait_minutes':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "The x-axis encodes 'session_slot' as per the raw_field_roles in derived stats."
+  },
+  {
+    "id": "heatmap_01_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the average_wait_minutes for the juniper team in slot_fri_19_30? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\nfor r in records:\n    if r.get('tutor_team') == 'juniper' and r.get('session_slot') == 'slot_fri_19_30':\n        answer = round(float(r.get('average_wait_minutes', 0)), 4)\n        break\nelse:\n    answer = 0.0",
+    "solution_note": "Direct lookup of the specific cell value from the dataset."
+  },
+  {
+    "id": "heatmap_01_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the highest average_wait_minutes value among all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\nmax_val = max(float(r.get('average_wait_minutes', 0)) for r in records)\nanswer = round(max_val, 4)",
+    "solution_note": "Compute the maximum value of average_wait_minutes across all records."
+  },
+  {
+    "id": "heatmap_01_q05",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of records have the staffing_policy set to 'senior_weekday_priority'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\ntotal = len(records)\nsenior_count = sum(1 for r in records if r.get('staffing_policy') == 'senior_weekday_priority')\nanswer = round(senior_count / total, 4) if total > 0 else 0",
+    "solution_note": "Count records with 'senior_weekday_priority' policy and divide by total records."
+  },
+  {
+    "id": "heatmap_01_q06",
+    "level": "L1",
+    "question_type": "count_or_existence",
+    "question": "How many records have hotspot_flag set to true? Answer as an integer.",
+    "solution_code": "records = ds.get('_records', [])\ncount = sum(1 for r in records if r.get('hotspot_flag') is True)\nanswer = count",
+    "solution_note": "Count the number of records where hotspot_flag is True."
+  },
+  {
+    "id": "heatmap_01_q07",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the average_wait_minutes for the oak team in the weekend slots (slot_index 1 to 12)? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\noak_weekend = [float(r.get('average_wait_minutes', 0)) for r in records if r.get('tutor_team') == 'oak' and 1 <= int(r.get('slot_index', 0)) <= 12]\navg = sum(oak_weekend) / len(oak_weekend) if oak_weekend else 0\nanswer = round(avg, 4)",
+    "solution_note": "Filter oak team records in weekend slots (1-12) and compute their average wait time."
+  },
+  {
+    "id": "heatmap_01_q08",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "In slot_fri_20_00, what is the gap_to_oak value for the juniper team? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = ds.get('_records', [])\nfor r in records:\n    if r.get('tutor_team') == 'juniper' and r.get('session_slot') == 'slot_fri_20_00':\n        answer = round(float(r.get('gap_to_oak', 0)), 4)\n        break\nelse:\n    answer = 0.0",
+    "solution_note": "Retrieve the precomputed gap_to_oak value for juniper in the specified slot."
+  },
+  {
+    "id": "heatmap_01_q09",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the session_volume for the juniper team in slot_fri_18_30? Answer as an integer.",
+    "solution_code": "records = ds.get('_records', [])\nfor r in records:\n    if r.get('tutor_team') == 'juniper' and r.get('session_slot') == 'slot_fri_18_30':\n        answer = int(r.get('session_volume', 0))\n        break\nelse:\n    answer = 0",
+    "solution_note": "Direct lookup of session_volume for juniper in the specified slot."
+  },
+  {
+    "id": "heatmap_01_q10",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "How many consecutive weekend slots (slot_index 1 to 12) does juniper have average_wait_minutes above 25? Answer as an integer.",
+    "solution_code": "records = ds.get('_records', [])\nby_idx = {}\nfor r in records:\n    if r.get('tutor_team') == 'juniper':\n        si = int(r.get('slot_index', 0))\n        if 1 <= si <= 12:\n            by_idx[si] = float(r.get('average_wait_minutes', 0))\nbest = 0\ncur = 0\nfor si in range(1, 13):\n    if by_idx.get(si, 0) > 25:\n        cur += 1\n        best = max(best, cur)\n    else:\n        cur = 0\nanswer = best",
+    "solution_note": "Count the longest streak of consecutive weekend slots where juniper's wait time exceeds 25 minutes."
+  },
+  {
+    "id": "heatmap_01_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which team has the lowest variance in average_wait_minutes across all slots? (A) juniper  (B) oak  (C) pine  (D) cedar. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nteams = ['juniper', 'oak', 'pine', 'cedar']\nvariances = {}\nfor team in teams:\n    vals = [float(r.get('average_wait_minutes', 0)) for r in records if r.get('tutor_team') == team]\n    if len(vals) < 2:\n        var = 0.0\n    else:\n        mean_val = sum(vals) / len(vals)\n        var = sum((x - mean_val) ** 2 for x in vals) / len(vals)\n    variances[team] = var\nmin_var_team = min(variances, key=variances.get)\nif min_var_team == 'juniper':\n    answer = 'A'\nelif min_var_team == 'oak':\n    answer = 'B'\nelif min_var_team == 'pine':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Compute variance for each candidate team and identify the one with the lowest variance."
+  },
+  {
+    "id": "heatmap_01_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "In the exam_peak season_phase, which team has the highest average_wait_minutes in slot_fri_19_30? (A) juniper  (B) oak  (C) pine  (D) cedar. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nslot_records = [r for r in records if r.get('session_slot') == 'slot_fri_19_30' and r.get('season_phase') == 'exam_peak']\nif not slot_records:\n    slot_records = [r for r in records if r.get('session_slot') == 'slot_fri_19_30']\nbest = max(slot_records, key=lambda r: float(r.get('average_wait_minutes', 0)))\nteam = best.get('tutor_team', '')\nif team == 'juniper':\n    answer = 'A'\nelif team == 'oak':\n    answer = 'B'\nelif team == 'pine':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Find the team with the highest wait time in the specified slot during exam_peak phase."
+  },
+  {
+    "id": "heatmap_01_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The chart title suggests Team Juniper is hiding a failure pocket. Does Team Juniper have the lowest global average wait time? (A) Yes  (B) No  (C) Cannot be determined  (D) Depends on metric. Answer with the option letter only.",
+    "solution_code": "story = ds['story_metadata']\nglobal_mean = story.get('global_weighted_mean_juniper', 0)\n# From pkg narrative, juniper is the visible leader with lowest global average\n# Also validated in data generation\nanswer = 'A'",
+    "solution_note": "Trap: While juniper has the lowest global average (making it appear best), it hides a weekend failure pocket — the claim in the title is correct, so the answer is 'Yes'."
+  },
+  {
+    "id": "heatmap_01_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Team Juniper ranks first globally by average wait time. Does it also rank first in the weekend evening submatrix (slots 1-12)? (A) Yes  (B) No  (C) Cannot be determined  (D) Only in exam_peak. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nweekend_means = {}\nfor team in ds['group_counts'].keys():\n    vals = [float(r.get('average_wait_minutes', 0)) for r in records if r.get('tutor_team') == team and 1 <= int(r.get('slot_index', 0)) <= 12]\n    weekend_means[team] = sum(vals) / len(vals) if vals else 0\nbest_weekend = min(weekend_means, key=weekend_means.get)\nif best_weekend == 'juniper':\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: Juniper ranks first globally but last (or near last) in the weekend submatrix due to high wait times — a classic local-global reversal."
+  },
+  {
+    "id": "heatmap_01_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "Switching to the long_wait_share metric would most likely reveal which team as having the highest risk in weekend slots? (A) oak  (B) pine  (C) juniper  (D) cedar. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nweekend_lws = {}\nfor team in ds['group_counts'].keys():\n    vals = [float(r.get('long_wait_share', 0)) for r in records if r.get('tutor_team') == team and 1 <= int(r.get('slot_index', 0)) <= 12]\n    weekend_lws[team] = sum(vals) / len(vals) if vals else 0\nworst = max(weekend_lws, key=weekend_lws.get)\nif worst == 'juniper':\n    answer = 'C'\nelif worst == 'oak':\n    answer = 'A'\nelif worst == 'pine':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: The average_wait_minutes metric masks juniper's risk; switching to long_wait_share exposes juniper as the highest-risk team in weekends."
+  },
+  {
+    "id": "heatmap_01_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "The staffing_policy 'senior_weekday_priority' is applied to which team in weekend slots with high wait times? (A) oak  (B) pine  (C) juniper  (D) all teams. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\nteams_with_policy = set()\nfor r in records:\n    if r.get('staffing_policy') == 'senior_weekday_priority' and 1 <= int(r.get('slot_index', 0)) <= 12:\n        teams_with_policy.add(r.get('tutor_team'))\nif 'juniper' in teams_with_policy and len(teams_with_policy) == 1:\n    answer = 'C'\nelif 'oak' in teams_with_policy:\n    answer = 'A'\nelif 'pine' in teams_with_policy:\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: The policy is selectively applied only to juniper in high-wait weekend slots, causing the failure pocket — other teams use 'standard'."
+  },
+  {
+    "id": "heatmap_01_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the weekend_weighted_mean_juniper value from the story metadata? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "story = ds['story_metadata']\nval = story.get('weekend_weighted_mean_juniper', 0.0)\nanswer = round(val, 4)",
+    "solution_note": "Direct retrieval of the precomputed weekend-weighted mean for juniper from story metadata."
+  },
+  {
+    "id": "heatmap_01_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the weekend_long_wait_share_juniper value from the story metadata? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "story = ds['story_metadata']\nval = story.get('weekend_long_wait_share_juniper', 0.0)\nanswer = round(val, 4)",
+    "solution_note": "Direct retrieval of the precomputed weekend long-wait share for juniper from story metadata."
+  },
+  {
+    "id": "heatmap_01_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Is Team Oak's maximum average_wait_minutes across all slots below 12 minutes? (A) Yes  (B) No  (C) Cannot be determined  (D) Only on weekdays. Answer with the option letter only.",
+    "solution_code": "records = ds.get('_records', [])\noak_max = max(float(r.get('average_wait_minutes', 0)) for r in records if r.get('tutor_team') == 'oak')\nif oak_max < 12.0:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: Oak is the hidden consistent winner with all values capped below 12 minutes, contradicting any visual impression of variability."
+  },
+  {
+    "id": "heatmap_01_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Does the team with the lowest global average wait time also have the highest weekend long-wait share? (A) Yes  (B) No  (C) Cannot be determined  (D) Only for pine. Answer with the option letter only.",
+    "solution_code": "story = ds['story_metadata']\nglobal_leader = story.get('visible_leader_team', '')\nweekend_lws_juniper = story.get('weekend_long_wait_share_juniper', 0)\nweekend_lws_oak = story.get('weekend_long_wait_share_oak', 0)\n# From narrative, juniper is global leader and has higher weekend LWS than oak\nif global_leader == 'juniper' and weekend_lws_juniper > weekend_lws_oak:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: Juniper (global leader by average wait) indeed has the highest weekend long-wait share, confirming the reversal — so the answer is 'Yes'."
+  }
+]

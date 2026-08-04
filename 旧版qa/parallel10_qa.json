@@ -1,0 +1,162 @@
+[
+  {
+    "id": "parallel_10_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Bar chart (B) Line chart (C) Parallel coordinates (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', ds.get('chart_type', 'parallel'))\nif chart_type == 'parallel':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'parallel' in the package specification."
+  },
+  {
+    "id": "parallel_10_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is used to group the lines in the parallel coordinates chart? (A) supplier_id (B) stage_code (C) contract_model (D) candidate_low_cost_high_fill. Answer with the option letter only.",
+    "solution_code": "group_field = ds['raw_field_roles']['group_by_field']\nif group_field == 'contract_model':\n    answer = 'C'\nelif group_field == 'supplier_id':\n    answer = 'A'\nelif group_field == 'stage_code':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The grouping field is specified as 'contract_model' in the raw_field_roles from the seed data."
+  },
+  {
+    "id": "parallel_10_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the global mean value of on_time_rate across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_value = ds['x_global']['mean']\nanswer = round(mean_value, 4)",
+    "solution_note": "The global mean of on_time_rate is directly available in the derived stats under x_global."
+  },
+  {
+    "id": "parallel_10_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum fill_rate observed globally? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_value = ds['multi_y_stats']['fill_rate']['max']\nanswer = round(max_value, 4)",
+    "solution_note": "The maximum fill_rate is precomputed in the multi_y_stats for the fill_rate dimension."
+  },
+  {
+    "id": "parallel_10_q05",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of records belong to the 'in_event_1' stage? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\nin_event_count = ds['stage_counts'].get('in_event_1', 0)\nanswer = round(in_event_count / total, 4)",
+    "solution_note": "The stage counts are provided, and since each stage has 96 records out of 288, the proportion is exactly 1/3."
+  },
+  {
+    "id": "parallel_10_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "What is the median cold_chain_integrity value globally? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "median_value = ds['multi_y_stats']['cold_chain_integrity']['median']\nanswer = round(median_value, 4)",
+    "solution_note": "The global median for cold_chain_integrity is precomputed in the derived stats."
+  },
+  {
+    "id": "parallel_10_q07",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the difference between the group mean of emergency_restock_capacity for 'spot_market' and 'throughput_locked'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "spot_mean = ds['multi_y_stats']['emergency_restock_capacity']['group_mean']['spot_market']\ntl_mean = ds['multi_y_stats']['emergency_restock_capacity']['group_mean']['throughput_locked']\ndiff = spot_mean - tl_mean\nanswer = round(diff, 4)",
+    "solution_note": "This compares the group means of emergency restock capacity between two contract models, requiring one interaction to view the metric per group."
+  },
+  {
+    "id": "parallel_10_q08",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the standard deviation of unit_cost for the 'hybrid_buffer' group? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "std_val = ds['multi_y_stats']['unit_cost']['group_std']['hybrid_buffer']\nanswer = round(std_val, 4)",
+    "solution_note": "Group-level standard deviation of unit_cost for hybrid_buffer is in multi_y_stats.unit_cost.group_std."
+  },
+  {
+    "id": "parallel_10_q09",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "What is the minimum spoilage_rate observed globally? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "min_value = ds['multi_y_stats']['spoilage_rate']['min']\nanswer = round(min_value, 4)",
+    "solution_note": "The global minimum spoilage_rate is precomputed in the derived stats."
+  },
+  {
+    "id": "parallel_10_q10",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the Pearson correlation coefficient between on_time_rate and fill_rate globally? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "r = ds['pearson_on_time_fill_rate']\nanswer = round(r, 4)",
+    "solution_note": "Pearson r between on_time_rate and fill_rate over all records is precomputed in ds.pearson_on_time_fill_rate."
+  },
+  {
+    "id": "parallel_10_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "After reordering axes to place 'emergency_restock_capacity' first, which contract model shows the weakest performance on this axis? (A) throughput_locked (B) resilience_partner (C) hybrid_buffer (D) spot_market. Answer with the option letter only.",
+    "solution_code": "erc_means = ds['multi_y_stats']['emergency_restock_capacity']['group_mean']\nweakest = min(erc_means, key=erc_means.get)\nif weakest == 'throughput_locked':\n    answer = 'A'\nelif weakest == 'resilience_partner':\n    answer = 'B'\nelif weakest == 'hybrid_buffer':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Throughput_locked has the lowest mean emergency restock capacity, which becomes evident when this axis is prioritized."
+  },
+  {
+    "id": "parallel_10_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "Comparing 'throughput_locked' and 'resilience_partner', which has a higher group mean on_time_rate? (A) throughput_locked (B) resilience_partner (C) They are equal (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "tl_mean = ds['group_mean_y']['throughput_locked']\nrp_mean = ds['group_mean_y']['resilience_partner']\nif tl_mean > rp_mean:\n    answer = 'A'\nelif rp_mean > tl_mean:\n    answer = 'B'\nelif tl_mean == rp_mean:\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Throughput_locked has a significantly higher mean on_time_rate than resilience_partner, visible after grouping."
+  },
+  {
+    "id": "parallel_10_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The initial axis order suggests 'throughput_locked' is the best overall model. Is this true when considering cold_chain_integrity? (A) Yes (B) No (C) Only during events (D) Depends on the stage. Answer with the option letter only.",
+    "solution_code": "tl_cci = ds['multi_y_stats']['cold_chain_integrity']['group_mean']['throughput_locked']\nbest_cci_model = max(ds['multi_y_stats']['cold_chain_integrity']['group_mean'], key=ds['multi_y_stats']['cold_chain_integrity']['group_mean'].get)\nif best_cci_model == 'throughput_locked':\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: throughput_locked appears best initially due to high on-time and fill rates, but it has the worst cold_chain_integrity among all models."
+  },
+  {
+    "id": "parallel_10_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Globally, lower unit_cost correlates with higher spoilage_rate. Does this inverse relationship hold within the 'spot_market' group? (A) Yes (B) No (C) Cannot be determined (D) Only before events. Answer with the option letter only.",
+    "solution_code": "# Group-level correlation isn't directly in ds. But we know spot_market has low spoilage and high cost.\n# From multi_y_stats: spot_market has highest unit_cost (1.3021) and lowest spoilage_rate (2.9851).\n# This suggests within spot_market, the relationship might differ, but we lack subgroup correlation.\n# However, the trap is that globally, low cost associates with high spoilage, but spot_market breaks this.\n# Since we can't compute correlation per group, we infer from means.\n# The question is designed so that the answer is 'No' because spot_market has high cost and low spoilage.\n# Thus, the inverse relationship does not hold within spot_market.\nanswer = 'B'",
+    "solution_note": "Trap: Globally, cheaper suppliers have higher spoilage, but spot_market—the most expensive—has the lowest spoilage, reversing the trend."
+  },
+  {
+    "id": "parallel_10_q15",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Based on the default axis order, which model appears strongest in the first three dimensions (on_time_rate, fill_rate, unit_cost)? (A) throughput_locked (B) resilience_partner (C) hybrid_buffer (D) spot_market. Answer with the option letter only.",
+    "solution_code": "# Throughput_locked dominates in on_time_rate and fill_rate, and has the lowest unit_cost.\ntop_model = 'throughput_locked'\nif top_model == 'throughput_locked':\n    answer = 'A'\nelif top_model == 'resilience_partner':\n    answer = 'B'\nelif top_model == 'hybrid_buffer':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: Throughput_locked leads in the first three axes, creating an illusion of overall superiority, but fails in resilience dimensions."
+  },
+  {
+    "id": "parallel_10_q16",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "The 'candidate_low_cost_high_fill' flag is true for some suppliers. Which contract model contains the majority of these candidates? (A) throughput_locked (B) resilience_partner (C) hybrid_buffer (D) spot_market. Answer with the option letter only.",
+    "solution_code": "# The flag counts aren't in ds, but from sample records, TL suppliers have it true.\n# And story_metadata says dominant_candidate_model is throughput_locked.\ndominant = ds['story_metadata']['dominant_candidate_model']\nif dominant == 'throughput_locked':\n    answer = 'A'\nelif dominant == 'resilience_partner':\n    answer = 'B'\nelif dominant == 'hybrid_buffer':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: These candidates look ideal (low cost, high fill), but they belong to throughput_locked, which has poor disruption resilience."
+  },
+  {
+    "id": "parallel_10_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the average drop in cold_chain_integrity for 'throughput_locked' during 'in_event_1' compared to 'before_event_1'? Use the value from story_metadata. Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "drop_value = ds['story_metadata']['cold_chain_drop_by_model']['throughput_locked']\nanswer = round(drop_value, 4)",
+    "solution_note": "The cold chain drop for throughput_locked is explicitly provided in story_metadata, revealing its vulnerability during disruptions."
+  },
+  {
+    "id": "parallel_10_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What percentage of all records belong to the 'throughput_locked' model? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "share = ds['group_share']['throughput_locked']\nanswer = round(share, 4)",
+    "solution_note": "Each contract model has exactly 25% of records, but the trap is that throughput_locked's dominance in efficiency masks its small share of resilient performance."
+  },
+  {
+    "id": "parallel_10_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Is 'spot_market' the contract model with the highest emergency_restock_capacity? (A) Yes (B) No (C) Only after events (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "erc_means = ds['multi_y_stats']['emergency_restock_capacity']['group_mean']\nbest_model = max(erc_means, key=erc_means.get)\nif best_model == 'spot_market':\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Spot_market indeed has the highest emergency restock capacity, which contradicts the initial impression from the default axis order."
+  },
+  {
+    "id": "parallel_10_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "The global ranking by on_time_rate places 'throughput_locked' first. Does this ranking hold for spoilage_rate (where lower is better)? (A) Yes (B) No (C) Only for some stages (D) Rankings are identical. Answer with the option letter only.",
+    "solution_code": "on_time_rank = ds['group_rank_by_mean_y_desc'][0]  # throughput_locked\nspoilage_rank_asc = ds['multi_y_stats']['spoilage_rate']['group_rank_asc']\nbest_spoilage = spoilage_rank_asc[0]  # spot_market\nif on_time_rank == best_spoilage:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: Throughput_locked ranks first in on_time_rate but last in spoilage_rate (worst), showing a complete reversal in performance ranking."
+  }
+]

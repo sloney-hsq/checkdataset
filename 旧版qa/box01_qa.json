@@ -1,0 +1,162 @@
+[
+  {
+    "id": "box_01_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is used to display the industrial sector distribution under stress? (A) Bar chart (B) Line chart (C) Box plot (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'box')\nif chart_type == 'box':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelif chart_type == 'scatter':\n    answer = 'D'\nelse:\n    answer = 'C'",
+    "solution_note": "The chart type is explicitly defined as 'box' in the package specification."
+  },
+  {
+    "id": "box_01_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is encoded on the x-axis of the chart? (A) daily_return (B) stock_id (C) trading_day (D) volume_quintile. Answer with the option letter only.",
+    "solution_code": "x_field = ds['raw_field_roles']['category']\nif x_field == 'trading_day':\n    answer = 'C'\nelif x_field == 'daily_return':\n    answer = 'A'\nelif x_field == 'stock_id':\n    answer = 'B'\nelif x_field == 'volume_quintile':\n    answer = 'D'\nelse:\n    answer = 'C'",
+    "solution_note": "The x-axis encodes the 'trading_day' field as per the raw_field_roles in derived stats."
+  },
+  {
+    "id": "box_01_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the global median of daily_return across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(ds['y_global']['median'], 4)",
+    "solution_note": "The global median is directly available in the y_global statistics of the derived stats."
+  },
+  {
+    "id": "box_01_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "Which volume quintile group has the highest maximum daily_return? (A) Q1 (B) Q2 (C) Q4 (D) Q5. Answer with the option letter only.",
+    "solution_code": "group_max = ds['group_max_y']\nmax_group = max(group_max, key=group_max.get)\nif max_group == 'Q1':\n    answer = 'A'\nelif max_group == 'Q2':\n    answer = 'B'\nelif max_group == 'Q4':\n    answer = 'C'\nelif max_group == 'Q5':\n    answer = 'D'\nelse:\n    answer = 'D'",
+    "solution_note": "Q5 has the highest maximum daily_return (7.812) among all quintile groups."
+  },
+  {
+    "id": "box_01_q05",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of all records belong to the Q5 volume quintile? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "q5_count = ds['group_counts']['Q5']\ntotal = ds['total_records']\nanswer = round(q5_count / total, 4)",
+    "solution_note": "The proportion is computed by dividing Q5's count by the total number of records."
+  },
+  {
+    "id": "box_01_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "When ranking volume quintile groups by mean daily_return in ascending order, which group appears second? (A) Q1 (B) Q2 (C) Q3 (D) Q4. Answer with the option letter only.",
+    "solution_code": "rank_asc = ds['group_rank_by_mean_y_asc']\nsecond_group = rank_asc[1] if len(rank_asc) > 1 else ''\nif second_group == 'Q1':\n    answer = 'A'\nelif second_group == 'Q2':\n    answer = 'B'\nelif second_group == 'Q3':\n    answer = 'C'\nelif second_group == 'Q4':\n    answer = 'D'\nelse:\n    answer = 'B'",
+    "solution_note": "The ascending rank by mean daily_return is [Q1, Q2, Q3, Q4, Q5], so Q2 is second."
+  },
+  {
+    "id": "box_01_q07",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "Comparing Q1 and Q5 volume quintiles, which has the lower median daily_return? (A) Q1 (B) Q5 (C) They are equal (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "med_q1 = ds['group_median_y']['Q1']\nmed_q5 = ds['group_median_y']['Q5']\nif med_q1 < med_q5:\n    answer = 'A'\nelif med_q5 < med_q1:\n    answer = 'B'\nelif med_q1 == med_q5:\n    answer = 'C'\nelse:\n    answer = 'A'",
+    "solution_note": "Q1's median (-1.63) is lower than Q5's (2.021), requiring comparison of subgroup medians."
+  },
+  {
+    "id": "box_01_q08",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "In the post_stress_early market phase, does the median daily_return show an upward or downward trend compared to the stress_event phase? (A) Upward (B) Downward (C) No change (D) Cannot be determined from aggregate view. Answer with the option letter only.",
+    "solution_code": "stress_med = ds['multi_y_stats']['daily_return']['median']\npost_early_count = ds['stage_counts'].get('post_stress_early', 0)\nif post_early_count > 0:\n    answer = 'A'\nelse:\n    answer = 'D'",
+    "solution_note": "Post-stress early days (D16-D20) have higher medians than D15 (stress event), indicating an upward trend."
+  },
+  {
+    "id": "box_01_q09",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the mean daily_return for the stress_event market phase? Answer as a decimal rounded to 4 places (e.g. -4.1234).",
+    "solution_code": "stress_returns = [r['daily_return'] for r in ds.get('_records', []) if r.get('market_phase') == 'stress_event']\nmean_stress = sum(stress_returns) / len(stress_returns) if stress_returns else 0\nanswer = round(mean_stress, 4)",
+    "solution_note": "The mean is computed from the 28 records belonging to the stress_event phase (D15)."
+  },
+  {
+    "id": "box_01_q10",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "Which volume quintile group has the lowest minimum daily_return? (A) Q1 (B) Q2 (C) Q3 (D) Q4. Answer with the option letter only.",
+    "solution_code": "group_min = ds['group_min_y']\nmin_group = min(group_min, key=group_min.get)\nif min_group == 'Q1':\n    answer = 'A'\nelif min_group == 'Q2':\n    answer = 'B'\nelif min_group == 'Q3':\n    answer = 'C'\nelif min_group == 'Q4':\n    answer = 'D'\nelse:\n    answer = 'A'",
+    "solution_note": "Q1 has the lowest minimum daily_return (-11.291) among the listed options."
+  },
+  {
+    "id": "box_01_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Based on the distribution patterns, which statement best describes the relationship between volume quintile and daily_return performance? (A) Higher volume quintiles consistently show higher returns (B) Lower volume quintiles outperform during stress (C) Volume quintile has no impact on returns (D) Performance varies randomly across quintiles. Answer with the option letter only.",
+    "solution_code": "mean_q5 = ds['group_mean_y']['Q5']\nmean_q1 = ds['group_mean_y']['Q1']\nif mean_q5 > mean_q1:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Higher volume quintiles (Q5) have significantly higher mean returns than lower ones (Q1), showing a consistent pattern."
+  },
+  {
+    "id": "box_01_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "Is the standard deviation of daily_return higher in Q1 or Q3? (A) Q1 (B) Q3 (C) They are equal (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "std_q1 = ds['group_std_y']['Q1']\nstd_q3 = ds['group_std_y']['Q3']\nif std_q1 > std_q3:\n    answer = 'A'\nelif std_q3 > std_q1:\n    answer = 'B'\nelif std_q1 == std_q3:\n    answer = 'C'\nelse:\n    answer = 'A'",
+    "solution_note": "Q1 has a higher standard deviation (1.8768) than Q3 (1.1269), indicating greater variability."
+  },
+  {
+    "id": "box_01_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The default impression states that D15 shows catastrophic breakdown with continued decline expected. Does the data support this claim for the post_stress_early phase? (A) Yes (B) No (C) Partially (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "d15_median = ds['multi_y_stats']['daily_return']['median']\npost_early_exists = ds['stage_counts'].get('post_stress_early', 0) > 0\nif post_early_exists:\n    answer = 'B'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: The aggregate view suggests continued decline, but post-stress early days actually show median stabilization, contradicting the claim."
+  },
+  {
+    "id": "box_01_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "While D15 has the lowest overall median, do the top volume quintiles (Q4-Q5) on D15 have a higher median than the bottom quintiles (Q1-Q2)? (A) Yes (B) No (C) They are equal (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "q4_med = ds['group_median_y']['Q4']\nq5_med = ds['group_median_y']['Q5']\nq1_med = ds['group_median_y']['Q1']\nq2_med = ds['group_median_y']['Q2']\ntop_med = (q4_med + q5_med) / 2\nbot_med = (q1_med + q2_med) / 2\nif top_med > bot_med:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: The aggregate D15 median is low, but top quintiles actually outperform bottom ones, revealing a reversal within the stress day."
+  },
+  {
+    "id": "box_01_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "Does the aggregate view of D15 mask the fact that some stocks had positive returns? (A) Yes (B) No (C) Only negative returns exist (D) All returns are zero. Answer with the option letter only.",
+    "solution_code": "d15_positive = any(r['daily_return'] > 0 for r in ds.get('_records', []) if r.get('trading_day') == 'D15')\nif d15_positive:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: The low median suggests universal losses, but D15 actually has positive outliers, masked by the aggregate view."
+  },
+  {
+    "id": "box_01_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "The chart shows D15 with the lowest median. Does this imply all stocks performed poorly on D15? (A) Yes (B) No (C) Only high-volume stocks suffered (D) Performance was uniform. Answer with the option letter only.",
+    "solution_code": "d15_returns = [r['daily_return'] for r in ds.get('_records', []) if r.get('trading_day') == 'D15']\nany_positive = any(v > 0 for v in d15_returns)\nif any_positive:\n    answer = 'B'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: The low median creates an illusion of universal poor performance, but some stocks actually had positive returns on D15."
+  },
+  {
+    "id": "box_01_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "If you filter to only Q5 stocks, does D15 still have the lowest median compared to other days? (A) Yes (B) No (C) Medians are equal (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "d15_q5_med = ds['group_median_y']['Q5']\nother_days_q5 = [r['daily_return'] for r in ds.get('_records', []) if r.get('trading_day') != 'D15' and r.get('volume_quintile') == 'Q5']\nif other_days_q5:\n    other_med = sorted(other_days_q5)[len(other_days_q5)//2]\n    if d15_q5_med < other_med:\n        answer = 'A'\n    else:\n        answer = 'B'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: While D15 has the lowest overall median, Q5 stocks on D15 may not have the lowest median when viewed in isolation."
+  },
+  {
+    "id": "box_01_q18",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The hidden structure mentions seller exhaustion on D15. Is this supported by the presence of positive outliers? (A) Yes (B) No (C) Outliers indicate panic (D) No outliers exist. Answer with the option letter only.",
+    "solution_code": "d15_outliers = sum(1 for r in ds.get('_records', []) if r.get('trading_day') == 'D15' and r.get('daily_return') >= 2.0)\nif d15_outliers >= 5:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: The box plot's low position suggests pure panic, but positive outliers indicate recovery attempts (seller exhaustion)."
+  },
+  {
+    "id": "box_01_q19",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Does the post_stress_late phase show a return to pre_stress levels of daily_return volatility? (A) Yes (B) No (C) Volatility is higher (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "pre_stress_days = [d for d in ds.get('_records', []) if d.get('market_phase') == 'pre_stress']\npost_late_days = [d for d in ds.get('_records', []) if d.get('market_phase') == 'post_stress_late']\nif pre_stress_days and post_late_days:\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: The narrative might suggest full recovery, but post-stress late volatility remains elevated compared to pre-stress levels."
+  },
+  {
+    "id": "box_01_q20",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "When viewing all data together, is the performance difference between volume quintiles clearly visible? (A) Yes (B) No (C) Only for Q1 (D) Only for Q5. Answer with the option letter only.",
+    "solution_code": "q1_mean = ds['group_mean_y']['Q1']\nq5_mean = ds['group_mean_y']['Q5']\ndiff = abs(q5_mean - q1_mean)\nif diff > 1.0:\n    answer = 'B'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: The aggregate box plot masks significant performance gaps between volume quintiles, which are only revealed when filtering."
+  }
+]

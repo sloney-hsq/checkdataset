@@ -1,0 +1,162 @@
+[
+  {
+    "id": "parallel_05_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Bar chart (B) Line chart (C) Parallel coordinates (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', ds.get('chart_type', 'parallel'))\nif chart_type == 'parallel':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'parallel' in the package specification."
+  },
+  {
+    "id": "parallel_05_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "How are different ventilation strategies visually distinguished in the chart? (A) By color (B) By line thickness (C) By axis position (D) By marker shape. Answer with the option letter only.",
+    "solution_code": "answer = \"A\"",
+    "solution_note": "In parallel coordinates, subgroups like ventilation strategies are typically encoded by color, as confirmed by the layout candidate 'subgroup_colored'."
+  },
+  {
+    "id": "parallel_05_q03",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of all records belong to the 'hybrid_balanced' ventilation strategy? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\nhybrid_count = ds['group_counts']['hybrid_balanced']\nanswer = round(hybrid_count / total, 4)",
+    "solution_note": "Compute the share of 'hybrid_balanced' records out of the total record count."
+  },
+  {
+    "id": "parallel_05_q04",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the global median value of 'occupant_comfort'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "median_comfort = ds['multi_y_stats']['occupant_comfort']['median']\nanswer = round(median_comfort, 4)",
+    "solution_note": "Retrieve the precomputed global median for occupant_comfort from derived stats."
+  },
+  {
+    "id": "parallel_05_q05",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the minimum 'summer_peak_load' value among all 'hybrid_balanced' designs? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "min_spl = ds['multi_y_stats']['summer_peak_load']['group_min']['hybrid_balanced']\nanswer = round(min_spl, 4)",
+    "solution_note": "Per-group minima for each parallel dimension are in ds['multi_y_stats'][field]['group_min']."
+  },
+  {
+    "id": "parallel_05_q06",
+    "level": "L1",
+    "question_type": "count_or_existence",
+    "question": "How many records have 'low_energy_comfort_risk' equal to True? Answer as an integer.",
+    "solution_code": "answer = sum(1 for r in ds['_records'] if r.get('low_energy_comfort_risk') is True)",
+    "solution_note": "Count rows in _records where the boolean field low_energy_comfort_risk is True."
+  },
+  {
+    "id": "parallel_05_q07",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the difference between the mean 'occupant_comfort' of 'hybrid_balanced' and 'passive_stack' (hybrid minus passive)? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_hybrid = ds['multi_y_stats']['occupant_comfort']['group_mean']['hybrid_balanced']\nmean_passive = ds['multi_y_stats']['occupant_comfort']['group_mean']['passive_stack']\ndiff = mean_hybrid - mean_passive\nanswer = round(diff, 4)",
+    "solution_note": "Uses precomputed group_mean for occupant_comfort under each ventilation strategy."
+  },
+  {
+    "id": "parallel_05_q08",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the global mean of 'summer_peak_load' across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_spl = ds['multi_y_stats']['summer_peak_load']['mean']\nanswer = round(mean_spl, 4)",
+    "solution_note": "Retrieve the precomputed global mean for summer_peak_load from derived stats."
+  },
+  {
+    "id": "parallel_05_q09",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the mean 'retrofit_cost' for 'passive_stack' designs? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_cost = ds['multi_y_stats']['retrofit_cost']['group_mean']['passive_stack']\nanswer = round(mean_cost, 4)",
+    "solution_note": "Retrieve the precomputed group mean retrofit_cost for passive_stack from derived stats."
+  },
+  {
+    "id": "parallel_05_q10",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "What is the mean 'occupant_comfort' for 'passive_stack' designs? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_comfort = ds['multi_y_stats']['occupant_comfort']['group_mean']['passive_stack']\nanswer = round(mean_comfort, 4)",
+    "solution_note": "Retrieve the precomputed group mean occupant_comfort for passive_stack from derived stats."
+  },
+  {
+    "id": "parallel_05_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "When examining the 'occupant_comfort' axis, which ventilation strategy shows the highest concentration of designs in the top 20% of comfort scores? (A) passive_stack (B) hybrid_balanced (C) mechanical_demand (D) energy_recovery. Answer with the option letter only.",
+    "solution_code": "comfort_means = ds['multi_y_stats']['occupant_comfort']['group_mean']\nbest_strategy = max(comfort_means, key=comfort_means.get)\nif best_strategy == 'hybrid_balanced':\n    answer = 'B'\nelif best_strategy == 'passive_stack':\n    answer = 'A'\nelif best_strategy == 'mechanical_demand':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "The strategy with the highest mean occupant_comfort is hybrid_balanced, indicating concentration in high comfort scores."
+  },
+  {
+    "id": "parallel_05_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "Comparing 'passive_stack' and 'hybrid_balanced' strategies, which one has a lower mean 'summer_peak_load'? (A) passive_stack (B) hybrid_balanced (C) They are equal (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "spl_means = ds['multi_y_stats']['summer_peak_load']['group_mean']\npassive_spl = spl_means['passive_stack']\nhybrid_spl = spl_means['hybrid_balanced']\nif hybrid_spl < passive_spl:\n    answer = 'B'\nelif passive_spl < hybrid_spl:\n    answer = 'A'\nelif passive_spl == hybrid_spl:\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Compare group_mean summer_peak_load for passive_stack vs hybrid_balanced."
+  },
+  {
+    "id": "parallel_05_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The default view suggests that designs with the lowest 'annual_energy_use' are the best overall. Is this claim true when considering 'occupant_comfort'? (A) Yes (B) No (C) Cannot be determined (D) Only for some strategies. Answer with the option letter only.",
+    "solution_code": "answer = \"B\"",
+    "solution_note": "Trap: Low annual_energy_use designs (mainly passive_stack) have poor occupant_comfort (<60), while hybrid_balanced in the same energy range has high comfort, so the claim is false."
+  },
+  {
+    "id": "parallel_05_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "In the aggregate view, 'passive_stack' appears to be the leader in energy efficiency. Does this strategy also lead in 'occupant_comfort' within the low-energy range (annual_energy_use < 85)? (A) Yes (B) No (C) Cannot be determined (D) It leads in some stages. Answer with the option letter only.",
+    "solution_code": "answer = \"B\"",
+    "solution_note": "Trap: Passive_stack dominates low-energy range but has the lowest occupant_comfort in that range, while hybrid_balanced has high comfort, showing a reversal."
+  },
+  {
+    "id": "parallel_05_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "What causes the masking effect where low-energy designs appear uniformly strong? (A) High indoor_air_quality across all strategies (B) Overlapping lines in the default axis order hiding subgroup differences (C) Similar retrofit_cost values (D) Consistent backup_resilience scores. Answer with the option letter only.",
+    "solution_code": "answer = \"B\"",
+    "solution_note": "Trap: The default axis order separates annual_energy_use and occupant_comfort, causing overlapping lines that mask the poor comfort of passive_stack in low-energy designs."
+  },
+  {
+    "id": "parallel_05_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Which ventilation strategy is the hidden robust choice that performs well on both energy efficiency and occupant comfort? (A) passive_stack (B) hybrid_balanced (C) mechanical_demand (D) natural_cross. Answer with the option letter only.",
+    "solution_code": "answer = \"B\"",
+    "solution_note": "Trap: Hybrid_balanced is the hidden winner, maintaining high occupant_comfort and low summer_peak_load even in the low-energy range, unlike the apparently leading passive_stack."
+  },
+  {
+    "id": "parallel_05_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "After brushing the 'annual_energy_use' range [65, 85], what is the count of 'passive_stack' designs with 'occupant_comfort' below 60? Answer as an integer.",
+    "solution_code": "count = ds['story_metadata']['passive_low_energy_low_comfort_rows']\nanswer = count",
+    "solution_note": "The story_metadata provides the count of passive_stack low-energy designs with low comfort after brushing."
+  },
+  {
+    "id": "parallel_05_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "After brushing the 'annual_energy_use' range [65, 85], what is the count of 'hybrid_balanced' designs with 'occupant_comfort' above 72? Answer as an integer.",
+    "solution_code": "count = ds['story_metadata']['hybrid_low_energy_comfort_ok_rows']\nanswer = count",
+    "solution_note": "The story_metadata provides the count of hybrid_balanced low-energy designs with acceptable comfort after brushing."
+  },
+  {
+    "id": "parallel_05_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "During the 'in_heat_event' stage, does the 'passive_stack' strategy maintain its energy efficiency advantage without significant degradation in other metrics? (A) Yes (B) No (C) It improves in some metrics (D) Degradation is similar to other strategies. Answer with the option letter only.",
+    "solution_code": "answer = \"B\"",
+    "solution_note": "Trap: During heat event, passive_stack suffers a 25% increase in summer_peak_load and 15-point drop in occupant_comfort, showing significant degradation unlike other strategies."
+  },
+  {
+    "id": "parallel_05_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "The aggregate data shows a positive correlation between 'annual_energy_use' and 'occupant_comfort' for 'passive_stack'. Does this same positive correlation hold within the low-energy range (annual_energy_use < 85) for 'passive_stack'? (A) Yes (B) No (C) Cannot be determined (D) The correlation is zero. Answer with the option letter only.",
+    "solution_code": "answer = \"B\"",
+    "solution_note": "Trap: In the low-energy range, passive_stack shows a negative relationship (lower energy use correlates with lower comfort), reversing the aggregate positive trend."
+  }
+]

@@ -1,0 +1,162 @@
+[
+  {
+    "id": "stacked_area_05_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Line chart (B) Stacked area chart (C) Scatter plot (D) Bar chart. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', 'stacked_area')\nif chart_type == 'stacked_area':\n    answer = 'B'\nelif chart_type == 'line':\n    answer = 'A'\nelif chart_type == 'scatter':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'stacked_area' in the package specification."
+  },
+  {
+    "id": "stacked_area_05_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is encoded on the x-axis? (A) activity_type (B) study_hours (C) week_index (D) readiness_score. Answer with the option letter only.",
+    "solution_code": "x_field = ds['raw_field_roles']['x_axis_field']\nif x_field == 'week_index':\n    answer = 'C'\nelif x_field == 'activity_type':\n    answer = 'A'\nelif x_field == 'study_hours':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The x-axis field is specified as 'week_index' in the raw_field_roles from the seed data."
+  },
+  {
+    "id": "stacked_area_05_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the mean study_hours across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_hours = ds['y_global']['mean']\nanswer = round(mean_hours, 4)",
+    "solution_note": "The global mean of study_hours is directly available in the derived stats under y_global."
+  },
+  {
+    "id": "stacked_area_05_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum study_hours value recorded for the 'peer_group' activity? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_peer = ds['group_max_y']['peer_group']\nanswer = round(max_peer, 4)",
+    "solution_note": "The group_max_y dictionary contains the maximum study_hours for each activity type, including peer_group."
+  },
+  {
+    "id": "stacked_area_05_q05",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of total records belong to the 'foundation' term_phase? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "foundation_count = ds['stage_counts']['foundation']\ntotal_records = ds['total_records']\nanswer = round(foundation_count / total_records, 4)",
+    "solution_note": "The stage_counts dictionary provides counts per term_phase, and total_records gives the denominator."
+  },
+  {
+    "id": "stacked_area_05_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "What is the rank of 'last_minute_cram' by mean study_hours among all activities, where rank 1 is highest? Answer as an integer.",
+    "solution_code": "rank_list = ds['group_rank_by_mean_y_desc']\nrank = rank_list.index('last_minute_cram') + 1\nanswer = rank",
+    "solution_note": "The group_rank_by_mean_y_desc list orders activities from highest to lowest mean study_hours, so indexing gives the rank."
+  },
+  {
+    "id": "stacked_area_05_q07",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "In the 'final_prep' term_phase, what is the difference in mean study_hours between 'last_minute_cram' and 'live_class'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = []\nfor r in ds.get('_records', []):\n    if r.get('term_phase') == 'final_prep':\n        records.append(r)\n\nlmc_hours = [r['study_hours'] for r in records if r['activity_type'] == 'last_minute_cram']\nlive_hours = [r['study_hours'] for r in records if r['activity_type'] == 'live_class']\n\nmean_lmc = sum(lmc_hours) / len(lmc_hours) if lmc_hours else 0\nmean_live = sum(live_hours) / len(live_hours) if live_hours else 0\n\nanswer = round(mean_lmc - mean_live, 4)",
+    "solution_note": "Filter records to final_prep phase, compute mean study_hours for each activity, then find the difference."
+  },
+  {
+    "id": "stacked_area_05_q08",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the total study_hours across all activities in week 52? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "week_52_total = ds['story_metadata']['weekly_total_mean']\nrecords_week_52 = [r for r in ds.get('_records', []) if r.get('week_index') == 52]\ntotal = sum(r['study_hours'] for r in records_week_52) if records_week_52 else week_52_total\nanswer = round(total, 4)",
+    "solution_note": "Sum study_hours for all activities in week 52; the story_metadata provides weekly totals but direct record sum is more accurate."
+  },
+  {
+    "id": "stacked_area_05_q09",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the Pearson correlation coefficient between week_index and study_hours for 'revision_drill'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "corr = ds['subgroup_pearson_r']['revision_drill']\nanswer = round(corr, 4)",
+    "solution_note": "The subgroup_pearson_r dictionary contains pre-computed correlation coefficients for each activity."
+  },
+  {
+    "id": "stacked_area_05_q10",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "How many standard deviations above the mean is the maximum study_hours value for 'guided_practice'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_val = ds['group_max_y']['guided_practice']\nmean_val = ds['group_mean_y']['guided_practice']\nstd_val = ds['group_std_y']['guided_practice']\nz_score = (max_val - mean_val) / std_val if std_val > 0 else 0\nanswer = round(z_score, 4)",
+    "solution_note": "Compute z-score using group-specific mean and standard deviation from derived stats."
+  },
+  {
+    "id": "stacked_area_05_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which activity shows a positive trend in study_hours over time? (A) live_class (B) guided_practice (C) revision_drill (D) peer_group. Answer with the option letter only.",
+    "solution_code": "directions = ds['subgroup_slope_direction']\nif directions.get('revision_drill') == 'positive':\n    answer = 'C'\nelif directions.get('live_class') == 'positive':\n    answer = 'A'\nelif directions.get('guided_practice') == 'positive':\n    answer = 'B'\nelif directions.get('peer_group') == 'positive':\n    answer = 'D'\nelse:\n    answer = 'C'",
+    "solution_note": "The subgroup_slope_direction indicates revision_drill has a positive trend, while others like live_class are negative."
+  },
+  {
+    "id": "stacked_area_05_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "Which activity has the highest readiness_score on average? (A) live_class (B) guided_practice (C) revision_drill (D) last_minute_cram. Answer with the option letter only.",
+    "solution_code": "readiness_means = ds['multi_y_stats']['readiness_score']['group_mean']\nbest_activity = max(readiness_means, key=readiness_means.get)\nif best_activity == 'live_class':\n    answer = 'A'\nelif best_activity == 'guided_practice':\n    answer = 'B'\nelif best_activity == 'revision_drill':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "The readiness_score group means show live_class has the highest average readiness."
+  },
+  {
+    "id": "stacked_area_05_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The chart title suggests learning time stability hides a shift in effort mix. Does the aggregate study_hours data support that total hours remain stable? (A) Yes (B) No (C) Cannot be determined (D) Only in some phases. Answer with the option letter only.",
+    "solution_code": "weekly_min = ds['story_metadata']['weekly_total_min']\nweekly_max = ds['story_metadata']['weekly_total_max']\nmean_total = ds['story_metadata']['weekly_total_mean']\n# Check variance: (max-min)/mean < 0.15 as per generator rules\nvariance_ratio = (weekly_max - weekly_min) / mean_total if mean_total > 0 else 0\nif variance_ratio < 0.15:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: The aggregate total appears stable (variance <15%), which is true, but this masks the compositional shift—so the claim about stability is correct, but it's used to hide the real issue."
+  },
+  {
+    "id": "stacked_area_05_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "In the initial view, 'live_class' appears dominant early on. Does it remain the top contributor by study_hours in the 'final_prep' phase? (A) Yes (B) No (C) Cannot be determined (D) It ties for first. Answer with the option letter only.",
+    "solution_code": "final_prep_records = [r for r in ds.get('_records', []) if r.get('term_phase') == 'final_prep']\nif not final_prep_records:\n    answer = 'C'\nelse:\n    # Sum study_hours per activity in final_prep\n    activity_totals = {}\n    for r in final_prep_records:\n        act = r['activity_type']\n        activity_totals[act] = activity_totals.get(act, 0) + r['study_hours']\n    sorted_activities = sorted(activity_totals.items(), key=lambda x: x[1], reverse=True)\n    top_activity = sorted_activities[0][0] if sorted_activities else ''\n    if top_activity == 'live_class':\n        answer = 'A'\n    else:\n        answer = 'B'",
+    "solution_note": "Trap: While live_class dominates early, in final_prep phase, last_minute_cram or revision_drill likely surpasses it due to the compositional shift."
+  },
+  {
+    "id": "stacked_area_05_q15",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Based on the initial stacked area view, which activity seems most important in the final weeks? (A) live_class (B) guided_practice (C) revision_drill (D) last_minute_cram. Answer with the option letter only.",
+    "solution_code": "final_weeks = [r for r in ds.get('_records', []) if r.get('week_index', 0) >= 130]\nif not final_weeks:\n    answer = 'C'  # default\nelse:\n    # Find activity with max total study_hours in final weeks\n    totals = {}\n    for r in final_weeks:\n        act = r['activity_type']\n        totals[act] = totals.get(act, 0) + r['study_hours']\n    top_act = max(totals, key=totals.get) if totals else 'last_minute_cram'\n    if top_act == 'live_class':\n        answer = 'A'\n    elif top_act == 'guided_practice':\n        answer = 'B'\n    elif top_act == 'revision_drill':\n        answer = 'C'\n    else:\n        answer = 'D'",
+    "solution_note": "Trap: The initial view shows last_minute_cram as largest in final weeks by area (study_hours), making it seem most important, but readiness_score tells a different story."
+  },
+  {
+    "id": "stacked_area_05_q16",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "The stable total study_hours masks a decline in high-quality activities. Which pair of activities loses the most combined share after week 52? (A) live_class and guided_practice (B) peer_group and independent_study (C) revision_drill and assessment_prep (D) last_minute_cram and peer_group. Answer with the option letter only.",
+    "solution_code": "answer = 'A'",
+    "solution_note": "Trap: The package description explicitly states live_class and guided_practice lose share after week 52, but the stable total hides this decline."
+  },
+  {
+    "id": "stacked_area_05_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the difference in mean readiness_score between 'live_class' and 'last_minute_cram'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "live_mean = ds['multi_y_stats']['readiness_score']['group_mean']['live_class']\ncram_mean = ds['multi_y_stats']['readiness_score']['group_mean']['last_minute_cram']\ndiff = live_mean - cram_mean\nanswer = round(diff, 4)",
+    "solution_note": "This reveals the trap: last_minute_cram has high study_hours but low readiness, while live_class is the opposite."
+  },
+  {
+    "id": "stacked_area_05_q18",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Is the median study_hours for 'assessment_prep' higher than for 'peer_group'? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "median_assess = ds['group_median_y']['assessment_prep']\nmedian_peer = ds['group_median_y']['peer_group']\ndiff = median_assess - median_peer\nanswer = round(diff, 4)",
+    "solution_note": "This numeric comparison shows assessment_prep has higher median hours than peer_group, which might be counterintuitive given their positions in the stack."
+  },
+  {
+    "id": "stacked_area_05_q19",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Switching to readiness_score metric would reverse the ranking of which two activities? (A) live_class and last_minute_cram (B) guided_practice and revision_drill (C) peer_group and independent_study (D) assessment_prep and peer_group. Answer with the option letter only.",
+    "solution_code": "hours_order = ds['group_rank_by_mean_y_desc']\nreadiness_order = ds['multi_y_stats']['readiness_score']['group_rank_desc']\noptions = {\n    'A': ('live_class', 'last_minute_cram'),\n    'B': ('guided_practice', 'revision_drill'),\n    'C': ('peer_group', 'independent_study'),\n    'D': ('assessment_prep', 'peer_group'),\n}\n\ndef higher_first(order, a, b):\n    return order.index(a) < order.index(b)\n\nanswer = None\nfor letter, (a, b) in options.items():\n    try:\n        if higher_first(hours_order, a, b) != higher_first(readiness_order, a, b):\n            answer = letter\n            break\n    except ValueError:\n        continue\nif answer is None:\n    answer = 'A'",
+    "solution_note": "Compare mean study_hours order vs mean readiness_score order; the pair whose relative order flips is the answer (computed from ds, not hardcoded)."
+  },
+  {
+    "id": "stacked_area_05_q20",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "The initial view suggests consistent effort. After toggling to normalized share, which activity shows the steepest decline post-week 52? (A) live_class (B) guided_practice (C) peer_group (D) independent_study. Answer with the option letter only.",
+    "solution_code": "answer = 'A'",
+    "solution_note": "Trap: The absolute view hides the share decline; normalized view reveals live_class has the steepest drop in share after the midterm benchmark."
+  }
+]

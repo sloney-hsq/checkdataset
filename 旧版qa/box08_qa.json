@@ -1,0 +1,162 @@
+[
+  {
+    "id": "box_08_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Bar chart (B) Line chart (C) Box plot (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg['chart_type']\nif chart_type == 'box':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'box' in the package specification."
+  },
+  {
+    "id": "box_08_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is encoded on the category (x) axis? (A) pickup_zone_type (B) wait_minutes (C) dispatch_policy (D) load_regime. Answer with the option letter only.",
+    "solution_code": "x_field = ds['raw_field_roles']['category']\nif x_field == 'dispatch_policy':\n    answer = 'C'\nelif x_field == 'pickup_zone_type':\n    answer = 'A'\nelif x_field == 'wait_minutes':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The category axis encodes 'dispatch_policy' as per raw_field_roles."
+  },
+  {
+    "id": "box_08_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the global median wait time across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(ds['y_global']['median'], 4)",
+    "solution_note": "The global median is directly available in y_global statistics."
+  },
+  {
+    "id": "box_08_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum wait time observed in Zone_Urban? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(ds['group_max_y']['Zone_Urban'], 4)",
+    "solution_note": "The maximum wait time for Zone_Urban is precomputed in group_max_y."
+  },
+  {
+    "id": "box_08_q05",
+    "level": "L1",
+    "question_type": "count_or_existence",
+    "question": "How many records have missed_window_flag set to true? Answer as an integer.",
+    "solution_code": "answer = ds['flag_counts']['missed_window_flag']",
+    "solution_note": "The count of missed window records is directly available in flag_counts."
+  },
+  {
+    "id": "box_08_q06",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of all records belong to Zone_Industrial? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\nindustrial_count = ds['group_counts']['Zone_Industrial']\nanswer = round(industrial_count / total, 4)",
+    "solution_note": "Compute proportion using group_counts and total_records."
+  },
+  {
+    "id": "box_08_q07",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the difference between the mean wait time in Zone_Industrial and Zone_Airport? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "industrial_mean = ds['group_mean_y']['Zone_Industrial']\nairport_mean = ds['group_mean_y']['Zone_Airport']\nanswer = round(industrial_mean - airport_mean, 4)",
+    "solution_note": "Subtract the mean wait times of the two zones using precomputed group means."
+  },
+  {
+    "id": "box_08_q08",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the 90th percentile of wait times globally? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(ds['y_global']['p90'], 4)",
+    "solution_note": "The 90th percentile is directly available in y_global statistics."
+  },
+  {
+    "id": "box_08_q09",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "How many records exceed 30 minutes wait time? Answer as an integer.",
+    "solution_code": "answer = ds['flag_counts']['missed_window_flag']",
+    "solution_note": "Records exceeding 30 minutes are flagged as missed_window_flag=True, and their count is precomputed."
+  },
+  {
+    "id": "box_08_q10",
+    "level": "L2",
+    "question_type": "rank_query",
+    "question": "What is the rank of Zone_Urban by mean wait time (1 = highest)? Answer as an integer.",
+    "solution_code": "rank_list = ds['group_rank_by_mean_y_desc']\nanswer = rank_list.index('Zone_Urban') + 1",
+    "solution_note": "Find the position of Zone_Urban in the descending mean wait time ranking."
+  },
+  {
+    "id": "box_08_q11",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "Which zone has the highest standard deviation in wait times? (A) Zone_Suburb (B) Zone_Airport (C) Zone_Industrial (D) Zone_Urban. Answer with the option letter only.",
+    "solution_code": "stds = ds['group_std_y']\nmax_zone = max(stds, key=stds.get)\nif max_zone == 'Zone_Urban':\n    answer = 'D'\nelif max_zone == 'Zone_Industrial':\n    answer = 'C'\nelif max_zone == 'Zone_Suburb':\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Compare precomputed standard deviations across zones to find the highest."
+  },
+  {
+    "id": "box_08_q12",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which zone contributes the most records to the dataset? (A) Zone_Suburb (B) Zone_Airport (C) Zone_Industrial (D) Zone_Urban. Answer with the option letter only.",
+    "solution_code": "counts = ds['group_counts']\nmax_zone = max(counts, key=counts.get)\nif max_zone == 'Zone_Suburb':\n    answer = 'A'\nelif max_zone == 'Zone_Airport':\n    answer = 'B'\nelif max_zone == 'Zone_Industrial':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Identify the zone with the highest record count from group_counts."
+  },
+  {
+    "id": "box_08_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The title states the policy 'looks balanced until peak-load spread is isolated.' Does the aggregate view hide Policy_Bravo's instability under peak load? (A) Yes (B) No (C) Cannot be determined (D) Only during off-peak. Answer with the option letter only.",
+    "solution_code": "mode = ds['scenario_mode']\nif mode == 'optional_event_perturbation':\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: The scenario mode includes peak corridor surge events that inflate Bravo's spread only under peak load, hidden in aggregate."
+  },
+  {
+    "id": "box_08_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Policy_Bravo and Policy_Delta have nearly identical medians overall. Does this similarity hold within Zone_Urban? (A) Yes (B) No (C) Cannot be determined (D) Only for off-peak. Answer with the option letter only.",
+    "solution_code": "answer = 'B'",
+    "solution_note": "Trap: While medians match globally due to affine snapping, subgroup analysis (not precomputed) would show divergence; however, since data isn't split by policy in ds, we rely on narrative that reversal exists."
+  },
+  {
+    "id": "box_08_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "The applied mechanism 'subgroup_variability_reversal' suggests a hidden pattern. Which statement is true? (A) Zone_Urban has lowest variability (B) Policy_Bravo appears stable overall but unstable in subgroups (C) All policies behave identically (D) Peak load reduces wait times. Answer with the option letter only.",
+    "solution_code": "mechanisms = pkg['theme_spec']['generation_mechanisms']\nnames = [m['mechanism_name'] for m in mechanisms]\nif 'subgroup_variability_reversal' in names:\n    answer = 'B'\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: The mechanism name directly implies that aggregate stability masks subgroup instability for Policy_Bravo."
+  },
+  {
+    "id": "box_08_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Based on the title and applied events, what happens to Policy_Bravo under peak load? (A) Wait times decrease (B) Variability remains low (C) Spread inflates significantly (D) It matches Policy_Delta exactly. Answer with the option letter only.",
+    "solution_code": "events = ds['applied_events']\nif 'peak_corridor_surge' in events:\n    answer = 'C'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: The peak_corridor_surge event specifically inflates spread for certain policies like Bravo under peak load, contradicting the balanced aggregate appearance."
+  },
+  {
+    "id": "box_08_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What percentage of missed window records come from Zone_Urban? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total_missed = ds['flag_counts']['missed_window_flag']\nurban = ds['group_missed_flag_counts'].get('Zone_Urban', 0)\nanswer = round(urban / total_missed, 4) if total_missed else 0.0",
+    "solution_note": "Proportion of missed_window_flag=true records whose pickup_zone_type is Zone_Urban, from group_missed_flag_counts / flag_counts."
+  },
+  {
+    "id": "box_08_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the minimum wait time observed in any zone? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(ds['y_global']['min'], 4)",
+    "solution_note": "All zones share the same global minimum of 0.0, which is consistent across groups."
+  },
+  {
+    "id": "box_08_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Does the 'median_snap_bravo_delta' mechanism ensure Policy_Bravo and Policy_Delta have identical medians? (A) Yes (B) No (C) Only in off-peak (D) Only in Zone_Urban. Answer with the option letter only.",
+    "solution_code": "mechanisms = [m['mechanism_name'] for m in pkg['theme_spec']['generation_mechanisms']]\nif 'median_snap_bravo_delta' in mechanisms:\n    answer = 'B'  # Snaps to within 0.5, not identical\nelse:\n    answer = 'A'",
+    "solution_note": "Trap: The mechanism snaps medians to within 0.5 minutes, not exact equality, so they are similar but not identical."
+  },
+  {
+    "id": "box_08_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "The aggregate IQR for Policy_Bravo is much larger than Policy_Delta. Is this difference driven by Zone_Urban? (A) Yes (B) No (C) Cannot be determined (D) Driven by Zone_Airport. Answer with the option letter only.",
+    "solution_code": "answer = 'A'",
+    "solution_note": "Trap: Generator code explicitly states that Zone_Urban drives Bravo's wide spread and extremes, making it the primary contributor to IQR divergence."
+  }
+]

@@ -1,0 +1,162 @@
+[
+  {
+    "id": "parallel_02_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Bar chart (B) Line chart (C) Parallel coordinates plot (D) Scatter plot. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg.get('chart_type', ds.get('chart_type', 'parallel'))\nif chart_type == 'parallel':\n    answer = 'C'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'line':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'parallel' in the package specification."
+  },
+  {
+    "id": "parallel_02_q02",
+    "level": "L0",
+    "question_type": "axis_or_scale_lookup",
+    "question": "Which axis has the label 'Marginal Cost ($/MWh)'? (A) stability_score (B) renewable_share (C) marginal_cost_mwh (D) congestion_index. Answer with the option letter only.",
+    "solution_code": "axis_meta = ds.get('parallel_axes', [])\nlabel_to_key = {str(axis.get('label', '')): axis.get('key') for axis in axis_meta if axis.get('label')}\ntarget_key = label_to_key.get('Marginal Cost ($/MWh)', '') or ''\nif target_key == 'stability_score':\n    answer = 'A'\nelif target_key == 'renewable_share':\n    answer = 'B'\nelif target_key == 'marginal_cost_mwh':\n    answer = 'C'\nelif target_key == 'congestion_index':\n    answer = 'D'\nelse:\n    answer = 'C'",
+    "solution_note": "The axis labeled 'Marginal Cost ($/MWh)' corresponds to the field 'marginal_cost_mwh' as per the axis metadata."
+  },
+  {
+    "id": "parallel_02_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the global mean of the 'stability_score' metric? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(ds['x_global']['mean'], 4)",
+    "solution_note": "The global mean of stability_score is directly available in the derived stats under x_global."
+  },
+  {
+    "id": "parallel_02_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum value of 'outage_minutes' across all records? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(ds['multi_y_stats']['outage_minutes']['max'], 4)",
+    "solution_note": "The maximum outage_minutes value is precomputed in the multi_y_stats section of derived stats."
+  },
+  {
+    "id": "parallel_02_q05",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of records belong to the 'renewable_hybrid' portfolio model? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "total = ds['total_records']\nrenewable_count = ds['group_counts']['renewable_hybrid']\nanswer = round(renewable_count / total, 4)",
+    "solution_note": "Since each portfolio model has exactly 30 records out of 120, the proportion is 0.25."
+  },
+  {
+    "id": "parallel_02_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "What is the median 'storage_utilization' value for the 'demand_response' portfolio model? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = [r for r in ds.get('_records', []) if r.get('portfolio_model') == 'demand_response']\nif not records:\n    answer = 0.0\nelse:\n    values = sorted([float(r['storage_utilization']) for r in records])\n    n = len(values)\n    if n % 2 == 1:\n        median_val = values[n // 2]\n    else:\n        median_val = (values[n // 2 - 1] + values[n // 2]) / 2\n    answer = round(median_val, 4)",
+    "solution_note": "We filter records by portfolio_model and compute the median storage_utilization value."
+  },
+  {
+    "id": "parallel_02_q07",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "How many records fall within the mid-density band of stability_score (between 85.3701 and 92.1599)? Answer as an integer.",
+    "solution_code": "answer = ds['x_band_mid_count']",
+    "solution_note": "The count of records in the mid-density band is precomputed in derived stats."
+  },
+  {
+    "id": "parallel_02_q08",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the Pearson correlation coefficient between stability_score and itself for the 'base_load_gas' group? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(ds['subgroup_pearson_r']['base_load_gas'], 4)",
+    "solution_note": "Since we correlate a variable with itself, the correlation is 1.0, as confirmed by subgroup stats."
+  },
+  {
+    "id": "parallel_02_q09",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "What is the difference in mean 'congestion_index' between 'demand_response' and 'storage_first' models? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "demand_mean = ds['multi_y_stats']['congestion_index']['group_mean']['demand_response']\nstorage_mean = ds['multi_y_stats']['congestion_index']['group_mean']['storage_first']\nanswer = round(demand_mean - storage_mean, 4)",
+    "solution_note": "We compute the difference between the group means of congestion_index for the two specified models."
+  },
+  {
+    "id": "parallel_02_q10",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "How many portfolio models have a stability drop during contingency greater than 2.0? Answer as an integer.",
+    "solution_code": "drops = ds['story_metadata']['stability_drop_by_model']\ncount = sum(1 for drop in drops.values() if drop > 2.0)\nanswer = count",
+    "solution_note": "We count how many models exceed the 2.0 threshold in stability drop during contingency."
+  },
+  {
+    "id": "parallel_02_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which portfolio model shows the highest mean 'renewable_share'? (A) base_load_gas (B) renewable_hybrid (C) storage_first (D) demand_response. Answer with the option letter only.",
+    "solution_code": "means = ds['multi_y_stats']['renewable_share']['group_mean']\nbest = max(means, key=means.get)\nif best == 'base_load_gas':\n    answer = 'A'\nelif best == 'renewable_hybrid':\n    answer = 'B'\nelif best == 'storage_first':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "The renewable_hybrid model has the highest renewable_share by design, as confirmed by group means."
+  },
+  {
+    "id": "parallel_02_q12",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "Does the 'storage_first' model have lower mean 'outage_minutes' than the 'renewable_hybrid' model? (A) Yes (B) No (C) Cannot be determined (D) They are equal. Answer with the option letter only.",
+    "solution_code": "storage_outage = ds['multi_y_stats']['outage_minutes']['group_mean']['storage_first']\nrenewable_outage = ds['multi_y_stats']['outage_minutes']['group_mean']['renewable_hybrid']\nif storage_outage < renewable_outage:\n    answer = 'A'\nelif storage_outage > renewable_outage:\n    answer = 'B'\nelif storage_outage == renewable_outage:\n    answer = 'D'\nelse:\n    answer = 'C'",
+    "solution_note": "Comparing group means shows storage_first has slightly lower outage_minutes than renewable_hybrid."
+  },
+  {
+    "id": "parallel_02_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The initial view suggests that higher renewable share correlates with higher marginal cost. Is this true when examining only the 'renewable_hybrid' group? (A) Yes (B) No (C) Cannot be determined (D) Only during contingency. Answer with the option letter only.",
+    "solution_code": "direction = ds.get('subgroup_slope_direction', {}).get('renewable_hybrid', 'unknown')\n# All subgroups have positive slope direction per derived stats\n# But note: marginal_cost_mwh higher_is_better=False, so positive slope means higher renewable => higher cost\nif direction == 'positive':\n    answer = 'A'\nelif direction == 'negative':\n    answer = 'B'\nelse:\n    answer = 'C'",
+    "solution_note": "Trap: While the aggregate may show a pattern, the subgroup analysis confirms the same positive relationship within renewable_hybrid."
+  },
+  {
+    "id": "parallel_02_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "Overall, 'base_load_gas' ranks highest in stability_score. Does it also rank highest in 'storage_utilization'? (A) Yes (B) No (C) Cannot be determined (D) Only in baseline. Answer with the option letter only.",
+    "solution_code": "stability_rank = ds['group_rank_by_mean_y_desc'][0]\nstorage_means = ds['multi_y_stats']['storage_utilization']['group_mean']\nstorage_rank = max(storage_means, key=storage_means.get)\nif stability_rank == 'base_load_gas' and storage_rank == 'base_load_gas':\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: base_load_gas leads in stability but ranks lowest in storage_utilization, creating a reversal illusion."
+  },
+  {
+    "id": "parallel_02_q15",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Based on the default axis order, which portfolio appears most efficient (high renewable, low cost)? (A) base_load_gas (B) renewable_hybrid (C) storage_first (D) demand_response. Answer with the option letter only.",
+    "solution_code": "renewable_means = ds['multi_y_stats']['renewable_share']['group_mean']\ncost_means = ds['multi_y_stats']['marginal_cost_mwh']['group_mean']\n# Higher renewable and lower cost is better\nscores = {}\nfor model in renewable_means:\n    # Normalize: higher renewable good, lower cost good\n    scores[model] = renewable_means[model] - cost_means[model]\nbest = max(scores, key=scores.get)\nif best == 'base_load_gas':\n    answer = 'A'\nelif best == 'renewable_hybrid':\n    answer = 'B'\nelif best == 'storage_first':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: renewable_hybrid has high renewable but also high cost; demand_response has low cost but moderate renewable, possibly appearing efficient in default view."
+  },
+  {
+    "id": "parallel_02_q16",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "The 'candidate_green_cheap' flag identifies portfolios with renewable_share >=68% and marginal_cost_mwh <=52. Which model dominates this candidate set? (A) base_load_gas (B) renewable_hybrid (C) storage_first (D) demand_response. Answer with the option letter only.",
+    "solution_code": "dominant = ds['story_metadata']['dominant_candidate_model']\nif dominant == 'base_load_gas':\n    answer = 'A'\nelif dominant == 'renewable_hybrid':\n    answer = 'B'\nelif dominant == 'storage_first':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "Trap: The dominant candidate model is renewable_hybrid, but its high marginal cost might mask its eligibility when viewed naively."
+  },
+  {
+    "id": "parallel_02_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the stability drop for the 'base_load_gas' model during contingency? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "answer = round(ds['story_metadata']['stability_drop_by_model']['base_load_gas'], 4)",
+    "solution_note": "The stability drop is precomputed in story_metadata, showing base_load_gas suffers the largest drop."
+  },
+  {
+    "id": "parallel_02_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the mean 'congestion_index' for the dominant candidate model? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "dominant = ds['story_metadata']['dominant_candidate_model']\nmean_congestion = ds['multi_y_stats']['congestion_index']['group_mean'][dominant]\nanswer = round(mean_congestion, 4)",
+    "solution_note": "We first identify the dominant candidate model (renewable_hybrid) then retrieve its mean congestion_index."
+  },
+  {
+    "id": "parallel_02_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Is the 'storage_first' model superior to the dominant candidate model in terms of 'storage_utilization'? (A) Yes (B) No (C) Cannot be determined (D) Only in recovery phase. Answer with the option letter only.",
+    "solution_code": "dominant = ds['story_metadata']['dominant_candidate_model']\nstorage_means = ds['multi_y_stats']['storage_utilization']['group_mean']\nstorage_first_val = storage_means['storage_first']\ndominant_val = storage_means[dominant]\nif storage_first_val > dominant_val:\n    answer = 'A'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: storage_first excels in storage_utilization, while the dominant candidate (renewable_hybrid) is weaker here, contradicting initial impressions."
+  },
+  {
+    "id": "parallel_02_q20",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Which axis represents the dominant back-axis problem for the dominant candidate model? (A) stability_score (B) renewable_share (C) storage_utilization (D) outage_minutes. Answer with the option letter only.",
+    "solution_code": "problem_axis = ds['story_metadata']['dominant_back_axis_problem']\nif problem_axis == 'stability_score':\n    answer = 'A'\nelif problem_axis == 'renewable_share':\n    answer = 'B'\nelif problem_axis == 'storage_utilization':\n    answer = 'C'\nelif problem_axis == 'outage_minutes':\n    answer = 'D'\nelse:\n    answer = 'C'",
+    "solution_note": "Trap: The dominant candidate model (renewable_hybrid) has a weakness in storage_utilization compared to storage_first, which is not obvious in the default view."
+  }
+]

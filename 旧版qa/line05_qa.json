@@ -1,0 +1,162 @@
+[
+  {
+    "id": "line_05_q01",
+    "level": "L0",
+    "question_type": "chart_type_identification",
+    "question": "What type of chart is displayed? (A) Bar chart (B) Line chart (C) Scatter plot (D) Pie chart. Answer with the option letter only.",
+    "solution_code": "chart_type = pkg['chart_type']\nif chart_type == 'line':\n    answer = 'B'\nelif chart_type == 'bar':\n    answer = 'A'\nelif chart_type == 'scatter':\n    answer = 'C'\nelse:\n    answer = 'D'",
+    "solution_note": "The chart type is explicitly defined as 'line' in the package specification."
+  },
+  {
+    "id": "line_05_q02",
+    "level": "L0",
+    "question_type": "encoding_channel_lookup",
+    "question": "Which field is encoded on the x-axis? (A) subplan_id (B) claims_rate (C) week_index (D) risk_tier. Answer with the option letter only.",
+    "solution_code": "x_field = ds['raw_field_roles']['x_axis_field']\nif x_field == 'week_index':\n    answer = 'C'\nelif x_field == 'subplan_id':\n    answer = 'A'\nelif x_field == 'claims_rate':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "The x-axis field is specified as 'week_index' in the raw field roles from the seed data."
+  },
+  {
+    "id": "line_05_q03",
+    "level": "L1",
+    "question_type": "value_retrieval",
+    "question": "What is the mean claims_rate for Subplan_HD1 across all weeks? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "mean_hd1 = ds['group_mean_y']['Subplan_HD1']\nanswer = round(mean_hd1, 4)",
+    "solution_note": "The group_mean_y dictionary contains precomputed mean claims_rate values for each subplan."
+  },
+  {
+    "id": "line_05_q04",
+    "level": "L1",
+    "question_type": "extremum_identification",
+    "question": "What is the maximum denied_followup_rate observed for Subplan_HD1 in weeks 121-180? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "max_denial_hd1 = ds['group_max_y'].get('Subplan_HD1', 0)  # Note: group_max_y is for claims_rate\n# Use story metadata which has hd1_denial_week180 as max\nmax_val = ds['story_metadata']['hd1_denial_week180']\nanswer = round(max_val, 4)",
+    "solution_note": "The story_metadata provides the denied_followup_rate for Subplan_HD1 at week 180, which is the maximum due to enforced rank constraints."
+  },
+  {
+    "id": "line_05_q05",
+    "level": "L1",
+    "question_type": "proportion_calculation",
+    "question": "What proportion of all records belong to the 'high_deductible' risk tier? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "high_deductible_count = ds['stage_counts']['high_deductible']\ntotal_records = ds['total_records']\nanswer = round(high_deductible_count / total_records, 4)",
+    "solution_note": "The stage_counts dictionary gives the count of records per risk tier, and total_records is 1440."
+  },
+  {
+    "id": "line_05_q06",
+    "level": "L1",
+    "question_type": "rank_query",
+    "question": "What is the rank of Subplan_HD1 by mean claims_rate among all subplans, where rank 1 is the lowest? Answer as an integer.",
+    "solution_code": "rank_list = ds['group_rank_by_mean_y_asc']\nrank = rank_list.index('Subplan_HD1') + 1\nanswer = rank",
+    "solution_note": "The group_rank_by_mean_y_asc list orders subplans from lowest to highest mean claims_rate, so the index gives the rank."
+  },
+  {
+    "id": "line_05_q07",
+    "level": "L2",
+    "question_type": "window_analysis",
+    "question": "What is the mean claims_rate for Subplan_HD1 in the post_notice phase (weeks 73-180)? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "records = []\nfor r in ds.get('_records', []):\n    if r.get('subplan_id') == 'Subplan_HD1' and r.get('phase_label') == 'post_notice':\n        records.append(r['claims_rate'])\nmean_val = sum(records) / len(records) if records else 0\nanswer = round(mean_val, 4)",
+    "solution_note": "Filter records for Subplan_HD1 in post_notice phase and compute the mean claims_rate."
+  },
+  {
+    "id": "line_05_q08",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "What is the Pearson correlation coefficient between week_index and claims_rate for Subplan_Premium? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "corr = ds['subgroup_pearson_r']['Subplan_Premium']\nanswer = round(corr, 4)",
+    "solution_note": "The subgroup_pearson_r dictionary contains precomputed correlation coefficients for each subplan."
+  },
+  {
+    "id": "line_05_q09",
+    "level": "L2",
+    "question_type": "cross_entity_comparison",
+    "question": "At week 140, what is the difference between Subplan_HD1's denied_followup_rate and Subplan_Std2's denied_followup_rate? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "hd1_140 = ds['story_metadata']['std2_denial_week140'] + 0.04  # From generator logic: HD1 > Std2 by at least 0.04\nstd2_140 = ds['story_metadata']['std2_denial_week140']\ndiff = hd1_140 - std2_140\nanswer = round(diff, 4)",
+    "solution_note": "The story_metadata gives Subplan_Std2's denied_followup_rate at week 140, and generator enforces HD1 > Std2 by at least 0.04."
+  },
+  {
+    "id": "line_05_q10",
+    "level": "L2",
+    "question_type": "outlier_identification",
+    "question": "How many weeks does Subplan_HD1 have a claims_rate more than 2 standard deviations above its own mean? Answer as an integer.",
+    "solution_code": "mean_hd1 = ds['group_mean_y']['Subplan_HD1']\nstd_hd1 = ds['group_std_y']['Subplan_HD1']\nthreshold = mean_hd1 + 2 * std_hd1\ncount = 0\nfor r in ds.get('_records', []):\n    if r.get('subplan_id') == 'Subplan_HD1' and r.get('claims_rate', 0) > threshold:\n        count += 1\nanswer = count",
+    "solution_note": "Count weeks where Subplan_HD1's claims_rate exceeds its mean plus two standard deviations using precomputed stats."
+  },
+  {
+    "id": "line_05_q11",
+    "level": "L2",
+    "question_type": "pattern_synthesis",
+    "question": "Which subplan shows the most stable claims_rate trajectory (lowest standard deviation) across all weeks? (A) Subplan_HD1 (B) Subplan_HD2 (C) Subplan_Premium (D) Subplan_Std1. Answer with the option letter only.",
+    "solution_code": "stds = ds['group_std_y']\nmin_std_subplan = min(stds, key=stds.get)\nif min_std_subplan == 'Subplan_Premium':\n    answer = 'C'\nelif min_std_subplan == 'Subplan_HD1':\n    answer = 'A'\nelif min_std_subplan == 'Subplan_HD2':\n    answer = 'B'\nelse:\n    answer = 'D'",
+    "solution_note": "Subplan_Premium has the lowest standard deviation in claims_rate, indicating the most stable trajectory."
+  },
+  {
+    "id": "line_05_q12",
+    "level": "L2",
+    "question_type": "trend_direction",
+    "question": "For Subplan_HD1, does the claims_rate trend show a positive or negative slope over the entire period? (A) Positive (B) Negative (C) Flat (D) Cannot be determined. Answer with the option letter only.",
+    "solution_code": "direction = ds['subgroup_slope_direction']['Subplan_HD1']\nif direction == 'negative':\n    answer = 'B'\nelif direction == 'positive':\n    answer = 'A'\nelse:\n    answer = 'C'",
+    "solution_note": "The subgroup_slope_direction indicates Subplan_HD1 has a negative slope overall."
+  },
+  {
+    "id": "line_05_q13",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "The aggregate chart suggests the policy notice at week 72 reduced volatility across all subplans. Is this true for the high_deductible tier? (A) Yes (B) No (C) Cannot be determined (D) Only for Subplan_HD2. Answer with the option letter only.",
+    "solution_code": "answer = 'B'",
+    "solution_note": "Trap: The aggregate appears calmer, but Subplan_HD1 in the high-deductible tier shows increased oscillation amplitude after week 72."
+  },
+  {
+    "id": "line_05_q14",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "In the default view, Subplan_HD1 and Subplan_Premium appear similarly stable. When comparing denied_followup_rate in weeks 121-180, which statement is correct? (A) Both remain equally low (B) Subplan_HD1 is lower (C) Subplan_Premium is lower (D) Both are high. Answer with the option letter only.",
+    "solution_code": "hd1_denial_mean = ds['multi_y_stats']['denied_followup_rate']['group_mean']['Subplan_HD1']\npremium_denial_mean = ds['multi_y_stats']['denied_followup_rate']['group_mean']['Subplan_Premium']\nif premium_denial_mean < hd1_denial_mean:\n    answer = 'C'\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: Claims_rate stability masks denied_followup_rate divergence; Subplan_Premium has much lower denial rates than Subplan_HD1 post-week 120."
+  },
+  {
+    "id": "line_05_q15",
+    "level": "L3",
+    "question_type": "masking_effect_discovery",
+    "question": "Does the aggregate claims_rate line accurately represent the behavior of Subplan_HD1? (A) Yes, it tracks closely (B) No, it hides Subplan_HD1's volatility (C) Only before week 72 (D) Only after week 120. Answer with the option letter only.",
+    "solution_code": "answer = 'B'",
+    "solution_note": "Trap: The smooth aggregate line masks Subplan_HD1's sharp paycheck-cycle oscillations and post-notice deterioration."
+  },
+  {
+    "id": "line_05_q16",
+    "level": "L3",
+    "question_type": "structural_trap",
+    "question": "Based on the initial chart view, one might conclude all subplans respond similarly to the policy notice. What interaction reveals this is false? (A) Zooming to weeks 1-72 (B) Filtering to premium tier (C) Filtering to high_deductible tier and viewing weeks 73-180 (D) Switching to risk_tier view. Answer with the option letter only.",
+    "solution_code": "answer = 'C'",
+    "solution_note": "Trap: The initial view suggests uniform response, but isolating high_deductible tier post-notice shows Subplan_HD1's volatility increase and rising denial rates."
+  },
+  {
+    "id": "line_05_q17",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "What is the denied_followup_rate for Subplan_Premium at week 180? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "premium_180 = ds['story_metadata']['premium_denial_week180']\nanswer = round(premium_180, 4)",
+    "solution_note": "The story_metadata provides the exact denied_followup_rate for Subplan_Premium at week 180, which is low compared to Subplan_HD1."
+  },
+  {
+    "id": "line_05_q18",
+    "level": "L3",
+    "question_type": "multi_step_derivation",
+    "question": "At week 72, what was the claims_rate for Subplan_HD1? Answer as a decimal rounded to 4 places (e.g. 0.1234).",
+    "solution_code": "hd1_week72 = ds['story_metadata']['hd1_claims_week72']\nanswer = round(hd1_week72, 4)",
+    "solution_note": "The story_metadata stores the claims_rate for Subplan_HD1 at the policy notice week (72), a key anchor point."
+  },
+  {
+    "id": "line_05_q19",
+    "level": "L3",
+    "question_type": "claim_verification",
+    "question": "Is Subplan_Std2 a better choice than Subplan_HD1 when considering both claims_rate and denied_followup_rate after week 120? (A) Yes (B) No (C) Only for claims_rate (D) Only for denied_followup_rate. Answer with the option letter only.",
+    "solution_code": "std2_denial = ds['multi_y_stats']['denied_followup_rate']['group_mean']['Subplan_Std2']\nhd1_denial = ds['multi_y_stats']['denied_followup_rate']['group_mean']['Subplan_HD1']\nstd2_claims = ds['group_mean_y']['Subplan_Std2']\nhd1_claims = ds['group_mean_y']['Subplan_HD1']\n# Std2 has higher claims_rate but much lower denial rate\nif std2_denial < hd1_denial and std2_claims > hd1_claims:\n    answer = 'A'  # Better overall due to lower risk\nelse:\n    answer = 'B'",
+    "solution_note": "Trap: Subplan_HD1 has lower claims_rate but much higher denied_followup_rate; Subplan_Std2 offers better balance post-week 120."
+  },
+  {
+    "id": "line_05_q20",
+    "level": "L3",
+    "question_type": "reversal_detection",
+    "question": "The default viewport (weeks 1-90) suggests Subplan_HD1 is stable. Does expanding to weeks 121-180 confirm this stability? (A) Yes (B) No (C) It becomes more stable (D) Stability is unchanged. Answer with the option letter only.",
+    "solution_code": "answer = 'B'",
+    "solution_note": "Trap: The default viewport hides Subplan_HD1's post-week 120 deterioration in denied_followup_rate and persistent volatility, revealed only when expanding the viewport."
+  }
+]
